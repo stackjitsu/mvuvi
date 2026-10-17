@@ -1,0 +1,404 @@
+{
+  "$schema": "./tasks.schema.json",
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "MVUVI-SPEC-001",
+      "title": "Prepare Mvuvi harness and product specification package",
+      "status": "completed",
+      "goal": "Configure project-specific harness state and publish the approved two-slice reporting specifications and ML integration proposal.",
+      "acceptanceCriteria": [
+        "Mvuvi goal, contexts, ownership, and project status are recorded.",
+        "Slice 1 and Slice 2 have separate product specifications with observable acceptance criteria.",
+        "Application and ML integration contracts distinguish confirmed decisions from proposals and open external dependencies.",
+        "The ML team remains the owner of its model stack; Mvuvi owns the integration adapter."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "AGENTS.md",
+        "README.md",
+        "harness.json",
+        ".harness/**",
+        "docs/**",
+        "schemas/**",
+        "GLOSSARY.md",
+        ".scratch/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md"
+      ],
+      "invariants": [
+        "An AI classification suggestion is not a human verification decision.",
+        "The ML team owns the ML stack; Mvuvi owns the application and integration boundary.",
+        "Only the reporter and authorized reviewers can access a submitted report in the first two slices."
+      ],
+      "checks": [],
+      "dependencies": [],
+      "evidence": [
+        ".harness/goal.md",
+        "docs/architecture/context-map.md",
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/reviewer-decisions/spec.md",
+        "docs/contracts/ml-classification-v1.md"
+      ]
+    },
+    {
+      "id": "MVUVI-TICKETS-001",
+      "title": "Publish approved implementation tickets",
+      "status": "completed",
+      "goal": "Publish the user-approved vertical ticket breakdown for both reporting slices.",
+      "acceptanceCriteria": [
+        "Every approved ticket is in its feature directory and has ready-for-agent status.",
+        "Ticket dependencies match the approved execution order."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".scratch/waste-photo-reporting/issues/**",
+        ".scratch/reviewer-decisions/issues/**",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/reviewer-decisions/spec.md"
+      ],
+      "invariants": [
+        "Every ticket is a demoable vertical slice or an explicitly justified prerequisite."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-SPEC-001"],
+      "evidence": [
+        ".scratch/waste-photo-reporting/issues/01-reporter-accounts.md",
+        ".scratch/waste-photo-reporting/issues/02-submit-and-track-report.md",
+        ".scratch/waste-photo-reporting/issues/03-offline-drafts.md",
+        ".scratch/waste-photo-reporting/issues/04-asynchronous-mock-classification.md",
+        ".scratch/waste-photo-reporting/issues/05-bilingual-hosted-pwa.md",
+        ".scratch/waste-photo-reporting/issues/06-live-ml-integration.md",
+        ".scratch/reviewer-decisions/issues/01-reviewer-queue.md",
+        ".scratch/reviewer-decisions/issues/02-human-classification-and-decision.md"
+      ]
+    },
+    {
+      "id": "MVUVI-01",
+      "title": "Implement reporter accounts",
+      "status": "blocked",
+      "goal": "Let community reporters create, verify, use, and recover email/password accounts with reporter-only permissions.",
+      "acceptanceCriteria": [
+        "A user-visible reporter flow can register, verify email, sign in, sign out, and reset a forgotten password through persistent auth storage.",
+        "Public registration cannot grant reviewer or administrator privileges; reviewer provisioning remains an administrative future-ticket capability.",
+        "Authenticated server requests expose a stable reporter identity for later ownership checks, using server-managed sessions and no browser local-storage credentials.",
+        "Development email is configured for a local SMTP-compatible email-testing service, without claiming hosted verification or real delivery.",
+        "A reproducible Next.js App Router, TypeScript, and Tailwind scaffold and validation adapter provide executable commands for all seven required harness checks.",
+        "Meaningful tests cover successful auth flow behavior, validation/invalid credentials, email verification/reset, session behavior, and reporter-only authorization."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Primary session (full-stack; backend coordinating)",
+      "allowedPaths": [
+        "project root package/tooling/config files",
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/app/api/**",
+        "src/server/auth/**",
+        "src/server/application/**",
+        "src/db/**",
+        "prisma/**",
+        "public/**",
+        "tests/**",
+        "harness.json",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**",
+        "docs/contracts/application-api.md",
+        "docs/architecture/context-map.md",
+        "docs/adr/**",
+        "app README/local setup docs"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/waste-photo-reporting/issues/01-reporter-accounts.md",
+        "docs/contracts/application-api.md"
+      ],
+      "invariants": [
+        "Public signup grants reporter role only.",
+        "Passwords and session credentials are handled by a maintained server-side authentication mechanism.",
+        "Email verification and password reset do not disclose account secrets."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": [],
+      "blocker": "PostgreSQL is not available at 127.0.0.1:5432, so the Prisma-backed auth persistence and migration acceptance cannot be exercised end-to-end.",
+      "nextAction": "Provide a PostgreSQL service, apply the migration, and verify registration, verification, sessions, and password reset against the real adapter.",
+      "evidence": [
+        "docs/contracts/application-api.md",
+        "docs/adr/0003-reporter-authentication-and-validation-toolchain.md",
+        "tests/auth/",
+        "harness.json",
+        "README.md",
+        "npm run format: passed",
+        "npm run lint: passed",
+        "npm run static: passed",
+        "npm run unit: passed (7 tests)",
+        "npm run contract: passed (3 tests)",
+        "npm run fuzz-smoke: passed",
+        "npm run fuzz-full: passed",
+        "Local SMTP smoke: MailDev accepted a test email",
+        "PostgreSQL check: no response on 127.0.0.1:5432",
+        "Next.js production build: timed out with no progress under Turbopack and Webpack"
+      ]
+    },
+    {
+      "id": "MVUVI-02",
+      "title": "Submit and privately track a waste report",
+      "status": "pending",
+      "goal": "Allow an authenticated reporter to submit a complete waste observation and view its private submitted record.",
+      "acceptanceCriteria": [
+        "Valid report fields and photo are stored privately and durably before success is returned.",
+        "A durable classification work item is recorded with the report.",
+        "Reporter history and report/photo retrieval are ownership-protected.",
+        "Submission idempotency prevents duplicates after retry.",
+        "Submitted evidence is immutable and corrections create linked reports."
+      ],
+      "context": "application-backend + reporter-pwa",
+      "owner": "Backend agent (coordinating) with frontend agent",
+      "allowedPaths": [
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/app/api/**",
+        "src/server/application/**",
+        "src/db/**",
+        "src/workers/**",
+        "prisma/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        ".scratch/waste-photo-reporting/issues/02-submit-and-track-report.md"
+      ],
+      "invariants": [
+        "Submission survives ML outages.",
+        "Duplicate requests do not duplicate report or job records.",
+        "Report and exact-location reads are private."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-01"],
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-03",
+      "title": "Persist offline drafts and submit explicitly after reconnecting",
+      "status": "pending",
+      "goal": "Let a signed-in reporter save, reopen, and explicitly submit account-bound drafts despite intermittent connectivity.",
+      "acceptanceCriteria": [
+        "Drafts survive reload and app restart while offline.",
+        "A different account cannot access drafts.",
+        "Sign-out cancellation preserves drafts and confirmed sign-out discards them.",
+        "Reconnect submission is explicit, retry-safe, and preserves drafts on failure."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Frontend agent (coordinating) with backend agent",
+      "allowedPaths": [
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/app/api/**",
+        "src/server/application/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        ".scratch/waste-photo-reporting/issues/03-offline-drafts.md"
+      ],
+      "invariants": [
+        "Offline drafts belong to one signed-in account.",
+        "The client never silently submits a draft.",
+        "Ambiguous retry does not create duplicates."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-01", "MVUVI-02"],
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-04",
+      "title": "Process mock classification asynchronously",
+      "status": "pending",
+      "goal": "Show a reporter an asynchronous AI suggestion or actionable classification failure using a durable worker and mock ML fixtures.",
+      "acceptanceCriteria": [
+        "Classification jobs survive worker restart and remain associated with the submitted report.",
+        "Mock success, uncertainty, input error, transient error, permanent error, retry, and exhaustion are exercised.",
+        "AI output is shown as a suggestion and never as human verification.",
+        "Classification failures preserve report data and attempt history."
+      ],
+      "context": "application-backend + ml-integration + reporter-pwa",
+      "owner": "Backend agent (coordinating) with ML integration owner and frontend agent",
+      "allowedPaths": [
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/ml-adapter/**",
+        "src/workers/**",
+        "docs/contracts/ml-classification-v1.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/ml-classification-v1.md",
+        ".scratch/waste-photo-reporting/issues/04-asynchronous-mock-classification.md"
+      ],
+      "invariants": [
+        "Submission does not wait for inference.",
+        "AI result and human review state are distinct.",
+        "Retry does not duplicate reports or erase attempt evidence."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-02"],
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-05",
+      "title": "Deliver bilingual installable PWA and hosted sandbox",
+      "status": "pending",
+      "goal": "Make the complete mock-backed reporting flow installable, bilingual, reproducible locally, and verifiable in a hosted HTTPS sandbox.",
+      "acceptanceCriteria": [
+        "Reporter flows support English and Kiswahili.",
+        "PWA install behavior is verified where supported.",
+        "Hosted sandbox uses real email delivery and local development uses an email-testing service.",
+        "Core flows are checked on Android Chrome, iPhone Safari, and desktop Chrome.",
+        "Mock and live ML acceptance are clearly distinguished."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Frontend agent (coordinating) with backend/deployment owner",
+      "allowedPaths": [
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "public/**",
+        "deployment configuration",
+        "docs/**"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/issues/05-bilingual-hosted-pwa.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Reporter critical path works in both supported languages.",
+        "Device/browser checks identify mock-backed behavior."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-03", "MVUVI-04"],
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-06",
+      "title": "Integrate the live ML service",
+      "status": "blocked",
+      "goal": "Use the jointly agreed versioned HTTP contract to return live ML suggestions through the Mvuvi backend adapter.",
+      "acceptanceCriteria": [
+        "The external ML team and Mvuvi integration owner approve the contract and provide authorized service access.",
+        "Live success, uncertainty, invalid input, timeout, transient failure, and permanent failure behavior are verified.",
+        "Live integration evidence is recorded separately from mock application acceptance."
+      ],
+      "context": "ml-integration + application-backend",
+      "owner": "ML integration owner with separate ML team and backend agent",
+      "allowedPaths": [
+        "src/server/ml-adapter/**",
+        "src/workers/**",
+        "docs/contracts/ml-classification-v1.md",
+        "tests/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/ml-classification-v1.md",
+        ".scratch/waste-photo-reporting/issues/06-live-ml-integration.md"
+      ],
+      "invariants": [
+        "The Mvuvi backend protects ML credentials.",
+        "Service failure preserves report and job history.",
+        "Predictions remain AI suggestions."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-04", "MVUVI-05"],
+      "blocker": "The separate ML team has not yet agreed the request/response contract or provided service access.",
+      "nextAction": "Review the proposed v1 contract jointly and obtain test credentials/service endpoint from the ML team.",
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-07",
+      "title": "Provide an authorized private reviewer queue",
+      "status": "pending",
+      "goal": "Allow an administrator-provisioned reviewer to inspect private reports and AI attempts, including failed or uncertain classifications.",
+      "acceptanceCriteria": [
+        "Reviewer access is provisioned and public signup remains reporter-only.",
+        "Authorized reviewers can inspect reports and evidence in a protected queue.",
+        "Reviewers can inspect reports when ML is unavailable.",
+        "Reporter and reviewer access boundaries are verified."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Backend agent (coordinating) with frontend agent",
+      "allowedPaths": [
+        "src/app/(reviewer)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/app/api/**",
+        "src/server/auth/**",
+        "src/server/application/**",
+        "src/db/**"
+      ],
+      "contractRefs": [
+        ".scratch/reviewer-decisions/spec.md",
+        ".scratch/reviewer-decisions/issues/01-reviewer-queue.md"
+      ],
+      "invariants": [
+        "Reviewer privilege is never public-self-assigned.",
+        "Report photos and exact locations remain private.",
+        "Queue access does not depend on live ML availability."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-05"],
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-08",
+      "title": "Record human classification and verification decisions",
+      "status": "pending",
+      "goal": "Let reviewers record manual classifications and auditable verified/rejected decisions visible to the owning reporter.",
+      "acceptanceCriteria": [
+        "Manual classification does not overwrite ML output.",
+        "Verified/rejected decisions require a reason and retain actor, timestamp, and history.",
+        "The reporter can see their current human-review state.",
+        "Human decision state is independent from ML lifecycle and does not imply institutional response."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Backend agent (coordinating) with frontend agent",
+      "allowedPaths": [
+        "src/app/(reviewer)/**",
+        "src/app/(reporter)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/app/api/**",
+        "src/server/application/**",
+        "src/db/**",
+        "prisma/**"
+      ],
+      "contractRefs": [
+        ".scratch/reviewer-decisions/spec.md",
+        ".scratch/reviewer-decisions/issues/02-human-classification-and-decision.md"
+      ],
+      "invariants": [
+        "AI result and human classification are separately attributed.",
+        "Review history is append-preserving.",
+        "Verification is not incident resolution."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-07"],
+      "evidence": []
+    }
+  ]
+}
