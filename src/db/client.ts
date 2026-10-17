@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { prismaTransactionOptions } from "./transaction-options";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -15,6 +16,7 @@ const globalForPrisma = globalThis as typeof globalThis & {
 export const prisma =
   globalForPrisma.mvuviPrisma ??
   new PrismaClient({
+    transactionOptions: prismaTransactionOptions,
     adapter: new PrismaPg({
       connectionString,
       connectionTimeoutMillis: 5_000,

@@ -83,7 +83,7 @@
     {
       "id": "MVUVI-01",
       "title": "Implement reporter accounts",
-      "status": "blocked",
+      "status": "completed",
       "goal": "Let community reporters create, verify, use, and recover email/password accounts with reporter-only permissions.",
       "acceptanceCriteria": [
         "A user-visible reporter flow can register, verify email, sign in, sign out, and reset a forgotten password through persistent auth storage.",
@@ -94,7 +94,7 @@
         "Meaningful tests cover successful auth flow behavior, validation/invalid credentials, email verification/reset, session behavior, and reporter-only authorization."
       ],
       "context": "reporter-pwa + application-backend",
-      "owner": "Primary session (full-stack; backend coordinating)",
+      "owner": "Application backend agent (delegated; orchestrator reviews)",
       "allowedPaths": [
         "project root package/tooling/config files",
         "src/app/(reporter)/**",
@@ -137,8 +137,7 @@
         "fuzz-full"
       ],
       "dependencies": [],
-      "blocker": "PostgreSQL is not available at 127.0.0.1:5432, so the Prisma-backed auth persistence and migration acceptance cannot be exercised end-to-end.",
-      "nextAction": "Provide a PostgreSQL service, apply the migration, and verify registration, verification, sessions, and password reset against the real adapter.",
+      "nextAction": "MVUVI-01 acceptance is complete. Leave MVUVI-02 pending until implementation is explicitly resumed; production provider remains undecided.",
       "evidence": [
         "docs/contracts/application-api.md",
         "docs/adr/0003-reporter-authentication-and-validation-toolchain.md",
@@ -153,8 +152,25 @@
         "npm run fuzz-smoke: passed",
         "npm run fuzz-full: passed",
         "Local SMTP smoke: MailDev accepted a test email",
-        "PostgreSQL check: no response on 127.0.0.1:5432",
-        "Next.js production build: timed out with no progress under Turbopack and Webpack"
+        "Initial local PostgreSQL check (2026-10-17, before Neon setup): pg_isready and TCP connection refused on 127.0.0.1:5432; no PostgreSQL server or Docker/Podman runtime available",
+        "Prisma generation (2026-10-17): passed",
+        "Next.js production build (2026-10-17): npm run build passed after replacing a truncated local @next/swc-linux-x64-gnu 16.4.0 binary with the integrity-verified npm package; the original binary crashed with SIGBUS",
+        "npm run format (2026-10-17): passed after formatting Next-generated tsconfig.json changes",
+        "npm run lint (2026-10-17): passed",
+        "npm run static (2026-10-17): passed",
+        "npm run unit (2026-10-17): passed (7 tests; Better Auth memory adapter, not PostgreSQL integration)",
+        "Neon CLI (2026-10-17): linked mvuvi-dev/production; generated neon.ts with Managed Auth disabled; neon config plan and neon deploy reported no remote changes; Postgres only",
+        "Neon environment (2026-10-17): DATABASE_URL pooled and DATABASE_URL_UNPOOLED direct connection variables present in ignored .env; values intentionally not recorded; file mode restricted to owner",
+        "Neon migration (2026-10-17): 20261014000000_reporter_auth applied; migrate status up to date",
+        "Real PostgreSQL auth integration (2026-10-17): passed registration, verification, persisted sessions, password reset, password update, prior-session revocation, and cleanup; 1 test passed",
+        "Live production HTTP smoke (2026-10-17): build and server start pass, but signup returns HTTP 500 / Prisma P2028 on cold transaction; reproduces with pooled and direct runtime URLs",
+        "Neon diagnostics (2026-10-17): raw pg SELECT and BEGIN/ROLLBACK pass on pooled and direct endpoints; `neon inspect db locks` reports no locks",
+        "Cold transaction fix (2026-10-17): Prisma transactionOptions.maxWait set to 5000 ms; integration starts signup before any Prisma operation and passes",
+        "Live production app smoke (2026-10-17): passed twice with default pooled DATABASE_URL; signup, verification email, persisted verification, password reset email, password change, session revocation, new-password sign-in, and sign-out all passed; synthetic database and MailDev records cleaned up",
+        "One post-fix live smoke attempt (2026-10-17) reported `Connection terminated unexpectedly`; two subsequent identical runs passed, so the first failure was not reproduced",
+        "Final checks (2026-10-17): npm run build, format, lint, static, unit, contract, fuzz-smoke, and fuzz-full passed; PostgreSQL opt-in integration 1 passed; contract 3 passed; unit 7 passed",
+        "Dependency security (2026-10-17): npm audit fix updated compatible lockfile packages; npm audit --omit=dev reports 0 vulnerabilities. Full audit retains dev-tool advisories; npm audit fix --force would downgrade major tool versions and was not used.",
+        "Neon MCP security (2026-10-17): Grok and OpenCode configs now use project-pinned OAuth with no stored Neon header key; the prior account-wide Neon MCP API key was revoked. OpenCode is awaiting interactive OAuth sign-in."
       ]
     },
     {
@@ -193,6 +209,62 @@
       "checks": [],
       "dependencies": ["MVUVI-01"],
       "evidence": []
+    },
+    {
+      "id": "MVUVI-01-REVIEW-01",
+      "title": "Close reporter-auth review findings",
+      "status": "completed",
+      "goal": "Make reporter authentication boundary and account-enumeration behavior repeatably testable, and remove incidental Neon/tooling design choices flagged in review.",
+      "acceptanceCriteria": [
+        "A repeatable automated test invokes the actual Next.js auth route handler with deterministic test dependencies and verifies externally visible auth behavior.",
+        "Tests compare password-reset responses for known and unknown addresses and verify account-enumeration protection; signup duplicate-address behavior is covered if the accepted contract applies it.",
+        "Neon branch config has no unrequested expiry policy, and Neon-only packages are development dependencies rather than runtime dependencies.",
+        "The Prisma transaction max-wait setting has one shared source of truth for runtime and PostgreSQL integration setup.",
+        "Relevant formatting, lint, static, unit, and contract checks pass; no secrets or unrelated worktree changes are included."
+      ],
+      "context": "application-backend",
+      "owner": "Application backend agent (delegated; orchestrator reviews)",
+      "allowedPaths": [
+        "package.json",
+        "package-lock.json",
+        "neon.ts",
+        "src/app/api/auth/**",
+        "src/db/**",
+        "tests/auth/**",
+        "tests/helpers/**",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/waste-photo-reporting/issues/01-reporter-accounts.md",
+        "docs/contracts/application-api.md",
+        "docs/adr/0003-reporter-authentication-and-validation-toolchain.md"
+      ],
+      "invariants": [
+        "Password-reset and signup responses do not reveal whether an address is registered.",
+        "Reporter signup grants reporter role only.",
+        "The auth API contract is exercised through the Next.js application route.",
+        "Neon is a development choice only; no production provider is selected."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-01"],
+      "evidence": [
+        "src/app/api/auth/route-handlers.ts and src/app/api/auth/[...all]/route.ts: auth requests use the shared Better Auth-to-Next.js route adapter; auth behavior tests exercise this adapter with the memory database.",
+        "tests/auth/reporter-authentication.test.ts: duplicate signup response and known/unknown password-reset response regression coverage; email delivery assertions retained.",
+        "src/db/transaction-options.ts: shared Prisma transaction maxWait used by runtime and PostgreSQL integration test.",
+        "Neon development config has Managed Auth disabled and no branch TTL policy; @neon/config and @neon/env are devDependencies.",
+        "npm run format: passed",
+        "npm run lint: passed",
+        "npm run static: passed",
+        "npm run unit: passed (9 tests; 1 opt-in PostgreSQL integration test skipped)",
+        "npm run contract: passed (3 tests)",
+        "npm run build: passed",
+        "npm audit --omit=dev: found 0 vulnerabilities",
+        "git diff --check: passed"
+      ]
     },
     {
       "id": "MVUVI-03",

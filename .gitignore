@@ -6,3 +6,4 @@ src/generated/prisma/
 .env.*
 !.env.example
 *.tsbuildinfo
+.neon

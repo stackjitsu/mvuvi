@@ -4,6 +4,7 @@ import {
   type AuthEmail,
   type AuthEmailKind,
 } from "../../src/server/auth/config";
+import { createAuthRouteHandlers } from "../../src/app/api/auth/route-handlers";
 
 export const testBaseUrl = "http://localhost:3000";
 
@@ -45,7 +46,7 @@ export async function sendJson(
   body: Record<string, unknown>,
   cookie?: string,
 ) {
-  return auth.handler(
+  return createAuthRouteHandlers(auth).POST(
     new Request(`${testBaseUrl}/api/auth${path}`, {
       method: "POST",
       headers: {
@@ -64,7 +65,7 @@ export async function sendGet(
   path: string,
   cookie?: string,
 ) {
-  return auth.handler(
+  return createAuthRouteHandlers(auth).GET(
     new Request(`${testBaseUrl}/api/auth${path}`, {
       method: "GET",
       headers: {
@@ -79,7 +80,7 @@ export async function verifyEmail(
   auth: ReturnType<typeof createTestAuth>["auth"],
   emailUrl: string,
 ) {
-  return auth.handler(new Request(emailUrl));
+  return createAuthRouteHandlers(auth).GET(new Request(emailUrl));
 }
 
 export async function waitForEmailDelivery() {

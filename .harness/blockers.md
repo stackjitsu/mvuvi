@@ -2,10 +2,8 @@
 
 ## MVUVI-01 implementation
 
-- **Local PostgreSQL integration:** `psql` is installed, but PostgreSQL is not listening on `127.0.0.1:5432`; Docker is unavailable. Owner: backend/validation owner. Next action: provide a PostgreSQL service and execute persistence-backed auth flows before claiming database integration acceptance passed.
-- **Next.js production build:** `next build` timed out without progress after the framework banner under Turbopack and Webpack, including compile-only mode. TypeScript, Prisma, lint, unit, contract, and fuzz checks pass. Owner: full-stack implementation session. Next action: diagnose the build-worker stall before hosted acceptance.
 - **ML contract coordination:** The external service's image-transfer mechanism, endpoint/mode, supported label taxonomy, uncertainty policy, score semantics, error envelope, and authentication are not yet agreed. Owner: ML integration owner with separate ML team. Next action: review `docs/contracts/ml-classification-v1.md` jointly and publish fixtures.
-- **Hosted environment:** Hosting, database service, object-storage provider, and real email provider are not selected. Owner: deployment/backend owner. Next action: select sandbox services before hosted acceptance.
+- **Hosted environment:** Production hosting, database service, object-storage provider, and real email provider are not selected. Owner: deployment/backend owner. Next action: select sandbox services before hosted acceptance.
 - **Device acceptance:** Actual Android Chrome, iPhone Safari, and desktop Chrome verification requires devices or browser test access. Owner: validation owner. Next action: identify available test devices before Slice 1 acceptance.
 
 ## Resolved for specification
@@ -17,3 +15,16 @@
 - Human classification and verification are Slice 2, separate from AI result state.
 - Mvuvi's manifest is active after schema validation and successful execution of all seven configured harness checks.
 - Local MailDev accepted a test message over SMTP; auth callback and verification/reset tests pass with Better Auth's memory adapter.
+
+## Resolved during implementation
+
+- 2026-10-17 — The Next.js production-build failure was caused by a truncated local `@next/swc-linux-x64-gnu` 16.4.0 binary (58,011,553 bytes versus the verified package's 100,921,584 bytes), which crashed with SIGBUS. Replacing only that ignored `node_modules` binary from the integrity-verified npm package fixed the crash. `npm run build` now passes; no application source cause was found.
+- 2026-10-17 — `npm run format`, `npm run lint`, `npm run static`, and `npm run unit` pass after formatting the Next-generated `tsconfig.json` update. Unit tests use the in-memory auth adapter and do not verify PostgreSQL persistence.
+- 2026-10-17 — Neon CLI linked the `mvuvi-dev` project on branch `production`, declared Postgres only, and pulled `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `NEON_BRANCH` into ignored `.env`. `neon config plan` and `neon deploy` both reported no remote changes; Postgres is the only utilized service. `.env` permissions were restricted to the owner. Evidence: CLI output and local environment checks (connection values not recorded).
+- 2026-10-17 — Neon migration `20261014000000_reporter_auth` is applied and up to date. The opt-in real-PostgreSQL test passes registration, verification, persisted sessions, password reset, password change, session revocation, and cleanup. A live production-server auth request still fails cold with Prisma P2028. Pooled and direct raw PostgreSQL `SELECT`/`BEGIN`/`ROLLBACK` succeed, both URLs reproduce the app-level failure, and `neon inspect db locks` reports no locks. Evidence: command results and `.harness/tasks.json`; secrets and test identities are not recorded.
+- 2026-10-17 — Resolved the cold Prisma P2028 by setting Prisma transaction `maxWait` to 5 seconds and making signup the first Prisma-adapter operation in the integration test. The opt-in Neon auth integration and two live production-server HTTP smoke runs passed with the default pooled runtime URL; MailDev captured verification/reset emails, and the synthetic user and inbox messages were cleaned up. `npm run build`, format, lint, static, unit, and the live smoke pass. Evidence: `src/db/client.ts`, `tests/auth/reporter-authentication.integration.test.ts`, and `.harness/tasks.json`.
+- 2026-10-17 — Closed `MVUVI-01-REVIEW-01`: repeatable auth tests exercise the shared Next.js route adapter and verify generic duplicate-signup/reset responses; removed the unspecified Neon branch TTL, moved Neon config packages to dev dependencies, and centralized Prisma transaction wait options. Format, lint, static, unit, contract, production build, and production dependency audit pass. Evidence: `.harness/tasks.json` and the auth route/test/config files.
+
+## Non-blocking security follow-up
+
+- **Development dependency audit:** After applying compatible lockfile updates, `npm audit --omit=dev` reports zero vulnerabilities. Full `npm audit` still reports high/moderate findings in development tooling (`eslint-config-next` → `fast-glob`/`micromatch`/`braces` and MailDev's nested Nodemailer). npm's automatic full-audit fix requires major downgrades (Next ESLint config 16 to 14 and MailDev 3 to 2), so those were not forced. Owner: application backend agent. Next action: monitor upstream fixes and coordinate upgrades before release; do not apply `npm audit fix --force` without review.

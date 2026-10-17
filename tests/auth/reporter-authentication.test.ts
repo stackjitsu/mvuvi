@@ -72,6 +72,98 @@ describe("reporter account flows", () => {
     expect(deliveryFailures).toEqual(["verification"]);
   });
 
+  it("keeps duplicate signup responses generic while delivering registration email", async () => {
+    const testAuth = createTestAuth();
+    const firstRegistration = await sendJson(testAuth.auth, "/sign-up/email", {
+      ...account,
+    });
+    const firstBody = await firstRegistration.json();
+
+    await waitForEmailDelivery();
+    const verificationEmails = testAuth.emails.filter((message) =>
+      message.subject.startsWith("Verify your Mvuvi"),
+    );
+    expect(firstRegistration.status).toBe(200);
+    expect(verificationEmails).toHaveLength(1);
+
+    const duplicateRegistration = await sendJson(
+      testAuth.auth,
+      "/sign-up/email",
+      { ...account },
+    );
+    const duplicateBody = await duplicateRegistration.json();
+    const comparableBody = (body: typeof firstBody) => {
+      const stableUser = Object.fromEntries(
+        Object.entries(body.user).filter(
+          ([field]) => !["id", "createdAt", "updatedAt"].includes(field),
+        ),
+      );
+
+      return { ...body, user: stableUser };
+    };
+
+    expect(duplicateRegistration.status).toBe(firstRegistration.status);
+    const firstComparableBody = comparableBody(firstBody);
+    const duplicateComparableBody = comparableBody(duplicateBody);
+    const differingUserFields = Object.keys(firstComparableBody.user).filter(
+      (field) =>
+        JSON.stringify(firstComparableBody.user[field]) !==
+        JSON.stringify(duplicateComparableBody.user[field]),
+    );
+
+    expect(Object.keys(duplicateBody).sort()).toEqual(
+      Object.keys(firstBody).sort(),
+    );
+    expect(Object.keys(duplicateComparableBody.user).sort()).toEqual(
+      Object.keys(firstComparableBody.user).sort(),
+    );
+    expect(duplicateBody.token === firstBody.token).toBe(true);
+    expect(differingUserFields).toEqual([]);
+    expect(testAuth.database.user).toHaveLength(1);
+    expect(
+      testAuth.emails.filter((message) =>
+        message.subject.startsWith("Verify your Mvuvi"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("returns the same password-reset response for known and unknown emails", async () => {
+    const testAuth = createTestAuth();
+    await registerAndVerify(testAuth);
+
+    const knownEmailResponse = await sendJson(
+      testAuth.auth,
+      "/request-password-reset",
+      {
+        email: account.email,
+        redirectTo: "http://localhost:3000/reset-password",
+      },
+    );
+    const knownEmailBody = await knownEmailResponse.json();
+    await waitForEmailDelivery();
+
+    const unknownEmailResponse = await sendJson(
+      testAuth.auth,
+      "/request-password-reset",
+      {
+        email: "unknown-account@example.test",
+        redirectTo: "http://localhost:3000/reset-password",
+      },
+    );
+    const unknownEmailBody = await unknownEmailResponse.json();
+    await waitForEmailDelivery();
+
+    expect(knownEmailResponse.status).toBe(200);
+    expect(unknownEmailResponse.status).toBe(knownEmailResponse.status);
+    expect(knownEmailBody).toEqual(unknownEmailBody);
+    expect(knownEmailBody.status).toBe(true);
+    expect(
+      testAuth.emails.filter((message) =>
+        message.subject.startsWith("Reset your Mvuvi"),
+      ),
+    ).toHaveLength(1);
+  });
+
   it("registers a reporter, requires email verification, and establishes a stable server session", async () => {
     const testAuth = createTestAuth();
     const registration = await sendJson(testAuth.auth, "/sign-up/email", {
