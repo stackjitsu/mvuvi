@@ -6,6 +6,10 @@
 - **Hosted environment:** Production hosting, database service, object-storage provider, and real email provider are not selected. Owner: deployment/backend owner. Next action: select sandbox services before hosted acceptance.
 - **Device acceptance:** Actual Android Chrome, iPhone Safari, and desktop Chrome verification requires devices or browser test access. Owner: validation owner. Next action: identify available test devices before Slice 1 acceptance.
 
+## MVUVI-02 implementation boundaries
+
+- **Production photo storage:** The development slice will use a private filesystem adapter outside `public/`; this is not suitable for hosted multi-instance durability. Owner: deployment/backend owner. Next action: select and configure a durable private object-storage provider before hosted acceptance.
+
 ## Resolved for specification
 
 - Reporter account mode: email/password with verification and reset; reviewer access is provisioned.
@@ -18,6 +22,7 @@
 
 ## Resolved during implementation
 
+- 2026-10-18 — MVUVI-02 development database and browser acceptance passed. The schema-only branch `mvuvi-02-schema-validation` was created under development project `mvuvi-dev`; because it copied existing auth schema without migration-history rows, the existing auth migration was baselined on that isolated branch before applying `20261017000000_reports_and_classification_jobs`. `prisma migrate status` reports up to date. The opt-in report PostgreSQL integration passed report/job persistence, idempotent replay, and correction immutability. Chromium verified registration/verification/sign-in, form-error preservation, submission statuses, own history/detail/photo, and correction linkage. Unique smoke data and photos were removed. The project `.env` and default `production` branch were not changed.
 - 2026-10-17 — The Next.js production-build failure was caused by a truncated local `@next/swc-linux-x64-gnu` 16.4.0 binary (58,011,553 bytes versus the verified package's 100,921,584 bytes), which crashed with SIGBUS. Replacing only that ignored `node_modules` binary from the integrity-verified npm package fixed the crash. `npm run build` now passes; no application source cause was found.
 - 2026-10-17 — `npm run format`, `npm run lint`, `npm run static`, and `npm run unit` pass after formatting the Next-generated `tsconfig.json` update. Unit tests use the in-memory auth adapter and do not verify PostgreSQL persistence.
 - 2026-10-17 — Neon CLI linked the `mvuvi-dev` project on branch `production`, declared Postgres only, and pulled `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and `NEON_BRANCH` into ignored `.env`. `neon config plan` and `neon deploy` both reported no remote changes; Postgres is the only utilized service. `.env` permissions were restricted to the owner. Evidence: CLI output and local environment checks (connection values not recorded).

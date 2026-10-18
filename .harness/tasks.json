@@ -137,7 +137,7 @@
         "fuzz-full"
       ],
       "dependencies": [],
-      "nextAction": "MVUVI-01 acceptance is complete. Leave MVUVI-02 pending until implementation is explicitly resumed; production provider remains undecided.",
+      "nextAction": "MVUVI-01 and its review follow-up are complete. MVUVI-02 development acceptance is also complete; hosted providers remain undecided.",
       "evidence": [
         "docs/contracts/application-api.md",
         "docs/adr/0003-reporter-authentication-and-validation-toolchain.md",
@@ -176,7 +176,7 @@
     {
       "id": "MVUVI-02",
       "title": "Submit and privately track a waste report",
-      "status": "pending",
+      "status": "completed",
       "goal": "Allow an authenticated reporter to submit a complete waste observation and view its private submitted record.",
       "acceptanceCriteria": [
         "Valid report fields and photo are stored privately and durably before success is returned.",
@@ -195,7 +195,14 @@
         "src/server/application/**",
         "src/db/**",
         "src/workers/**",
-        "prisma/**"
+        "prisma/**",
+        "tests/**",
+        "docs/contracts/application-api.md",
+        ".scratch/waste-photo-reporting/issues/02-submit-and-track-report.md",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**"
       ],
       "contractRefs": [
         "docs/contracts/application-api.md",
@@ -204,11 +211,44 @@
       "invariants": [
         "Submission survives ML outages.",
         "Duplicate requests do not duplicate report or job records.",
-        "Report and exact-location reads are private."
+        "Report and exact-location reads are private.",
+        "Report submission, classification lifecycle, and human verification remain separate states.",
+        "Submitted report evidence is immutable; corrections create linked reports."
       ],
-      "checks": [],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-01"],
-      "evidence": []
+      "nextAction": "MVUVI-02 development acceptance is complete. Keep production private object storage, hosted acceptance, and target-device checks as Slice 1 gates; wait for explicit direction before claiming MVUVI-03.",
+      "evidence": [
+        "docs/contracts/application-api.md: frontend-reviewed MVUVI-02 multipart, validation, ownership, idempotency, pagination, correction, and private-photo contract",
+        "src/app/api/v1/reports/ and src/server/application/reports/: authenticated create/list/detail/photo/correction handlers and report persistence boundary",
+        "prisma/schema.prisma and prisma/migrations/20261017000000_reports_and_classification_jobs/migration.sql: additive report and queued classification-job schema",
+        "src/features/reports/ and src/app/(reporter)/reports/: reporter submission, history, detail, photo, and correction UI",
+        "npm run format (2026-10-17): passed",
+        "npm run lint (2026-10-17): passed",
+        "npm run static (2026-10-17): passed",
+        "npm run unit (2026-10-17): passed (45 tests; 1 skipped)",
+        "npm run contract (2026-10-17): passed (3 tests)",
+        "npm run fuzz-smoke (2026-10-17): passed (3 tests)",
+        "npm run fuzz-full -- --testTimeout=60000 (2026-10-17): passed (3 tests)",
+        "Final configured checks (2026-10-18): format, lint, static, unit (45 passed/1 skipped), contract (3 passed), fuzz-smoke (3 passed), fuzz-full (3 passed with 60-second timeout), and production build all passed; build emitted no tracing warnings",
+        "npm run build (2026-10-17): passed; dynamic filesystem tracing warnings were removed with Turbopack ignore annotations and build rechecked without warnings",
+        "Focused backend checks after request-body bound change: 45 unit tests passed, 3 fuzz-smoke tests passed, 3 fuzz-full tests passed; TypeScript, ESLint, Prettier, and diff check passed",
+        "Focused frontend ESLint and Prettier checks passed; coordinate edits clear location confirmation",
+        "Schema-only Neon branch `mvuvi-02-schema-validation` (`br-dawn-glade-b5njwx5z`): auth migration baseline recorded because schema-only branches do not copy migration rows; `20261017000000_reports_and_classification_jobs` applied; `prisma migrate status` reports schema up to date",
+        "Opt-in PostgreSQL report integration (2026-10-18): 1 passed on the schema-only branch; verified report plus queued job persistence, same-key replay without duplicate rows, and correction linkage with the original unchanged",
+        "Chromium browser smoke (2026-10-18): reporter registration, email verification, sign-in, validation preserving entered text, submit, separate submitted/queued states, own history/detail, authenticated private photo response (`200`, `private, no-store`), and correction link to original passed",
+        "Browser smoke cleanup (2026-10-18): the uniquely generated account, 2 reports, 2 jobs, MailDev message, and 2 private photo files were removed; scoped verification returned zero report/user/job rows",
+        "Project `.env` unchanged; migration and browser smoke used a permission-restricted temporary environment for the isolated schema-only branch. The existing default `production` branch was not migrated or used for report writes.",
+        "Production photo storage is intentionally fail-closed until a durable private object-storage adapter is selected"
+      ]
     },
     {
       "id": "MVUVI-01-REVIEW-01",

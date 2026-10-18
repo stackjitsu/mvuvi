@@ -1,7 +1,7 @@
 # Application API Contract
 
-**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting endpoint and payload details remain a proposal for implementation-spec review.
-**Owner:** Backend agent; frontend agent is the consumer and contract collaborator.
+**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting API contract accepted for MVUVI-02 on 2026-10-17. Production storage provider and ML-service transport remain open.
+**Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload decisions were reviewed with the frontend consumer.
 
 ## Boundary
 
@@ -34,15 +34,23 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 | Operation                                     | Purpose                                                                                                                                | Access                                 |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `POST /api/v1/reports`                        | Create a report with one photo, confirmed location, observation time, and optional description; persist it and enqueue classification. | Reporter                               |
-| `GET /api/v1/reports`                         | Return the authenticated reporter's paginated report history.                                                                          | Reporter; own reports only             |
-| `GET /api/v1/reports/{reportId}`              | Return one report's submission, classification, and (in Slice 2) review state.                                                         | Owning reporter or authorized reviewer |
+| `GET /api/v1/reports`                         | Return the authenticated reporter's cursor-paginated report history.                                                                   | Reporter; own reports only             |
+| `GET /api/v1/reports/{reportId}`              | Return one report's submission and classification state (review state is added in Slice 2).                                            | Owning reporter or authorized reviewer |
+| `GET /api/v1/reports/{reportId}/photo`        | Stream the report photo through an ownership-checked private route.                                                                    | Owning reporter or authorized reviewer |
 | `POST /api/v1/reports/{reportId}/corrections` | Create a new report linked to the immutable original.                                                                                  | Owning reporter                        |
 
 ## Submission semantics
 
-- A successful submission response is sent only after the report record and photo reference are durably stored and the classification job is durably accepted.
-- Use a client-generated idempotency key for retry-safe submission. Replaying the same key and same request returns the original report; key reuse with a different request returns a conflict.
-- A successful request reports the stable report identifier and a queued/submitted state. Classification continues asynchronously after the response.
+- Create and correction requests use `multipart/form-data` with one `photo` part and one `report` part containing JSON. The JSON object has `observedAt` (RFC 3339 timestamp with an explicit offset), `location` (`latitude`, `longitude`, and `confirmed: true`), and optional `description`. Coordinates are WGS84 decimal degrees; latitude is in `[-90, 90]` and longitude in `[-180, 180]`.
+- The photo must be a JPEG, PNG, or WebP, at most 10 MiB (10,485,760 bytes). The server checks the file signature and records the detected media type; this slice does not re-encode images. Description is optional and limited to 1,000 Unicode code points; blank text is normalized to `null`.
+- Observation time is normalized to UTC and stored separately from server-assigned `submittedAt`. Location is accepted only when the reporter explicitly confirms the coordinates; obtaining coordinates through GPS or a map is outside MVUVI-02.
+- The client sends a UUIDv4 in the `Idempotency-Key` header. Keys are unique per reporter and retained with the report. A same-key, same-content replay returns the original report with `200 OK` and `Idempotent-Replay: true`; reuse with different normalized metadata or photo bytes returns `409 Conflict`.
+- A newly accepted submission returns `201 Created` with `Location: /api/v1/reports/{reportId}` and a report representation containing its stable ID, observation/submission times, description, precise location, private same-origin `photo.href`, `correctionOf` (null for an original), and `classification.status: "queued"`. Submission is represented as `submission.status: "submitted"`; classification status is an independent field. Slice 1 does not return or imply a human-review state.
+- `GET /api/v1/reports` accepts `limit` (default 20, maximum 50) and opaque `cursor`; ordering is newest first by `submittedAt`, then report ID. It returns `{ "items": [...], "nextCursor": string | null }` and no total count.
+- List, detail, correction, and photo queries are scoped to the authenticated reporter's user ID. A missing report and a report owned by someone else return the same `404` response. The photo URL is a same-origin authenticated route, never a public object URL or storage key; it returns `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+- Validation errors use `{ "error": { "code": string, "message": string, "fieldErrors"?: Record<string, string[]> } }`. Use `401` for no session, `403` for a non-reporter role, `413` for an oversized photo, `415` for an unsupported image type, `422` for other invalid fields, `404` for missing/non-owned reports, and `409` for idempotency conflicts.
+- The backend writes the private photo first, then creates the report and its queued classification-job record in one PostgreSQL transaction. It responds only after both the file write and transaction succeed. If the database transaction fails, it attempts to remove the unreferenced photo. The development implementation may use a private filesystem adapter outside `public/`; production must supply a durable private object-storage adapter before hosted acceptance.
+- A correction uses the same multipart payload and a fresh idempotency key. It creates a new report with `correctionOf` pointing to the original; it never edits or deletes the original report, photo, or classification history. The correction must be submitted by the owner of the original.
 - Input validation failures identify the invalid field and leave any local draft intact.
 - A transient ML failure never rolls back or deletes a successfully submitted report.
 
@@ -61,15 +69,10 @@ The Slice 1 API exposes classification attempts/results as AI suggestions. Slice
 - Unauthorized requests do not reveal whether another user's report exists.
 - Photos are stored privately; any browser access mechanism must be time-limited and authorization-checked.
 
-## Payload decisions to finalize before implementation
+## Deferred contract decisions
 
-- Multipart application upload versus a private pre-signed upload flow.
-- Exact location representation and precision policy; use WGS84 latitude/longitude if no product restriction is identified.
-- Description length and image decoding/re-encoding constraints.
-- Pagination cursor and API error envelope.
-- Correction linkage and which report fields can be corrected by a new submission.
-- Reviewer-specific response fields and authorization policy in Slice 2.
+- Production object-storage provider and adapter configuration remain open; local development storage does not satisfy hosted acceptance.
+- ML request/response transport, labels, score semantics, uncertainty policy, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`.
+- Reviewer-specific response fields and authorization policy are Slice 2 decisions.
 
-These are implementation contract details, not permission to weaken the approved product behavior or privacy rules.
-
-Reporting payloads, pagination, upload semantics, and reviewer-specific response fields remain open. The backend owner coordinates client-visible auth route or session behavior with the frontend owner through this contract.
+These implementation decisions do not weaken the approved product behavior or privacy rules. The backend owner coordinates client-visible API changes with the frontend owner through this contract.

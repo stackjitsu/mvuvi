@@ -18,6 +18,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  reports       Report[]
 
   @@map("user")
 }
@@ -67,4 +68,50 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum ClassificationJobStatus {
+  queued
+  processing
+  result_ready
+  needs_review
+  failed
+}
+
+model Report {
+  id                String             @id @default(uuid())
+  reporterId        String
+  reporter          User               @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  observedAt        DateTime           @db.Timestamptz(3)
+  submittedAt       DateTime           @default(now()) @db.Timestamptz(3)
+  description       String?
+  latitude          Float
+  longitude         Float
+  correctionOfId    String?
+  correctionOf      Report?            @relation("ReportCorrections", fields: [correctionOfId], references: [id], onDelete: Restrict)
+  corrections       Report[]           @relation("ReportCorrections")
+  photoStorageKey   String             @unique
+  photoMediaType    String
+  photoSha256       String
+  idempotencyKey    String
+  requestHash       String
+  classificationJob ClassificationJob?
+
+  @@unique([reporterId, idempotencyKey])
+  @@index([reporterId, submittedAt(sort: Desc), id(sort: Desc)])
+  @@index([correctionOfId])
+  @@map("report")
+}
+
+model ClassificationJob {
+  id        String                  @id @default(uuid())
+  reportId  String                  @unique
+  report    Report                  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  status    ClassificationJobStatus @default(queued)
+  attempts  Int                     @default(0)
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("classification_job")
 }
