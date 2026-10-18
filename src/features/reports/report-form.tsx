@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ReportApiError, reportIdOf, submitReport } from "./report-api";
+import { formatReportStatus } from "./report-presentation";
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const MAX_DESCRIPTION_CODE_POINTS = 1_000;
@@ -488,10 +489,11 @@ export function ReportForm({
           <p className="font-semibold">Your report was submitted.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold">
-              Submission: {displayStatus(successStatuses.submission)}
+              Submission: {formatReportStatus(successStatuses.submission)}
             </span>
             <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold">
-              Classification: {displayStatus(successStatuses.classification)}
+              Classification:{" "}
+              {formatReportStatus(successStatuses.classification)}
             </span>
           </div>
           <p className="mt-2">These are separate report states.</p>
@@ -631,15 +633,6 @@ function formatBytes(bytes: number): string {
   return bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB`
     : `${Math.max(1, Math.round(bytes / 1024))} KiB`;
-}
-
-function displayStatus(status: string | undefined): string {
-  if (!status) return "Unknown";
-
-  return status
-    .split(/[_-]/u)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 const inputClassName =

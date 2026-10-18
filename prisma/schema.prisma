@@ -81,7 +81,7 @@ enum ClassificationJobStatus {
 model Report {
   id                String             @id @default(uuid())
   reporterId        String
-  reporter          User               @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter          User               @relation(fields: [reporterId], references: [id], onDelete: Restrict)
   observedAt        DateTime           @db.Timestamptz(3)
   submittedAt       DateTime           @default(now()) @db.Timestamptz(3)
   description       String?

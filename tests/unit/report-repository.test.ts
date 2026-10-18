@@ -100,43 +100,4 @@ describe("Prisma report persistence boundary", () => {
       "rollback-transaction",
     ]);
   });
-
-  it("scopes list and detail repository predicates to the reporter", async () => {
-    const findMany = vi.fn(async (args: object) => {
-      void args;
-      return [];
-    });
-    const findFirst = vi.fn(async (args: object) => {
-      void args;
-      return null;
-    });
-    const client = {
-      report: {
-        findMany,
-        findFirst,
-        findUnique: vi.fn(async () => null),
-      },
-      classificationJob: {},
-      $transaction: vi.fn(),
-    } as unknown as PrismaReportsClient;
-    const repository = new PrismaReportRepository(async () => client);
-
-    await repository.listOwned(REPORTER_A, 21, null);
-    await repository.findOwned(
-      REPORTER_A,
-      "65b546ba-1332-49df-8d85-4e3cfdc1a2e2",
-    );
-
-    expect(findMany.mock.calls[0]?.[0]).toMatchObject({
-      where: { reporterId: REPORTER_A },
-      orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
-      take: 21,
-    });
-    expect(findFirst.mock.calls[0]?.[0]).toMatchObject({
-      where: {
-        id: "65b546ba-1332-49df-8d85-4e3cfdc1a2e2",
-        reporterId: REPORTER_A,
-      },
-    });
-  });
 });

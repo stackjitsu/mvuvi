@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatDate, statusLabel } from "./report-history";
 import {
   getReport,
   ReportApiError,
   reportIdOf,
   type ReportRecord,
 } from "./report-api";
+import { formatReportDate, formatReportStatus } from "./report-presentation";
 
 export function ReportDetail({ reportId }: { reportId: string }) {
   const [report, setReport] = useState<ReportRecord | null>(null);
@@ -69,7 +69,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
             Waste observation
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Submitted {formatDate(report.submittedAt)}
+            Submitted {formatReportDate(report.submittedAt)}
           </p>
         </div>
         <Link
@@ -84,12 +84,12 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         <StatusCard
           description="Your observation has been accepted."
           label="Submission"
-          value={statusLabel(report.submission?.status)}
+          value={formatReportStatus(report.submission?.status)}
         />
         <StatusCard
           description="This processing status is separate from submission."
           label="Classification"
-          value={statusLabel(report.classification?.status)}
+          value={formatReportStatus(report.classification?.status)}
         />
       </section>
 
@@ -130,10 +130,13 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         </div>
 
         <dl className="space-y-4">
-          <DetailField label="Observed" value={formatDate(report.observedAt)} />
+          <DetailField
+            label="Observed"
+            value={formatReportDate(report.observedAt)}
+          />
           <DetailField
             label="Submitted"
-            value={formatDate(report.submittedAt)}
+            value={formatReportDate(report.submittedAt)}
           />
           <DetailField
             label="Latitude (WGS84)"

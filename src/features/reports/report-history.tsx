@@ -8,6 +8,7 @@ import {
   reportIdOf,
   type ReportRecord,
 } from "./report-api";
+import { formatReportDate, formatReportStatus } from "./report-presentation";
 
 export function ReportHistory() {
   const [reports, setReports] = useState<ReportRecord[]>([]);
@@ -170,16 +171,16 @@ function ReportCard({ report }: { report: ReportRecord }) {
         <div>
           <h2 className="font-semibold text-slate-950">Waste observation</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Submitted {formatDate(report.submittedAt)}
+            Submitted {formatReportDate(report.submittedAt)}
           </p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
-          Submission: {statusLabel(report.submission?.status)}
+          Submission: {formatReportStatus(report.submission?.status)}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">
-          Classification: {statusLabel(report.classification?.status)}
+          Classification: {formatReportStatus(report.classification?.status)}
         </span>
         {report.correctionOf ? (
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
@@ -195,24 +196,6 @@ function ReportCard({ report }: { report: ReportRecord }) {
       <p className="mt-4 text-sm font-semibold text-teal-900">View report →</p>
     </div>
   );
-}
-
-export function statusLabel(status: string | undefined): string {
-  if (!status) return "Unknown";
-
-  return status
-    .split(/[_-]/u)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-export function formatDate(value: string | undefined): string {
-  if (!value || Number.isNaN(Date.parse(value))) return "date unavailable";
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }
 
 function RequestError({

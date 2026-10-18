@@ -251,6 +251,67 @@
       ]
     },
     {
+      "id": "MVUVI-02-REVIEW-01",
+      "title": "Close MVUVI-02 review findings",
+      "status": "completed",
+      "goal": "Resolve the reporting review's repository-test seam, duplicated formatting/signature logic, and account-deletion cascade risk without changing the accepted API contract.",
+      "acceptanceCriteria": [
+        "Repository query behavior is validated at a behavior-level database seam rather than by asserting Prisma argument objects.",
+        "JPEG/PNG/WebP signature detection and report status formatting each have one shared implementation.",
+        "Deleting a reporter cannot cascade-delete submitted reports or classification jobs; a migration and PostgreSQL regression test verify the invariant.",
+        "Relevant format, lint, static, unit, contract, fuzz, build, and isolated PostgreSQL checks pass."
+      ],
+      "context": "application-backend + reporter-pwa",
+      "owner": "Orchestrator coordinating backend and frontend agents",
+      "allowedPaths": [
+        "src/server/application/reports/**",
+        "src/features/reports/**",
+        "prisma/**",
+        "tests/**",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/architecture/rules.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Submitted evidence is not deleted by account deletion.",
+        "Report submission, classification, and human verification remain separate states.",
+        "Reporter ownership remains enforced by the actual persistence adapter."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-02"],
+      "nextAction": "Wait for explicit direction before claiming MVUVI-03; production photo storage, hosted acceptance, ML-contract coordination, and target-device checks remain Slice 1 gates.",
+      "evidence": [
+        "src/server/application/reports/photo-signature.ts: shared JPEG/PNG/WebP signature detection used by multipart validation and private filesystem reads; tests cover stored media types.",
+        "src/features/reports/report-presentation.ts: shared status and date formatting used by report form, history, and detail.",
+        "tests/unit/report-repository.test.ts: removed Prisma query-argument ownership assertion; tests/reports/report-persistence.integration.test.ts now verifies list/detail ownership against PostgreSQL with distinct synthetic reporters.",
+        "prisma/schema.prisma and prisma/migrations/20261018000000_restrict_reporter_deletion/migration.sql: reporter deletion is RESTRICTed so submitted reports and classification jobs cannot be cascaded away.",
+        "PostgreSQL integration on schema-only Neon branch mvuvi-02-schema-validation (br-dawn-glade-b5njwx5z): additive migration applied; opt-in report persistence test passed, including cross-reporter list/detail isolation, deletion refusal, and guarded child-first cleanup. Project .env and default production branch were untouched.",
+        "npm run format: passed",
+        "npm run lint: passed",
+        "npm run static: passed",
+        "npm run unit: passed (47 tests; 1 skipped)",
+        "npm run contract: passed (3 tests)",
+        "npm run fuzz-smoke: passed (3 tests)",
+        "npm run fuzz-full -- --testTimeout=60000: passed (3 tests)",
+        "npm run build: passed",
+        "git diff --check: passed"
+      ]
+    },
+    {
       "id": "MVUVI-01-REVIEW-01",
       "title": "Close reporter-auth review findings",
       "status": "completed",

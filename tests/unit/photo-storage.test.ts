@@ -6,7 +6,28 @@ import {
   getRuntimePhotoStorage,
   PrivateFilesystemPhotoStorage,
 } from "../../src/server/application/reports/photo-storage";
+import type { PhotoInput } from "../../src/server/application/reports/types";
 import { JPEG_BYTES, validPhoto } from "./report-test-helpers";
+
+const signaturePhotos: { name: string; photo: PhotoInput }[] = [
+  { name: "JPEG", photo: validPhoto },
+  {
+    name: "PNG",
+    photo: {
+      bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      mediaType: "image/png",
+    },
+  },
+  {
+    name: "WebP",
+    photo: {
+      bytes: new Uint8Array([
+        0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+      ]),
+      mediaType: "image/webp",
+    },
+  },
+];
 
 describe("private filesystem photo storage", () => {
   it("stores readable files with private permissions and opaque keys", async () => {
@@ -29,6 +50,25 @@ describe("private filesystem photo storage", () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  it.each(signaturePhotos)(
+    "reads stored $name signatures",
+    async ({ photo }) => {
+      const root = await mkdtemp(join(tmpdir(), "mvuvi-photo-signature-test-"));
+      try {
+        const storage = new PrivateFilesystemPhotoStorage(root);
+        const storageKey = await storage.write(photo);
+        const stored = await storage.read(storageKey);
+
+        expect(stored?.mediaType).toBe(photo.mediaType);
+        expect(Array.from(stored?.bytes ?? [])).toEqual(
+          Array.from(photo.bytes),
+        );
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("fails closed in production and rejects a development path under public/", () => {
     vi.stubEnv("NODE_ENV", "production");
