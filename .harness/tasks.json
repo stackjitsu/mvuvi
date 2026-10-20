@@ -523,15 +523,15 @@
         "fuzz-full"
       ],
       "dependencies": ["MVUVI-04", "MVUVI-05"],
-      "blocker": "The local beta live gate passed, but the separate ML team has not formally signed off the provisional v1 contract, and no authorized hosted ML endpoint or production credentials are configured yet.",
-      "nextAction": "Review the recorded live beta evidence with the separate ML team, sign off or revise the v1 contract, then replace the local loopback service/token with authorized hosted access.",
+      "blocker": "The ML team signed off the beta v1 contract on 2026-10-20 with a waste-only taxonomy. MVUVI-06 stays blocked on authorized hosted ML access and a production release review; no hosted endpoint or production credentials are configured.",
+      "nextAction": "Obtain an authorized hosted ML endpoint and credentials, re-run the live acceptance matrix against it, and complete the production release review (calibration, rate/retention policy, and release/versioning) before closing MVUVI-06.",
       "evidence": [
         "ml-service/: FastAPI wrapper for both local YOLO11s checkpoints (`mvuvi-v3-waste-ft` default, `mvuvi-v3-t4-full` selectable) with bearer auth, image validation, bounded outcomes, and the v1 error vocabulary; checkpoints remain outside the repository.",
         "Live beta gate (2026-10-20, NVIDIA T500): both checkpoints classified real report images; warmed latency was about 35-40 ms, finetune score 0.783509, base-run score 0.741244, with model id/version/checksum persisted.",
         "Live error gate: unauthenticated 401, unsupported media 415, contract-version 400, unreachable service SERVICE_UNAVAILABLE, and manual retry after failure were exercised end-to-end through the Mvuvi worker/PostgreSQL path.",
         "Mvuvi E2E (2026-10-20): report submission created a queued job; the worker restarted between submission and processing; stored result_ready representation included outcome, labels, model metadata, detections, durations, and attempt history.",
         "src/server/ml-adapter/client.ts and contract.ts: authenticated multipart client with timeout, bounded response handling, strict v1 parsing, identifier checks, and retryable/permanent error mapping.",
-        "docs/contracts/ml-classification-v1.md: implemented provisionally, with formal ML-team sign-off, hosted credentials, taxonomy, and calibration still open.",
+        "docs/contracts/ml-classification-v1.md: beta handoff signed off by the ML team on 2026-10-20 for local beta use only; taxonomy fixed to the single `waste` label; score semantics and thresholds accepted as beta; model quality/calibration, hosted access, and production release policy explicitly deferred.",
         "npm run format, lint, static, unit, contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-20): passed."
       ]
     },

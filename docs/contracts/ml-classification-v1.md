@@ -1,8 +1,20 @@
 # ML Classification Contract v1 — Beta Handoff
 
-**Status:** Implemented provisionally for the beta bridge (2026-10-20). Joint review and sign-off with the separate ML team is still required before this is a published contract.
+**Status:** Beta handoff signed off by the ML team on 2026-10-20 for local beta use only. This is not production or hosted release approval; model quality, calibration, and release policy remain beta and will change.
 **Mvuvi owner:** ML integration owner.
 **External collaborator:** Separate ML team.
+
+## Beta sign-off
+
+Recorded 2026-10-20 by the project owner on behalf of the ML team. This sign-off covers the beta handoff described in this document and nothing beyond it.
+
+- **Taxonomy:** exactly one detection label, `waste`. The service does not classify material, severity, source, or image coverage. A report without a waste detection at or above the threshold is `no_match`; `no_match` is not a waste class.
+- **Scope:** the local beta bridge, request/response shape, error vocabulary, and behavior invariants in this document.
+- **Score meaning:** `max_detection_confidence` is accepted as the beta ranking score. It is not a calibrated probability.
+- **Thresholds:** the 0.25 detection and 0.55 review defaults are accepted for beta and may be tuned as the model improves.
+- **Model quality:** the current checkpoints (mAP50 around 0.70) are explicitly not accepted as final accuracy. The ML team will continue improving the model.
+- **Change control:** expanding the taxonomy beyond `waste`, changing score semantics, or changing the request/response contract requires a new contract version and joint review.
+- **Explicitly excluded:** production/hosted release approval, service-level guarantees, rate limits, calibration, and a long-term model release policy. Those require a later review before hosted production use.
 
 ## Purpose and ownership
 
@@ -93,7 +105,7 @@ A successful response uses `200 OK` and this shape:
 
 ### Labels and score semantics
 
-The beta taxonomy is the single label `waste`. The score semantics are **`max_detection_confidence`**: a label score is the highest YOLO detection confidence for that label. It is not a calibrated probability, and it is not a percentage of the image covered by waste.
+The beta taxonomy is fixed to the single label `waste`; this is waste detection only. There are no material, severity, source, or coverage classes. The score semantics are **`max_detection_confidence`**: a label score is the highest YOLO detection confidence for that label. It is not a calibrated probability, and it is not a percentage of the image covered by waste.
 
 Outcome policy with the beta defaults:
 
@@ -169,15 +181,17 @@ Application acceptance may also run the adapter in `ML_MODE=mock` with `ML_MOCK_
 ## Acceptance gates
 
 - **Application gate:** Mvuvi report submission, job recovery, state presentation, and retry behavior pass against deterministic fixtures.
-- **Beta live gate:** the local `ml-service/` returns real results for both registered checkpoints, and the adapter/worker persist success, uncertainty, invalid input, timeout, transient failure, and permanent failure.
-- **Published contract gate (open):** the separate ML team signs off the taxonomy, score calibration/meaning, thresholds, authentication, request limits, and release/versioning policy.
+- **Beta live gate:** passed for the recorded beta scope on 2026-10-20. Both registered checkpoints returned real results; success and forced service-unavailable failure were persisted through the adapter/worker, including attempt history and manual retry. Authentication, media-type, and contract-version rejections were exercised directly against the service. Timeout, transient, and permanent outcome paths remain covered deterministically rather than all being re-exercised live.
+- **Beta sign-off gate:** complete 2026-10-20 for the local beta handoff only, with the single `waste` label and beta score semantics. Model quality is not accepted as final.
+- **Production release gate (open):** authorized hosted access, rate/retention policy, calibrated confidence or an accepted production score meaning, a model quality target, and a production version/release policy must be reviewed before hosted production use.
 
 Passing the application gate does not imply live ML integration is complete. The current models are beta artifacts with mAP50 around 0.70 and are expected to change.
 
-## Open items for the ML team
+## Beta decisions and deferred items
 
-- Confirm the label taxonomy and whether detection counts or coverage should influence the outcome.
-- Calibrate or replace `max_detection_confidence` with an agreed confidence meaning.
-- Confirm uncertainty thresholds and whether a classless `no_match` result is acceptable.
-- Confirm image limits, retention behavior, service authentication, and rate limits.
-- Confirm the model version/release policy and who publishes model metadata.
+- **Taxonomy:** confirmed for beta — one label, `waste`; no material, severity, source, or coverage classes.
+- **Score semantics:** `max_detection_confidence` confirmed for beta; calibration is deferred while the model is improved.
+- **Thresholds:** 0.25/0.55 confirmed as beta defaults; tuning is a service configuration change recorded with model evidence.
+- **Image limits and bearer authentication:** confirmed for the beta service.
+- **Model versioning:** timestamp plus checksum prefix is accepted for beta model identity; the production publishing and release policy is deferred.
+- **Hosted access, rate limits, and retention:** not covered by this sign-off; required before production release.

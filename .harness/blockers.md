@@ -2,7 +2,7 @@
 
 ## MVUVI-01 implementation
 
-- **ML contract coordination:** The provisional v1 contract and local beta service are implemented and exercised end-to-end. Formal ML-team sign-off, an authorized hosted endpoint/token, taxonomy/calibration decisions, and the release/versioning policy remain open. Owner: ML integration owner with separate ML team. Next action: review the live beta evidence jointly and publish the agreed contract revision.
+- **ML contract coordination:** The ML team signed off the provisional v1 contract for beta only on 2026-10-20. The taxonomy is fixed to the single `waste` detection label; score semantics and thresholds are accepted as beta; calibration/model quality and production release policy are explicitly deferred while the model is improved. Remaining: authorized hosted endpoint/token and production release approval. Owner: ML integration owner with ML team. Next action: obtain hosted access and complete the production release review.
 - **Hosted environment:** Production hosting, database service, object-storage provider, and real email provider are not selected. Owner: deployment/backend owner. Next action: select sandbox services before hosted acceptance.
 - **Device acceptance:** Actual Android Chrome, iPhone Safari, and desktop Chrome verification requires devices or browser test access. Owner: validation owner. Next action: identify available test devices before Slice 1 acceptance.
 
@@ -14,7 +14,7 @@
 
 - Reporter account mode: email/password with verification and reset; reviewer access is provisioned.
 - Local MailDev accepted a test email over SMTP; auth email callback and verification/reset flows pass against Better Auth's memory adapter.
-- First classification domain: marine/coastal waste; exact supported labels remain an ML-team contract item.
+- First classification domain: marine/coastal waste; the beta taxonomy is confirmed as the single `waste` detection label, with no material, severity, source, or coverage classes.
 - Report submission is independent of ML availability; classification runs asynchronously.
 - Human classification and verification are Slice 2, separate from AI result state.
 - Mvuvi's manifest is active after schema validation and successful execution of all seven configured harness checks.
@@ -22,6 +22,7 @@
 
 ## Resolved during implementation
 
+- 2026-10-20 — ML-team beta sign-off recorded in `docs/contracts/ml-classification-v1.md`: v1 is accepted for the local beta handoff only, the taxonomy is exactly one label `waste`, and the score semantics/thresholds remain beta. Model quality (~0.70 mAP50) is not accepted as final and will be improved; calibration, hosted access, and production release policy remain open. The local ML service and disposable PostgreSQL container were stopped after verification. Evidence: contract beta sign-off section and `MVUVI-06` in `.harness/tasks.json`.
 - 2026-10-20 — Local beta live bridge accepted for MVUVI-04/MVUVI-06 evidence: the FastAPI service wraps both YOLO11s checkpoints, and the live PostgreSQL worker path persisted success, forced failure, attempt history, manual retry, and recovery. A live E2E regression in manual-retry attempt numbering was fixed by separating monotonic attempt-history numbers from the per-budget attempt count. All seven configured checks and the production build pass. Weights remain outside the repository; formal ML-team sign-off and hosted access remain open. Evidence: `.harness/tasks.json`, `ml-service/`, `docs/contracts/ml-classification-v1.md`, and the new worker/store tests.
 - 2026-10-18 — Closed `MVUVI-02-REVIEW-01`: ownership list/detail behavior is verified through PostgreSQL rather than Prisma argument assertions; photo signature detection and report status/date formatting are shared; the additive `20261018000000_restrict_reporter_deletion` migration prevents account deletion from cascading through submitted reports. PostgreSQL migration/integration, all seven configured checks, and production build passed. The temporary integration identities and their reports/jobs were removed by guarded child-first cleanup. Project `.env` and default `production` branch were untouched. Evidence: `.harness/tasks.json`, `tests/reports/report-persistence.integration.test.ts`, and the new migration.
 - 2026-10-18 — MVUVI-02 development database and browser acceptance passed. The schema-only branch `mvuvi-02-schema-validation` was created under development project `mvuvi-dev`; because it copied existing auth schema without migration-history rows, the existing auth migration was baselined on that isolated branch before applying `20261017000000_reports_and_classification_jobs`. `prisma migrate status` reports up to date. The opt-in report PostgreSQL integration passed report/job persistence, idempotent replay, and correction immutability. Chromium verified registration/verification/sign-in, form-error preservation, submission statuses, own history/detail/photo, and correction linkage. Unique smoke data and photos were removed. The project `.env` and default `production` branch were not changed.
