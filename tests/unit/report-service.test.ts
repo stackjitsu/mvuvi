@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationApiError } from "../../src/server/application/reports/errors";
+import type { ClassificationJobStore } from "../../src/server/application/reports/classification-jobs";
 import { ReportService } from "../../src/server/application/reports/service";
 import {
   IDEMPOTENCY_KEY,
@@ -22,6 +23,18 @@ function input(overrides: { description?: string; key?: string } = {}) {
     },
     photo: validPhoto,
     idempotencyKey: overrides.key ?? IDEMPOTENCY_KEY,
+  };
+}
+
+function jobStore(
+  overrides: Partial<ClassificationJobStore> = {},
+): ClassificationJobStore {
+  return {
+    claimNext: async () => null,
+    complete: async () => undefined,
+    fail: async () => undefined,
+    requeueFailed: async () => false,
+    ...overrides,
   };
 }
 
@@ -261,5 +274,85 @@ describe("report submission and ownership", () => {
       "2026-10-16T10:00:00.000Z",
     );
     expect(secondPage.nextCursor).toBeNull();
+  });
+
+  it("requeues a failed classification and returns the queued report", async () => {
+    const report = makeRecord({
+      reporterId: REPORTER_A,
+      classificationStatus: "failed",
+      classificationAttempts: 3,
+      classificationError: {
+        code: "SERVICE_UNAVAILABLE",
+        message: "down",
+        retryable: true,
+      },
+    });
+    const repository = new MemoryReportRepository();
+    repository.records.push(report);
+    const requeue = vi.fn(async (reportId: string) => {
+      if (reportId !== report.id) return false;
+      report.classificationStatus = "queued";
+      report.classificationAttempts = 0;
+      report.classificationError = null;
+      return true;
+    });
+    const service = new ReportService(
+      repository,
+      new MemoryPhotoStorage(),
+      undefined,
+      jobStore({ requeueFailed: requeue }),
+    );
+
+    const result = await service.retryClassification(REPORTER_A, report.id);
+
+    expect(requeue).toHaveBeenCalledWith(report.id);
+    expect(result.classificationStatus).toBe("queued");
+    expect(result.classificationAttempts).toBe(0);
+    expect(result.classificationError).toBeNull();
+  });
+
+  it("rejects retry when the classification is not failed", async () => {
+    const report = makeRecord({
+      reporterId: REPORTER_A,
+      classificationStatus: "result_ready",
+    });
+    const repository = new MemoryReportRepository();
+    repository.records.push(report);
+    const requeue = vi.fn(async () => false);
+    const service = new ReportService(
+      repository,
+      new MemoryPhotoStorage(),
+      undefined,
+      jobStore({ requeueFailed: requeue }),
+    );
+
+    await expect(
+      service.retryClassification(REPORTER_A, report.id),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: "CLASSIFICATION_RETRY_UNAVAILABLE",
+    });
+    expect(requeue).toHaveBeenCalledWith(report.id);
+  });
+
+  it("does not reveal another reporter's report through retry", async () => {
+    const report = makeRecord({
+      reporterId: REPORTER_A,
+      classificationStatus: "failed",
+    });
+    const repository = new MemoryReportRepository();
+    repository.records.push(report);
+    const requeue = vi.fn(async () => true);
+    const service = new ReportService(
+      repository,
+      new MemoryPhotoStorage(),
+      undefined,
+      jobStore({ requeueFailed: requeue }),
+    );
+
+    await expect(
+      service.retryClassification(REPORTER_B, report.id),
+    ).rejects.toMatchObject({ status: 404, code: "REPORT_NOT_FOUND" });
+    expect(requeue).not.toHaveBeenCalled();
   });
 });

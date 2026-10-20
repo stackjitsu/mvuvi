@@ -83,11 +83,11 @@ describe("application auth contract and harness manifest", () => {
   it("publishes the coordinated classification and owner-retry contract", () => {
     for (const field of [
       "classification.status",
-      "classification.attemptCount",
+      "classification.attempts",
       "classification.suggestion",
-      "failure.code",
-      "classification.retry.allowed",
-      "POST /api/v1/reports/{reportId}/classification/retries",
+      "lastError.code",
+      "classification.retryAvailable",
+      "POST /api/v1/reports/{reportId}/classification/retry",
       "202 Accepted",
     ]) {
       expect(apiContract).toContain(field);

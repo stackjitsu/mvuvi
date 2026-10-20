@@ -42,8 +42,11 @@ describe("private filesystem photo storage", () => {
       expect(storageKey).not.toContain("/");
       expect(stored?.mediaType).toBe("image/jpeg");
       expect(Array.from(stored?.bytes ?? [])).toEqual(Array.from(JPEG_BYTES));
-      expect(rootMode).toBe(0o700);
-      expect(fileMode).toBe(0o600);
+      // POSIX enforces the private mode bits; Windows ignores chmod semantics.
+      if (process.platform !== "win32") {
+        expect(rootMode).toBe(0o700);
+        expect(fileMode).toBe(0o600);
+      }
       await storage.delete(storageKey);
       expect(await readdir(root)).toEqual([]);
     } finally {

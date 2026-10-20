@@ -12,7 +12,9 @@ Deliver a mobile-first, installable PWA for private waste-observation reporting.
 - Project contexts and contracts are in `docs/architecture/` and `docs/contracts/`.
 - Product source hierarchy is recorded in `docs/product-basis.md`.
 - MVUVI-01 establishes the Next.js reporter account scaffold and auth contract. Persistent auth flows require local PostgreSQL; MailDev provides local verification/reset email inspection.
-- The harness manifest is active: its schema and all seven configured check commands have been verified. PostgreSQL persistence and the Next.js production build remain visible blockers in `.harness/blockers.md`.
+- MVUVI-02 adds private report submission, history, photo retrieval, corrections, and a durable queued classification job.
+- The beta classification worker and ML adapter live in `src/workers/` and `src/server/ml-adapter/`. The optional FastAPI wrapper for the local beta checkpoints lives in `ml-service/`; model weights are not committed.
+- The harness manifest is active: its schema and all seven configured check commands have been verified. Production private object storage, hosted providers, device checks, and formal ML-team contract sign-off remain visible blockers in `.harness/blockers.md`.
 
 ## Project layout
 
@@ -64,9 +66,21 @@ Requirements: Node.js 22+, npm 11.13.0 (see `packageManager`), Docker with Postg
    npm run worker
    ```
 
-   The worker uses the deterministic mock classifier by default. To exercise a planned sequence, set `MVUVI_MOCK_CLASSIFIER_OUTCOMES=success,uncertain,invalid_input,transient_error,permanent_error` in that worker terminal before starting it. The displayed `mock-only` fixture labels/model/score metadata are test data and make no live ML compatibility claim. The local worker and app both require the same PostgreSQL database; no hosted or ML provider configuration is needed for this mock-backed flow.
+   The worker's ML configuration is described in the next section. The local worker and app both require the same PostgreSQL database. No hosted ML provider is configured by this scaffold; beta ML behavior is covered by the beta contract only.
 
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and optional `SMTP_USER`/`SMTP_PASSWORD` to use another SMTP-compatible development endpoint. No hosted email provider or credentials are configured by this scaffold.
+
+## Local classification worker
+
+The backend persists classification jobs but does not run inference in the request path. Start the worker separately after configuring the `ML_*` values from `.env.example` (step 7 shows how to load `.env`):
+
+```sh
+npm run worker
+```
+
+The worker uses the live HTTP adapter by default. Set `ML_MODE=mock` and `ML_MOCK_OUTCOME` to one of `completed`, `needs_review`, `no_match`, `invalid_input`, `timeout`, `transient`, or `permanent` for deterministic application tests. `ML_WORKER_ONCE=true` drains the current queue and exits.
+
+To run the local beta models, follow [`ml-service/README.md`](ml-service/README.md), then point `ML_SERVICE_URL` and `ML_SERVICE_TOKEN` at that service. `ML_MODEL_ID` selects `mvuvi-v3-waste-ft` (default) or `mvuvi-v3-t4-full`. The ML service, adapter, and classifier remain beta scope; no live ML acceptance is claimed.
 
 The browser stores only the English/Kiswahili preference as a non-secret local preference. The service worker may retain only the generic offline workspace shell and Next.js static build assets; private pages, API responses, photos, report data, and credentials are never cached. Submitted report history/details still require a connection. Offline drafts remain in the separate account-bound local workspace and are submitted only by an explicit online action.
 

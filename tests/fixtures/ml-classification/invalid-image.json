@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "INVALID_IMAGE",
+    "message": "The uploaded image could not be decoded.",
+    "retryable": false
+  }
+}

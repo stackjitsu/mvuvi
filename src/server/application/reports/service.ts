@@ -1,7 +1,10 @@
 import { ApplicationApiError, reportNotFound, validationError } from "./errors";
+import {
+  PrismaClassificationJobStore,
+  type ClassificationJobStore,
+} from "./classification-jobs";
 import type { PhotoStorage, StoredPhoto } from "./photo-storage";
 import type { ReportRepository } from "./repository";
-import type { ClassificationJobRepository } from "../classification/repository";
 import type {
   NormalizedReportInput,
   PhotoInput,
@@ -31,10 +34,7 @@ export class ReportService {
     private readonly repository: ReportRepository,
     private readonly photoStorage: PhotoStorage,
     private readonly onCleanupFailure: () => void = () => undefined,
-    private readonly classificationRepository?: Pick<
-      ClassificationJobRepository,
-      "requestManualRetry"
-    >,
+    private readonly jobs: ClassificationJobStore = new PrismaClassificationJobStore(),
   ) {}
 
   async submit(
@@ -133,32 +133,6 @@ export class ReportService {
     return this.submit(reporterId, input, original.id);
   }
 
-  async retryClassification(
-    reporterId: string,
-    reportId: string,
-  ): Promise<ReturnType<typeof toReportRepresentation>> {
-    const owned = await this.repository.findOwned(reporterId, reportId);
-    if (!owned) throw reportNotFound();
-    if (!this.classificationRepository) {
-      throw new Error("Classification retry repository is not configured.");
-    }
-
-    const accepted = await this.classificationRepository.requestManualRetry(
-      reportId,
-      new Date(),
-    );
-    if (!accepted) {
-      throw new ApplicationApiError(
-        409,
-        "CLASSIFICATION_RETRY_NOT_ALLOWED",
-        "Classification cannot be retried in its current state.",
-      );
-    }
-    const current = await this.repository.findOwned(reporterId, reportId);
-    if (!current) throw reportNotFound();
-    return toReportRepresentation(current);
-  }
-
   async privatePhoto(
     reporterId: string,
     reportId: string,
@@ -172,6 +146,25 @@ export class ReportService {
     const report = await this.repository.findById(reportId);
     if (!report) throw reportNotFound();
     return this.readPrivatePhoto(report);
+  }
+
+  async retryClassification(
+    reporterId: string,
+    reportId: string,
+  ): Promise<ReportRecord> {
+    const report = await this.repository.findOwned(reporterId, reportId);
+    if (!report) throw reportNotFound();
+    const requeued = await this.jobs.requeueFailed(report.id);
+    if (!requeued) {
+      throw new ApplicationApiError(
+        409,
+        "CLASSIFICATION_RETRY_UNAVAILABLE",
+        "Only a failed classification can be retried.",
+      );
+    }
+    const updated = await this.repository.findOwned(reporterId, reportId);
+    if (!updated) throw reportNotFound();
+    return updated;
   }
 
   private async readPrivatePhoto(report: ReportRecord): Promise<StoredPhoto> {

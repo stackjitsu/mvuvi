@@ -10,6 +10,30 @@ export type PhotoInput = {
   mediaType: "image/jpeg" | "image/png" | "image/webp";
 };
 
+export type ClassificationSuggestion = {
+  outcome: "completed" | "needs_review" | "no_match";
+  labels: Array<{
+    label: string;
+    score: number;
+    scoreSemantics: "max_detection_confidence";
+    detectionCount: number;
+  }>;
+  model: {
+    id: string;
+    name: string;
+    version: string;
+  };
+  contractVersion: string;
+  processedAt: string;
+  durationMs: number;
+};
+
+export type ClassificationError = {
+  code: string;
+  message: string;
+  retryable: boolean;
+};
+
 export type NewReportInput = {
   reporterId: string;
   idempotencyKey: string;
@@ -22,18 +46,6 @@ export type NewReportInput = {
   photoStorageKey: string;
   photoMediaType: PhotoInput["mediaType"];
   photoSha256: string;
-};
-
-export type ClassificationSuggestion = {
-  contractVersion: string;
-  requestId: string;
-  predictions: {
-    label: string;
-    score: number;
-    scoreSemantics: string;
-  }[];
-  model: { name: string; version: string };
-  responseAt: string;
 };
 
 export type ReportRecord = {
@@ -52,10 +64,9 @@ export type ReportRecord = {
   requestHash: string;
   classificationStatus:
     "queued" | "processing" | "result_ready" | "needs_review" | "failed";
-  classificationAttemptCount: number;
-  classificationSuggestion: ClassificationSuggestion | null;
-  classificationFailureCode: string | null;
-  classificationRetryAllowed: boolean;
+  classificationAttempts?: number;
+  classificationSuggestion?: ClassificationSuggestion | null;
+  classificationError?: ClassificationError | null;
 };
 
 export type ReportRepresentation = {
@@ -73,10 +84,10 @@ export type ReportRepresentation = {
   submission: { status: "submitted" };
   classification: {
     status: ReportRecord["classificationStatus"];
-    attemptCount: number;
-    suggestion?: ClassificationSuggestion;
-    failure?: { code: string };
-    retry: { allowed: boolean };
+    attempts: number;
+    suggestion: ClassificationSuggestion | null;
+    lastError: ClassificationError | null;
+    retryAvailable: boolean;
   };
 };
 
@@ -108,15 +119,10 @@ export function toReportRepresentation(
     submission: { status: "submitted" },
     classification: {
       status: report.classificationStatus,
-      attemptCount: report.classificationAttemptCount,
-      ...(report.classificationSuggestion
-        ? { suggestion: report.classificationSuggestion }
-        : {}),
-      ...(report.classificationStatus === "failed" &&
-      report.classificationFailureCode
-        ? { failure: { code: report.classificationFailureCode } }
-        : {}),
-      retry: { allowed: report.classificationRetryAllowed },
+      attempts: report.classificationAttempts ?? 0,
+      suggestion: report.classificationSuggestion ?? null,
+      lastError: report.classificationError ?? null,
+      retryAvailable: report.classificationStatus === "failed",
     },
   };
 }

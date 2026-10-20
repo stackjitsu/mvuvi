@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, readFile, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 import { detectPhotoMediaType } from "./photo-signature";
 import type { PhotoInput } from "./types";
 
@@ -89,13 +89,17 @@ export class PrivateFilesystemPhotoStorage implements PhotoStorage {
   }
 
   private async createPrivateDirectory(): Promise<void> {
-    if (this.root === sep) {
+    const filesystemRoot = parse(this.root).root;
+    if (this.root === filesystemRoot) {
       throw new Error(
         "Private photo-storage root cannot be the filesystem root.",
       );
     }
-    const parts = this.root.split(sep).filter(Boolean);
-    let current: string = sep;
+    const parts = this.root
+      .slice(filesystemRoot.length)
+      .split(sep)
+      .filter(Boolean);
+    let current = filesystemRoot;
     for (const part of parts) {
       current = join(/* turbopackIgnore: true */ current, part);
       let entry;
@@ -117,7 +121,11 @@ export class PrivateFilesystemPhotoStorage implements PhotoStorage {
           "Private photo-storage path must not traverse symlinks or files.",
         );
       }
-      if (current === this.root && (entry.mode & 0o077) !== 0) {
+      if (
+        process.platform !== "win32" &&
+        current === this.root &&
+        (entry.mode & 0o077) !== 0
+      ) {
         throw new Error(
           "Private photo-storage directory permissions must be 0700.",
         );

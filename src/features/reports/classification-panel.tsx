@@ -6,12 +6,40 @@ import {
   getReport,
   ReportApiError,
   retryReportClassification,
-  type ReportClassification,
   type ReportRecord,
 } from "./report-api";
 import { formatReportDate, formatReportStatus } from "./report-presentation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
+
+/** Mirrors the adopted classification shape of the beta ML bridge. */
+type ReportClassification = {
+  status?: string;
+  attempts?: number;
+  suggestion?: {
+    outcome?: string;
+    labels?: Array<{
+      label?: string;
+      score?: number;
+      scoreSemantics?: string;
+      detectionCount?: number;
+    }>;
+    model?: {
+      id?: string;
+      name?: string;
+      version?: string;
+    };
+    contractVersion?: string;
+    processedAt?: string;
+    durationMs?: number;
+  } | null;
+  lastError?: {
+    code?: string;
+    message?: string;
+    retryable?: boolean;
+  } | null;
+  retryAvailable?: boolean;
+};
 
 const REFRESH_INTERVAL_MS = 10_000;
 const MAX_AUTOMATIC_REFRESHES = 12;
@@ -83,7 +111,7 @@ export function ClassificationPanel({
   }, [refresh, status]);
 
   async function retry() {
-    if (retryInFlight.current || classification?.retry?.allowed !== true)
+    if (retryInFlight.current || classification?.retryAvailable !== true)
       return;
 
     retryInFlight.current = true;
@@ -101,17 +129,17 @@ export function ClassificationPanel({
   }
 
   const suggestion = asRecord(classification?.suggestion);
-  const predictions = displayPredictions(suggestion?.predictions);
+  const predictions = displayPredictions(suggestion?.labels);
   const model = asRecord(suggestion?.model);
   const modelName = nonEmptyString(model?.name);
   const modelVersion = nonEmptyString(model?.version);
   const contractVersion = nonEmptyString(suggestion?.contractVersion);
-  const requestId = nonEmptyString(suggestion?.requestId);
-  const responseAt = nonEmptyString(suggestion?.responseAt);
-  const failureCode = displayFailureCode(classification?.failure?.code);
+  const processedAt = nonEmptyString(suggestion?.processedAt);
+  const failureCode = displayFailureCode(classification?.lastError?.code);
   const isMockFixture =
     contractVersion === "mock-only-v1" ||
     modelName === "mvuvi-mock-only-classifier" ||
+    modelName === "Deterministic mock ML model" ||
     modelVersion === "mock-fixture-1" ||
     failureCode?.startsWith("mock_fixture_") === true;
 
@@ -205,7 +233,7 @@ export function ClassificationPanel({
 
           {modelName ||
           modelVersion ||
-          (responseAt && isValidDate(responseAt)) ? (
+          (processedAt && isValidDate(processedAt)) ? (
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
               {modelName || modelVersion ? (
                 <MetadataField
@@ -215,16 +243,16 @@ export function ClassificationPanel({
                     .join(" · ")}
                 />
               ) : null}
-              {responseAt && isValidDate(responseAt) ? (
+              {processedAt && isValidDate(processedAt) ? (
                 <MetadataField
                   label={t("Suggestion returned")}
-                  value={formatReportDate(responseAt, locale)}
+                  value={formatReportDate(processedAt, locale)}
                 />
               ) : null}
             </dl>
           ) : null}
 
-          {contractVersion || requestId ? (
+          {contractVersion ? (
             <details className="mt-3 text-sm text-slate-600">
               <summary className="w-fit cursor-pointer font-medium underline">
                 {t("Technical suggestion details")}
@@ -235,9 +263,6 @@ export function ClassificationPanel({
                     label={t("Contract version")}
                     value={contractVersion}
                   />
-                ) : null}
-                {requestId ? (
-                  <MetadataField label={t("Request ID")} value={requestId} />
                 ) : null}
               </dl>
             </details>
@@ -274,7 +299,7 @@ export function ClassificationPanel({
         </div>
       ) : null}
 
-      {status === "failed" && classification?.retry?.allowed === true ? (
+      {status === "failed" && classification?.retryAvailable === true ? (
         <div className="mt-4">
           <button
             className="rounded-xl bg-teal-800 px-4 py-3 font-semibold text-white hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "MODEL_LOAD_FAILED",
+    "message": "The model could not be loaded.",
+    "retryable": false
+  }
+}

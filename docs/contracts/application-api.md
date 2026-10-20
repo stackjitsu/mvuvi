@@ -1,7 +1,7 @@
 # Application API Contract
 
-**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting submission contract accepted for MVUVI-02 on 2026-10-17; additive classification result/retry response extension coordinated for MVUVI-04 on 2026-10-18. Production storage provider and ML-service transport remain open.
-**Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload and MVUVI-04 result/retry additions were reviewed with the frontend consumer.
+**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting API contract accepted for MVUVI-02 on 2026-10-17. The beta classification result/retry fields were added on 2026-10-20 and remain subject to ML-team contract sign-off; the extension is additive and coordinated for MVUVI-04. Production storage provider remains open.
+**Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload decisions and the beta classification result/retry additions were reviewed with the frontend consumer.
 
 ## Boundary
 
@@ -31,14 +31,8 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 
 ### Reporting
 
-| Operation                                                | Purpose                                                                                                                                | Access                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `POST /api/v1/reports`                                   | Create a report with one photo, confirmed location, observation time, and optional description; persist it and enqueue classification. | Reporter                               |
-| `GET /api/v1/reports`                                    | Return the authenticated reporter's cursor-paginated report history.                                                                   | Reporter; own reports only             |
-| `GET /api/v1/reports/{reportId}`                         | Return one report's submission and classification state (review state is added in Slice 2).                                            | Owning reporter or authorized reviewer |
-| `GET /api/v1/reports/{reportId}/photo`                   | Stream the report photo through an ownership-checked private route.                                                                    | Owning reporter or authorized reviewer |
-| `POST /api/v1/reports/{reportId}/corrections`            | Create a new report linked to the immutable original.                                                                                  | Owning reporter                        |
-| `POST /api/v1/reports/{reportId}/classification/retries` | Retry the existing failed classification job without creating another report or job.                                                   | Owning reporter                        |
+| `POST /api/v1/reports/{reportId}/corrections` | Create a new report linked to the immutable original. | Owning reporter |
+| `POST /api/v1/reports/{reportId}/classification/retry` | Requeue one failed classification job without creating another report. Returns `202 Accepted` with the report representation. | Owning reporter |
 
 ## Submission semantics
 
@@ -47,6 +41,9 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 - Observation time is normalized to UTC and stored separately from server-assigned `submittedAt`. Location is accepted only when the reporter explicitly confirms the coordinates; obtaining coordinates through GPS or a map is outside MVUVI-02.
 - The client sends a UUIDv4 in the `Idempotency-Key` header. Keys are unique per reporter and retained with the report. A same-key, same-content replay returns the original report with `200 OK` and `Idempotent-Replay: true`; reuse with different normalized metadata or photo bytes returns `409 Conflict`.
 - A newly accepted submission returns `201 Created` with `Location: /api/v1/reports/{reportId}` and a report representation containing its stable ID, observation/submission times, description, precise location, private same-origin `photo.href`, `correctionOf` (null for an original), and `classification.status: "queued"`. Submission is represented as `submission.status: "submitted"`; classification status is an independent field. Slice 1 does not return or imply a human-review state.
+- The `classification` object is `{ status, attempts, suggestion, lastError, retryAvailable }`. `suggestion` is null until a result exists; when present it contains `outcome` (`completed`, `needs_review`, or `no_match`), `labels` (`label`, `score`, `scoreSemantics`, `detectionCount`), `model` (`id`, `name`, `version`), `contractVersion`, `processedAt`, and `durationMs`. `lastError` is `{ code, message, retryable }` for a failed attempt. `retryAvailable` is true only while the classification status is `failed`.
+- Scores are per-detection model confidence, as defined in `docs/contracts/ml-classification-v1.md`; the API never presents them as calibrated probabilities or as human verification. A `needs_review` classification is an AI outcome, not a human decision.
+- A retry request for a failed job resets that job to `queued` with a fresh attempt budget, preserves all prior attempt rows, and returns `409 CLASSIFICATION_RETRY_UNAVAILABLE` when the job is not in `failed`.
 - `GET /api/v1/reports` accepts `limit` (default 20, maximum 50) and opaque `cursor`; ordering is newest first by `submittedAt`, then report ID. It returns `{ "items": [...], "nextCursor": string | null }` and no total count.
 - List, detail, correction, and photo queries are scoped to the authenticated reporter's user ID. A missing report and a report owned by someone else return the same `404` response. The photo URL is a same-origin authenticated route, never a public object URL or storage key; it returns `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
 - Validation errors use `{ "error": { "code": string, "message": string, "fieldErrors"?: Record<string, string[]> } }`. Use `401` for no session, `403` for a non-reporter role, `413` for an oversized photo, `415` for an unsupported image type, `422` for other invalid fields, `404` for missing/non-owned reports, and `409` for idempotency conflicts.
@@ -59,9 +56,9 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 
 - Report submission remains independent of classification: create returns the existing `submission.status: "submitted"` and `classification.status: "queued"` representation after the report, private photo, and durable classification job are accepted. It never waits for inference.
 - `classification.status` remains one of `queued`, `processing`, `result_ready`, `needs_review`, or `failed`. Classification output is always an AI suggestion; it is not a human verification state.
-- When a result is available, `classification.suggestion` may contain `contractVersion`, `requestId`, `predictions` (`label`, numeric `score`, and explicit `scoreSemantics` per prediction), `model` (`name`, `version`), and `responseAt`. Labels and scores are opaque ML-owned values. The UI must not call a score confidence, convert it to a percentage, rank it, or apply thresholds without agreed score semantics.
-- `classification.attemptCount` records the number of persisted attempts. A terminal failure may include a stable safe `failure.code`; raw provider errors, credentials, and image bytes are never returned. `classification.retry.allowed` is computed by the backend and controls whether the reporter is offered a retry.
-- `POST /api/v1/reports/{reportId}/classification/retries` is reporter-owner-only and operates on the existing job lineage. It returns the report representation after durable retry acceptance (`202 Accepted`). A retry while work is already queued or processing returns the current representation without creating/resetting another job. A terminal state that does not allow retry returns a stable conflict response. Retry requests never modify the submitted report or photo and never erase attempt history.
+- When a result is available, `classification.suggestion` contains `contractVersion`, `outcome` (`completed`, `needs_review`, or `no_match`), `labels` (per-detection `label`, numeric `score`, explicit `scoreSemantics`, and `detectionCount`), `model` (`id`, `name`, `version`), `processedAt`, and `durationMs`. Labels and scores are opaque ML-owned values. The UI must not call a score confidence, convert it to a percentage, rank it, or apply thresholds without agreed score semantics.
+- `classification.attempts` records the number of persisted attempts. A terminal failure may expose a stable safe `lastError.code`; raw provider errors, credentials, and image bytes are never returned. `classification.retryAvailable` is computed by the backend and controls whether the reporter is offered a retry.
+- `POST /api/v1/reports/{reportId}/classification/retry` is reporter-owner-only and operates on the existing job lineage. It returns the report representation after durable retry acceptance (`202 Accepted`). A retry while work is already queued or processing returns the current representation without creating/resetting another job. A terminal state that does not allow retry returns a stable conflict response. Retry requests never modify the submitted report or photo and never erase attempt history.
 - Deterministic mock results and error codes exercise this shape. Mock taxonomy, model identifiers, and score semantics are fixture-only and do not assert compatibility with the separate ML service.
 
 ## State model
@@ -69,6 +66,8 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 Submission is immutable after acceptance. Classification lifecycle is independent:
 
 `queued → processing → result_ready | needs_review | failed`
+
+A retryable failure returns the job to `queued` with a future `nextAttemptAt` while preserving its attempt history. A permanent failure, or exhaustion of the attempt budget, sets `failed` and exposes the last error and manual retry availability.
 
 The Slice 1 API exposes classification attempts/results as AI suggestions. Slice 2 adds independent human review state (`not_reviewed`, `verified`, `rejected`) and any reviewer-entered classification.
 
@@ -82,7 +81,7 @@ The Slice 1 API exposes classification attempts/results as AI suggestions. Slice
 ## Deferred contract decisions
 
 - Production object-storage provider and adapter configuration remain open; local development storage does not satisfy hosted acceptance.
-- ML request/response transport, labels, score semantics, uncertainty policy, retryability mapping, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`. The MVUVI-04 application representation is additive and does not finalize that external contract.
+- ML request/response transport, labels, score calibration, uncertainty policy, retryability mapping, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`. The beta transport, result shape, and error vocabulary are implemented provisionally. The MVUVI-04 application representation is additive and does not finalize that external contract.
 - Reviewer-specific response fields and authorization policy are Slice 2 decisions.
 
 These implementation decisions do not weaken the approved product behavior or privacy rules. The backend owner coordinates client-visible API changes with the frontend owner through this contract.

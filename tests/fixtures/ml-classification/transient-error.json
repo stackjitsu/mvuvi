@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "SERVICE_OVERLOADED",
+    "message": "The service is temporarily overloaded.",
+    "retryable": true
+  }
+}

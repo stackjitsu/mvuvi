@@ -115,9 +115,11 @@ export function createReportApi({
           reporter.userId,
           reportId,
         );
-        return Response.json(report, {
+        const headers = privateApiHeaders();
+        headers.set("Location", `/api/v1/reports/${report.id}`);
+        return Response.json(toReportRepresentation(report), {
           status: 202,
-          headers: privateApiHeaders(),
+          headers,
         });
       });
     },

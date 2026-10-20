@@ -46,10 +46,9 @@ export function makeRecord(input: Partial<ReportRecord> = {}): ReportRecord {
     idempotencyKey: IDEMPOTENCY_KEY,
     requestHash: "b".repeat(64),
     classificationStatus: "queued",
-    classificationAttemptCount: 0,
+    classificationAttempts: 0,
     classificationSuggestion: null,
-    classificationFailureCode: null,
-    classificationRetryAllowed: false,
+    classificationError: null,
     ...input,
   };
 }
