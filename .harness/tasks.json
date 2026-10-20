@@ -674,12 +674,12 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-01", "MVUVI-02", "MVUVI-04"],
-      "nextAction": "Workflow is ready for its first GitHub-hosted run after the changes are pushed; PostgreSQL service tests were not run against any local or Neon database.",
+      "nextAction": "The workflow completed its first GitHub-hosted run successfully on 2026-10-20 (routine checks plus ephemeral PostgreSQL suites). Keep it current as checks evolve.",
       "evidence": [
         "`.github/workflows/ci.yml`: PR, main-push, and manual triggers; read-only repository permission; same-ref cancellation; Node 22/npm 11.13.0; format/lint/static/unit/contract/fuzz-smoke/build; formatter mutation guard; and three PostgreSQL integration suites (auth, report persistence, classification recovery) behind migrations on an ephemeral PostgreSQL 17 service. No deployment, production secrets, or external database is configured.",
         "Workflow formatting passed with `npx prettier --check .github/workflows/ci.yml`; delegated YAML parsing passed. The Prisma formatting guard was exercised locally: the first formatter run formatted the in-progress schema, and the next run left its SHA-256 unchanged.",
         "Local validation passed: `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run build`, and `git diff --check`.",
-        "PostgreSQL integration workflow configuration was reviewed, but those database-backed suites were not run locally; their first execution is delegated to the isolated GitHub Actions service after push/PR. No Neon or production database was accessed."
+        "First GitHub-hosted run (39440524732, 2026-10-20) passed both jobs: routine checks (format, lint, static, unit, contract, fuzz-smoke, production build) and the ephemeral PostgreSQL 17 integration job, which applied all migrations and ran the auth, report-persistence, and classification-recovery suites. No Neon or production database, secret, or deployment was used."
       ]
     },
     {
@@ -725,14 +725,14 @@
         "fuzz-full"
       ],
       "dependencies": ["MVUVI-01", "MVUVI-02", "MVUVI-04"],
-      "nextAction": "Three local commits are ready on main (checkpoint, merge, integration follow-up). Push and the first GitHub-hosted CI run await user approval; then resume MVUVI-05 decisions and the approved browser-automation work.",
+      "nextAction": "Integration is pushed and hosted CI is green. Next: the approved Playwright browser/pixel automation, then resume MVUVI-05 provider/device decisions.",
       "evidence": [
         "Wave 1 committed the local MVUVI-03/04/05 baseline (`439812d`), merged `origin/main` (`0f1c0f7`), archived the superseded parallel classification implementation to `/tmp/opencode/mvuvi-parallel-archive/`, and adopted the ML team's boundary for schema/migrations/adapter/worker/store/tests while preserving local draft, locale, PWA, and auth work.",
         "Wave 2 added stale-claim recovery and completion fencing in `classification-jobs.ts` with `ML_CLAIM_LEASE_MS` config, new recovery/fencing unit tests, an opt-in PostgreSQL recovery integration test wired into CI, and reconciled API/README classification documentation including the singular `/retry` semantics.",
         "Wave 3 restored full English/Kiswahili coverage for the report detail and classification panel (`messages.ts` new keys per locale, localized outcome/status/failure/retry copy, safe fallback for unknown server errors) and added focused locale tests.",
         "Orchestrator glue: `ML_CLAIM_LEASE_MS` added to `.env.example`; `.github/workflows/ci.yml` now runs `tests/reports/classification-recovery.integration.test.ts` instead of the archived worker suite.",
         "Integrated validation (2026-10-20): `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped; 23 files), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run fuzz-full -- --testTimeout=60000` (3 passed), `npm run build`, and `git diff --check`: passed.",
-        "Not verified: the opt-in PostgreSQL recovery suite has not been executed locally or in hosted CI, and no hosted-ML or device acceptance was performed. Nothing was pushed."
+        "Pushed in commits `1348052`, `a599cd6`, and `a878790`. Hosted CI run 39440524732 passed routine checks and the ephemeral PostgreSQL suite, including `classification-recovery.integration.test.ts`, which had not run locally. Hosted-ML, production, and device acceptance remain unverified and unclaimed."
       ]
     }
   ]
