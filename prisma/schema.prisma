@@ -104,14 +104,45 @@ model Report {
 }
 
 model ClassificationJob {
-  id        String                  @id @default(uuid())
-  reportId  String                  @unique
-  report    Report                  @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  status    ClassificationJobStatus @default(queued)
-  attempts  Int                     @default(0)
-  createdAt DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+  id                 String                  @id @default(uuid())
+  reportId           String                  @unique
+  report             Report                  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  status             ClassificationJobStatus @default(queued)
+  attempts           Int                     @default(0)
+  attemptStartedAt   DateTime?               @db.Timestamptz(3)
+  nextAttemptAt      DateTime?               @db.Timestamptz(3)
+  completedAt        DateTime?               @db.Timestamptz(3)
+  result             Json?
+  lastErrorCode      String?
+  lastErrorMessage   String?
+  lastErrorRetryable Boolean?
+  createdAt          DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                @updatedAt @db.Timestamptz(3)
+  attemptHistory     ClassificationAttempt[]
 
   @@index([status, createdAt])
+  @@index([status, nextAttemptAt])
   @@map("classification_job")
+}
+
+model ClassificationAttempt {
+  id              String            @id @default(uuid())
+  jobId           String
+  job             ClassificationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attemptNumber   Int
+  startedAt       DateTime          @db.Timestamptz(3)
+  finishedAt      DateTime?         @db.Timestamptz(3)
+  outcome         String?
+  errorCode       String?
+  errorMessage    String?
+  retryable       Boolean?
+  durationMs      Int?
+  contractVersion String?
+  modelId         String?
+  modelVersion    String?
+  result          Json?
+
+  @@unique([jobId, attemptNumber])
+  @@index([jobId, startedAt])
+  @@map("classification_attempt")
 }

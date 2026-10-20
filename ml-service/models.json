@@ -1,0 +1,18 @@
+{
+  "contractVersion": "1",
+  "defaultModelId": "mvuvi-v3-waste-ft",
+  "models": [
+    {
+      "id": "mvuvi-v3-waste-ft",
+      "name": "Mvuvi v3 waste finetune (beta)",
+      "path": "mvuvi_v3_waste_finetune_original_data-2/weights/best.pt",
+      "notes": "Finetune of the v3 T4 full run on original data. Single-class waste detector."
+    },
+    {
+      "id": "mvuvi-v3-t4-full",
+      "name": "Mvuvi v3 T4 full (beta)",
+      "path": "weights/best.pt",
+      "notes": "120-epoch v3 training run. Single-class waste detector."
+    }
+  ]
+}

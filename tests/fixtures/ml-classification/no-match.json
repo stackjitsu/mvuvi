@@ -1,0 +1,21 @@
+{
+  "contractVersion": "1",
+  "requestId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c55",
+  "reportId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d66",
+  "outcome": "no_match",
+  "labels": [],
+  "detections": [],
+  "model": {
+    "id": "mvuvi-v3-waste-ft",
+    "name": "Mvuvi v3 waste finetune (beta)",
+    "version": "2026-10-19+18dd7cfb85bb",
+    "trainedAt": "2026-10-19T20:41:36.174794+00:00",
+    "task": "detect",
+    "classes": ["waste"],
+    "imageSize": 640,
+    "checksumSha256": "18dd7cfb85bb6d84c61b55a5751c1d5c5fc2ec7256e4eeb8a2860cac21f4705f",
+    "metrics": null
+  },
+  "processedAt": "2026-10-20T10:50:25.815504Z",
+  "durationMs": 29
+}

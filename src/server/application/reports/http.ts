@@ -104,6 +104,25 @@ export function createReportApi({
         return submissionResponse(result);
       });
     },
+
+    async retryClassification(
+      request: Request,
+      reportId: string,
+    ): Promise<Response> {
+      return respond(async () => {
+        const reporter = await identity(request.headers);
+        const report = await service.retryClassification(
+          reporter.userId,
+          reportId,
+        );
+        const headers = privateApiHeaders();
+        headers.set("Location", `/api/v1/reports/${report.id}`);
+        return Response.json(toReportRepresentation(report), {
+          status: 202,
+          headers,
+        });
+      });
+    },
   };
 }
 

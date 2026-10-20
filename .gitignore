@@ -7,3 +7,7 @@ src/generated/prisma/
 !.env.example
 *.tsbuildinfo
 .neon
+__pycache__/
+*.pyc
+ml-service/.venv/
+ml-service/models/

@@ -10,6 +10,30 @@ export type PhotoInput = {
   mediaType: "image/jpeg" | "image/png" | "image/webp";
 };
 
+export type ClassificationSuggestion = {
+  outcome: "completed" | "needs_review" | "no_match";
+  labels: Array<{
+    label: string;
+    score: number;
+    scoreSemantics: "max_detection_confidence";
+    detectionCount: number;
+  }>;
+  model: {
+    id: string;
+    name: string;
+    version: string;
+  };
+  contractVersion: string;
+  processedAt: string;
+  durationMs: number;
+};
+
+export type ClassificationError = {
+  code: string;
+  message: string;
+  retryable: boolean;
+};
+
 export type NewReportInput = {
   reporterId: string;
   idempotencyKey: string;
@@ -40,6 +64,9 @@ export type ReportRecord = {
   requestHash: string;
   classificationStatus:
     "queued" | "processing" | "result_ready" | "needs_review" | "failed";
+  classificationAttempts?: number;
+  classificationSuggestion?: ClassificationSuggestion | null;
+  classificationError?: ClassificationError | null;
 };
 
 export type ReportRepresentation = {
@@ -55,7 +82,13 @@ export type ReportRepresentation = {
   photo: { href: string };
   correctionOf: string | null;
   submission: { status: "submitted" };
-  classification: { status: ReportRecord["classificationStatus"] };
+  classification: {
+    status: ReportRecord["classificationStatus"];
+    attempts: number;
+    suggestion: ClassificationSuggestion | null;
+    lastError: ClassificationError | null;
+    retryAvailable: boolean;
+  };
 };
 
 export type ReportCursor = {
@@ -84,6 +117,12 @@ export function toReportRepresentation(
     photo: { href: `/api/v1/reports/${report.id}/photo` },
     correctionOf: report.correctionOfId,
     submission: { status: "submitted" },
-    classification: { status: report.classificationStatus },
+    classification: {
+      status: report.classificationStatus,
+      attempts: report.classificationAttempts ?? 0,
+      suggestion: report.classificationSuggestion ?? null,
+      lastError: report.classificationError ?? null,
+      retryAvailable: report.classificationStatus === "failed",
+    },
   };
 }

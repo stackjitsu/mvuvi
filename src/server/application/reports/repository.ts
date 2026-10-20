@@ -1,4 +1,10 @@
-import type { NewReportInput, ReportCursor, ReportRecord } from "./types";
+import type {
+  ClassificationError,
+  ClassificationSuggestion,
+  NewReportInput,
+  ReportCursor,
+  ReportRecord,
+} from "./types";
 
 export interface ReportRepository {
   findByIdempotencyKey(
@@ -47,13 +53,30 @@ type DatabaseReport = {
   photoSha256: string;
   idempotencyKey: string;
   requestHash: string;
-  classificationJob?: { status: ReportRecord["classificationStatus"] } | null;
+  classificationJob?: {
+    status: ReportRecord["classificationStatus"];
+    attempts: number;
+    result: unknown;
+    lastErrorCode: string | null;
+    lastErrorMessage: string | null;
+    lastErrorRetryable: boolean | null;
+  } | null;
 };
+
+const CLASSIFICATION_JOB_SELECT = {
+  status: true,
+  attempts: true,
+  result: true,
+  lastErrorCode: true,
+  lastErrorMessage: true,
+  lastErrorRetryable: true,
+} as const;
 
 function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
   const row = value as DatabaseReport;
+  const job = row.classificationJob;
   const classificationStatus =
-    row.classificationJob?.status ?? (queuedIfMissing ? "queued" : null);
+    job?.status ?? (queuedIfMissing ? "queued" : null);
   if (!classificationStatus) {
     throw new Error("Persisted report is missing its classification job.");
   }
@@ -73,7 +96,79 @@ function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
     idempotencyKey: row.idempotencyKey,
     requestHash: row.requestHash,
     classificationStatus,
+    classificationAttempts: job?.attempts ?? 0,
+    classificationSuggestion: parseSuggestion(job?.result),
+    classificationError: parseError(job),
   };
+}
+
+function parseSuggestion(value: unknown): ClassificationSuggestion | null {
+  if (!isRecord(value)) return null;
+  if (
+    value.contractVersion !== "1" ||
+    (value.outcome !== "completed" &&
+      value.outcome !== "needs_review" &&
+      value.outcome !== "no_match") ||
+    !Array.isArray(value.labels) ||
+    !isRecord(value.model) ||
+    typeof value.model.id !== "string" ||
+    typeof value.model.name !== "string" ||
+    typeof value.model.version !== "string" ||
+    typeof value.processedAt !== "string" ||
+    Number.isNaN(Date.parse(value.processedAt)) ||
+    typeof value.durationMs !== "number"
+  ) {
+    return null;
+  }
+
+  const labels = value.labels.flatMap((entry) => {
+    if (
+      !isRecord(entry) ||
+      typeof entry.label !== "string" ||
+      typeof entry.score !== "number" ||
+      entry.scoreSemantics !== "max_detection_confidence" ||
+      typeof entry.detectionCount !== "number"
+    ) {
+      return [];
+    }
+    return [
+      {
+        label: entry.label,
+        score: entry.score,
+        scoreSemantics: "max_detection_confidence" as const,
+        detectionCount: entry.detectionCount,
+      },
+    ];
+  });
+  if (labels.length !== value.labels.length) return null;
+
+  return {
+    outcome: value.outcome,
+    labels,
+    model: {
+      id: value.model.id,
+      name: value.model.name,
+      version: value.model.version,
+    },
+    contractVersion: value.contractVersion,
+    processedAt: value.processedAt,
+    durationMs: value.durationMs,
+  };
+}
+
+function parseError(
+  job: DatabaseReport["classificationJob"],
+): ClassificationError | null {
+  if (!job?.lastErrorCode) return null;
+  return {
+    code: job.lastErrorCode,
+    message: job.lastErrorMessage ?? "Classification failed.",
+    retryable: job.lastErrorRetryable ?? false,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export class PrismaReportRepository implements ReportRepository {
@@ -94,7 +189,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: {
         reporterId_idempotencyKey: { reporterId, idempotencyKey },
       },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -143,7 +238,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: { reporterId, ...cursorFilter },
       orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
       take: limit,
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return rows.map((row) => toReportRecord(row));
   }
@@ -155,7 +250,7 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findFirst({
       where: { id: reportId, reporterId },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -164,7 +259,7 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findUnique({
       where: { id: reportId },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
   }

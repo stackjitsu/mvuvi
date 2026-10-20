@@ -1,6 +1,6 @@
-# ML Classification Contract v1 — Handoff Proposal
+# ML Classification Contract v1 — Beta Handoff
 
-**Status:** Proposed; joint review with the separate ML team is required before this is a published contract.
+**Status:** Implemented provisionally for the beta bridge (2026-10-20). Joint review and sign-off with the separate ML team is still required before this is a published contract.
 **Mvuvi owner:** ML integration owner.
 **External collaborator:** Separate ML team.
 
@@ -8,51 +8,176 @@
 
 Classify a submitted marine/coastal waste report image and return an AI suggestion. The Mvuvi backend owns durable job state, report persistence, user-facing processing status, retries, authorization, and result storage. The separate ML team owns its service, labels/taxonomy, model versions, evaluation, and inference behavior.
 
-The end-user submission is asynchronous: Mvuvi stores the report and durably queues a job before acknowledging submission. A worker calls the ML service afterward. Whether the service call itself is synchronous with a bounded timeout or asynchronous with a polling/callback protocol must be agreed with the ML team.
+Report submission stays asynchronous: Mvuvi stores the report and durably queues a job before acknowledging submission. The worker calls the ML service afterwards through this bounded synchronous HTTP boundary; Mvuvi owns durability and retry scheduling.
 
-## Proposed request information
+## Beta implementation
 
-- Contract version and stable classification request identifier.
-- Mvuvi report identifier for correlation (not as an authorization token).
-- Exactly one image in an agreed transfer representation.
-- Optional locale only if it changes model behavior and is accepted by the ML team.
+The current beta model is a single-class YOLO11s detector (`waste`) trained at `imgsz=640`. Two checkpoints are registered:
 
-The image transfer method is unresolved: agreed options include request bytes or a short-lived private object reference. The ML team must confirm image constraints, preprocessing responsibility, request-size limits, authentication, retention, and whether the service may fetch a private object reference.
+| Registry id | Validation mAP50 | Role |
+|---|---|---|
+| `mvuvi-v3-waste-ft` | 0.7057 | Default beta model |
+| `mvuvi-v3-t4-full` | 0.7027 | Previous beta run, selectable per request |
 
-## Proposed result information
+The service implementation and its run instructions live in `ml-service/`. Checkpoints are intentionally not committed to this repository.
 
-- Request/correlation identifier.
-- Outcome: completed, uncertain/needs-review, or rejected-invalid-input.
-- Zero or more predicted waste labels using the ML team's versioned taxonomy.
-- Per-prediction score value and an explicit score-semantics field/documentation.
-- Model name/version and response timestamp.
-- A stable machine-readable error code and retryability when no result is returned.
+## Request
 
-Labels, score calibration/meaning, uncertainty threshold, model-version shape, and error vocabulary must be agreed with the ML team. Mvuvi will not infer these meanings from a bare numeric score.
+`POST /v1/classify` with `multipart/form-data` and one image:
+
+| Part | Required | Meaning |
+|---|---|---|
+| `image` | yes | Exactly one JPEG, PNG, or WebP image, at most 10 MiB (10,485,760 bytes) |
+| `requestId` | yes | Stable classification job identifier; 1–200 characters |
+| `reportId` | yes | Mvuvi report identifier for correlation only, never an authorization token; 1–200 characters |
+| `contractVersion` | yes | `"1"` |
+| `modelId` | no | Registered model selection; server default when omitted |
+
+Authentication uses `Authorization: Bearer <ML_SERVICE_TOKEN>`. Credentials stay server-side and are never exposed to the browser.
+
+The client sends both the `contractVersion` form part and the `X-Mvuvi-Contract-Version: 1` header. The service rejects a different version with `CONTRACT_VERSION_UNSUPPORTED`.
+
+Mvuvi is responsible for sending the stored original image bytes. The ML service owns all preprocessing (EXIF orientation, RGB conversion, resizing) and does not persist the upload.
+
+## Result
+
+A successful response uses `200 OK` and this shape:
+
+```json
+{
+  "contractVersion": "1",
+  "requestId": "…",
+  "reportId": "…",
+  "outcome": "completed",
+  "labels": [
+    {
+      "label": "waste",
+      "score": 0.835,
+      "scoreSemantics": "max_detection_confidence",
+      "detectionCount": 2
+    }
+  ],
+  "detections": [
+    {
+      "label": "waste",
+      "score": 0.835,
+      "box": { "x1": 0.12, "y1": 0.31, "x2": 0.44, "y2": 0.78 }
+    }
+  ],
+  "model": {
+    "id": "mvuvi-v3-waste-ft",
+    "name": "Mvuvi v3 waste finetune (beta)",
+    "version": "2026-10-19+18dd7cfb85bb",
+    "trainedAt": "2026-10-19T20:41:36.174794+00:00",
+    "task": "detect",
+    "classes": ["waste"],
+    "imageSize": 640,
+    "checksumSha256": "…",
+    "metrics": {
+      "mAP50": 0.70569,
+      "mAP50to95": 0.39478,
+      "precision": 0.77846,
+      "recall": 0.63023
+    }
+  },
+  "processedAt": "2026-10-20T10:50:25.815504Z",
+  "durationMs": 37
+}
+```
+
+- `outcome` is `completed`, `needs_review`, or `no_match`.
+- `labels` contains zero or more predicted labels. Each label carries `score`, the explicit `scoreSemantics`, and the number of contributing `detectionCount`.
+- `detections` holds normalized boxes (`0..1` against the decoded, EXIF-oriented image) and per-detection scores. Mvuvi stores them for later reviewer use but does not present boxes to reporters in Slice 1.
+- `model.id`, `model.version`, `model.checksumSha256`, and `processedAt` are retained with the result. `model.version` is derived from the checkpoint timestamp plus a checksum prefix so a replaced file cannot silently reuse a version.
+- `durationMs` is measured inside the service.
+
+### Labels and score semantics
+
+The beta taxonomy is the single label `waste`. The score semantics are **`max_detection_confidence`**: a label score is the highest YOLO detection confidence for that label. It is not a calibrated probability, and it is not a percentage of the image covered by waste.
+
+Outcome policy with the beta defaults:
+
+| Condition | `outcome` | Mvuvi status |
+|---|---|---|
+| No detection at or above `ML_CONFIDENCE_THRESHOLD` (0.25) | `no_match` | `result_ready` |
+| Best detection below `ML_REVIEW_THRESHOLD` (0.55) | `needs_review` | `needs_review` |
+| Best detection at or above `ML_REVIEW_THRESHOLD` | `completed` | `result_ready` |
+
+`no_match` is a valid completed answer, not an error. `needs_review` is a classification outcome; it does not mean a human reviewed the report.
+
+## Errors
+
+Errors use a machine-readable body:
+
+```json
+{
+  "error": {
+    "code": "INVALID_IMAGE",
+    "message": "The uploaded image could not be decoded.",
+    "retryable": false
+  }
+}
+```
+
+| Code | HTTP | `retryable` | Meaning |
+|---|---|---|---|
+| `AUTHENTICATION_REQUIRED` | 401 | false | Missing or invalid bearer token |
+| `CONTRACT_VERSION_UNSUPPORTED` | 400 | false | Unsupported contract version |
+| `INVALID_REQUEST` | 422 | false | Missing or malformed metadata |
+| `INVALID_IMAGE` | 422 | false | Bytes are not a decodable image |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | false | Not JPEG/PNG/WebP, or declared type mismatch |
+| `IMAGE_TOO_LARGE` | 413 | false | Above the byte or pixel limit |
+| `MODEL_NOT_FOUND` | 404 | false | Unknown `modelId` |
+| `MODEL_LOAD_FAILED` | 503 | false | Weights missing or unloadable |
+| `SERVICE_OVERLOADED` | 503 | true | Temporarily unable to serve |
+| `INTERNAL_ERROR` | 500 | true | Unexpected inference failure |
+
+Client-side failures use the same shape in the adapter, with no HTTP response:
+
+| Code | `retryable` | Meaning |
+|---|---|---|
+| `REQUEST_TIMEOUT` | true | No response within `ML_REQUEST_TIMEOUT_MS` |
+| `SERVICE_UNAVAILABLE` | true | Connection/DNS/transport failure |
+| `INVALID_RESPONSE` | true/false | Response violates this contract; mismatched identifiers are permanent |
+| `CONFIGURATION_INVALID` | false | Adapter configuration is unusable |
+| `PHOTO_UNAVAILABLE` | false | The stored private photo is missing or corrupt |
+
+A service failure never deletes or invalidates the report. The worker records every attempt, retries transient failures with exponential backoff, and leaves the job failed with a retry action once the attempt budget is exhausted.
 
 ## Behavior and safety invariants
 
-1. The API report submission succeeds independently of ML availability.
-2. A classification failure preserves the report, records the attempt, and exposes retry or failed status.
+1. Report submission succeeds independently of ML availability.
+2. A classification failure preserves the report, photo, and attempt history, and exposes a retry or failed status.
 3. A retry refers to the existing report and classification job lineage; it never creates another report.
-4. A result is displayed as an AI suggestion, not as a verified environmental finding.
+4. A result is displayed as an AI suggestion, never as a verified environmental finding.
 5. `needs_review` is a classification outcome; it does not itself mean a human has reviewed the report.
-6. Contract version, model version, and attempt timestamps are retained with the result.
+6. Contract version, model id/version, attempt timestamps, and outcomes are retained with the result.
 
-## Proposed HTTP boundary
+## Fixtures
 
-Use a versioned HTTPS endpoint and machine-readable JSON metadata. Exact route, authentication, request body encoding, sync/async response, timeout, retry policy, and rate limits are open until the two teams agree them. Mock fixtures should cover:
+`tests/fixtures/ml-classification/` contains the shared shapes used by Mvuvi contract tests:
 
-- valid result with one or more labels;
-- uncertain result requiring review;
-- valid no-match/unsupported category if the ML team supports it;
-- invalid or unsupported image;
-- timeout or transient service error;
-- permanent service error and retry exhaustion.
+- `completed.json`
+- `needs-review.json`
+- `no-match.json`
+- `invalid-image.json`
+- `transient-error.json`
+- `permanent-error.json`
+
+Application acceptance may also run the adapter in `ML_MODE=mock` with `ML_MOCK_OUTCOME` set to `completed`, `needs_review`, `no_match`, `invalid_input`, `timeout`, `transient`, or `permanent`.
 
 ## Acceptance gates
 
-- **Application gate:** Mvuvi report submission, job recovery, state presentation, and retry behavior pass against deterministic mock fixtures.
-- **Live integration gate:** agreed contract compatibility, service authentication, supported image inputs, real service errors, and result metadata are verified against the ML service.
+- **Application gate:** Mvuvi report submission, job recovery, state presentation, and retry behavior pass against deterministic fixtures.
+- **Beta live gate:** the local `ml-service/` returns real results for both registered checkpoints, and the adapter/worker persist success, uncertainty, invalid input, timeout, transient failure, and permanent failure.
+- **Published contract gate (open):** the separate ML team signs off the taxonomy, score calibration/meaning, thresholds, authentication, request limits, and release/versioning policy.
 
-Passing the mock gate does not imply live ML integration is complete.
+Passing the application gate does not imply live ML integration is complete. The current models are beta artifacts with mAP50 around 0.70 and are expected to change.
+
+## Open items for the ML team
+
+- Confirm the label taxonomy and whether detection counts or coverage should influence the outcome.
+- Calibrate or replace `max_detection_confidence` with an agreed confidence meaning.
+- Confirm uncertainty thresholds and whether a classless `no_match` result is acceptable.
+- Confirm image limits, retention behavior, service authentication, and rate limits.
+- Confirm the model version/release policy and who publishes model metadata.

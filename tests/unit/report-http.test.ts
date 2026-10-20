@@ -148,7 +148,13 @@ describe("report HTTP contract", () => {
     expect(first.headers.get("Location")).toBe(
       `/api/v1/reports/${firstBody.id}`,
     );
-    expect(firstBody.classification).toEqual({ status: "queued" });
+    expect(firstBody.classification).toEqual({
+      status: "queued",
+      attempts: 0,
+      suggestion: null,
+      lastError: null,
+      retryAvailable: false,
+    });
     expect(firstBody.submission).toEqual({ status: "submitted" });
     expect(replay.status).toBe(200);
     expect(replay.headers.get("Idempotent-Replay")).toBe("true");

@@ -1,0 +1,44 @@
+{
+  "contractVersion": "1",
+  "requestId": "0f4f4a52-5b5e-4f1f-9d5e-2b6a9c1e7a11",
+  "reportId": "4d1f8a4e-7f3c-4a8e-9b2e-1c0d5e6f7a22",
+  "outcome": "completed",
+  "labels": [
+    {
+      "label": "waste",
+      "score": 0.835,
+      "scoreSemantics": "max_detection_confidence",
+      "detectionCount": 2
+    }
+  ],
+  "detections": [
+    {
+      "label": "waste",
+      "score": 0.835,
+      "box": { "x1": 0.12, "y1": 0.31, "x2": 0.44, "y2": 0.78 }
+    },
+    {
+      "label": "waste",
+      "score": 0.61,
+      "box": { "x1": 0.51, "y1": 0.22, "x2": 0.73, "y2": 0.66 }
+    }
+  ],
+  "model": {
+    "id": "mvuvi-v3-waste-ft",
+    "name": "Mvuvi v3 waste finetune (beta)",
+    "version": "2026-10-19+18dd7cfb85bb",
+    "trainedAt": "2026-10-19T20:41:36.174794+00:00",
+    "task": "detect",
+    "classes": ["waste"],
+    "imageSize": 640,
+    "checksumSha256": "18dd7cfb85bb6d84c61b55a5751c1d5c5fc2ec7256e4eeb8a2860cac21f4705f",
+    "metrics": {
+      "mAP50": 0.70569,
+      "mAP50to95": 0.39478,
+      "precision": 0.77846,
+      "recall": 0.63023
+    }
+  },
+  "processedAt": "2026-10-20T10:50:25.815504Z",
+  "durationMs": 37
+}

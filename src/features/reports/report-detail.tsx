@@ -6,6 +6,7 @@ import {
   getReport,
   ReportApiError,
   reportIdOf,
+  retryReportClassification,
   type ReportRecord,
 } from "./report-api";
 import { formatReportDate, formatReportStatus } from "./report-presentation";
@@ -14,6 +15,8 @@ export function ReportDetail({ reportId }: { reportId: string }) {
   const [report, setReport] = useState<ReportRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +61,22 @@ export function ReportDetail({ reportId }: { reportId: string }) {
   const id = reportIdOf(report) ?? reportId;
   const photoHref = sameOriginPhotoHref(report.photo?.href, id);
 
+  async function retryClassification() {
+    setRetrying(true);
+    setRetryError(null);
+    try {
+      setReport(await retryReportClassification(id));
+    } catch (requestError) {
+      setRetryError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The classification could not be queued again.",
+      );
+    } finally {
+      setRetrying(false);
+    }
+  }
+
   return (
     <article className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -92,6 +111,13 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           value={formatReportStatus(report.classification?.status)}
         />
       </section>
+
+      <ClassificationSuggestion
+        classification={report.classification}
+        onRetry={retryClassification}
+        retrying={retrying}
+        retryError={retryError}
+      />
 
       {report.correctionOf ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
@@ -243,6 +269,129 @@ function PrivateReportPhoto({ href }: { href: string }) {
       src={photoUrl}
     />
   );
+}
+
+function ClassificationSuggestion({
+  classification,
+  onRetry,
+  retrying,
+  retryError,
+}: {
+  classification: ReportRecord["classification"];
+  onRetry: () => void;
+  retrying: boolean;
+  retryError: string | null;
+}) {
+  const suggestion = classification?.suggestion;
+  const labels = suggestion?.labels ?? [];
+  const lastError = classification?.lastError;
+  const status = classification?.status;
+
+  if (labels.length > 0) {
+    return (
+      <section
+        aria-label="AI classification suggestion"
+        className="rounded-2xl border border-sky-200 bg-sky-50 p-5 text-sky-950"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.14em]">
+          AI suggestion — not verified
+        </p>
+        <ul className="mt-3 space-y-2">
+          {labels.map((label, index) => (
+            <li
+              className="flex flex-wrap items-baseline justify-between gap-2"
+              key={`${label.label ?? "label"}-${index}`}
+            >
+              <span className="font-semibold">
+                {formatReportStatus(label.label)}
+              </span>
+              <span className="text-sm">
+                {formatConfidence(label.score)}
+                {typeof label.detectionCount === "number"
+                  ? ` · ${label.detectionCount} region${label.detectionCount === 1 ? "" : "s"}`
+                  : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {status === "needs_review" ? (
+          <p className="mt-3 text-sm leading-6">
+            The model is not confident about this photo. It needs a human review
+            before it can be treated as verified.
+          </p>
+        ) : null}
+        <p className="mt-3 text-xs leading-5 text-sky-800">
+          Model {suggestion?.model?.name ?? "unknown"} (
+          {suggestion?.model?.version ?? "unknown version"}). Scores are
+          per-detection model confidence, not calibrated probabilities.
+          {typeof suggestion?.durationMs === "number"
+            ? ` Processed in ${suggestion.durationMs} ms.`
+            : ""}
+        </p>
+      </section>
+    );
+  }
+
+  if (suggestion) {
+    return (
+      <section
+        aria-label="AI classification suggestion"
+        className="rounded-2xl border border-slate-200 bg-white p-5"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+          AI suggestion — not verified
+        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-700">
+          No waste was detected above the model threshold. You can still see the
+          photo and description you submitted.
+        </p>
+      </section>
+    );
+  }
+
+  if (lastError) {
+    return (
+      <section
+        aria-label="Classification failure"
+        className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-950"
+        role="alert"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.14em]">
+          Classification failed
+        </p>
+        <p className="mt-2 text-sm leading-6">{lastError.message}</p>
+        <p className="mt-1 text-xs text-red-800">
+          Code: {lastError.code ?? "UNKNOWN"} ·{" "}
+          {lastError.retryable ? "retryable" : "not retryable"}
+        </p>
+        {classification?.retryAvailable ? (
+          <button
+            className="mt-3 rounded-xl bg-red-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            disabled={retrying}
+            onClick={onRetry}
+            type="button"
+          >
+            {retrying ? "Queueing…" : "Retry classification"}
+          </button>
+        ) : null}
+        {retryError ? (
+          <p className="mt-2 text-xs leading-5 text-red-900">{retryError}</p>
+        ) : null}
+        <p className="mt-2 text-xs leading-5 text-red-800">
+          Your report and photo are safe. Failure never removes a submitted
+          report.
+        </p>
+      </section>
+    );
+  }
+
+  return null;
+}
+
+function formatConfidence(value: number | undefined): string {
+  return typeof value === "number" && Number.isFinite(value)
+    ? `${Math.round(value * 100)}% confidence`
+    : "confidence unavailable";
 }
 
 function StatusCard({

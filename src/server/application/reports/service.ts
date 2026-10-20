@@ -1,4 +1,8 @@
 import { ApplicationApiError, reportNotFound, validationError } from "./errors";
+import {
+  PrismaClassificationJobStore,
+  type ClassificationJobStore,
+} from "./classification-jobs";
 import type { PhotoStorage, StoredPhoto } from "./photo-storage";
 import type { ReportRepository } from "./repository";
 import type {
@@ -30,6 +34,7 @@ export class ReportService {
     private readonly repository: ReportRepository,
     private readonly photoStorage: PhotoStorage,
     private readonly onCleanupFailure: () => void = () => undefined,
+    private readonly jobs: ClassificationJobStore = new PrismaClassificationJobStore(),
   ) {}
 
   async submit(
@@ -141,6 +146,25 @@ export class ReportService {
     const report = await this.repository.findById(reportId);
     if (!report) throw reportNotFound();
     return this.readPrivatePhoto(report);
+  }
+
+  async retryClassification(
+    reporterId: string,
+    reportId: string,
+  ): Promise<ReportRecord> {
+    const report = await this.repository.findOwned(reporterId, reportId);
+    if (!report) throw reportNotFound();
+    const requeued = await this.jobs.requeueFailed(report.id);
+    if (!requeued) {
+      throw new ApplicationApiError(
+        409,
+        "CLASSIFICATION_RETRY_UNAVAILABLE",
+        "Only a failed classification can be retried.",
+      );
+    }
+    const updated = await this.repository.findOwned(reporterId, reportId);
+    if (!updated) throw reportNotFound();
+    return updated;
   }
 
   private async readPrivatePhoto(report: ReportRecord): Promise<StoredPhoto> {

@@ -403,7 +403,7 @@
     {
       "id": "MVUVI-04",
       "title": "Process mock classification asynchronously",
-      "status": "pending",
+      "status": "completed",
       "goal": "Show a reporter an asynchronous AI suggestion or actionable classification failure using a durable worker and mock ML fixtures.",
       "acceptanceCriteria": [
         "Classification jobs survive worker restart and remain associated with the submitted report.",
@@ -431,9 +431,26 @@
         "AI result and human review state are distinct.",
         "Retry does not duplicate reports or erase attempt evidence."
       ],
-      "checks": [],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-02"],
-      "evidence": []
+      "nextAction": "MVUVI-04 application acceptance is complete. Live beta integration evidence is tracked separately in MVUVI-06.",
+      "evidence": [
+        "src/workers/classification-worker.ts and src/workers/classification-loop.ts: durable PostgreSQL queue claim/complete/fail loop, exponential retry scheduling, ML_WORKER_ONCE drain mode, and graceful shutdown.",
+        "src/server/application/reports/classification-jobs.ts: conditional job claim, monotonic attempt-history numbering across manual retries, retry-budget accounting, and failure persistence.",
+        "src/server/ml-adapter/mock.ts: deterministic completed, needs_review, no_match, invalid_input, timeout, transient, and permanent outcomes.",
+        "tests/unit/classification-worker.test.ts, tests/unit/classification-job-store.test.ts, tests/unit/ml-retry.test.ts, tests/unit/ml-mock.test.ts: worker persistence, retry/exhaustion, manual-retry numbering, and every mock outcome.",
+        "Disposable PostgreSQL 16 (2026-10-20): all four migrations applied; queued job survived worker process exit, was claimed after restart, and produced a stored AI suggestion plus attempt history.",
+        "Live PostgreSQL manual-retry E2E (2026-10-20): forced SERVICE_UNAVAILABLE failure preserved the report and attempt 1, retry reset the budget, and attempt 2 completed with both history rows retained.",
+        "npm run format, lint, static, unit, contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-20): passed."
+      ]
     },
     {
       "id": "MVUVI-05",
@@ -496,11 +513,27 @@
         "Service failure preserves report and job history.",
         "Predictions remain AI suggestions."
       ],
-      "checks": [],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-04", "MVUVI-05"],
-      "blocker": "The separate ML team has not yet agreed the request/response contract or provided service access.",
-      "nextAction": "Review the proposed v1 contract jointly and obtain test credentials/service endpoint from the ML team.",
-      "evidence": []
+      "blocker": "The local beta live gate passed, but the separate ML team has not formally signed off the provisional v1 contract, and no authorized hosted ML endpoint or production credentials are configured yet.",
+      "nextAction": "Review the recorded live beta evidence with the separate ML team, sign off or revise the v1 contract, then replace the local loopback service/token with authorized hosted access.",
+      "evidence": [
+        "ml-service/: FastAPI wrapper for both local YOLO11s checkpoints (`mvuvi-v3-waste-ft` default, `mvuvi-v3-t4-full` selectable) with bearer auth, image validation, bounded outcomes, and the v1 error vocabulary; checkpoints remain outside the repository.",
+        "Live beta gate (2026-10-20, NVIDIA T500): both checkpoints classified real report images; warmed latency was about 35-40 ms, finetune score 0.783509, base-run score 0.741244, with model id/version/checksum persisted.",
+        "Live error gate: unauthenticated 401, unsupported media 415, contract-version 400, unreachable service SERVICE_UNAVAILABLE, and manual retry after failure were exercised end-to-end through the Mvuvi worker/PostgreSQL path.",
+        "Mvuvi E2E (2026-10-20): report submission created a queued job; the worker restarted between submission and processing; stored result_ready representation included outcome, labels, model metadata, detections, durations, and attempt history.",
+        "src/server/ml-adapter/client.ts and contract.ts: authenticated multipart client with timeout, bounded response handling, strict v1 parsing, identifier checks, and retryable/permanent error mapping.",
+        "docs/contracts/ml-classification-v1.md: implemented provisionally, with formal ML-team sign-off, hosted credentials, taxonomy, and calibration still open.",
+        "npm run format, lint, static, unit, contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-20): passed."
+      ]
     },
     {
       "id": "MVUVI-07",
