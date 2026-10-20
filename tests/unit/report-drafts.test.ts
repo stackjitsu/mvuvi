@@ -20,9 +20,12 @@ const REPORTER_A = "reporter-a-stable-id";
 const REPORTER_B = "reporter-b-stable-id";
 
 function fields(overrides: Partial<ReportDraftFields> = {}): ReportDraftFields {
-  const photo = new File([new Uint8Array([0xff, 0xd8, 0xff])], "shore.jpg", {
+  // Use a Blob rather than a File: persistence may structured-clone the photo,
+  // and Node 22 (CI) clones File instances to plain Blob while Node 26 keeps
+  // the subclass. A Blob survives both runtimes unchanged and matches the
+  // stored draft shape.
+  const photo = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], {
     type: "image/jpeg",
-    lastModified: 1_792_300_800_000,
   });
   return {
     observedAt: "2026-10-18T10:20",
@@ -31,9 +34,9 @@ function fields(overrides: Partial<ReportDraftFields> = {}): ReportDraftFields {
     confirmedLocation: true,
     description: "Plastic near the shore",
     photo,
-    photoName: photo.name,
-    photoType: photo.type,
-    photoLastModified: photo.lastModified,
+    photoName: "shore.jpg",
+    photoType: "image/jpeg",
+    photoLastModified: 1_792_300_800_000,
     ...overrides,
   };
 }

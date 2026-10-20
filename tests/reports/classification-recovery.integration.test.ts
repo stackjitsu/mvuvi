@@ -226,6 +226,22 @@ describe.skipIf(!runPostgresIntegration)(
           }),
         ).toBe(2);
 
+        // Finish the resumed claim so no unrelated queued work remains when
+        // the permanent-failure assertion runs below.
+        await store.complete(
+          duplicateClaim!.jobId,
+          2,
+          2,
+          completion,
+          at(4_500),
+        );
+        expect(
+          await prisma.classificationJob.findUnique({
+            where: { reportId: duplicate.report.id },
+            select: { status: true, attempts: true },
+          }),
+        ).toMatchObject({ status: "result_ready", attempts: 2 });
+
         // A permanent failure is terminal: recovery leaves it failed, and the
         // manual retry path keeps its history while resetting the budget.
         const permanent = await service.submit(reporterId, inputs[2]!);
