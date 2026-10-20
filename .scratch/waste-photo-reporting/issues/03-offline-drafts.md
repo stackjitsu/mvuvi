@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Reporter accounts; 02 — Submit and privately track a waste report.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [ ] A reporter can create, edit, and reopen an incomplete draft without network access.
 - [ ] Draft data and photo remain available after reload or app restart on the same device.

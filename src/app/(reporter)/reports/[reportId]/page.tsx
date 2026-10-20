@@ -7,11 +7,11 @@ export default async function ReportDetailPage({
 }: {
   params: Promise<{ reportId: string }>;
 }) {
-  await requireReporter();
+  const identity = await requireReporter();
   const { reportId } = await params;
 
   return (
-    <ReporterShell>
+    <ReporterShell userId={identity.userId}>
       <ReportDetail reportId={reportId} />
     </ReporterShell>
   );

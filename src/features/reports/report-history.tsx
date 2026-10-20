@@ -9,8 +9,11 @@ import {
   type ReportRecord,
 } from "./report-api";
 import { formatReportDate, formatReportStatus } from "./report-presentation";
+import { ReportDraftList } from "./report-draft-list";
+import { useReporterLocale } from "@/features/locale/locale-provider";
 
-export function ReportHistory() {
+export function ReportHistory({ userId }: { userId: string }) {
+  const { t } = useReporterLocale();
   const [reports, setReports] = useState<ReportRecord[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,23 +81,23 @@ export function ReportHistory() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
-            Your reports
+            {t("Your reports")}
           </p>
           <h1
             className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
             id="report-history-heading"
           >
-            Report history
+            {t("Report history")}
           </h1>
           <p className="mt-2 max-w-xl leading-6 text-slate-600">
-            Only you can view your reports and their private photos.
+            {t("Only you can view your reports and their private photos.")}
           </p>
         </div>
         <Link
           className="rounded-xl bg-teal-800 px-5 py-3 text-center font-semibold text-white shadow-sm hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800"
           href="/reports/new"
         >
-          Submit a report
+          {t("Submit a report")}
         </Link>
       </div>
 
@@ -105,21 +108,23 @@ export function ReportHistory() {
           className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
           role="status"
         >
-          Loading your reports…
+          {t("Loading your reports…")}
         </p>
       ) : reports.length === 0 && !error ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
           <h2 className="text-lg font-semibold text-slate-900">
-            No reports yet
+            {t("No reports yet")}
           </h2>
           <p className="mt-2 text-slate-600">
-            Share a photo and the details of a waste observation to get started.
+            {t(
+              "Share a photo and the details of a waste observation to get started.",
+            )}
           </p>
           <Link
             className="mt-5 inline-flex rounded-xl bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900"
             href="/reports/new"
           >
-            Create your first report
+            {t("Create your first report")}
           </Link>
         </div>
       ) : (
@@ -156,35 +161,44 @@ export function ReportHistory() {
             onClick={loadMore}
             type="button"
           >
-            {loadingMore ? "Loading…" : "Load more reports"}
+            {loadingMore ? t("Loading…") : t("Load more reports")}
           </button>
         </div>
       ) : null}
+      <ReportDraftList userId={userId} />
     </section>
   );
 }
 
 function ReportCard({ report }: { report: ReportRecord }) {
+  const { t, locale } = useReporterLocale();
+
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-slate-950">Waste observation</h2>
+          <h2 className="font-semibold text-slate-950">
+            {t("Waste observation")}
+          </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Submitted {formatReportDate(report.submittedAt)}
+            {t("Submitted {date}", {
+              date: formatReportDate(report.submittedAt, locale),
+            })}
           </p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
-          Submission: {formatReportStatus(report.submission?.status)}
+          {t("Submission")}:{" "}
+          {formatReportStatus(report.submission?.status, locale)}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">
-          Classification: {formatReportStatus(report.classification?.status)}
+          {t("Classification")}:{" "}
+          {formatReportStatus(report.classification?.status, locale)}
         </span>
         {report.correctionOf ? (
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
-            Correction
+            {t("Correction")}
           </span>
         ) : null}
       </div>
@@ -193,7 +207,9 @@ function ReportCard({ report }: { report: ReportRecord }) {
           {report.description}
         </p>
       ) : null}
-      <p className="mt-4 text-sm font-semibold text-teal-900">View report →</p>
+      <p className="mt-4 text-sm font-semibold text-teal-900">
+        {t("View report →")}
+      </p>
     </div>
   );
 }
@@ -205,6 +221,7 @@ function RequestError({
   error: Error;
   onRetry: () => void;
 }) {
+  const { t } = useReporterLocale();
   const needsSignIn = error instanceof ReportApiError && error.status === 401;
 
   return (
@@ -214,22 +231,24 @@ function RequestError({
     >
       {needsSignIn ? (
         <>
-          Your session has ended.{" "}
+          {t("Your session has ended.")}{" "}
           <Link className="font-semibold underline" href="/sign-in">
-            Sign in
+            {t("Sign in")}
           </Link>{" "}
-          to view your reports.
+          {t("to view your reports.")}
         </>
       ) : (
         <div>
-          {error.message} Your reports are unchanged; check your connection and
-          try again.{" "}
+          {t("Could not load your reports. Please try again.")}{" "}
+          {t(
+            "Your reports are unchanged; check your connection and try again.",
+          )}{" "}
           <button
             className="font-semibold underline"
             onClick={onRetry}
             type="button"
           >
-            Retry
+            {t("Retry")}
           </button>
         </div>
       )}

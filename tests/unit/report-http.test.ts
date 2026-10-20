@@ -3,6 +3,7 @@ import { ReporterAuthorizationError } from "../../src/server/auth/reporter-ident
 import { createReportApi } from "../../src/server/application/reports/http";
 import { ReportService } from "../../src/server/application/reports/service";
 import { MAX_MULTIPART_BYTES } from "../../src/server/application/reports/validation";
+import { MemoryClassificationJobRepository } from "./classification-test-helpers";
 import {
   IDEMPOTENCY_KEY,
   JPEG_BYTES,
@@ -42,7 +43,15 @@ function createRequest(options?: {
 function makeApi() {
   const repository = new MemoryReportRepository();
   const storage = new MemoryPhotoStorage();
-  const service = new ReportService(repository, storage);
+  const classificationRepository = new MemoryClassificationJobRepository(
+    repository.records,
+  );
+  const service = new ReportService(
+    repository,
+    storage,
+    undefined,
+    classificationRepository,
+  );
   const api = createReportApi({
     identity: async (headers) => {
       const reporterId = headers.get("x-reporter");
@@ -79,7 +88,7 @@ function makeApi() {
     },
     service,
   });
-  return { api, repository, storage, service };
+  return { api, repository, storage, service, classificationRepository };
 }
 
 describe("report HTTP contract", () => {
@@ -148,7 +157,11 @@ describe("report HTTP contract", () => {
     expect(first.headers.get("Location")).toBe(
       `/api/v1/reports/${firstBody.id}`,
     );
-    expect(firstBody.classification).toEqual({ status: "queued" });
+    expect(firstBody.classification).toEqual({
+      status: "queued",
+      attemptCount: 0,
+      retry: { allowed: false },
+    });
     expect(firstBody.submission).toEqual({ status: "submitted" });
     expect(replay.status).toBe(200);
     expect(replay.headers.get("Idempotent-Replay")).toBe("true");
@@ -255,5 +268,81 @@ describe("report HTTP contract", () => {
     expect(detail.status).toBe(200);
     expect((await detail.json()).id).toBe(owned.id);
     expect(photo.status).toBe(200);
+  });
+
+  it("accepts an owner retry once and makes queued retry requests idempotent", async () => {
+    const { api, repository, classificationRepository } = makeApi();
+    const failed = makeRecord({
+      reporterId: REPORTER_A,
+      classificationStatus: "failed",
+      classificationAttemptCount: 3,
+      classificationFailureCode: "classification_transient_failure",
+      classificationRetryAllowed: true,
+    });
+    repository.records.push(failed);
+    classificationRepository.addReport(failed);
+
+    const request = new Request(
+      `https://mvuvi.test/api/v1/reports/${failed.id}/classification/retries`,
+      { method: "POST", headers: { "x-reporter": REPORTER_A } },
+    );
+    const first = await api.retryClassification(request, failed.id);
+    const firstBody = await first.json();
+    const repeated = await api.retryClassification(request, failed.id);
+
+    expect(first.status).toBe(202);
+    expect(first.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(firstBody).toMatchObject({
+      id: failed.id,
+      submission: { status: "submitted" },
+      classification: {
+        status: "queued",
+        attemptCount: 3,
+        retry: { allowed: false },
+      },
+    });
+    expect(repeated.status).toBe(202);
+    expect(classificationRepository.jobs.get(failed.id)?.manualRetryCount).toBe(
+      1,
+    );
+    expect(repository.records).toHaveLength(1);
+  });
+
+  it("hides other reporters' retry jobs and returns the same stable terminal conflict", async () => {
+    const { api, repository, classificationRepository } = makeApi();
+    const owned = makeRecord({
+      reporterId: REPORTER_A,
+      classificationStatus: "failed",
+      classificationFailureCode: "classification_permanent_failure",
+      classificationRetryAllowed: false,
+    });
+    repository.records.push(owned);
+    classificationRepository.addReport(owned);
+    const request = (reporterId: string) =>
+      new Request(
+        `https://mvuvi.test/api/v1/reports/${owned.id}/classification/retries`,
+        { method: "POST", headers: { "x-reporter": reporterId } },
+      );
+
+    const deniedOwner = await api.retryClassification(
+      request(REPORTER_A),
+      owned.id,
+    );
+    const otherReporter = await api.retryClassification(
+      request(REPORTER_B),
+      owned.id,
+    );
+
+    expect(deniedOwner.status).toBe(409);
+    expect(await deniedOwner.json()).toEqual({
+      error: {
+        code: "CLASSIFICATION_RETRY_NOT_ALLOWED",
+        message: "Classification cannot be retried in its current state.",
+      },
+    });
+    expect(otherReporter.status).toBe(404);
+    expect(classificationRepository.jobs.get(owned.id)?.manualRetryCount).toBe(
+      0,
+    );
   });
 });

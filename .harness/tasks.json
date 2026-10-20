@@ -370,7 +370,7 @@
     {
       "id": "MVUVI-03",
       "title": "Persist offline drafts and submit explicitly after reconnecting",
-      "status": "pending",
+      "status": "completed",
       "goal": "Let a signed-in reporter save, reopen, and explicitly submit account-bound drafts despite intermittent connectivity.",
       "acceptanceCriteria": [
         "Drafts survive reload and app restart while offline.",
@@ -385,7 +385,14 @@
         "src/components/**",
         "src/features/**",
         "src/app/api/**",
-        "src/server/application/**"
+        "src/server/application/**",
+        "public/**",
+        "tests/**",
+        ".scratch/waste-photo-reporting/issues/03-offline-drafts.md",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**"
       ],
       "contractRefs": [
         "docs/contracts/application-api.md",
@@ -394,22 +401,50 @@
       "invariants": [
         "Offline drafts belong to one signed-in account.",
         "The client never silently submits a draft.",
-        "Ambiguous retry does not create duplicates."
+        "Ambiguous retry does not create duplicates.",
+        "Only confirmed sign-out may remove the current account's unsent drafts.",
+        "Submitted reports and existing reporting API semantics remain unchanged."
       ],
-      "checks": [],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-01", "MVUVI-02"],
-      "evidence": []
+      "nextAction": "Development implementation is complete; proceed with mock-backed asynchronous classification under MVUVI-04. Keep authenticated device acceptance as a separate validation gate.",
+      "evidence": [
+        "src/features/reports/report-draft-storage.ts: versioned IndexedDB drafts, photo Blob persistence, schema checks, and stable reporter-ID scoping; `reporter-account-scope.ts` and `use-reporter-account-scope.ts` gate reads/writes until the remembered account matches.",
+        "src/features/reports/report-form.tsx and report-draft-list.tsx: local draft create/edit/reopen, saved/not-submitted distinction, validation preservation, explicit online-only submission, same-key ambiguous retry, and selective deletion after successful submission.",
+        "src/app/(reporter)/dashboard/sign-out-button.tsx and `src/features/reports/reporter-sign-out.ts`: cancel preserves drafts; confirmed discard removes only the current reporter's drafts; stale tabs cannot delete drafts or sign out another remembered reporter.",
+        "public/service-worker.js and `/offline`: generic offline shell and document-navigation fallback; service worker caches only the generic shell/static assets, not private pages or API responses.",
+        "Chromium offline smoke: private-route fallback, draft text/photo persisted through offline reload and a second browser process, same-device reporter-ID isolation, `/reports/new` create/reopen via navigation fallback, and cross-tab account switch/sign-out clearing stale draft UI. Authenticated dashboard sign-out was not browser-verified; target-device/PWA installation checks remain Slice 1 acceptance gates.",
+        "npm run format: passed",
+        "npm run lint: passed",
+        "npm run static: passed",
+        "npm run unit: passed (70 tests; 1 skipped)",
+        "npm run contract: passed (3 tests)",
+        "npm run fuzz-smoke: passed (3 tests)",
+        "npm run fuzz-full -- --testTimeout=60000: passed (3 tests)",
+        "npm run build: passed",
+        "git diff --check: passed; no database, Neon, or production resources used"
+      ]
     },
     {
       "id": "MVUVI-04",
       "title": "Process mock classification asynchronously",
-      "status": "pending",
+      "status": "completed",
       "goal": "Show a reporter an asynchronous AI suggestion or actionable classification failure using a durable worker and mock ML fixtures.",
       "acceptanceCriteria": [
         "Classification jobs survive worker restart and remain associated with the submitted report.",
         "Mock success, uncertainty, input error, transient error, permanent error, retry, and exhaustion are exercised.",
         "AI output is shown as a suggestion and never as human verification.",
-        "Classification failures preserve report data and attempt history."
+        "Classification failures preserve report data and append-only attempt history.",
+        "An owner-authorized retry operates on the existing classification job and cannot duplicate reports or jobs.",
+        "ML-owned labels, score semantics, transport, and live compatibility remain explicitly unresolved until joint agreement."
       ],
       "context": "application-backend + ml-integration + reporter-pwa",
       "owner": "Backend agent (coordinating) with ML integration owner and frontend agent",
@@ -420,25 +455,52 @@
         "src/server/application/**",
         "src/server/ml-adapter/**",
         "src/workers/**",
-        "docs/contracts/ml-classification-v1.md"
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md",
+        "prisma/**",
+        "tests/**",
+        ".scratch/waste-photo-reporting/issues/04-asynchronous-mock-classification.md",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/**"
       ],
       "contractRefs": [
+        "docs/contracts/application-api.md",
         "docs/contracts/ml-classification-v1.md",
         ".scratch/waste-photo-reporting/issues/04-asynchronous-mock-classification.md"
       ],
       "invariants": [
         "Submission does not wait for inference.",
         "AI result and human review state are distinct.",
-        "Retry does not duplicate reports or erase attempt evidence."
+        "Retry does not duplicate reports or erase attempt evidence.",
+        "The ML service taxonomy, score semantics, and transport remain owned by the separate ML team until jointly agreed.",
+        "Mock acceptance does not claim live ML compatibility."
       ],
-      "checks": [],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-02"],
-      "evidence": []
+      "nextAction": "MVUVI-04 mock-backed implementation and isolated PostgreSQL acceptance are complete. Continue MVUVI-05 local PWA/language work; hosted and device acceptance remain gated by provider and device decisions.",
+      "evidence": [
+        "`src/workers/classification-worker.ts`, `src/workers/classification-entrypoint.ts`, and `src/server/application/classification/repository.ts`: durable atomic claims, lease recovery/fencing, append-only attempt events, automatic retry/exhaustion, and injected deterministic mock classifier; inference is outside database transactions.",
+        "`prisma/migrations/20261018010000_classification_worker_durability/migration.sql` adds attempt history, lease/retry fields, and persisted suggestion/failure state. `POST /api/v1/reports/{reportId}/classification/retries` is owner-only, idempotent for queued/processing work, and operates on the existing job.",
+        "`src/features/reports/classification-panel.tsx`: distinct submitted/classification status, AI-suggestion disclaimer, explicit opaque score semantics, needs-review clarification, safe failure codes, bounded refresh, and retry only when backend `retry.allowed` is true.",
+        "Mock adapter fixtures use `mock-only` labels/model/score semantics; `tests/contracts/ml-adapter.contract.test.ts` validates adapter outcomes and shape without asserting live ML compatibility. External taxonomy, score meaning, image transfer, auth, processing mode, and retry policy remain open with the ML team.",
+        "Isolated PostgreSQL acceptance passed on project `spring-wind-21502433`, non-default schema-only branch `mvuvi-02-schema-validation` (`br-dawn-glade-b5njwx5z`): additive migration status up to date; 1 integration test passed for restart/lease recovery, stale completion fencing, concurrent claims, history, retry/exhaustion, ownership, and report/photo durability. Synthetic rows/photos cleaned; temp credential file removed; `.env`, `.neon`, and default `production` branch untouched.",
+        "`npm run format`, `npm run lint`, `npm run static`, `npm run unit`, `npm run contract`, `npm run fuzz-smoke`, `npm run fuzz-full -- --testTimeout=60000`, `npm run build`, and `git diff --check`: passed. Test runs: 102 passed, 1 opt-in PostgreSQL test skipped in the regular suite; the opt-in test separately passed against the isolated branch."
+      ]
     },
     {
       "id": "MVUVI-05",
       "title": "Deliver bilingual installable PWA and hosted sandbox",
-      "status": "pending",
+      "status": "blocked",
       "goal": "Make the complete mock-backed reporting flow installable, bilingual, reproducible locally, and verifiable in a hosted HTTPS sandbox.",
       "acceptanceCriteria": [
         "Reporter flows support English and Kiswahili.",
@@ -454,6 +516,7 @@
         "src/components/**",
         "src/features/**",
         "public/**",
+        "tests/**",
         "deployment configuration",
         "docs/**"
       ],
@@ -465,9 +528,19 @@
         "Reporter critical path works in both supported languages.",
         "Device/browser checks identify mock-backed behavior."
       ],
-      "checks": [],
+      "checks": ["format", "lint", "static", "unit", "contract"],
       "dependencies": ["MVUVI-03", "MVUVI-04"],
-      "evidence": []
+      "blocker": "Local implementation is complete, but hosted HTTPS/real email/private photo storage providers and deployment approval are pending; target devices are unavailable; a clean local setup reproduction is not recorded; server verification/reset emails remain English-only; and GPS/map location scope is unresolved.",
+      "nextAction": "Provider-independent local PWA and UI localization work is implemented. To finish acceptance, the user must approve hosting/PostgreSQL/private-photo-storage/real-email providers and deployment, provide target-device access, clarify whether verification/reset emails must be bilingual, and decide whether GPS/map location support is in scope. No provider or deployment will be selected without approval.",
+      "evidence": [
+        "`src/app/(reporter)/manifest.ts`, `/manifest.webmanifest`, root metadata, and `public/icons/`: install manifest, 192/512 PNG icons, Apple touch icon, theme color, and standalone metadata are implemented; Chromium verified manifest response/content type and icon dimensions, but actual install behavior was not device-verified.",
+        "`src/features/locale/` and reporter/auth UI: selectable English/Kiswahili UI preference persists only `mvuvi-locale`, updates document language, and localizes reporter/account/report/classification/offline UI, validation, and accessibility copy. ML labels, score semantics, and model metadata remain opaque.",
+        "`public/service-worker.js`: root launches retain online network behavior and fall back offline to the generic workspace; only that shell and Next static assets are cached. Unit tests verify root fallback and no private page/API/photo caching.",
+        "`README.md`: documents Node/npm, local PostgreSQL, MailDev, app, and mock worker setup plus privacy and mock/live boundaries. It was documented but not freshly reproduced from a clean local environment.",
+        "Chromium local smoke verified manifest/icon references, Kiswahili selection across navigation, root/offline-shell behavior, and offline draft navigation/query preservation. No Android/iPhone installation or device-permission checks were performed.",
+        "`npm run format`, `npm run lint`, `npm run static`, `npm run unit` (110 passed, 1 skipped), `npm run contract` (12 passed), `npm run build`, and `git diff --check`: passed. Fuzz checks were not rerun because draft/account state logic was unchanged.",
+        "Remaining acceptance gaps: hosted HTTPS/real email and production photo storage providers are undecided; Android Chrome/iPhone Safari/desktop target checks are unavailable; verification/password-reset email templates remain English-only; GPS/map location behavior is not implemented. No hosting deployment, provider change, outbound email, or database write was made."
+      ]
     },
     {
       "id": "MVUVI-06",
@@ -572,6 +645,37 @@
       "checks": [],
       "dependencies": ["MVUVI-07"],
       "evidence": []
+    },
+    {
+      "id": "MVUVI-09",
+      "title": "Automate validation in GitHub Actions",
+      "status": "completed",
+      "goal": "Run the project's routine validation and isolated PostgreSQL integration checks automatically for pull requests and main-branch pushes.",
+      "acceptanceCriteria": [
+        "GitHub Actions runs on pull requests, pushes to main, and manual dispatch.",
+        "The workflow uses the supported Node.js/npm toolchain and runs format, lint, static, unit, contract, fuzz-smoke, and production build checks.",
+        "Opt-in PostgreSQL auth, report-persistence, and classification-worker integration tests run against an ephemeral PostgreSQL service after applying migrations.",
+        "The workflow needs no production secrets, external database, Neon access, or deployment permissions.",
+        "Workflow syntax and repository validation commands pass locally where executable."
+      ],
+      "context": "application-backend + project-coordination",
+      "owner": "General agent session ses_eaabbf463ffefHwScu1eH1MIM7 (application-backend/CI owner; orchestrator reviews)",
+      "allowedPaths": [".github/workflows/**"],
+      "contractRefs": ["docs/testing/testing-contract.md", "AGENTS.md"],
+      "invariants": [
+        "CI database state is ephemeral and isolated to the workflow run.",
+        "No production credentials, user data, Neon project, or deployment target is used.",
+        "Reports, AI classification suggestions, and human verification remain distinct."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-01", "MVUVI-02", "MVUVI-04"],
+      "nextAction": "Workflow is ready for its first GitHub-hosted run after the changes are pushed; PostgreSQL service tests were not run against any local or Neon database.",
+      "evidence": [
+        "`.github/workflows/ci.yml`: PR, main-push, and manual triggers; read-only repository permission; same-ref cancellation; Node 22/npm 11.13.0; format/lint/static/unit/contract/fuzz-smoke/build; formatter mutation guard; and three PostgreSQL integration suites behind migrations on an ephemeral PostgreSQL 17 service. No deployment, production secrets, or external database is configured.",
+        "Workflow formatting passed with `npx prettier --check .github/workflows/ci.yml`; delegated YAML parsing passed. The Prisma formatting guard was exercised locally: the first formatter run formatted the in-progress schema, and the next run left its SHA-256 unchanged.",
+        "Local validation passed: `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (110 passed, 1 skipped), `npm run contract` (12 passed), `npm run fuzz-smoke` (4 passed), `npm run build`, and `git diff --check`.",
+        "PostgreSQL integration workflow configuration was reviewed, but those database-backed suites were not run locally; their first execution is delegated to the isolated GitHub Actions service after push/PR. No Neon or production database was accessed."
+      ]
     }
   ]
 }

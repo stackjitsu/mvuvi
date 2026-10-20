@@ -1,4 +1,8 @@
 import type { NewReportInput, ReportCursor, ReportRecord } from "./types";
+import {
+  isClassificationFailureCode,
+  retryAllowed,
+} from "../classification/policy";
 
 export interface ReportRepository {
   findByIdempotencyKey(
@@ -47,8 +51,69 @@ type DatabaseReport = {
   photoSha256: string;
   idempotencyKey: string;
   requestHash: string;
-  classificationJob?: { status: ReportRecord["classificationStatus"] } | null;
+  classificationJob?: {
+    status: ReportRecord["classificationStatus"];
+    attempts?: number;
+    manualRetryCount?: number;
+    lastFailureRetryable?: boolean;
+    suggestion?: unknown;
+    failureCode?: string | null;
+  } | null;
 };
+
+function toSuggestion(
+  value: unknown,
+): ReportRecord["classificationSuggestion"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  const suggestion = value as Record<string, unknown>;
+  const model = suggestion.model;
+  if (
+    typeof suggestion.contractVersion !== "string" ||
+    typeof suggestion.requestId !== "string" ||
+    typeof suggestion.responseAt !== "string" ||
+    !Array.isArray(suggestion.predictions) ||
+    typeof model !== "object" ||
+    model === null ||
+    Array.isArray(model) ||
+    !("name" in model) ||
+    !("version" in model) ||
+    typeof model.name !== "string" ||
+    typeof model.version !== "string"
+  ) {
+    return null;
+  }
+  const predictions = [];
+  for (const prediction of suggestion.predictions) {
+    if (
+      typeof prediction !== "object" ||
+      prediction === null ||
+      Array.isArray(prediction) ||
+      !("label" in prediction) ||
+      !("score" in prediction) ||
+      !("scoreSemantics" in prediction) ||
+      typeof prediction.label !== "string" ||
+      typeof prediction.score !== "number" ||
+      !Number.isFinite(prediction.score) ||
+      typeof prediction.scoreSemantics !== "string"
+    ) {
+      return null;
+    }
+    predictions.push({
+      label: prediction.label,
+      score: prediction.score,
+      scoreSemantics: prediction.scoreSemantics,
+    });
+  }
+  return {
+    contractVersion: suggestion.contractVersion,
+    requestId: suggestion.requestId,
+    predictions,
+    model: { name: model.name, version: model.version },
+    responseAt: suggestion.responseAt,
+  };
+}
 
 function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
   const row = value as DatabaseReport;
@@ -57,6 +122,10 @@ function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
   if (!classificationStatus) {
     throw new Error("Persisted report is missing its classification job.");
   }
+  const classificationJob = row.classificationJob;
+  const attemptCount = classificationJob?.attempts ?? 0;
+  const manualRetryCount = classificationJob?.manualRetryCount ?? 0;
+  const lastFailureRetryable = classificationJob?.lastFailureRetryable ?? false;
 
   return {
     id: row.id,
@@ -73,6 +142,18 @@ function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
     idempotencyKey: row.idempotencyKey,
     requestHash: row.requestHash,
     classificationStatus,
+    classificationAttemptCount: attemptCount,
+    classificationSuggestion: toSuggestion(classificationJob?.suggestion),
+    classificationFailureCode: isClassificationFailureCode(
+      classificationJob?.failureCode,
+    )
+      ? classificationJob.failureCode
+      : null,
+    classificationRetryAllowed: retryAllowed({
+      status: classificationStatus,
+      lastFailureRetryable,
+      manualRetryCount,
+    }),
   };
 }
 
@@ -94,7 +175,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: {
         reporterId_idempotencyKey: { reporterId, idempotencyKey },
       },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: true },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -143,7 +224,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: { reporterId, ...cursorFilter },
       orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
       take: limit,
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: true },
     });
     return rows.map((row) => toReportRecord(row));
   }
@@ -155,7 +236,7 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findFirst({
       where: { id: reportId, reporterId },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: true },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -164,7 +245,7 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findUnique({
       where: { id: reportId },
-      include: { classificationJob: { select: { status: true } } },
+      include: { classificationJob: true },
     });
     return row ? toReportRecord(row) : null;
   }

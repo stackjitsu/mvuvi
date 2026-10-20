@@ -15,8 +15,31 @@ export type ReportRecord = {
   submission?: {
     status?: string;
   };
-  classification?: {
-    status?: string;
+  classification?: ReportClassification;
+};
+
+export type ReportClassification = {
+  status?: string;
+  attemptCount?: number;
+  suggestion?: {
+    contractVersion?: string;
+    requestId?: string;
+    predictions?: {
+      label?: string;
+      score?: number;
+      scoreSemantics?: string;
+    }[];
+    model?: {
+      name?: string;
+      version?: string;
+    };
+    responseAt?: string;
+  };
+  failure?: {
+    code?: string;
+  };
+  retry?: {
+    allowed?: boolean;
   };
 };
 
@@ -76,6 +99,29 @@ export async function getReport(reportId: string): Promise<ReportRecord> {
 
   if (!isReportRecord(body)) {
     throw new ReportApiError("The report response was invalid.", 500);
+  }
+
+  return body;
+}
+
+export async function retryReportClassification(
+  reportId: string,
+): Promise<ReportRecord> {
+  const response = await fetch(
+    `/api/v1/reports/${encodeURIComponent(reportId)}/classification/retries`,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    },
+  );
+  const body = await readResponse(response);
+
+  if (!isReportRecord(body)) {
+    throw new ReportApiError(
+      "The classification retry response was invalid.",
+      500,
+    );
   }
 
   return body;

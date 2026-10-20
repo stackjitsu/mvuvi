@@ -1,0 +1,832 @@
+export type Locale = "en" | "sw";
+
+const englishMessages = {
+  "Select language": "Select language",
+  Language: "Language",
+  "Mvuvi reporter": "Mvuvi reporter",
+  "Please wait…": "Please wait…",
+  "Mvuvi home": "Mvuvi home",
+  "Already registered?": "Already registered?",
+  "Sign in": "Sign in",
+  "New to Mvuvi?": "New to Mvuvi?",
+  "Create an account": "Create an account",
+  "Forgot password?": "Forgot password?",
+  "Back to sign in": "Back to sign in",
+  "Request another reset link": "Request another reset link",
+  "Continue to sign in": "Continue to sign in",
+  "Your password has been changed. Sign in with your new password.":
+    "Your password has been changed. Sign in with your new password.",
+  "That reset link may have expired. You can request another one below.":
+    "That reset link may have expired. You can request another one below.",
+  "Check your inbox": "Check your inbox",
+  "Verify your email": "Verify your email",
+  "Open the one-time link sent to your email address. Once verified, come back here to sign in to your reporter account.":
+    "Open the one-time link sent to your email address. Once verified, come back here to sign in to your reporter account.",
+  "Join Mvuvi": "Join Mvuvi",
+  "Create an account to keep your community reports linked to you.":
+    "Create an account to keep your community reports linked to you.",
+  "Create reporter account": "Create reporter account",
+  Name: "Name",
+  "Email address": "Email address",
+  Password: "Password",
+  "Enter your name.": "Enter your name.",
+  "Enter your email address.": "Enter your email address.",
+  "Enter a valid email address.": "Enter a valid email address.",
+  "Enter your password.": "Enter your password.",
+  "Enter a new password.": "Enter a new password.",
+  "Confirm your new password.": "Confirm your new password.",
+  "Password must be at least 8 characters.":
+    "Password must be at least 8 characters.",
+  "Password must be no more than 128 characters.":
+    "Password must be no more than 128 characters.",
+  "Passwords must match.": "Passwords must match.",
+  "Use 8–128 characters.": "Use 8–128 characters.",
+  "Enter your name and a valid email address. Passwords must be 8–128 characters.":
+    "Enter your name and a valid email address. Passwords must be 8–128 characters.",
+  "We could not create the account. Check your details and try again.":
+    "We could not create the account. Check your details and try again.",
+  "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.":
+    "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.",
+  "We could not create the account. Check your connection and try again.":
+    "We could not create the account. Check your connection and try again.",
+  "Welcome back": "Welcome back",
+  "Sign in to continue to your private reporter space.":
+    "Sign in to continue to your private reporter space.",
+  "Verify your email before signing in. Check your inbox for the verification link.":
+    "Verify your email before signing in. Check your inbox for the verification link.",
+  "Email or password was not accepted. Check your details and try again.":
+    "Email or password was not accepted. Check your details and try again.",
+  "We could not sign you in. Check your connection and try again.":
+    "We could not sign you in. Check your connection and try again.",
+  "Reset your password": "Reset your password",
+  "We’ll send a one-time password-reset link if an account matches your email.":
+    "We’ll send a one-time password-reset link if an account matches your email.",
+  "Send reset link": "Send reset link",
+  "We could not process that request. Please try again.":
+    "We could not process that request. Please try again.",
+  "If an account matches that address, a password-reset link has been sent.":
+    "If an account matches that address, a password-reset link has been sent.",
+  "We could not process that request. Check your connection and try again.":
+    "We could not process that request. Check your connection and try again.",
+  "This reset link is missing or invalid. Request a new one.":
+    "This reset link is missing or invalid. Request a new one.",
+  "Enter matching passwords between 8 and 128 characters long.":
+    "Enter matching passwords between 8 and 128 characters long.",
+  "This reset link is invalid or expired. Request a new one.":
+    "This reset link is invalid or expired. Request a new one.",
+  "Choose a new password for your reporter account.":
+    "Choose a new password for your reporter account.",
+  "Save new password": "Save new password",
+  "Choose a new password": "Choose a new password",
+  "New password": "New password",
+  "Confirm new password": "Confirm new password",
+  "We could not change the password. Check your connection and try again.":
+    "We could not change the password. Check your connection and try again.",
+  "Your private reports": "Your private reports",
+  "Private reports for": "Private reports for",
+  "Reporter navigation": "Reporter navigation",
+  Reports: "Reports",
+  "Offline workspace": "Offline workspace",
+  "New report": "New report",
+  "Sign out": "Sign out",
+  "Signing out…": "Signing out…",
+  "Your account changed in another tab. Refresh this page before signing out; no drafts were removed.":
+    "Your account changed in another tab. Refresh this page before signing out; no drafts were removed.",
+  "Could not check local drafts. Sign-out is paused so unsent work is not removed unexpectedly.":
+    "Could not check local drafts. Sign-out is paused so unsent work is not removed unexpectedly.",
+  "Your drafts were discarded, but sign-out failed. Your session is still active.":
+    "Your drafts were discarded, but sign-out failed. Your session is still active.",
+  "Sign-out failed. Check your connection and try again.":
+    "Sign-out failed. Check your connection and try again.",
+  "Your drafts may have been discarded, but sign-out could not finish. Check your connection.":
+    "Your drafts may have been discarded, but sign-out could not finish. Check your connection.",
+  "Unsent local drafts": "Unsent local drafts",
+  "You have {count} unsent draft(s) on this device. Cancel keeps your session and drafts. Confirmed discard deletes only this account’s drafts before signing out.":
+    "You have {count} unsent draft(s) on this device. Cancel keeps your session and drafts. Confirmed discard deletes only this account’s drafts before signing out.",
+  Cancel: "Cancel",
+  "Discard drafts and sign out": "Discard drafts and sign out",
+  "Your reports": "Your reports",
+  "Report history": "Report history",
+  "Only you can view your reports and their private photos.":
+    "Only you can view your reports and their private photos.",
+  "Submit a report": "Submit a report",
+  "Loading your reports…": "Loading your reports…",
+  "No reports yet": "No reports yet",
+  "Share a photo and the details of a waste observation to get started.":
+    "Share a photo and the details of a waste observation to get started.",
+  "Create your first report": "Create your first report",
+  "Load more reports": "Load more reports",
+  "Waste observation": "Waste observation",
+  Submitted: "Submitted",
+  Submission: "Submission",
+  Classification: "Classification",
+  Correction: "Correction",
+  "View report →": "View report →",
+  "Your session has ended.": "Your session has ended.",
+  "to view your reports.": "to view your reports.",
+  "Your reports are unchanged; check your connection and try again.":
+    "Your reports are unchanged; check your connection and try again.",
+  Retry: "Retry",
+  "Could not load your reports. Please try again.":
+    "Could not load your reports. Please try again.",
+  "Private report": "Private report",
+  "Submit a correction": "Submit a correction",
+  "The report submission is separate from AI processing.":
+    "The report submission is separate from AI processing.",
+  "This status describes classification processing only.":
+    "This status describes classification processing only.",
+  "This is a correction. The original report remains unchanged.":
+    "This is a correction. The original report remains unchanged.",
+  "View original report": "View original report",
+  "Report photo": "Report photo",
+  "Photo unavailable.": "Photo unavailable.",
+  Description: "Description",
+  Observed: "Observed",
+  "Latitude (WGS84)": "Latitude (WGS84)",
+  "Longitude (WGS84)": "Longitude (WGS84)",
+  "Report ID": "Report ID",
+  "← Back to report history": "← Back to report history",
+  "The private photo is unavailable.": "The private photo is unavailable.",
+  "Your session has ended. Sign in to view this private photo.":
+    "Your session has ended. Sign in to view this private photo.",
+  "The private photo could not be loaded. Check your connection and try again.":
+    "The private photo could not be loaded. Check your connection and try again.",
+  "Loading private photo…": "Loading private photo…",
+  "Photo attached to this private waste report":
+    "Photo attached to this private waste report",
+  "Sign in to view this report": "Sign in to view this report",
+  "Report not found": "Report not found",
+  "Could not load this report": "Could not load this report",
+  "This report may not exist or may not be available to your account.":
+    "This report may not exist or may not be available to your account.",
+  "Check your connection and try again.":
+    "Check your connection and try again.",
+  "Try again": "Try again",
+  "Back to report history": "Back to report history",
+  Unavailable: "Unavailable",
+  "Sign in to continue": "Sign in to continue",
+  "Original report unavailable": "Original report unavailable",
+  "Your session has ended. Sign in to view your report.":
+    "Your session has ended. Sign in to view your report.",
+  "We could not load the original report. Check your connection and try again.":
+    "We could not load the original report. Check your connection and try again.",
+  "Loading the original report…": "Loading the original report…",
+  "AI suggestion — not a human verification decision":
+    "AI suggestion — not a human verification decision",
+  "Classification details": "Classification details",
+  "Mock fixture only": "Mock fixture only",
+  "This result needs review. This does not mean a person has reviewed this report.":
+    "This result needs review. This does not mean a person has reviewed this report.",
+  "Failure code": "Failure code",
+  "No safe failure code was provided.": "No safe failure code was provided.",
+  "Your submitted report and photo are unchanged.":
+    "Your submitted report and photo are unchanged.",
+  "If this persists, contact support and share this code.":
+    "If this persists, contact support and share this code.",
+  "Check back later or contact support if classification remains unavailable.":
+    "Check back later or contact support if classification remains unavailable.",
+  "AI suggestion predictions": "AI suggestion predictions",
+  "No prediction details are available for this suggestion.":
+    "No prediction details are available for this suggestion.",
+  Model: "Model",
+  "Suggestion returned": "Suggestion returned",
+  "Technical suggestion details": "Technical suggestion details",
+  "Contract version": "Contract version",
+  "Request ID": "Request ID",
+  "Your session has ended. Sign in again to update classification status.":
+    "Your session has ended. Sign in again to update classification status.",
+  Checking: "Checking",
+  "Check status now": "Check status now",
+  "Automatically checks every 10 seconds for up to 2 minutes.":
+    "Automatically checks every 10 seconds for up to 2 minutes.",
+  "Retrying classification…": "Retrying classification…",
+  "Retry AI classification": "Retry AI classification",
+  "This retries classification for this existing report; it does not submit another report.":
+    "This retries classification for this existing report; it does not submit another report.",
+  "Classification status: {status}.": "Classification status: {status}.",
+  "We could not update classification status. Please try again.":
+    "We could not update classification status. Please try again.",
+  "Correct a report": "Correct a report",
+  "Community report": "Community report",
+  "Report a waste observation": "Report a waste observation",
+  "Add one photo, confirm the location coordinates, and tell us when you observed it.":
+    "Add one photo, confirm the location coordinates, and tell us when you observed it.",
+  "This creates a new report linked to the original. The original report and its photo remain unchanged. A new photo is required.":
+    "This creates a new report linked to the original. The original report and its photo remain unchanged. A new photo is required.",
+  "Local draft · not sent to Mvuvi": "Local draft · not sent to Mvuvi",
+  "Saving this draft on this device…": "Saving this draft on this device…",
+  "Saved on this device. You can close the app and reopen it later.":
+    "Saved on this device. You can close the app and reopen it later.",
+  "This draft has not been submitted.": "This draft has not been submitted.",
+  "You are offline. Reconnect, then choose Submit this draft.":
+    "You are offline. Reconnect, then choose Submit this draft.",
+  "Back to saved drafts": "Back to saved drafts",
+  "The draft remains in this open form; try saving again after freeing device storage.":
+    "The draft remains in this open form; try saving again after freeing device storage.",
+  "Your session has ended. Sign in to continue.":
+    "Your session has ended. Sign in to continue.",
+  "Choose a photo no larger than 10 MiB.":
+    "Choose a photo no larger than 10 MiB.",
+  "The photo is too large. Your form is still here.":
+    "The photo is too large. Your form is still here.",
+  "Choose a JPEG, PNG, or WebP photo.": "Choose a JPEG, PNG, or WebP photo.",
+  "This photo type is not supported. Your form is still here.":
+    "This photo type is not supported. Your form is still here.",
+  "This submission key was already used for different report details. Change the form and submit again.":
+    "This submission key was already used for different report details. Change the form and submit again.",
+  "Check the fields marked below. Your form data has been kept.":
+    "Check the fields marked below. Your form data has been kept.",
+  "We could not submit the report. Check your connection and try again; your form data has been kept.":
+    "We could not submit the report. Check your connection and try again; your form data has been kept.",
+  "Wait for the selected local draft to finish opening.":
+    "Wait for the selected local draft to finish opening.",
+  "Check the fields marked below before submitting.":
+    "Check the fields marked below before submitting.",
+  "Checking whether this account is still active…":
+    "Checking whether this account is still active…",
+  "This account changed in another tab. Reload this page or sign in again to continue.":
+    "This account changed in another tab. Reload this page or sign in again to continue.",
+  "Sign in again": "Sign in again",
+  "Opening your local draft…": "Opening your local draft…",
+  "Could not save or open this local draft on this device.":
+    "Could not save or open this local draft on this device.",
+  Photo: "Photo",
+  "One JPEG, PNG, or WebP image. Maximum size 10 MiB. Your selected photo is sent privately with your report.":
+    "One JPEG, PNG, or WebP image. Maximum size 10 MiB. Your selected photo is sent privately with your report.",
+  "Preview of the photo selected for this report":
+    "Preview of the photo selected for this report",
+  "Replace photo": "Replace photo",
+  "Date and time observed": "Date and time observed",
+  "Observation location": "Observation location",
+  "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.":
+    "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
+  Latitude: "Latitude",
+  "WGS84, from −90 to 90": "WGS84, from −90 to 90",
+  Longitude: "Longitude",
+  "WGS84, from −180 to 180": "WGS84, from −180 to 180",
+  "I confirm that I entered the correct WGS84 coordinates for this observation.":
+    "I confirm that I entered the correct WGS84 coordinates for this observation.",
+  "(optional)": "(optional)",
+  "What did you notice about the waste?":
+    "What did you notice about the waste?",
+  "Maximum 1,000 Unicode code points.": "Maximum 1,000 Unicode code points.",
+  "Saving draft…": "Saving draft…",
+  "Save draft on this device": "Save draft on this device",
+  "Submitting…": "Submitting…",
+  "Draft submitted": "Draft submitted",
+  "Submit this draft": "Submit this draft",
+  "Submit correction": "Submit correction",
+  "Submit report": "Submit report",
+  "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.":
+    "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.",
+  "Your report was submitted.": "Your report was submitted.",
+  "These are separate report states.": "These are separate report states.",
+  "View this report": "View this report",
+  "View report history": "View report history",
+  "Choose one JPEG, PNG, or WebP photo.":
+    "Choose one JPEG, PNG, or WebP photo.",
+  "Enter the date and time you observed this.":
+    "Enter the date and time you observed this.",
+  "Enter a latitude between −90 and 90.":
+    "Enter a latitude between −90 and 90.",
+  "Enter a longitude between −180 and 180.":
+    "Enter a longitude between −180 and 180.",
+  "Confirm that these manually entered coordinates are correct.":
+    "Confirm that these manually entered coordinates are correct.",
+  "Provide an RFC 3339 timestamp with an offset.":
+    "Provide an RFC 3339 timestamp with an offset.",
+  "Provide a valid RFC 3339 timestamp with an offset.":
+    "Provide a valid RFC 3339 timestamp with an offset.",
+  "Provide confirmed latitude and longitude.":
+    "Provide confirmed latitude and longitude.",
+  "Latitude must be between -90 and 90.":
+    "Latitude must be between -90 and 90.",
+  "Longitude must be between -180 and 180.":
+    "Longitude must be between -180 and 180.",
+  "Confirm the reported coordinates.": "Confirm the reported coordinates.",
+  "Description must be text.": "Description must be text.",
+  "Description must be at most 1,000 characters.":
+    "Description must be at most 1,000 characters.",
+  "Provide one photo file.": "Provide one photo file.",
+  "Description must be 1,000 Unicode code points or fewer.":
+    "Description must be 1,000 Unicode code points or fewer.",
+  "Please check this field and try again.":
+    "Please check this field and try again.",
+  "This local draft is unavailable for the signed-in account.":
+    "This local draft is unavailable for the signed-in account.",
+  "Could not open local draft storage.": "Could not open local draft storage.",
+  "The draft could not be saved on this device.":
+    "The draft could not be saved on this device.",
+  "The local draft is not ready to submit.":
+    "The local draft is not ready to submit.",
+  "Could not read local drafts.": "Could not read local drafts.",
+  "Could not open this local draft.": "Could not open this local draft.",
+  "Could not save this local draft.": "Could not save this local draft.",
+  "Could not remove this local draft.": "Could not remove this local draft.",
+  "Could not remove this account’s local drafts.":
+    "Could not remove this account’s local drafts.",
+  "Could not safely remove this account’s local drafts.":
+    "Could not safely remove this account’s local drafts.",
+  "Could not remember the reporter account locally.":
+    "Could not remember the reporter account locally.",
+  "Could not read the local reporter account.":
+    "Could not read the local reporter account.",
+  "Saved drafts could not be loaded on this device.":
+    "Saved drafts could not be loaded on this device.",
+  "This draft could not be deleted from this device.":
+    "This draft could not be deleted from this device.",
+  "Checking this device for a reporter account…":
+    "Checking this device for a reporter account…",
+  "Local draft storage could not be opened.":
+    "Local draft storage could not be opened.",
+  "Offline draft workspace · server reports are not stored here.":
+    "Offline draft workspace · server reports are not stored here.",
+  "No reporter account is available offline":
+    "No reporter account is available offline",
+  "Sign in while connected to open this device’s drafts. Mvuvi does not store credentials or private server pages for offline use.":
+    "Sign in while connected to open this device’s drafts. Mvuvi does not store credentials or private server pages for offline use.",
+  "Sign in when online": "Sign in when online",
+  "Offline reporting": "Offline reporting",
+  "Create or reopen local drafts below. Submission is only available after you reconnect and choose to submit.":
+    "Create or reopen local drafts below. Submission is only available after you reconnect and choose to submit.",
+  "Create a local draft": "Create a local draft",
+  "Report history and submitted report details need an internet connection.":
+    "Report history and submitted report details need an internet connection.",
+  "On this device": "On this device",
+  "Saved local drafts": "Saved local drafts",
+  "Local drafts have not been received by Mvuvi. Only this signed-in account can open them.":
+    "Local drafts have not been received by Mvuvi. Only this signed-in account can open them.",
+  "Open offline workspace": "Open offline workspace",
+  "Create draft": "Create draft",
+  "Loading local drafts…": "Loading local drafts…",
+  "No unsent local drafts.": "No unsent local drafts.",
+  "Incomplete waste observation": "Incomplete waste observation",
+  "Local draft · not submitted": "Local draft · not submitted",
+  " · photo not added": " · photo not added",
+  "Last saved {date}": "Last saved {date}",
+  Reopen: "Reopen",
+  Delete: "Delete",
+  recently: "recently",
+  "Loading report…": "Loading report…",
+  "We could not load this report.": "We could not load this report.",
+  "Report status": "Report status",
+  "Could not load the original report.": "Could not load the original report.",
+  "The session has expired. Sign in again.":
+    "The session has expired. Sign in again.",
+  "Classification is queued. Your report has already been submitted.":
+    "Classification is queued. Your report has already been submitted.",
+  "Classification is processing. Your report has already been submitted.":
+    "Classification is processing. Your report has already been submitted.",
+  "An AI suggestion is available below. It is not a verified finding.":
+    "An AI suggestion is available below. It is not a verified finding.",
+  "The AI result needs review; the report remains submitted.":
+    "The AI result needs review; the report remains submitted.",
+  "AI classification failed. The accepted report remains available.":
+    "AI classification failed. The accepted report remains available.",
+  "Private reports for {email}": "Private reports for {email}",
+  "Submitted {date}": "Submitted {date}",
+  Unknown: "Unknown",
+  "date unavailable": "date unavailable",
+  Queued: "Queued",
+  Processing: "Processing",
+  "Result ready": "Result ready",
+  "Needs review": "Needs review",
+  Failed: "Failed",
+  Score: "Score",
+  "Loading…": "Loading…",
+  "to view this private photo.": "to view this private photo.",
+} as const;
+
+const swahiliMessages: Record<keyof typeof englishMessages, string> = {
+  "Select language": "Chagua lugha",
+  Language: "Lugha",
+  "Mvuvi reporter": "Mtoa taarifa wa Mvuvi",
+  "Please wait…": "Tafadhali subiri…",
+  "Mvuvi home": "Ukurasa wa mwanzo wa Mvuvi",
+  "Already registered?": "Umesajiliwa tayari?",
+  "Sign in": "Ingia",
+  "New to Mvuvi?": "Je, wewe ni mgeni kwa Mvuvi?",
+  "Create an account": "Fungua akaunti",
+  "Forgot password?": "Umesahau nenosiri?",
+  "Back to sign in": "Rudi kwenye kuingia",
+  "Request another reset link": "Omba kiungo kingine cha kuweka upya nenosiri",
+  "Continue to sign in": "Endelea kuingia",
+  "Your password has been changed. Sign in with your new password.":
+    "Nenosiri lako limebadilishwa. Ingia ukitumia nenosiri lako jipya.",
+  "That reset link may have expired. You can request another one below.":
+    "Kiungo hicho cha kuweka upya huenda kimeisha muda. Unaweza kuomba kingine hapa chini.",
+  "Check your inbox": "Angalia kikasha chako cha barua pepe",
+  "Verify your email": "Thibitisha barua pepe yako",
+  "Open the one-time link sent to your email address. Once verified, come back here to sign in to your reporter account.":
+    "Fungua kiungo cha matumizi ya mara moja kilichotumwa kwa barua pepe yako. Baada ya kuthibitisha, rudi hapa uingie kwenye akaunti yako ya mtoa taarifa.",
+  "Join Mvuvi": "Jiunge na Mvuvi",
+  "Create an account to keep your community reports linked to you.":
+    "Fungua akaunti ili taarifa zako za jamii zihusishwe nawe.",
+  "Create reporter account": "Fungua akaunti ya mtoa taarifa",
+  Name: "Jina",
+  "Email address": "Anwani ya barua pepe",
+  Password: "Nenosiri",
+  "Enter your name.": "Weka jina lako.",
+  "Enter your email address.": "Weka anwani yako ya barua pepe.",
+  "Enter a valid email address.": "Weka anwani sahihi ya barua pepe.",
+  "Enter your password.": "Weka nenosiri lako.",
+  "Enter a new password.": "Weka nenosiri jipya.",
+  "Confirm your new password.": "Thibitisha nenosiri lako jipya.",
+  "Password must be at least 8 characters.":
+    "Nenosiri lazima liwe na herufi au alama zisizopungua 8.",
+  "Password must be no more than 128 characters.":
+    "Nenosiri haliwezi kuwa na herufi au alama zaidi ya 128.",
+  "Passwords must match.": "Manenosiri lazima yalingane.",
+  "Use 8–128 characters.": "Tumia herufi au alama 8–128.",
+  "Enter your name and a valid email address. Passwords must be 8–128 characters.":
+    "Weka jina lako na anwani sahihi ya barua pepe. Nenosiri lazima liwe na herufi au alama 8–128.",
+  "We could not create the account. Check your details and try again.":
+    "Hatukuweza kufungua akaunti. Kagua taarifa zako kisha ujaribu tena.",
+  "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.":
+    "Ikiwa anwani hii ya barua pepe inaweza kusajiliwa, kiungo cha uthibitisho kinatumwa. Kifungue ili kuamilisha akaunti yako ya mtoa taarifa, kisha ingia.",
+  "We could not create the account. Check your connection and try again.":
+    "Hatukuweza kufungua akaunti. Kagua muunganisho wako kisha ujaribu tena.",
+  "Welcome back": "Karibu tena",
+  "Sign in to continue to your private reporter space.":
+    "Ingia ili uendelee kwenye sehemu yako ya faragha ya mtoa taarifa.",
+  "Verify your email before signing in. Check your inbox for the verification link.":
+    "Thibitisha barua pepe yako kabla ya kuingia. Angalia kikasha chako upate kiungo cha uthibitisho.",
+  "Email or password was not accepted. Check your details and try again.":
+    "Barua pepe au nenosiri halikukubaliwa. Kagua taarifa zako kisha ujaribu tena.",
+  "We could not sign you in. Check your connection and try again.":
+    "Hatukuweza kukuingiza. Kagua muunganisho wako kisha ujaribu tena.",
+  "Reset your password": "Weka upya nenosiri lako",
+  "We’ll send a one-time password-reset link if an account matches your email.":
+    "Tutakutumia kiungo cha matumizi ya mara moja cha kuweka upya nenosiri ikiwa kuna akaunti inayolingana na barua pepe yako.",
+  "Send reset link": "Tuma kiungo cha kuweka upya",
+  "We could not process that request. Please try again.":
+    "Hatukuweza kushughulikia ombi hilo. Tafadhali jaribu tena.",
+  "If an account matches that address, a password-reset link has been sent.":
+    "Ikiwa kuna akaunti inayolingana na anwani hiyo, kiungo cha kuweka upya nenosiri kimetumwa.",
+  "We could not process that request. Check your connection and try again.":
+    "Hatukuweza kushughulikia ombi hilo. Kagua muunganisho wako kisha ujaribu tena.",
+  "This reset link is missing or invalid. Request a new one.":
+    "Kiungo hiki cha kuweka upya hakipo au si sahihi. Omba kingine.",
+  "Enter matching passwords between 8 and 128 characters long.":
+    "Weka manenosiri yanayolingana yenye herufi au alama 8 hadi 128.",
+  "This reset link is invalid or expired. Request a new one.":
+    "Kiungo hiki cha kuweka upya si sahihi au muda wake umeisha. Omba kingine.",
+  "Choose a new password for your reporter account.":
+    "Chagua nenosiri jipya la akaunti yako ya mtoa taarifa.",
+  "Save new password": "Hifadhi nenosiri jipya",
+  "Choose a new password": "Chagua nenosiri jipya",
+  "New password": "Nenosiri jipya",
+  "Confirm new password": "Thibitisha nenosiri jipya",
+  "We could not change the password. Check your connection and try again.":
+    "Hatukuweza kubadilisha nenosiri. Kagua muunganisho wako kisha ujaribu tena.",
+  "Your private reports": "Taarifa zako za faragha",
+  "Private reports for": "Taarifa za faragha za",
+  "Reporter navigation": "Urambazaji wa mtoa taarifa",
+  Reports: "Taarifa",
+  "Offline workspace": "Sehemu ya kazi bila mtandao",
+  "New report": "Taarifa mpya",
+  "Sign out": "Toka",
+  "Signing out…": "Unatoka…",
+  "Your account changed in another tab. Refresh this page before signing out; no drafts were removed.":
+    "Akaunti yako imebadilika kwenye kichupo kingine. Pakia upya ukurasa huu kabla ya kutoka; rasimu hazijaondolewa.",
+  "Could not check local drafts. Sign-out is paused so unsent work is not removed unexpectedly.":
+    "Hatukuweza kukagua rasimu za kwenye kifaa. Kutoa akaunti kumesitishwa ili kazi ambayo haijatumwa isiondolewe bila kutarajia.",
+  "Your drafts were discarded, but sign-out failed. Your session is still active.":
+    "Rasimu zako zimetupwa, lakini kutoka hakukufaulu. Kipindi chako cha kuingia bado kinaendelea.",
+  "Sign-out failed. Check your connection and try again.":
+    "Kutoa akaunti hakukufaulu. Kagua muunganisho wako kisha ujaribu tena.",
+  "Your drafts may have been discarded, but sign-out could not finish. Check your connection.":
+    "Huenda rasimu zako zimetupwa, lakini kutoka hakukukamilika. Kagua muunganisho wako.",
+  "Unsent local drafts": "Rasimu za kwenye kifaa ambazo hazijatumwa",
+  "You have {count} unsent draft(s) on this device. Cancel keeps your session and drafts. Confirmed discard deletes only this account’s drafts before signing out.":
+    "Una rasimu {count} ambazo hazijatumwa kwenye kifaa hiki. Ukighairi, utaendelea kutumia akaunti yako na rasimu zitabaki. Ukithibitisha kuzitupa, rasimu za akaunti hii pekee zitafutwa kabla ya kutoka.",
+  Cancel: "Ghairi",
+  "Discard drafts and sign out": "Tupa rasimu na utoke",
+  "Your reports": "Taarifa zako",
+  "Report history": "Historia ya taarifa",
+  "Only you can view your reports and their private photos.":
+    "Ni wewe pekee unayeweza kuona taarifa zako na picha zake za faragha.",
+  "Submit a report": "Wasilisha taarifa",
+  "Loading your reports…": "Inapakia taarifa zako…",
+  "No reports yet": "Bado hakuna taarifa",
+  "Share a photo and the details of a waste observation to get started.":
+    "Shiriki picha na maelezo ya uchafu ulioona ili kuanza.",
+  "Create your first report": "Tengeneza taarifa yako ya kwanza",
+  "Load more reports": "Pakia taarifa zaidi",
+  "Waste observation": "Uchunguzi wa taka",
+  Submitted: "Imewasilishwa",
+  Submission: "Uwasilishaji",
+  Classification: "Uainishaji",
+  Correction: "Marekebisho",
+  "View report →": "Tazama taarifa →",
+  "Your session has ended.": "Kipindi chako cha kuingia kimeisha.",
+  "to view your reports.": "ili kuona taarifa zako.",
+  "Your reports are unchanged; check your connection and try again.":
+    "Taarifa zako hazijabadilika; kagua muunganisho wako kisha ujaribu tena.",
+  Retry: "Jaribu tena",
+  "Could not load your reports. Please try again.":
+    "Hatukuweza kupakia taarifa zako. Tafadhali jaribu tena.",
+  "Private report": "Taarifa ya faragha",
+  "Submit a correction": "Wasilisha marekebisho",
+  "The report submission is separate from AI processing.":
+    "Uwasilishaji wa taarifa ni tofauti na uchakataji wa AI.",
+  "This status describes classification processing only.":
+    "Hali hii inaeleza uchakataji wa uainishaji pekee.",
+  "This is a correction. The original report remains unchanged.":
+    "Haya ni marekebisho. Taarifa ya awali haijabadilishwa.",
+  "View original report": "Tazama taarifa ya awali",
+  "Report photo": "Picha ya taarifa",
+  "Photo unavailable.": "Picha haipatikani.",
+  Description: "Maelezo",
+  Observed: "Ilionekana",
+  "Latitude (WGS84)": "Latitudo (WGS84)",
+  "Longitude (WGS84)": "Longitudo (WGS84)",
+  "Report ID": "Kitambulisho cha taarifa",
+  "← Back to report history": "← Rudi kwenye historia ya taarifa",
+  "The private photo is unavailable.": "Picha ya faragha haipatikani.",
+  "Your session has ended. Sign in to view this private photo.":
+    "Kipindi chako cha kuingia kimeisha. Ingia ili kuona picha hii ya faragha.",
+  "The private photo could not be loaded. Check your connection and try again.":
+    "Picha ya faragha haikuweza kupakiwa. Kagua muunganisho wako kisha ujaribu tena.",
+  "Loading private photo…": "Inapakia picha ya faragha…",
+  "Photo attached to this private waste report":
+    "Picha iliyoambatanishwa na taarifa hii ya faragha kuhusu taka",
+  "Sign in to view this report": "Ingia ili kuona taarifa hii",
+  "Report not found": "Taarifa haikupatikana",
+  "Could not load this report": "Hatukuweza kupakia taarifa hii",
+  "Your session has ended. Sign in to continue.":
+    "Kipindi chako cha kuingia kimeisha. Ingia ili uendelee.",
+  "This report may not exist or may not be available to your account.":
+    "Huenda taarifa hii haipo au haipatikani kwa akaunti yako.",
+  "Check your connection and try again.":
+    "Kagua muunganisho wako kisha ujaribu tena.",
+  "Try again": "Jaribu tena",
+  "Back to report history": "Rudi kwenye historia ya taarifa",
+  Unavailable: "Haipatikani",
+  "Sign in to continue": "Ingia ili uendelee",
+  "Original report unavailable": "Taarifa ya awali haipatikani",
+  "Your session has ended. Sign in to view your report.":
+    "Kipindi chako cha kuingia kimeisha. Ingia ili kuona taarifa yako.",
+  "We could not load the original report. Check your connection and try again.":
+    "Hatukuweza kupakia taarifa ya awali. Kagua muunganisho wako kisha ujaribu tena.",
+  "Loading the original report…": "Inapakia taarifa ya awali…",
+  "AI suggestion — not a human verification decision":
+    "Pendekezo la AI — si uamuzi wa uthibitishaji wa mtu",
+  "Classification details": "Maelezo ya uainishaji",
+  "Mock fixture only": "Matokeo ya majaribio pekee",
+  "This result needs review. This does not mean a person has reviewed this report.":
+    "Matokeo haya yanahitaji kukaguliwa. Hii haimaanishi kuwa mtu amekagua taarifa hii.",
+  "Failure code": "Msimbo wa hitilafu",
+  "No safe failure code was provided.":
+    "Hakuna msimbo salama wa hitilafu uliotolewa.",
+  "Your submitted report and photo are unchanged.":
+    "Taarifa uliyowasilisha na picha yake hazijabadilika.",
+  "If this persists, contact support and share this code.":
+    "Tatizo likiendelea, wasiliana na usaidizi na uwape msimbo huu.",
+  "Check back later or contact support if classification remains unavailable.":
+    "Angalia tena baadaye au wasiliana na usaidizi ikiwa uainishaji bado haupatikani.",
+  "AI suggestion predictions": "Utabiri wa pendekezo la AI",
+  "No prediction details are available for this suggestion.":
+    "Hakuna maelezo ya utabiri yanayopatikana kwa pendekezo hili.",
+  Model: "Muundo wa AI",
+  "Suggestion returned": "Pendekezo lilipatikana",
+  "Technical suggestion details": "Maelezo ya kiufundi ya pendekezo",
+  "Contract version": "Toleo la mkataba",
+  "Request ID": "Kitambulisho cha ombi",
+  "Your session has ended. Sign in again to update classification status.":
+    "Kipindi chako cha kuingia kimeisha. Ingia tena ili kusasisha hali ya uainishaji.",
+  Checking: "Inakagua",
+  "Check status now": "Angalia hali sasa",
+  "Automatically checks every 10 seconds for up to 2 minutes.":
+    "Hukagua kiotomatiki kila sekunde 10 kwa hadi dakika 2.",
+  "Retrying classification…": "Inajaribu tena uainishaji…",
+  "Retry AI classification": "Jaribu tena uainishaji wa AI",
+  "This retries classification for this existing report; it does not submit another report.":
+    "Hii inajaribu tena uainishaji wa taarifa hii; haiwasilishi taarifa nyingine.",
+  "Classification is queued. Your report has already been submitted.":
+    "Uainishaji uko kwenye foleni. Taarifa yako tayari imewasilishwa.",
+  "Classification is processing. Your report has already been submitted.":
+    "Uainishaji unachakatwa. Taarifa yako tayari imewasilishwa.",
+  "An AI suggestion is available below. It is not a verified finding.":
+    "Pendekezo la AI linapatikana hapa chini. Si matokeo yaliyothibitishwa.",
+  "The AI result needs review; the report remains submitted.":
+    "Matokeo ya AI yanahitaji kukaguliwa; taarifa bado imewasilishwa.",
+  "AI classification failed. The accepted report remains available.":
+    "Uainishaji wa AI haukufaulu. Taarifa iliyopokelewa bado inapatikana.",
+  "Classification status: {status}.": "Hali ya uainishaji: {status}.",
+  "We could not update classification status. Please try again.":
+    "Hatukuweza kusasisha hali ya uainishaji. Tafadhali jaribu tena.",
+  "Correct a report": "Rekebisha taarifa",
+  "Community report": "Taarifa ya jamii",
+  "Report a waste observation": "Ripoti uchunguzi wa taka",
+  "Add one photo, confirm the location coordinates, and tell us when you observed it.":
+    "Ongeza picha moja, thibitisha viwianishi vya eneo, na utuambie ulipoiona.",
+  "This creates a new report linked to the original. The original report and its photo remain unchanged. A new photo is required.":
+    "Hii itatengeneza taarifa mpya iliyounganishwa na ya awali. Taarifa ya awali na picha yake havitabadilika. Picha mpya inahitajika.",
+  "Local draft · not sent to Mvuvi":
+    "Rasimu ya kwenye kifaa · haijatumwa kwa Mvuvi",
+  "Saving this draft on this device…": "Inahifadhi rasimu hii kwenye kifaa…",
+  "Saved on this device. You can close the app and reopen it later.":
+    "Imehifadhiwa kwenye kifaa hiki. Unaweza kufunga programu na kuifungua tena baadaye.",
+  "This draft has not been submitted.": "Rasimu hii haijawasilishwa.",
+  "You are offline. Reconnect, then choose Submit this draft.":
+    "Huna muunganisho wa intaneti. Unganisha tena, kisha uchague Wasilisha rasimu hii.",
+  "Back to saved drafts": "Rudi kwenye rasimu zilizohifadhiwa",
+  "The draft remains in this open form; try saving again after freeing device storage.":
+    "Rasimu bado iko kwenye fomu hii iliyo wazi; jaribu kuhifadhi tena baada ya kuongeza nafasi kwenye kifaa.",
+  "Choose a photo no larger than 10 MiB.": "Chagua picha isiyozidi MiB 10.",
+  "The photo is too large. Your form is still here.":
+    "Picha ni kubwa mno. Fomu yako bado ipo hapa.",
+  "Choose a JPEG, PNG, or WebP photo.": "Chagua picha ya JPEG, PNG au WebP.",
+  "This photo type is not supported. Your form is still here.":
+    "Aina hii ya picha haitumiki. Fomu yako bado ipo hapa.",
+  "This submission key was already used for different report details. Change the form and submit again.":
+    "Ufunguo huu wa uwasilishaji umetumika tayari kwa maelezo tofauti. Badilisha fomu kisha uwasilishe tena.",
+  "Check the fields marked below. Your form data has been kept.":
+    "Kagua sehemu zilizoonyeshwa hapa chini. Taarifa zako kwenye fomu zimehifadhiwa.",
+  "We could not submit the report. Check your connection and try again; your form data has been kept.":
+    "Hatukuweza kuwasilisha taarifa. Kagua muunganisho wako kisha ujaribu tena; taarifa zako kwenye fomu zimehifadhiwa.",
+  "Wait for the selected local draft to finish opening.":
+    "Subiri rasimu iliyochaguliwa ifunguke kikamilifu.",
+  "Check the fields marked below before submitting.":
+    "Kabla ya kuwasilisha, kagua sehemu zilizoonyeshwa hapa chini.",
+  "Checking whether this account is still active…":
+    "Inakagua ikiwa akaunti hii bado inatumika…",
+  "This account changed in another tab. Reload this page or sign in again to continue.":
+    "Akaunti hii imebadilika kwenye kichupo kingine. Pakia upya ukurasa huu au ingia tena ili uendelee.",
+  "Sign in again": "Ingia tena",
+  "Opening your local draft…": "Inafungua rasimu yako ya kwenye kifaa…",
+  "Could not save or open this local draft on this device.":
+    "Hatukuweza kuhifadhi au kufungua rasimu hii kwenye kifaa.",
+  Photo: "Picha",
+  "One JPEG, PNG, or WebP image. Maximum size 10 MiB. Your selected photo is sent privately with your report.":
+    "Picha moja ya JPEG, PNG au WebP. Ukubwa wa juu ni MiB 10. Picha uliyochagua itatumwa kwa faragha pamoja na taarifa yako.",
+  "Preview of the photo selected for this report":
+    "Onyesho la awali la picha iliyochaguliwa kwa taarifa hii",
+  "Replace photo": "Badilisha picha",
+  "Date and time observed": "Tarehe na saa ilipoonekana",
+  "Observation location": "Eneo la uchunguzi",
+  "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.":
+    "Weka viwianishi vya eneo mwenyewe kwa digrii za desimali za WGS84. GPS na ramani hazitumiki hapa.",
+  Latitude: "Latitudo",
+  "WGS84, from −90 to 90": "WGS84, kuanzia −90 hadi 90",
+  Longitude: "Longitudo",
+  "WGS84, from −180 to 180": "WGS84, kuanzia −180 hadi 180",
+  "I confirm that I entered the correct WGS84 coordinates for this observation.":
+    "Ninathibitisha kuwa nimeweka viwianishi sahihi vya WGS84 vya uchunguzi huu.",
+  "(optional)": "(si lazima)",
+  "What did you notice about the waste?": "Umegundua nini kuhusu taka hizi?",
+  "Maximum 1,000 Unicode code points.": "Upeo wa alama 1,000 za Unicode.",
+  "Saving draft…": "Inahifadhi rasimu…",
+  "Save draft on this device": "Hifadhi rasimu kwenye kifaa hiki",
+  "Submitting…": "Inawasilisha…",
+  "Draft submitted": "Rasimu imewasilishwa",
+  "Submit this draft": "Wasilisha rasimu hii",
+  "Submit correction": "Wasilisha marekebisho",
+  "Submit report": "Wasilisha taarifa",
+  "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.":
+    "Taarifa na picha yako ni za faragha kwa akaunti yako. Uwasilishaji hufanywa kwa hatua yako ya wazi; fomu hii haiwasilishi taarifa chinichini.",
+  "Your report was submitted.": "Taarifa yako imewasilishwa.",
+  "These are separate report states.": "Hizi ni hali tofauti za taarifa.",
+  "View this report": "Tazama taarifa hii",
+  "View report history": "Tazama historia ya taarifa",
+  "Choose one JPEG, PNG, or WebP photo.":
+    "Chagua picha moja ya JPEG, PNG au WebP.",
+  "Enter the date and time you observed this.":
+    "Weka tarehe na saa ulipoona hili.",
+  "Enter a latitude between −90 and 90.": "Weka latitudo kati ya −90 na 90.",
+  "Enter a longitude between −180 and 180.":
+    "Weka longitudo kati ya −180 na 180.",
+  "Confirm that these manually entered coordinates are correct.":
+    "Thibitisha kuwa viwianishi ulivyoweka mwenyewe ni sahihi.",
+  "Provide an RFC 3339 timestamp with an offset.":
+    "Weka tarehe na saa ya RFC 3339 pamoja na tofauti ya saa za eneo.",
+  "Provide a valid RFC 3339 timestamp with an offset.":
+    "Weka tarehe na saa sahihi ya RFC 3339 pamoja na tofauti ya saa za eneo.",
+  "Provide confirmed latitude and longitude.":
+    "Weka latitudo na longitudo zilizothibitishwa.",
+  "Latitude must be between -90 and 90.":
+    "Latitudo lazima iwe kati ya -90 na 90.",
+  "Longitude must be between -180 and 180.":
+    "Longitudo lazima iwe kati ya -180 na 180.",
+  "Confirm the reported coordinates.":
+    "Thibitisha viwianishi vilivyowasilishwa.",
+  "Description must be text.": "Maelezo lazima yawe maandishi.",
+  "Description must be at most 1,000 characters.":
+    "Maelezo hayawezi kuzidi herufi 1,000.",
+  "Provide one photo file.": "Weka faili moja la picha.",
+  "Description must be 1,000 Unicode code points or fewer.":
+    "Maelezo lazima yawe na alama 1,000 za Unicode au chache zaidi.",
+  "Please check this field and try again.":
+    "Tafadhali kagua sehemu hii kisha ujaribu tena.",
+  "This local draft is unavailable for the signed-in account.":
+    "Rasimu hii ya kwenye kifaa haipatikani kwa akaunti iliyoingia.",
+  "Could not open local draft storage.":
+    "Hatukuweza kufungua hifadhi ya rasimu za kifaa.",
+  "The draft could not be saved on this device.":
+    "Rasimu haikuweza kuhifadhiwa kwenye kifaa hiki.",
+  "The local draft is not ready to submit.":
+    "Rasimu ya kwenye kifaa haijawa tayari kuwasilishwa.",
+  "Could not read local drafts.": "Hatukuweza kusoma rasimu za kwenye kifaa.",
+  "Could not open this local draft.":
+    "Hatukuweza kufungua rasimu hii ya kwenye kifaa.",
+  "Could not save this local draft.":
+    "Hatukuweza kuhifadhi rasimu hii ya kwenye kifaa.",
+  "Could not remove this local draft.":
+    "Hatukuweza kuondoa rasimu hii ya kwenye kifaa.",
+  "Could not remove this account’s local drafts.":
+    "Hatukuweza kuondoa rasimu za kwenye kifaa za akaunti hii.",
+  "Could not safely remove this account’s local drafts.":
+    "Hatukuweza kuondoa kwa usalama rasimu za kwenye kifaa za akaunti hii.",
+  "Could not remember the reporter account locally.":
+    "Hatukuweza kuhifadhi kumbukumbu ya akaunti ya mtoa taarifa kwenye kifaa.",
+  "Could not read the local reporter account.":
+    "Hatukuweza kusoma akaunti ya mtoa taarifa iliyo kwenye kifaa.",
+  "Saved drafts could not be loaded on this device.":
+    "Rasimu zilizohifadhiwa hazikuweza kupakiwa kutoka kwenye kifaa hiki.",
+  "This draft could not be deleted from this device.":
+    "Rasimu hii haikuweza kufutwa kutoka kwenye kifaa hiki.",
+  "Checking this device for a reporter account…":
+    "Inakagua kifaa hiki kutafuta akaunti ya mtoa taarifa…",
+  "Local draft storage could not be opened.":
+    "Hifadhi ya rasimu za kwenye kifaa haikuweza kufunguliwa.",
+  "Offline draft workspace · server reports are not stored here.":
+    "Sehemu ya rasimu bila mtandao · taarifa za seva hazihifadhiwi hapa.",
+  "No reporter account is available offline":
+    "Hakuna akaunti ya mtoa taarifa inayopatikana bila mtandao",
+  "Sign in while connected to open this device’s drafts. Mvuvi does not store credentials or private server pages for offline use.":
+    "Ingia ukiwa umeunganishwa ili kufungua rasimu za kifaa hiki. Mvuvi haihifadhi vitambulisho vya kuingia au kurasa za faragha za seva kwa matumizi bila mtandao.",
+  "Sign in when online": "Ingia ukiwa mtandaoni",
+  "Offline reporting": "Kutoa taarifa bila mtandao",
+  "Create or reopen local drafts below. Submission is only available after you reconnect and choose to submit.":
+    "Tengeneza au fungua tena rasimu za kwenye kifaa hapa chini. Unaweza kuwasilisha tu baada ya kuunganisha tena na kuchagua kuwasilisha.",
+  "Create a local draft": "Tengeneza rasimu kwenye kifaa",
+  "Report history and submitted report details need an internet connection.":
+    "Historia na maelezo ya taarifa zilizowasilishwa yanahitaji muunganisho wa intaneti.",
+  "On this device": "Kwenye kifaa hiki",
+  "Saved local drafts": "Rasimu zilizohifadhiwa kwenye kifaa",
+  "Local drafts have not been received by Mvuvi. Only this signed-in account can open them.":
+    "Rasimu za kwenye kifaa hazijapokelewa na Mvuvi. Akaunti hii iliyoingia pekee ndiyo inaweza kuzifungua.",
+  "Open offline workspace": "Fungua sehemu ya kazi bila mtandao",
+  "Create draft": "Tengeneza rasimu",
+  "Loading local drafts…": "Inapakia rasimu za kwenye kifaa…",
+  "No unsent local drafts.":
+    "Hakuna rasimu za kwenye kifaa ambazo hazijatumwa.",
+  "Incomplete waste observation": "Uchunguzi wa taka ambao haujakamilika",
+  "Local draft · not submitted": "Rasimu ya kwenye kifaa · haijawasilishwa",
+  " · photo not added": " · picha haijaongezwa",
+  "Last saved {date}": "Mara ya mwisho kuhifadhiwa {date}",
+  Reopen: "Fungua tena",
+  Delete: "Futa",
+  recently: "hivi karibuni",
+  "Loading report…": "Inapakia taarifa…",
+  "We could not load this report.": "Hatukuweza kupakia taarifa hii.",
+  "Report status": "Hali ya taarifa",
+  "Could not load the original report.": "Hatukuweza kupakia taarifa ya awali.",
+  "The session has expired. Sign in again.":
+    "Kipindi cha kuingia kimeisha. Ingia tena.",
+  "to view this private photo.": "ili kuona picha hii ya faragha.",
+  "Private reports for {email}": "Taarifa za faragha za {email}",
+  "Submitted {date}": "Iliwasilishwa {date}",
+  Unknown: "Haijulikani",
+  "date unavailable": "tarehe haipatikani",
+  Queued: "Iko kwenye foleni",
+  Processing: "Inachakatwa",
+  "Result ready": "Matokeo yako tayari",
+  "Needs review": "Inahitaji kukaguliwa",
+  Failed: "Imeshindwa",
+  Score: "Alama",
+  "Loading…": "Inapakia…",
+};
+
+export type MessageKey = keyof typeof englishMessages;
+
+export const localeMessages = {
+  en: englishMessages,
+  sw: swahiliMessages,
+} satisfies Record<Locale, Record<MessageKey, string>>;
+
+export function translate(
+  locale: Locale,
+  message: MessageKey,
+  values?: Record<string, string | number>,
+): string {
+  let translated: string = localeMessages[locale][message];
+  if (values) {
+    for (const [key, value] of Object.entries(values)) {
+      translated = translated.replaceAll(`{${key}}`, String(value));
+    }
+  }
+  return translated;
+}
+
+export function translateKnownOrFallback(
+  locale: Locale,
+  message: string,
+  fallback: MessageKey,
+): string {
+  if (Object.hasOwn(englishMessages, message)) {
+    return translate(locale, message as MessageKey);
+  }
+  return translate(locale, fallback);
+}

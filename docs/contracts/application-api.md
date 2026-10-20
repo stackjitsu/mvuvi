@@ -1,7 +1,7 @@
 # Application API Contract
 
-**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting API contract accepted for MVUVI-02 on 2026-10-17. Production storage provider and ML-service transport remain open.
-**Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload decisions were reviewed with the frontend consumer.
+**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting submission contract accepted for MVUVI-02 on 2026-10-17; additive classification result/retry response extension coordinated for MVUVI-04 on 2026-10-18. Production storage provider and ML-service transport remain open.
+**Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload and MVUVI-04 result/retry additions were reviewed with the frontend consumer.
 
 ## Boundary
 
@@ -31,13 +31,14 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 
 ### Reporting
 
-| Operation                                     | Purpose                                                                                                                                | Access                                 |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `POST /api/v1/reports`                        | Create a report with one photo, confirmed location, observation time, and optional description; persist it and enqueue classification. | Reporter                               |
-| `GET /api/v1/reports`                         | Return the authenticated reporter's cursor-paginated report history.                                                                   | Reporter; own reports only             |
-| `GET /api/v1/reports/{reportId}`              | Return one report's submission and classification state (review state is added in Slice 2).                                            | Owning reporter or authorized reviewer |
-| `GET /api/v1/reports/{reportId}/photo`        | Stream the report photo through an ownership-checked private route.                                                                    | Owning reporter or authorized reviewer |
-| `POST /api/v1/reports/{reportId}/corrections` | Create a new report linked to the immutable original.                                                                                  | Owning reporter                        |
+| Operation                                                | Purpose                                                                                                                                | Access                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `POST /api/v1/reports`                                   | Create a report with one photo, confirmed location, observation time, and optional description; persist it and enqueue classification. | Reporter                               |
+| `GET /api/v1/reports`                                    | Return the authenticated reporter's cursor-paginated report history.                                                                   | Reporter; own reports only             |
+| `GET /api/v1/reports/{reportId}`                         | Return one report's submission and classification state (review state is added in Slice 2).                                            | Owning reporter or authorized reviewer |
+| `GET /api/v1/reports/{reportId}/photo`                   | Stream the report photo through an ownership-checked private route.                                                                    | Owning reporter or authorized reviewer |
+| `POST /api/v1/reports/{reportId}/corrections`            | Create a new report linked to the immutable original.                                                                                  | Owning reporter                        |
+| `POST /api/v1/reports/{reportId}/classification/retries` | Retry the existing failed classification job without creating another report or job.                                                   | Owning reporter                        |
 
 ## Submission semantics
 
@@ -53,6 +54,15 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 - A correction uses the same multipart payload and a fresh idempotency key. It creates a new report with `correctionOf` pointing to the original; it never edits or deletes the original report, photo, or classification history. The correction must be submitted by the owner of the original.
 - Input validation failures identify the invalid field and leave any local draft intact.
 - A transient ML failure never rolls back or deletes a successfully submitted report.
+
+## Classification result and retry semantics (MVUVI-04)
+
+- Report submission remains independent of classification: create returns the existing `submission.status: "submitted"` and `classification.status: "queued"` representation after the report, private photo, and durable classification job are accepted. It never waits for inference.
+- `classification.status` remains one of `queued`, `processing`, `result_ready`, `needs_review`, or `failed`. Classification output is always an AI suggestion; it is not a human verification state.
+- When a result is available, `classification.suggestion` may contain `contractVersion`, `requestId`, `predictions` (`label`, numeric `score`, and explicit `scoreSemantics` per prediction), `model` (`name`, `version`), and `responseAt`. Labels and scores are opaque ML-owned values. The UI must not call a score confidence, convert it to a percentage, rank it, or apply thresholds without agreed score semantics.
+- `classification.attemptCount` records the number of persisted attempts. A terminal failure may include a stable safe `failure.code`; raw provider errors, credentials, and image bytes are never returned. `classification.retry.allowed` is computed by the backend and controls whether the reporter is offered a retry.
+- `POST /api/v1/reports/{reportId}/classification/retries` is reporter-owner-only and operates on the existing job lineage. It returns the report representation after durable retry acceptance (`202 Accepted`). A retry while work is already queued or processing returns the current representation without creating/resetting another job. A terminal state that does not allow retry returns a stable conflict response. Retry requests never modify the submitted report or photo and never erase attempt history.
+- Deterministic mock results and error codes exercise this shape. Mock taxonomy, model identifiers, and score semantics are fixture-only and do not assert compatibility with the separate ML service.
 
 ## State model
 
@@ -72,7 +82,7 @@ The Slice 1 API exposes classification attempts/results as AI suggestions. Slice
 ## Deferred contract decisions
 
 - Production object-storage provider and adapter configuration remain open; local development storage does not satisfy hosted acceptance.
-- ML request/response transport, labels, score semantics, uncertainty policy, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`.
+- ML request/response transport, labels, score semantics, uncertainty policy, retryability mapping, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`. The MVUVI-04 application representation is additive and does not finalize that external contract.
 - Reviewer-specific response fields and authorization policy are Slice 2 decisions.
 
 These implementation decisions do not weaken the approved product behavior or privacy rules. The backend owner coordinates client-visible API changes with the frontend owner through this contract.

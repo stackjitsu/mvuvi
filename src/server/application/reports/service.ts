@@ -1,6 +1,7 @@
 import { ApplicationApiError, reportNotFound, validationError } from "./errors";
 import type { PhotoStorage, StoredPhoto } from "./photo-storage";
 import type { ReportRepository } from "./repository";
+import type { ClassificationJobRepository } from "../classification/repository";
 import type {
   NormalizedReportInput,
   PhotoInput,
@@ -30,6 +31,10 @@ export class ReportService {
     private readonly repository: ReportRepository,
     private readonly photoStorage: PhotoStorage,
     private readonly onCleanupFailure: () => void = () => undefined,
+    private readonly classificationRepository?: Pick<
+      ClassificationJobRepository,
+      "requestManualRetry"
+    >,
   ) {}
 
   async submit(
@@ -126,6 +131,32 @@ export class ReportService {
     const original = await this.repository.findOwned(reporterId, reportId);
     if (!original) throw reportNotFound();
     return this.submit(reporterId, input, original.id);
+  }
+
+  async retryClassification(
+    reporterId: string,
+    reportId: string,
+  ): Promise<ReturnType<typeof toReportRepresentation>> {
+    const owned = await this.repository.findOwned(reporterId, reportId);
+    if (!owned) throw reportNotFound();
+    if (!this.classificationRepository) {
+      throw new Error("Classification retry repository is not configured.");
+    }
+
+    const accepted = await this.classificationRepository.requestManualRetry(
+      reportId,
+      new Date(),
+    );
+    if (!accepted) {
+      throw new ApplicationApiError(
+        409,
+        "CLASSIFICATION_RETRY_NOT_ALLOWED",
+        "Classification cannot be retried in its current state.",
+      );
+    }
+    const current = await this.repository.findOwned(reporterId, reportId);
+    if (!current) throw reportNotFound();
+    return toReportRepresentation(current);
   }
 
   async privatePhoto(

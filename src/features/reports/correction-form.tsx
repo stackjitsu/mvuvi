@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getReport, ReportApiError, type ReportRecord } from "./report-api";
 import { ReportForm } from "./report-form";
+import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export function CorrectionForm({ reportId }: { reportId: string }) {
+  const { t } = useReporterLocale();
   const [original, setOriginal] = useState<ReportRecord | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,7 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
         className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
         role="status"
       >
-        Loading the original report…
+        {t("Loading the original report…")}
       </p>
     );
   }
@@ -52,27 +54,33 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
         role="alert"
       >
         <h1 className="text-xl font-bold text-slate-950">
-          {needsSignIn ? "Sign in to continue" : "Original report unavailable"}
+          {needsSignIn
+            ? t("Sign in to continue")
+            : t("Original report unavailable")}
         </h1>
         <p className="mt-2 leading-6 text-slate-600">
           {needsSignIn
-            ? "Your session has ended. Sign in to view your report."
+            ? t("Your session has ended. Sign in to view your report.")
             : status === 404
-              ? "This report may not exist or may not be available to your account."
-              : "We could not load the original report. Check your connection and try again."}
+              ? t(
+                  "This report may not exist or may not be available to your account.",
+                )
+              : t(
+                  "We could not load the original report. Check your connection and try again.",
+                )}
         </p>
         <div className="mt-4 flex flex-wrap gap-4 font-semibold text-teal-900">
-          {needsSignIn ? <Link href="/sign-in">Sign in</Link> : null}
+          {needsSignIn ? <Link href="/sign-in">{t("Sign in")}</Link> : null}
           {!needsSignIn && status !== 404 ? (
             <button
               className="underline"
               onClick={() => window.location.reload()}
               type="button"
             >
-              Try again
+              {t("Try again")}
             </button>
           ) : null}
-          <Link href="/dashboard">Back to report history</Link>
+          <Link href="/dashboard">{t("Back to report history")}</Link>
         </div>
       </div>
     );

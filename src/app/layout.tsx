@@ -1,12 +1,37 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { AppRuntime } from "@/components/app-runtime";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Mvuvi | Community reporting",
+    default: "Mvuvi",
     template: "%s | Mvuvi",
   },
   description: "Private community waste reporting for coastal communities.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Mvuvi",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/mvuvi-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/mvuvi-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/icons/mvuvi-apple-touch.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f766e",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -16,7 +41,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AppRuntime>{children}</AppRuntime>
+      </body>
     </html>
   );
 }

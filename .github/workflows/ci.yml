@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Routine checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install npm 11.13.0
+        run: npm install --global npm@11.13.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Record Prisma schema before formatting
+        id: prisma-schema
+        run: echo "sha256=$(sha256sum prisma/schema.prisma | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Format check
+        run: npm run format
+
+      - name: Ensure Prisma formatting did not modify the checkout
+        env:
+          EXPECTED_SCHEMA_SHA256: ${{ steps.prisma-schema.outputs.sha256 }}
+        run: |
+          actual_schema_sha256="$(sha256sum prisma/schema.prisma | cut -d ' ' -f 1)"
+          if [[ "$actual_schema_sha256" != "$EXPECTED_SCHEMA_SHA256" ]]; then
+            echo "::error::npm run format changed prisma/schema.prisma; format it locally and commit the result."
+            git diff -- prisma/schema.prisma
+            exit 1
+          fi
+
+      - name: Check workflow formatting
+        run: npx prettier --check .github/workflows/ci.yml
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Static checks
+        run: npm run static
+
+      - name: Unit tests
+        run: npm run unit
+
+      - name: Contract tests
+        run: npm run contract
+
+      - name: Fuzz smoke tests
+        run: npm run fuzz-smoke
+
+      - name: Production build
+        run: npm run build
+
+  postgres-integration:
+    name: PostgreSQL integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mvuvi
+          POSTGRES_USER: mvuvi
+          POSTGRES_PASSWORD: mvuvi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mvuvi -d mvuvi"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL_UNPOOLED: postgresql://mvuvi:mvuvi@localhost:5432/mvuvi?schema=public
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install npm 11.13.0
+        run: npm install --global npm@11.13.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply Prisma migrations
+        run: npm run db:deploy
+
+      - name: Run PostgreSQL integration suites
+        env:
+          RUN_POSTGRES_AUTH_INTEGRATION: "1"
+          RUN_POSTGRES_REPORT_INTEGRATION: "1"
+          RUN_POSTGRES_CLASSIFICATION_INTEGRATION: "1"
+        run: |
+          mkdir -p /tmp/opencode
+          npx vitest run \
+            tests/auth/reporter-authentication.integration.test.ts \
+            tests/reports/report-persistence.integration.test.ts \
+            tests/reports/classification-worker.integration.test.ts

@@ -1,25 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ReportApiError, reportIdOf, submitReport } from "./report-api";
+import {
+  useEffect,
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import {
+  ReportApiError,
+  reportIdOf,
+  submitReport,
+  type ReportRecord,
+} from "./report-api";
 import { formatReportStatus } from "./report-presentation";
-
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-const MAX_DESCRIPTION_CODE_POINTS = 1_000;
-const SUPPORTED_MEDIA_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-
-type FormField =
-  | "photo"
-  | "observedAt"
-  | "latitude"
-  | "longitude"
-  | "locationConfirmation"
-  | "description";
+import { submitSavedReportDraft } from "./report-draft-submission";
+import { mapReportFieldErrors } from "./report-field-errors";
+import {
+  canSaveLocalDraft,
+  isDraftLoadedForRoute,
+  nextDraftIdempotencyKey,
+  reportDraftRouteKey,
+} from "./report-draft-route";
+import {
+  MAX_DESCRIPTION_CODE_POINTS,
+  isSupportedPhoto,
+  validateReportDraftFields,
+  type ReportFormField,
+} from "./report-draft-validation";
+import {
+  newUuidV4,
+  reportDraftStore,
+  type ReportDraft,
+  type ReportDraftFields,
+} from "./report-draft-storage";
+import { useReporterAccountScope } from "./use-reporter-account-scope";
+import { useReporterLocale } from "@/features/locale/locale-provider";
+import { translateKnownOrFallback } from "@/features/locale/messages";
 
 type InitialValues = {
   observedAt?: string;
@@ -31,10 +51,18 @@ type InitialValues = {
 export function ReportForm({
   correctionOf,
   initialValues,
+  userId,
+  draftId,
+  backHref,
 }: {
   correctionOf?: string;
   initialValues?: InitialValues;
+  userId?: string;
+  draftId?: string;
+  backHref?: string;
 }) {
+  const { t, locale } = useReporterLocale();
+  const isDraft = Boolean(userId && !correctionOf);
   const [photo, setPhoto] = useState<File | null>(null);
   const [observedAt, setObservedAt] = useState(() =>
     initialValues?.observedAt
@@ -54,9 +82,20 @@ export function ReportForm({
     initialValues?.description ?? "",
   );
   const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<FormField, string>>
+    Partial<Record<ReportFormField, string>>
   >({});
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [draftStorageError, setDraftStorageError] = useState<string | null>(
+    null,
+  );
+  const [draftReady, setDraftReady] = useState(!isDraft);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const online = useSyncExternalStore(
+    subscribeOnlineStatus,
+    getOnlineStatus,
+    getServerOnlineStatus,
+  );
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [submittedSuccessfully, setSubmittedSuccessfully] = useState(false);
   const [successReportId, setSuccessReportId] = useState<string | null>(null);
@@ -70,15 +109,170 @@ export function ReportForm({
   );
   const idempotencyKey = useRef<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
+  const draftRef = useRef<ReportDraft | null>(null);
+  const [loadedDraftRoute, setLoadedDraftRoute] = useState<{
+    key: string;
+    draftId: string;
+  } | null>(null);
+  const draftFieldsRef = useRef<ReportDraftFields>({
+    observedAt,
+    latitude,
+    longitude,
+    confirmedLocation: false,
+    description,
+    photo: null,
+    photoName: null,
+    photoType: null,
+    photoLastModified: null,
+  });
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const clearDraftContents = useCallback(() => {
+    draftRef.current = null;
+    draftFieldsRef.current = emptyDraftFields();
+    idempotencyKey.current = null;
+    saveQueue.current = Promise.resolve();
+    setPhoto(null);
+    setPreview(null);
+    if (photoInput.current) photoInput.current.value = "";
+    setObservedAt("");
+    setLatitude("");
+    setLongitude("");
+    setConfirmedLocation(false);
+    setDescription("");
+    setFieldErrors({});
+    setRequestError(null);
+    setNeedsSignIn(false);
+    setDraftStorageError(null);
+    setDraftReady(false);
+    setDraftSaved(false);
+    setDraftSaving(false);
+    setSubmittedSuccessfully(false);
+    setSuccessReportId(null);
+    setSuccessStatuses({});
+    setLoadedDraftRoute(null);
+  }, []);
+  const { status: accountStatus, isCurrentAccount } = useReporterAccountScope(
+    isDraft ? (userId ?? null) : null,
+    {
+      onAccountMismatch: clearDraftContents,
+    },
+  );
+  const draftRouteReady =
+    !isDraft ||
+    isDraftLoadedForRoute(
+      draftId,
+      loadedDraftRoute?.key ?? null,
+      loadedDraftRoute?.draftId ?? null,
+      loadedDraftRoute?.draftId ?? null,
+    );
 
   useEffect(() => {
+    if (isDraft && userId && accountStatus === "ready") {
+      if (!isCurrentAccount()) return;
+      const reporterId = userId;
+      let active = true;
+      draftRef.current = null;
+      idempotencyKey.current = null;
+      draftFieldsRef.current = emptyDraftFields();
+
+      async function openDraft() {
+        try {
+          if (!isCurrentAccount()) return;
+          let record: ReportDraft;
+          if (draftId) {
+            const stored = await reportDraftStore.load(reporterId, draftId);
+            if (!active || !isCurrentAccount()) return;
+            if (!stored) {
+              throw new Error(
+                "This local draft is unavailable for the signed-in account.",
+              );
+            }
+            record = stored;
+          } else {
+            const fields = {
+              ...draftFieldsRef.current,
+              observedAt: toLocalDateTimeInput(new Date().toISOString()),
+            };
+            draftFieldsRef.current = fields;
+            setObservedAt(fields.observedAt);
+            record = await reportDraftStore.create(reporterId, fields);
+            if (!active || !isCurrentAccount()) return;
+          }
+
+          if (!active || !isCurrentAccount()) return;
+          draftRef.current = record;
+          setLoadedDraftRoute({
+            key: reportDraftRouteKey(draftId),
+            draftId: record.draftId,
+          });
+          setDraftStorageError(null);
+          setDraftSaving(false);
+          setRequestError(null);
+          setFieldErrors({});
+          setSubmittedSuccessfully(false);
+          setSuccessReportId(null);
+          setSuccessStatuses({});
+          idempotencyKey.current = record.idempotencyKey;
+          const restoredPhoto = record.photo
+            ? new File([record.photo], record.photoName ?? "report-photo", {
+                type: record.photoType ?? record.photo.type,
+                lastModified: record.photoLastModified ?? Date.now(),
+              })
+            : null;
+          const fields: ReportDraftFields = {
+            observedAt: record.observedAt,
+            latitude: record.latitude,
+            longitude: record.longitude,
+            confirmedLocation: record.confirmedLocation,
+            description: record.description,
+            photo: record.photo,
+            photoName: record.photoName,
+            photoType: record.photoType,
+            photoLastModified: record.photoLastModified,
+          };
+          draftFieldsRef.current = fields;
+          setPhoto(restoredPhoto);
+          setObservedAt(record.observedAt);
+          setLatitude(record.latitude);
+          setLongitude(record.longitude);
+          setConfirmedLocation(record.confirmedLocation);
+          setDescription(record.description);
+          setDraftSaved(true);
+        } catch (error) {
+          if (active) {
+            setDraftStorageError(
+              error instanceof Error
+                ? error.message
+                : "Could not open local draft storage.",
+            );
+          }
+        } finally {
+          if (active) setDraftReady(true);
+        }
+      }
+
+      void openDraft();
+      return () => {
+        active = false;
+      };
+    }
+
+    if (isDraft) return;
+
     if (!initialValues?.observedAt) {
       const timer = window.setTimeout(() => {
         setObservedAt(toLocalDateTimeInput(new Date().toISOString()));
       }, 0);
       return () => window.clearTimeout(timer);
     }
-  }, [initialValues?.observedAt]);
+  }, [
+    accountStatus,
+    isCurrentAccount,
+    draftId,
+    initialValues?.observedAt,
+    isDraft,
+    userId,
+  ]);
 
   useEffect(() => {
     if (!photo || !isSupportedPhoto(photo)) return;
@@ -98,18 +292,165 @@ export function ReportForm({
 
   const previewUrl = preview?.file === photo ? preview.url : null;
 
-  function handleChange() {
-    idempotencyKey.current = null;
+  function setFields(fields: ReportDraftFields) {
+    const previousPhoto = draftFieldsRef.current.photo;
+    draftFieldsRef.current = fields;
+    if (fields.photo !== previousPhoto || !fields.photo) {
+      setPhoto(
+        fields.photo
+          ? fields.photo instanceof File
+            ? fields.photo
+            : new File([fields.photo], fields.photoName ?? "report-photo", {
+                type: fields.photoType ?? fields.photo.type,
+                lastModified: fields.photoLastModified ?? 0,
+              })
+          : null,
+      );
+    }
+    setObservedAt(fields.observedAt);
+    setLatitude(fields.latitude);
+    setLongitude(fields.longitude);
+    setConfirmedLocation(fields.confirmedLocation);
+    setDescription(fields.description);
+  }
+
+  function scheduleDraftSave(
+    fields: ReportDraftFields,
+    requestKey: string,
+  ): Promise<void> {
+    if (!userId || !isDraft || !isCurrentAccount()) {
+      return Promise.resolve();
+    }
+
+    setDraftSaved(false);
+    setDraftSaving(true);
+    setDraftStorageError(null);
+    const task = saveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        if (!isCurrentAccount()) return;
+        let record = draftRef.current;
+        if (!record) {
+          record = await reportDraftStore.create(userId, fields);
+          if (!isCurrentAccount()) return;
+          record = { ...record, idempotencyKey: requestKey };
+          await reportDraftStore.save(record);
+          if (!isCurrentAccount()) return;
+          draftRef.current = record;
+        } else {
+          record = { ...record, ...fields, idempotencyKey: requestKey };
+          await reportDraftStore.save(record);
+          if (!isCurrentAccount()) return;
+          draftRef.current = record;
+        }
+        setDraftSaving(false);
+        setDraftSaved(true);
+      });
+    saveQueue.current = task;
+    task.catch((error: unknown) => {
+      if (!isCurrentAccount()) return;
+      setDraftSaving(false);
+      setDraftSaved(false);
+      setDraftStorageError(
+        error instanceof Error
+          ? error.message
+          : "The draft could not be saved on this device.",
+      );
+    });
+    return task;
+  }
+
+  async function saveCurrentDraft() {
+    if (
+      !canSaveLocalDraft({
+        busy,
+        draftReady,
+        draftRouteReady,
+        submittedSuccessfully,
+      }) ||
+      !isCurrentAccount() ||
+      !isDraftLoadedForRoute(
+        draftId,
+        loadedDraftRoute?.key ?? null,
+        loadedDraftRoute?.draftId ?? null,
+        draftRef.current?.draftId ?? null,
+      )
+    ) {
+      return;
+    }
+
+    const requestKey = nextDraftIdempotencyKey(
+      idempotencyKey.current,
+      draftRef.current?.idempotencyKey ?? null,
+      newUuidV4,
+    );
+    idempotencyKey.current = requestKey;
+    try {
+      await scheduleDraftSave(draftFieldsRef.current, requestKey);
+    } catch {
+      // The storage error is presented by scheduleDraftSave.
+    }
+  }
+
+  function handleChange(event: ChangeEvent<HTMLFormElement>) {
     setFieldErrors({});
     setRequestError(null);
     setNeedsSignIn(false);
     setSubmittedSuccessfully(false);
     setSuccessReportId(null);
     setSuccessStatuses({});
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const photoControl = form.elements.namedItem("photo");
+    const selectedPhoto =
+      photoControl instanceof HTMLInputElement
+        ? photoControl.files?.[0]
+        : undefined;
+    const changedControl = event.target;
+    const coordinatesChanged =
+      changedControl instanceof HTMLInputElement &&
+      ["latitude", "longitude"].includes(changedControl.name);
+    const previous = draftFieldsRef.current;
+    const nextPhoto = selectedPhoto ?? previous.photo;
+    const fields: ReportDraftFields = {
+      observedAt: String(formData.get("observedAt") ?? ""),
+      latitude: String(formData.get("latitude") ?? ""),
+      longitude: String(formData.get("longitude") ?? ""),
+      confirmedLocation: coordinatesChanged
+        ? false
+        : form.elements.namedItem("confirmedLocation") instanceof
+            HTMLInputElement &&
+          (form.elements.namedItem("confirmedLocation") as HTMLInputElement)
+            .checked,
+      description: String(formData.get("description") ?? ""),
+      photo: nextPhoto,
+      photoName: selectedPhoto
+        ? selectedPhoto.name
+        : nextPhoto
+          ? previous.photoName
+          : null,
+      photoType: selectedPhoto
+        ? selectedPhoto.type
+        : nextPhoto
+          ? previous.photoType
+          : null,
+      photoLastModified: selectedPhoto
+        ? selectedPhoto.lastModified
+        : nextPhoto
+          ? previous.photoLastModified
+          : null,
+    };
+    setFields(fields);
+    idempotencyKey.current = isDraft ? newUuidV4() : null;
+    if (isDraft && idempotencyKey.current) {
+      void scheduleDraftSave(fields, idempotencyKey.current);
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isDraft && !isCurrentAccount()) return;
     setFieldErrors({});
     setRequestError(null);
     setNeedsSignIn(false);
@@ -117,7 +458,21 @@ export function ReportForm({
     setSuccessReportId(null);
     setSuccessStatuses({});
 
-    const errors = validateForm({
+    if (
+      isDraft &&
+      (!draftRouteReady ||
+        !isDraftLoadedForRoute(
+          draftId,
+          loadedDraftRoute?.key ?? null,
+          loadedDraftRoute?.draftId ?? null,
+          draftRef.current?.draftId ?? null,
+        ))
+    ) {
+      setRequestError("Wait for the selected local draft to finish opening.");
+      return;
+    }
+
+    const errors = validateReportDraftFields({
       photo,
       observedAt,
       latitude,
@@ -148,24 +503,44 @@ export function ReportForm({
 
     setBusy(true);
     try {
-      const requestKey = idempotencyKey.current ?? newUuidV4();
-      idempotencyKey.current = requestKey;
-      const result = await submitReport({
-        report: payload,
-        photo,
-        correctionOf,
-        idempotencyKey: requestKey,
-      });
+      let result: ReportRecord;
+      if (isDraft && userId) {
+        await saveQueue.current;
+        if (!isCurrentAccount()) return;
+        const draft = draftRef.current;
+        if (!draft) {
+          throw new Error("The local draft is not ready to submit.");
+        }
+        result = await submitSavedReportDraft(
+          draft,
+          reportDraftStore,
+          undefined,
+          isCurrentAccount,
+        );
+        draftRef.current = null;
+        idempotencyKey.current = null;
+      } else {
+        const requestKey = idempotencyKey.current ?? newUuidV4();
+        idempotencyKey.current = requestKey;
+        result = await submitReport({
+          report: payload,
+          photo,
+          correctionOf,
+          idempotencyKey: requestKey,
+        });
+      }
 
-      setPhoto(null);
-      if (photoInput.current) photoInput.current.value = "";
-      setObservedAt(toLocalDateTimeInput(new Date().toISOString()));
-      setLatitude("");
-      setLongitude("");
-      setConfirmedLocation(false);
-      setDescription("");
-      setFieldErrors({});
-      idempotencyKey.current = null;
+      if (!isDraft) {
+        setPhoto(null);
+        if (photoInput.current) photoInput.current.value = "";
+        setObservedAt(toLocalDateTimeInput(new Date().toISOString()));
+        setLatitude("");
+        setLongitude("");
+        setConfirmedLocation(false);
+        setDescription("");
+        setFieldErrors({});
+        idempotencyKey.current = null;
+      }
       setSuccessReportId(reportIdOf(result));
       setSuccessStatuses({
         submission: result.submission?.status,
@@ -186,19 +561,19 @@ export function ReportForm({
             "This photo type is not supported. Your form is still here.",
           );
         } else {
-          const mappedErrors = mapFieldErrors(error.fieldErrors);
+          const mappedErrors = mapReportFieldErrors(error.fieldErrors);
           setFieldErrors(mappedErrors);
           setRequestError(
             error.status === 409
               ? "This submission key was already used for different report details. Change the form and submit again."
               : Object.keys(mappedErrors).length > 0
                 ? "Check the fields marked below. Your form data has been kept."
-                : `${error.message} Your form data has been kept.`,
+                : "Please check this field and try again.",
           );
         }
       } else {
         setRequestError(
-          "We could not confirm the submission. Check your connection and retry; this form is unchanged.",
+          "We could not submit the report. Check your connection and try again; your form data has been kept.",
         );
       }
     } finally {
@@ -208,36 +583,153 @@ export function ReportForm({
 
   const codePointCount = [...description].length;
 
+  if (isDraft && accountStatus !== "ready") {
+    return (
+      <section
+        className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+        role="status"
+      >
+        {accountStatus === "checking" ? (
+          <p>{t("Checking whether this account is still active…")}</p>
+        ) : (
+          <>
+            <p>
+              {t(
+                "This account changed in another tab. Reload this page or sign in again to continue.",
+              )}
+            </p>
+            <a
+              className="mt-3 inline-block font-semibold underline"
+              href="/sign-in"
+            >
+              {t("Sign in again")}
+            </a>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  if (isDraft && (!draftReady || !draftRouteReady)) {
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">
+        {draftStorageError ? (
+          <p role="alert">
+            {translateKnownOrFallback(
+              locale,
+              draftStorageError,
+              "Could not save or open this local draft on this device.",
+            )}
+          </p>
+        ) : (
+          <p role="status">{t("Opening your local draft…")}</p>
+        )}
+        {draftStorageError && backHref ? (
+          <a
+            className="mt-3 inline-block font-semibold text-teal-900 underline"
+            href={backHref}
+          >
+            {t("Back to saved drafts")}
+          </a>
+        ) : null}
+      </section>
+    );
+  }
+
   return (
     <section className="mx-auto max-w-2xl">
       <div className="mb-5">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
-          {correctionOf ? "Correct a report" : "Community report"}
+          {correctionOf ? t("Correct a report") : t("Community report")}
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-          {correctionOf ? "Submit a correction" : "Report a waste observation"}
+          {correctionOf
+            ? t("Submit a correction")
+            : t("Report a waste observation")}
         </h1>
         <p className="mt-2 leading-6 text-slate-600">
-          Add one photo, confirm the location coordinates, and tell us when you
-          observed it.
+          {t(
+            "Add one photo, confirm the location coordinates, and tell us when you observed it.",
+          )}
         </p>
         {correctionOf ? (
           <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
-            This creates a new report linked to the original. The original
-            report and its photo remain unchanged. A new photo is required.
+            {t(
+              "This creates a new report linked to the original. The original report and its photo remain unchanged. A new photo is required.",
+            )}
           </p>
         ) : null}
+        {isDraft && !submittedSuccessfully ? (
+          <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-6 text-teal-950">
+            <p className="font-semibold">
+              {t("Local draft · not sent to Mvuvi")}
+            </p>
+            <p>
+              {draftSaving
+                ? t("Saving this draft on this device…")
+                : draftSaved
+                  ? t(
+                      "Saved on this device. You can close the app and reopen it later.",
+                    )
+                  : t("This draft has not been submitted.")}
+            </p>
+            {!online ? (
+              <p className="mt-1 font-semibold">
+                {t(
+                  "You are offline. Reconnect, then choose Submit this draft.",
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {isDraft && backHref ? (
+          backHref === "/offline" ? (
+            <a
+              className="mt-3 inline-block font-semibold text-teal-900 underline"
+              href={backHref}
+            >
+              {t("Back to saved drafts")}
+            </a>
+          ) : (
+            <Link
+              className="mt-3 inline-block font-semibold text-teal-900 underline"
+              href={backHref}
+            >
+              {t("Back to saved drafts")}
+            </Link>
+          )
+        ) : null}
       </div>
+
+      {draftStorageError ? (
+        <div
+          className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950"
+          role="alert"
+        >
+          {translateKnownOrFallback(
+            locale,
+            draftStorageError,
+            "Could not save or open this local draft on this device.",
+          )}{" "}
+          {t(
+            "The draft remains in this open form; try saving again after freeing device storage.",
+          )}
+        </div>
+      ) : null}
 
       {requestError ? (
         <div
           className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
           role="alert"
         >
-          {requestError}{" "}
+          {translateKnownOrFallback(
+            locale,
+            requestError,
+            "We could not submit the report. Check your connection and try again; your form data has been kept.",
+          )}{" "}
           {needsSignIn ? (
             <Link className="font-semibold underline" href="/sign-in">
-              Sign in
+              {t("Sign in")}
             </Link>
           ) : null}
         </div>
@@ -245,6 +737,7 @@ export function ReportForm({
 
       <form
         className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        hidden={isDraft && submittedSuccessfully}
         noValidate
         onChange={handleChange}
         onSubmit={submit}
@@ -254,7 +747,7 @@ export function ReportForm({
             className="block space-y-2 text-sm font-semibold text-slate-900"
             htmlFor="report-photo"
           >
-            Photo
+            {t("Photo")}
             <input
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               aria-describedby={
@@ -267,17 +760,15 @@ export function ReportForm({
               ref={photoInput}
               required
               type="file"
-              onChange={(event) =>
-                setPhoto(event.currentTarget.files?.[0] ?? null)
-              }
             />
           </label>
           <p
             className="mt-2 text-sm font-normal leading-5 text-slate-600"
             id="photo-help"
           >
-            One JPEG, PNG, or WebP image. Maximum size 10 MiB. Your selected
-            photo is sent privately with your report.
+            {t(
+              "One JPEG, PNG, or WebP image. Maximum size 10 MiB. Your selected photo is sent privately with your report.",
+            )}
           </p>
           <FieldError error={fieldErrors.photo} id="photo-error" />
           {photo ? (
@@ -286,7 +777,7 @@ export function ReportForm({
                 // The preview is a local object URL, never a public upload.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  alt="Preview of the photo selected for this report"
+                  alt={t("Preview of the photo selected for this report")}
                   className="max-h-72 w-full rounded-lg object-contain"
                   src={previewUrl}
                 />
@@ -301,7 +792,7 @@ export function ReportForm({
                 }}
                 type="button"
               >
-                Replace photo
+                {t("Replace photo")}
               </button>
             </div>
           ) : null}
@@ -312,7 +803,7 @@ export function ReportForm({
             className="block space-y-2 text-sm font-semibold text-slate-900"
             htmlFor="observed-at"
           >
-            Date and time observed
+            {t("Date and time observed")}
             <input
               aria-describedby={
                 fieldErrors.observedAt ? "observed-at-error" : undefined
@@ -332,11 +823,12 @@ export function ReportForm({
 
         <fieldset className="space-y-4">
           <legend className="font-semibold text-slate-900">
-            Observation location
+            {t("Observation location")}
           </legend>
           <p className="text-sm leading-5 text-slate-600">
-            Enter the location coordinates manually in WGS84 decimal degrees.
-            GPS and maps are not used here.
+            {t(
+              "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
+            )}
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -344,7 +836,7 @@ export function ReportForm({
                 className="block space-y-2 text-sm font-medium text-slate-800"
                 htmlFor="latitude"
               >
-                Latitude
+                {t("Latitude")}
                 <input
                   aria-describedby={
                     fieldErrors.latitude ? "latitude-error" : "latitude-help"
@@ -367,7 +859,7 @@ export function ReportForm({
                 />
               </label>
               <p className="mt-1 text-xs text-slate-500" id="latitude-help">
-                WGS84, from −90 to 90
+                {t("WGS84, from −90 to 90")}
               </p>
               <FieldError error={fieldErrors.latitude} id="latitude-error" />
             </div>
@@ -376,7 +868,7 @@ export function ReportForm({
                 className="block space-y-2 text-sm font-medium text-slate-800"
                 htmlFor="longitude"
               >
-                Longitude
+                {t("Longitude")}
                 <input
                   aria-describedby={
                     fieldErrors.longitude ? "longitude-error" : "longitude-help"
@@ -399,7 +891,7 @@ export function ReportForm({
                 />
               </label>
               <p className="mt-1 text-xs text-slate-500" id="longitude-help">
-                WGS84, from −180 to 180
+                {t("WGS84, from −180 to 180")}
               </p>
               <FieldError error={fieldErrors.longitude} id="longitude-error" />
             </div>
@@ -423,8 +915,9 @@ export function ReportForm({
                 type="checkbox"
               />
               <span>
-                I confirm that I entered the correct WGS84 coordinates for this
-                observation.
+                {t(
+                  "I confirm that I entered the correct WGS84 coordinates for this observation.",
+                )}
               </span>
             </label>
             <FieldError
@@ -439,8 +932,10 @@ export function ReportForm({
             className="block space-y-2 text-sm font-semibold text-slate-900"
             htmlFor="description"
           >
-            Description{" "}
-            <span className="font-normal text-slate-500">(optional)</span>
+            {t("Description")}{" "}
+            <span className="font-normal text-slate-500">
+              {t("(optional)")}
+            </span>
             <textarea
               aria-describedby={`description-count description-help${fieldErrors.description ? " description-error" : ""}`}
               aria-invalid={Boolean(fieldErrors.description)}
@@ -448,14 +943,14 @@ export function ReportForm({
               id="description"
               name="description"
               onChange={(event) => setDescription(event.currentTarget.value)}
-              placeholder="What did you notice about the waste?"
+              placeholder={t("What did you notice about the waste?")}
               rows={4}
               value={description}
             />
           </label>
           <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-xs text-slate-500">
             <span id="description-help">
-              Maximum 1,000 Unicode code points.
+              {t("Maximum 1,000 Unicode code points.")}
             </span>
             <span id="description-count" aria-live="polite">
               {codePointCount} / {MAX_DESCRIPTION_CODE_POINTS}
@@ -464,20 +959,49 @@ export function ReportForm({
           <FieldError error={fieldErrors.description} id="description-error" />
         </div>
 
+        {isDraft ? (
+          <button
+            className="w-full rounded-xl border border-teal-800 px-5 py-3 font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-60"
+            disabled={
+              !canSaveLocalDraft({
+                busy,
+                draftReady,
+                draftRouteReady,
+                submittedSuccessfully,
+              })
+            }
+            onClick={saveCurrentDraft}
+            type="button"
+          >
+            {draftSaving ? t("Saving draft…") : t("Save draft on this device")}
+          </button>
+        ) : null}
         <button
           className="w-full rounded-xl bg-teal-800 px-5 py-4 text-base font-bold text-white shadow-sm hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"
-          disabled={busy}
+          disabled={
+            busy ||
+            (isDraft &&
+              (!online ||
+                !draftReady ||
+                !draftRouteReady ||
+                submittedSuccessfully))
+          }
           type="submit"
         >
           {busy
-            ? "Submitting…"
-            : correctionOf
-              ? "Submit correction"
-              : "Submit report"}
+            ? t("Submitting…")
+            : isDraft
+              ? submittedSuccessfully
+                ? t("Draft submitted")
+                : t("Submit this draft")
+              : correctionOf
+                ? t("Submit correction")
+                : t("Submit report")}
         </button>
         <p className="text-center text-xs leading-5 text-slate-500">
-          Your report and photo are private to your account. Submission is
-          explicit; this form does not submit in the background.
+          {t(
+            "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.",
+          )}
         </p>
       </form>
 
@@ -486,17 +1010,18 @@ export function ReportForm({
           className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-950"
           role="status"
         >
-          <p className="font-semibold">Your report was submitted.</p>
+          <p className="font-semibold">{t("Your report was submitted.")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold">
-              Submission: {formatReportStatus(successStatuses.submission)}
+              {t("Submission")}:{" "}
+              {formatReportStatus(successStatuses.submission, locale)}
             </span>
             <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold">
-              Classification:{" "}
-              {formatReportStatus(successStatuses.classification)}
+              {t("Classification")}:{" "}
+              {formatReportStatus(successStatuses.classification, locale)}
             </span>
           </div>
-          <p className="mt-2">These are separate report states.</p>
+          <p className="mt-2">{t("These are separate report states.")}</p>
           <Link
             className="font-semibold underline"
             href={
@@ -505,7 +1030,7 @@ export function ReportForm({
                 : "/dashboard"
             }
           >
-            {successReportId ? "View this report" : "View report history"}
+            {successReportId ? t("View this report") : t("View report history")}
           </Link>
         </div>
       ) : null}
@@ -514,111 +1039,16 @@ export function ReportForm({
 }
 
 function FieldError({ error, id }: { error: string | undefined; id: string }) {
+  const { locale } = useReporterLocale();
   return error ? (
     <p className="mt-1 text-sm font-medium text-red-800" id={id} role="alert">
-      {error}
+      {translateKnownOrFallback(
+        locale,
+        error,
+        "Please check this field and try again.",
+      )}
     </p>
   ) : null;
-}
-
-function validateForm({
-  photo,
-  observedAt,
-  latitude,
-  longitude,
-  confirmedLocation,
-  description,
-}: {
-  photo: File | null;
-  observedAt: string;
-  latitude: string;
-  longitude: string;
-  confirmedLocation: boolean;
-  description: string;
-}): Partial<Record<FormField, string>> {
-  const errors: Partial<Record<FormField, string>> = {};
-
-  if (!photo) {
-    errors.photo = "Choose one JPEG, PNG, or WebP photo.";
-  } else if (photo.size > MAX_PHOTO_BYTES) {
-    errors.photo = "Choose a photo no larger than 10 MiB.";
-  } else if (!isSupportedPhoto(photo)) {
-    errors.photo = "Choose a JPEG, PNG, or WebP photo.";
-  }
-
-  const observedDate = new Date(observedAt);
-  if (!observedAt || Number.isNaN(observedDate.getTime())) {
-    errors.observedAt = "Enter the date and time you observed this.";
-  }
-
-  const lat = Number(latitude);
-  if (!latitude || !Number.isFinite(lat) || lat < -90 || lat > 90) {
-    errors.latitude = "Enter a latitude between −90 and 90.";
-  }
-
-  const lon = Number(longitude);
-  if (!longitude || !Number.isFinite(lon) || lon < -180 || lon > 180) {
-    errors.longitude = "Enter a longitude between −180 and 180.";
-  }
-
-  if (!confirmedLocation) {
-    errors.locationConfirmation =
-      "Confirm that these manually entered coordinates are correct.";
-  }
-
-  if ([...description].length > MAX_DESCRIPTION_CODE_POINTS) {
-    errors.description =
-      "Description must be 1,000 Unicode code points or fewer.";
-  }
-
-  return errors;
-}
-
-function isSupportedPhoto(file: File): boolean {
-  if (SUPPORTED_MEDIA_TYPES.has(file.type.toLowerCase())) return true;
-  if (file.type) return false;
-
-  return /\.(?:jpe?g|png|webp)$/iu.test(file.name);
-}
-
-function mapFieldErrors(
-  errors: Record<string, string[]>,
-): Partial<Record<FormField, string>> {
-  const mapped: Partial<Record<FormField, string>> = {};
-
-  for (const [field, messages] of Object.entries(errors)) {
-    const normalized = field
-      .toLowerCase()
-      .replaceAll("_", "")
-      .replaceAll("-", "");
-    const target: FormField | undefined = normalized.includes("photo")
-      ? "photo"
-      : normalized.includes("observedat")
-        ? "observedAt"
-        : normalized.includes("latitude")
-          ? "latitude"
-          : normalized.includes("longitude")
-            ? "longitude"
-            : normalized.includes("location")
-              ? "locationConfirmation"
-              : normalized.includes("description")
-                ? "description"
-                : undefined;
-
-    if (target && messages[0]) mapped[target] = messages[0];
-  }
-
-  return mapped;
-}
-
-function newUuidV4(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
-  return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10).join("")}`;
 }
 
 function toLocalDateTimeInput(value: string): string {
@@ -635,5 +1065,36 @@ function formatBytes(bytes: number): string {
     : `${Math.max(1, Math.round(bytes / 1024))} KiB`;
 }
 
+function emptyDraftFields(): ReportDraftFields {
+  return {
+    observedAt: "",
+    latitude: "",
+    longitude: "",
+    confirmedLocation: false,
+    description: "",
+    photo: null,
+    photoName: null,
+    photoType: null,
+    photoLastModified: null,
+  };
+}
+
 const inputClassName =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-800 focus:ring-2 focus:ring-teal-800/20";
+
+function subscribeOnlineStatus(callback: () => void): () => void {
+  window.addEventListener("online", callback);
+  window.addEventListener("offline", callback);
+  return () => {
+    window.removeEventListener("online", callback);
+    window.removeEventListener("offline", callback);
+  };
+}
+
+function getOnlineStatus(): boolean {
+  return navigator.onLine;
+}
+
+function getServerOnlineStatus(): boolean {
+  return true;
+}

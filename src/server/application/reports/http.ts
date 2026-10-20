@@ -104,6 +104,23 @@ export function createReportApi({
         return submissionResponse(result);
       });
     },
+
+    async retryClassification(
+      request: Request,
+      reportId: string,
+    ): Promise<Response> {
+      return respond(async () => {
+        const reporter = await identity(request.headers);
+        const report = await service.retryClassification(
+          reporter.userId,
+          reportId,
+        );
+        return Response.json(report, {
+          status: 202,
+          headers: privateApiHeaders(),
+        });
+      });
+    },
   };
 }
 

@@ -79,4 +79,22 @@ describe("application auth contract and harness manifest", () => {
     expect(apiContract).toContain("grants reporter role only");
     expect(apiContract).toContain("HttpOnly");
   });
+
+  it("publishes the coordinated classification and owner-retry contract", () => {
+    for (const field of [
+      "classification.status",
+      "classification.attemptCount",
+      "classification.suggestion",
+      "failure.code",
+      "classification.retry.allowed",
+      "POST /api/v1/reports/{reportId}/classification/retries",
+      "202 Accepted",
+    ]) {
+      expect(apiContract).toContain(field);
+    }
+    expect(apiContract).toContain("raw provider errors");
+    expect(apiContract).toContain(
+      "Mock taxonomy, model identifiers, and score semantics are fixture-only",
+    );
+  });
 });

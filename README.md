@@ -29,15 +29,50 @@ Read `AGENTS.md`, `.harness/goal.md`, the relevant feature specification, contex
 
 ## Local application setup
 
-Requirements: Node.js 22+, npm 11+, and a PostgreSQL server. The app uses Better Auth with Prisma/PostgreSQL for reporter accounts and database-backed sessions.
+Requirements: Node.js 22+, npm 11.13.0 (see `packageManager`), Docker with PostgreSQL 17 or an equivalent local PostgreSQL server, and Bash for the environment-loading command below. The app uses Better Auth with Prisma/PostgreSQL for reporter accounts and database-backed sessions.
 
-1. Install packages: `npm install`.
-2. Copy `.env.example` to `.env` and set `DATABASE_URL`. Generate a private auth secret with `openssl rand -base64 32` and set it as `BETTER_AUTH_SECRET`. The example config uses local SMTP on `127.0.0.1:1025`.
-3. Apply the account schema: `npm run db:migrate`.
-4. Start the local inbox in one terminal: `npm run email:dev`. Open `http://127.0.0.1:1080` to inspect verification and password-reset messages.
-5. Start Mvuvi in another terminal: `npm run dev`, then open `http://localhost:3000/register`.
+1. Check tool versions and install exactly from the lockfile:
+
+   ```sh
+   node --version # v22 or newer
+   npm --version  # 11.13.0
+   npm ci
+   ```
+
+2. Start a local PostgreSQL 17 instance with Docker (or use an equivalent local service):
+
+   ```sh
+   docker run --name mvuvi-postgres --detach \
+     --env POSTGRES_USER=mvuvi \
+     --env POSTGRES_PASSWORD=mvuvi \
+     --env POSTGRES_DB=mvuvi \
+     --publish 5432:5432 postgres:17
+   ```
+
+   For an already-created container, use `docker start mvuvi-postgres`.
+
+3. Copy `.env.example` to `.env`, set `DATABASE_URL=postgresql://mvuvi:mvuvi@127.0.0.1:5432/mvuvi`, and generate a local-only auth secret with `openssl rand -base64 32` for `BETTER_AUTH_SECRET`. Keep `.env` untracked. The example config uses local SMTP on `127.0.0.1:1025`.
+4. Apply the current local database schema: `npm run db:migrate`.
+5. Start the local inbox in one terminal: `npm run email:dev`. Open `http://127.0.0.1:1080` to inspect verification and password-reset messages. This is a local test inbox, not email delivery.
+6. Start Mvuvi in another terminal: `npm run dev`, then open `http://localhost:3000/register`.
+7. To process accepted reports locally, start the worker in a separate terminal after loading `.env` into its environment:
+
+   ```sh
+   set -a
+   . ./.env
+   set +a
+   npm run worker
+   ```
+
+   The worker uses the deterministic mock classifier by default. To exercise a planned sequence, set `MVUVI_MOCK_CLASSIFIER_OUTCOMES=success,uncertain,invalid_input,transient_error,permanent_error` in that worker terminal before starting it. The displayed `mock-only` fixture labels/model/score metadata are test data and make no live ML compatibility claim. The local worker and app both require the same PostgreSQL database; no hosted or ML provider configuration is needed for this mock-backed flow.
 
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and optional `SMTP_USER`/`SMTP_PASSWORD` to use another SMTP-compatible development endpoint. No hosted email provider or credentials are configured by this scaffold.
+
+The browser stores only the English/Kiswahili preference as a non-secret local preference. The service worker may retain only the generic offline workspace shell and Next.js static build assets; private pages, API responses, photos, report data, and credentials are never cached. Submitted report history/details still require a connection. Offline drafts remain in the separate account-bound local workspace and are submitted only by an explicit online action.
+
+The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
+
+The location form currently requires manually entered and confirmed WGS84 coordinates. Device GPS permission and online map correction are not implemented; no map/tile provider is configured. Local checks do not constitute hosted HTTPS, real email delivery, production photo-storage, target-device PWA installation, or live ML acceptance. Android Chrome/iPhone Safari and hosted acceptance remain open gates.
 
 ## Validation commands
 

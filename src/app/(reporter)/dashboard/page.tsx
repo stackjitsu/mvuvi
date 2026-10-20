@@ -6,8 +6,8 @@ export default async function ReporterDashboardPage() {
   const identity = await requireReporter();
 
   return (
-    <ReporterShell email={identity.email}>
-      <ReportHistory />
+    <ReporterShell email={identity.email} userId={identity.userId}>
+      <ReportHistory userId={identity.userId} />
     </ReporterShell>
   );
 }

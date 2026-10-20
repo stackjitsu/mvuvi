@@ -6,6 +6,7 @@ import { PrismaReportRepository } from "./repository";
 import { ReportService } from "./service";
 import type { PhotoInput } from "./types";
 import { createReportApi } from "./http";
+import { PrismaClassificationJobRepository } from "../classification/repository";
 
 const storage: PhotoStorage = {
   write(photo: PhotoInput): Promise<string> {
@@ -19,7 +20,12 @@ const storage: PhotoStorage = {
   },
 };
 
-const reportService = new ReportService(new PrismaReportRepository(), storage);
+const reportService = new ReportService(
+  new PrismaReportRepository(),
+  storage,
+  undefined,
+  new PrismaClassificationJobRepository(),
+);
 
 export const reportApi = createReportApi({
   identity: getReporterIdentity,

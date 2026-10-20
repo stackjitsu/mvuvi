@@ -11,6 +11,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
+    "worker": "tsx src/workers/classification-entrypoint.ts",
     "email:dev": "maildev --smtp 1025 --web 1080",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -54,6 +55,7 @@
     "prettier": "^3.9.10",
     "prisma": "^7.10.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.0.4"
   }

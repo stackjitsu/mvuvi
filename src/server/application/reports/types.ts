@@ -24,6 +24,18 @@ export type NewReportInput = {
   photoSha256: string;
 };
 
+export type ClassificationSuggestion = {
+  contractVersion: string;
+  requestId: string;
+  predictions: {
+    label: string;
+    score: number;
+    scoreSemantics: string;
+  }[];
+  model: { name: string; version: string };
+  responseAt: string;
+};
+
 export type ReportRecord = {
   id: string;
   reporterId: string;
@@ -40,6 +52,10 @@ export type ReportRecord = {
   requestHash: string;
   classificationStatus:
     "queued" | "processing" | "result_ready" | "needs_review" | "failed";
+  classificationAttemptCount: number;
+  classificationSuggestion: ClassificationSuggestion | null;
+  classificationFailureCode: string | null;
+  classificationRetryAllowed: boolean;
 };
 
 export type ReportRepresentation = {
@@ -55,7 +71,13 @@ export type ReportRepresentation = {
   photo: { href: string };
   correctionOf: string | null;
   submission: { status: "submitted" };
-  classification: { status: ReportRecord["classificationStatus"] };
+  classification: {
+    status: ReportRecord["classificationStatus"];
+    attemptCount: number;
+    suggestion?: ClassificationSuggestion;
+    failure?: { code: string };
+    retry: { allowed: boolean };
+  };
 };
 
 export type ReportCursor = {
@@ -84,6 +106,17 @@ export function toReportRepresentation(
     photo: { href: `/api/v1/reports/${report.id}/photo` },
     correctionOf: report.correctionOfId,
     submission: { status: "submitted" },
-    classification: { status: report.classificationStatus },
+    classification: {
+      status: report.classificationStatus,
+      attemptCount: report.classificationAttemptCount,
+      ...(report.classificationSuggestion
+        ? { suggestion: report.classificationSuggestion }
+        : {}),
+      ...(report.classificationStatus === "failed" &&
+      report.classificationFailureCode
+        ? { failure: { code: report.classificationFailureCode } }
+        : {}),
+      retry: { allowed: report.classificationRetryAllowed },
+    },
   };
 }

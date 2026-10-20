@@ -78,6 +78,17 @@ enum ClassificationJobStatus {
   failed
 }
 
+enum ClassificationAttemptEventKind {
+  started
+  lease_expired
+  result_ready
+  needs_review
+  invalid_input
+  transient_error
+  permanent_error
+  stale_completion_ignored
+}
+
 model Report {
   id                String             @id @default(uuid())
   reporterId        String
@@ -104,14 +115,41 @@ model Report {
 }
 
 model ClassificationJob {
-  id        String                  @id @default(uuid())
-  reportId  String                  @unique
-  report    Report                  @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  status    ClassificationJobStatus @default(queued)
-  attempts  Int                     @default(0)
-  createdAt DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime                @updatedAt @db.Timestamptz(3)
+  id                   String                       @id @default(uuid())
+  reportId             String                       @unique
+  report               Report                       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  status               ClassificationJobStatus      @default(queued)
+  attempts             Int                          @default(0)
+  cycleAttempts        Int                          @default(0)
+  manualRetryCount     Int                          @default(0)
+  leaseToken           String?
+  leaseExpiresAt       DateTime?                    @db.Timestamptz(3)
+  nextAttemptAt        DateTime?                    @db.Timestamptz(3)
+  suggestion           Json?
+  failureCode          String?
+  lastFailureRetryable Boolean                      @default(false)
+  createdAt            DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                     @updatedAt @db.Timestamptz(3)
+  attemptEvents        ClassificationAttemptEvent[]
 
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([status, leaseExpiresAt])
   @@index([status, createdAt])
   @@map("classification_job")
+}
+
+model ClassificationAttemptEvent {
+  id                  String                         @id @default(uuid())
+  classificationJobId String
+  classificationJob   ClassificationJob              @relation(fields: [classificationJobId], references: [id], onDelete: Cascade)
+  attemptNumber       Int
+  leaseToken          String?
+  requestId           String?
+  kind                ClassificationAttemptEventKind
+  failureCode         String?
+  suggestion          Json?
+  occurredAt          DateTime                       @default(now()) @db.Timestamptz(3)
+
+  @@index([classificationJobId, attemptNumber, occurredAt], map: "classification_attempt_event_job_attempt_time_idx")
+  @@map("classification_attempt_event")
 }

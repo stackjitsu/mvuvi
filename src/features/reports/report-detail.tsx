@@ -8,9 +8,12 @@ import {
   reportIdOf,
   type ReportRecord,
 } from "./report-api";
+import { ClassificationPanel } from "./classification-panel";
 import { formatReportDate, formatReportStatus } from "./report-presentation";
+import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export function ReportDetail({ reportId }: { reportId: string }) {
+  const { t, locale } = useReporterLocale();
   const [report, setReport] = useState<ReportRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -46,7 +49,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
         role="status"
       >
-        Loading report…
+        {t("Loading report…")}
       </p>
     );
   }
@@ -63,44 +66,59 @@ export function ReportDetail({ reportId }: { reportId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
-            Private report
+            {t("Private report")}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            Waste observation
+            {t("Waste observation")}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Submitted {formatReportDate(report.submittedAt)}
+            {t("Submitted {date}", {
+              date: formatReportDate(report.submittedAt, locale),
+            })}
           </p>
         </div>
         <Link
           className="rounded-xl border border-teal-800 px-4 py-3 text-center font-semibold text-teal-900 hover:bg-teal-50"
           href={`/reports/${encodeURIComponent(id)}/correct`}
         >
-          Submit a correction
+          {t("Submit a correction")}
         </Link>
       </div>
 
-      <section aria-label="Report status" className="grid gap-3 sm:grid-cols-2">
+      <section
+        aria-label={t("Report status")}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         <StatusCard
-          description="Your observation has been accepted."
-          label="Submission"
-          value={formatReportStatus(report.submission?.status)}
+          description={t(
+            "The report submission is separate from AI processing.",
+          )}
+          label={t("Submission")}
+          value={formatReportStatus(report.submission?.status, locale)}
         />
         <StatusCard
-          description="This processing status is separate from submission."
-          label="Classification"
-          value={formatReportStatus(report.classification?.status)}
+          description={t(
+            "This status describes classification processing only.",
+          )}
+          label={t("Classification")}
+          value={formatReportStatus(report.classification?.status, locale)}
         />
       </section>
 
+      <ClassificationPanel
+        classification={report.classification}
+        onReport={setReport}
+        reportId={id}
+      />
+
       {report.correctionOf ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
-          This is a correction. The original report remains unchanged.{" "}
+          {t("This is a correction. The original report remains unchanged.")}{" "}
           <Link
             className="font-semibold underline"
             href={`/reports/${encodeURIComponent(report.correctionOf)}`}
           >
-            View original report
+            {t("View original report")}
           </Link>
         </p>
       ) : null}
@@ -110,18 +128,20 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           {photoHref ? (
             <div>
               <h2 className="mb-2 font-semibold text-slate-900">
-                Report photo
+                {t("Report photo")}
               </h2>
               <PrivateReportPhoto href={photoHref} key={photoHref} />
             </div>
           ) : (
             <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600">
-              Photo unavailable.
+              {t("Photo unavailable.")}
             </p>
           )}
           {report.description ? (
             <div>
-              <h2 className="font-semibold text-slate-900">Description</h2>
+              <h2 className="font-semibold text-slate-900">
+                {t("Description")}
+              </h2>
               <p className="mt-2 whitespace-pre-wrap leading-7 text-slate-700">
                 {report.description}
               </p>
@@ -131,22 +151,22 @@ export function ReportDetail({ reportId }: { reportId: string }) {
 
         <dl className="space-y-4">
           <DetailField
-            label="Observed"
-            value={formatReportDate(report.observedAt)}
+            label={t("Observed")}
+            value={formatReportDate(report.observedAt, locale)}
           />
           <DetailField
-            label="Submitted"
-            value={formatReportDate(report.submittedAt)}
+            label={t("Submitted")}
+            value={formatReportDate(report.submittedAt, locale)}
           />
           <DetailField
-            label="Latitude (WGS84)"
-            value={formatCoordinate(report.location?.latitude)}
+            label={t("Latitude (WGS84)")}
+            value={formatCoordinate(report.location?.latitude, t)}
           />
           <DetailField
-            label="Longitude (WGS84)"
-            value={formatCoordinate(report.location?.longitude)}
+            label={t("Longitude (WGS84)")}
+            value={formatCoordinate(report.location?.longitude, t)}
           />
-          <DetailField label="Report ID" value={id} />
+          <DetailField label={t("Report ID")} value={id} />
         </dl>
       </section>
 
@@ -154,13 +174,14 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         className="inline-flex rounded-lg px-1 py-2 font-semibold text-teal-900 hover:underline"
         href="/dashboard"
       >
-        ← Back to report history
+        {t("← Back to report history")}
       </Link>
     </article>
   );
 }
 
 function PrivateReportPhoto({ href }: { href: string }) {
+  const { t } = useReporterLocale();
   const [photo, setPhoto] = useState<{ href: string; url: string } | null>(
     null,
   );
@@ -203,11 +224,11 @@ function PrivateReportPhoto({ href }: { href: string }) {
         className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
         role="alert"
       >
-        Your session has ended.{" "}
+        {t("Your session has ended.")}{" "}
         <Link className="font-semibold underline" href="/sign-in">
-          Sign in
+          {t("Sign in")}
         </Link>{" "}
-        to view this private photo.
+        {t("to view this private photo.")}
       </p>
     );
   }
@@ -217,8 +238,9 @@ function PrivateReportPhoto({ href }: { href: string }) {
         className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600"
         role="alert"
       >
-        The private photo could not be loaded. Check your connection and try
-        again.
+        {t(
+          "The private photo could not be loaded. Check your connection and try again.",
+        )}
       </p>
     );
   }
@@ -229,7 +251,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
         className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600"
         role="status"
       >
-        Loading private photo…
+        {t("Loading private photo…")}
       </p>
     );
   }
@@ -238,7 +260,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
     // The API response is loaded into a revocable local URL after authorization.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      alt="Photo attached to this private waste report"
+      alt={t("Photo attached to this private waste report")}
       className="h-auto max-h-[32rem] w-full rounded-xl bg-slate-100 object-contain"
       src={photoUrl}
     />
@@ -273,6 +295,7 @@ function DetailField({ label, value }: { label: string; value: string }) {
 }
 
 function ReportLoadError({ error }: { error: Error | null }) {
+  const { t } = useReporterLocale();
   const status = error instanceof ReportApiError ? error.status : undefined;
   const needsSignIn = status === 401;
   const notFound = status === 404;
@@ -284,39 +307,44 @@ function ReportLoadError({ error }: { error: Error | null }) {
     >
       <h1 className="text-xl font-bold text-slate-950">
         {needsSignIn
-          ? "Sign in to view this report"
+          ? t("Sign in to view this report")
           : notFound
-            ? "Report not found"
-            : "Could not load this report"}
+            ? t("Report not found")
+            : t("Could not load this report")}
       </h1>
       <p className="mt-2 leading-6 text-slate-600">
         {needsSignIn
-          ? "Your session has ended. Sign in to continue."
+          ? t("Your session has ended. Sign in to continue.")
           : notFound
-            ? "This report may not exist or may not be available to your account."
-            : "Check your connection and try again."}
+            ? t(
+                "This report may not exist or may not be available to your account.",
+              )
+            : t("Check your connection and try again.")}
       </p>
       <div className="mt-4 flex flex-wrap gap-4 font-semibold text-teal-900">
-        {needsSignIn ? <Link href="/sign-in">Sign in</Link> : null}
+        {needsSignIn ? <Link href="/sign-in">{t("Sign in")}</Link> : null}
         {!needsSignIn && !notFound ? (
           <button
             className="underline"
             onClick={() => window.location.reload()}
             type="button"
           >
-            Try again
+            {t("Try again")}
           </button>
         ) : null}
-        <Link href="/dashboard">Back to report history</Link>
+        <Link href="/dashboard">{t("Back to report history")}</Link>
       </div>
     </div>
   );
 }
 
-function formatCoordinate(value: number | undefined): string {
+function formatCoordinate(
+  value: number | undefined,
+  t: (message: "Unavailable") => string,
+): string {
   return typeof value === "number" && Number.isFinite(value)
     ? value.toFixed(6)
-    : "Unavailable";
+    : t("Unavailable");
 }
 
 function sameOriginPhotoHref(href: string | undefined, reportId: string) {

@@ -1,12 +1,25 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { useRouter } from "next/navigation";
+import { useReporterLocale } from "@/features/locale/locale-provider";
+import type { MessageKey } from "@/features/locale/messages";
+import {
+  validateAuthForm,
+  type AuthValidationErrors,
+  type AuthValidationField,
+} from "./auth-validation";
 import { authClient } from "./auth-client";
 
 type FormStatus = {
-  error?: string;
-  success?: string;
+  error?: MessageKey;
+  success?: MessageKey;
 };
 
 function AuthFormFrame({
@@ -17,26 +30,39 @@ function AuthFormFrame({
   onSubmit,
   submitLabel,
   busy,
+  notice,
 }: {
-  title: string;
-  description: string;
+  title: MessageKey;
+  description: MessageKey;
   children: ReactNode;
   status: FormStatus;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  submitLabel: string;
+  submitLabel: MessageKey;
   busy: boolean;
+  notice?: MessageKey;
 }) {
+  const { t } = useReporterLocale();
+
   return (
-    <form className="space-y-5" onSubmit={onSubmit}>
+    <form className="space-y-5" noValidate onSubmit={onSubmit}>
       <div>
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-800">
-          Mvuvi reporter
+          {t("Mvuvi reporter")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
-          {title}
+          {t(title)}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">{description}</p>
+        <p className="mt-2 leading-6 text-slate-600">{t(description)}</p>
       </div>
+
+      {notice ? (
+        <p
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          role="status"
+        >
+          {t(notice)}
+        </p>
+      ) : null}
 
       {children}
 
@@ -45,7 +71,7 @@ function AuthFormFrame({
           className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
           role="alert"
         >
-          {status.error}
+          {t(status.error)}
         </p>
       ) : null}
       {status.success ? (
@@ -53,7 +79,7 @@ function AuthFormFrame({
           className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
           role="status"
         >
-          {status.success}
+          {t(status.success)}
         </p>
       ) : null}
 
@@ -62,7 +88,7 @@ function AuthFormFrame({
         disabled={busy}
         type="submit"
       >
-        {busy ? "Please wait…" : submitLabel}
+        {busy ? t("Please wait…") : t(submitLabel)}
       </button>
     </form>
   );
@@ -70,7 +96,9 @@ function AuthFormFrame({
 
 export function RegistrationForm() {
   const [status, setStatus] = useState<FormStatus>({});
+  const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
   const [busy, setBusy] = useState(false);
+  const { t } = useReporterLocale();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,14 +108,10 @@ export function RegistrationForm() {
     const name = String(form.get("name") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
+    const errors = validateAuthForm("register", { name, email, password });
+    setFieldErrors(errors);
 
-    if (!name || !email || password.length < 8 || password.length > 128) {
-      setStatus({
-        error:
-          "Enter your name and a valid email address. Passwords must be 8–128 characters.",
-      });
-      return;
-    }
+    if (Object.keys(errors).length > 0) return;
 
     setBusy(true);
     try {
@@ -129,60 +153,107 @@ export function RegistrationForm() {
       submitLabel="Create reporter account"
       title="Join Mvuvi"
     >
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Name
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="register-name"
+      >
+        {t("Name")}
         <input
+          aria-describedby={
+            fieldErrors.name ? "register-name-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.name)}
           autoComplete="name"
           className={inputClassName}
+          id="register-name"
           maxLength={100}
           name="name"
+          onChange={() => clearAuthFieldError(setFieldErrors, "name")}
           required
         />
+        <AuthFieldError error={fieldErrors.name} id="register-name-error" />
       </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Email address
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="register-email"
+      >
+        {t("Email address")}
         <input
+          aria-describedby={
+            fieldErrors.email ? "register-email-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.email)}
           autoComplete="email"
           className={inputClassName}
+          id="register-email"
           name="email"
+          onChange={() => clearAuthFieldError(setFieldErrors, "email")}
           required
           type="email"
         />
+        <AuthFieldError error={fieldErrors.email} id="register-email-error" />
       </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Password
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="register-password"
+      >
+        {t("Password")}
         <input
+          aria-describedby={`register-password-help${fieldErrors.password ? " register-password-error" : ""}`}
+          aria-invalid={Boolean(fieldErrors.password)}
           autoComplete="new-password"
           className={inputClassName}
+          id="register-password"
           maxLength={128}
           minLength={8}
           name="password"
+          onChange={() => clearAuthFieldError(setFieldErrors, "password")}
           required
           type="password"
         />
-        <span className="block font-normal text-slate-500">
-          Use 8–128 characters.
+        <span
+          className="block font-normal text-slate-500"
+          id="register-password-help"
+        >
+          {t("Use 8–128 characters.")}
         </span>
+        <AuthFieldError
+          error={fieldErrors.password}
+          id="register-password-error"
+        />
       </label>
     </AuthFormFrame>
   );
 }
 
-export function SignInForm() {
+export function SignInForm({
+  resetComplete = false,
+}: {
+  resetComplete?: boolean;
+}) {
   const [status, setStatus] = useState<FormStatus>({});
+  const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const { t } = useReporterLocale();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus({});
+
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+    const errors = validateAuthForm("sign-in", { email, password });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setBusy(true);
 
     try {
-      const form = new FormData(event.currentTarget);
       const result = await authClient.signIn.email({
-        email: String(form.get("email") ?? "").trim(),
-        password: String(form.get("password") ?? ""),
+        email,
+        password,
       });
 
       if (result.error) {
@@ -212,27 +283,55 @@ export function SignInForm() {
       description="Sign in to continue to your private reporter space."
       onSubmit={submit}
       status={status}
+      notice={
+        resetComplete
+          ? "Your password has been changed. Sign in with your new password."
+          : undefined
+      }
       submitLabel="Sign in"
       title="Welcome back"
     >
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Email address
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="sign-in-email"
+      >
+        {t("Email address")}
         <input
+          aria-describedby={
+            fieldErrors.email ? "sign-in-email-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.email)}
           autoComplete="email"
           className={inputClassName}
+          id="sign-in-email"
           name="email"
+          onChange={() => clearAuthFieldError(setFieldErrors, "email")}
           required
           type="email"
         />
+        <AuthFieldError error={fieldErrors.email} id="sign-in-email-error" />
       </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Password
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="sign-in-password"
+      >
+        {t("Password")}
         <input
+          aria-describedby={
+            fieldErrors.password ? "sign-in-password-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.password)}
           autoComplete="current-password"
           className={inputClassName}
+          id="sign-in-password"
           name="password"
+          onChange={() => clearAuthFieldError(setFieldErrors, "password")}
           required
           type="password"
+        />
+        <AuthFieldError
+          error={fieldErrors.password}
+          id="sign-in-password-error"
         />
       </label>
     </AuthFormFrame>
@@ -241,17 +340,25 @@ export function SignInForm() {
 
 export function RequestPasswordResetForm() {
   const [status, setStatus] = useState<FormStatus>({});
+  const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
   const [busy, setBusy] = useState(false);
+  const { t } = useReporterLocale();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus({});
+
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    const errors = validateAuthForm("request-reset", { email });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setBusy(true);
 
     try {
-      const form = new FormData(event.currentTarget);
       const result = await authClient.requestPasswordReset({
-        email: String(form.get("email") ?? "").trim(),
+        email,
         redirectTo: `${window.location.origin}/reset-password`,
       });
 
@@ -285,24 +392,45 @@ export function RequestPasswordResetForm() {
       submitLabel="Send reset link"
       title="Reset your password"
     >
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Email address
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="reset-request-email"
+      >
+        {t("Email address")}
         <input
+          aria-describedby={
+            fieldErrors.email ? "reset-request-email-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.email)}
           autoComplete="email"
           className={inputClassName}
+          id="reset-request-email"
           name="email"
+          onChange={() => clearAuthFieldError(setFieldErrors, "email")}
           required
           type="email"
+        />
+        <AuthFieldError
+          error={fieldErrors.email}
+          id="reset-request-email-error"
         />
       </label>
     </AuthFormFrame>
   );
 }
 
-export function ResetPasswordForm({ token }: { token: string | undefined }) {
+export function ResetPasswordForm({
+  token,
+  linkExpired = false,
+}: {
+  token: string | undefined;
+  linkExpired?: boolean;
+}) {
   const [status, setStatus] = useState<FormStatus>({});
+  const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const { t } = useReporterLocale();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -318,17 +446,12 @@ export function ResetPasswordForm({ token }: { token: string | undefined }) {
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") ?? "");
     const confirmation = String(form.get("confirmation") ?? "");
-
-    if (
-      password.length < 8 ||
-      password.length > 128 ||
-      password !== confirmation
-    ) {
-      setStatus({
-        error: "Enter matching passwords between 8 and 128 characters long.",
-      });
-      return;
-    }
+    const errors = validateAuthForm("reset-password", {
+      password,
+      confirmation,
+    });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     setBusy(true);
     try {
@@ -361,35 +484,115 @@ export function ResetPasswordForm({ token }: { token: string | undefined }) {
       description="Choose a new password for your reporter account."
       onSubmit={submit}
       status={status}
+      notice={
+        linkExpired
+          ? "That reset link may have expired. You can request another one below."
+          : undefined
+      }
       submitLabel="Save new password"
       title="Choose a new password"
     >
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        New password
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="reset-password"
+      >
+        {t("New password")}
         <input
+          aria-describedby={
+            fieldErrors.password ? "reset-password-error" : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.password)}
           autoComplete="new-password"
           className={inputClassName}
+          id="reset-password"
           maxLength={128}
           minLength={8}
           name="password"
+          onChange={() => clearAuthFieldError(setFieldErrors, "password")}
           required
           type="password"
         />
+        <AuthFieldError
+          error={fieldErrors.password}
+          id="reset-password-error"
+        />
       </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-800">
-        Confirm new password
+      <label
+        className="block space-y-2 text-sm font-medium text-slate-800"
+        htmlFor="reset-password-confirmation"
+      >
+        {t("Confirm new password")}
         <input
+          aria-describedby={
+            fieldErrors.confirmation
+              ? "reset-password-confirmation-error"
+              : undefined
+          }
+          aria-invalid={Boolean(fieldErrors.confirmation)}
           autoComplete="new-password"
           className={inputClassName}
+          id="reset-password-confirmation"
           maxLength={128}
           minLength={8}
           name="confirmation"
+          onChange={() => clearAuthFieldError(setFieldErrors, "confirmation")}
           required
           type="password"
+        />
+        <AuthFieldError
+          error={fieldErrors.confirmation}
+          id="reset-password-confirmation-error"
         />
       </label>
     </AuthFormFrame>
   );
+}
+
+export function EmailVerificationInstructions() {
+  const { t } = useReporterLocale();
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-800">
+        {t("Check your inbox")}
+      </p>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
+        {t("Verify your email")}
+      </h1>
+      <p className="leading-7 text-slate-600">
+        {t(
+          "Open the one-time link sent to your email address. Once verified, come back here to sign in to your reporter account.",
+        )}
+      </p>
+    </div>
+  );
+}
+
+function AuthFieldError({
+  error,
+  id,
+}: {
+  error: MessageKey | undefined;
+  id: string;
+}) {
+  const { t } = useReporterLocale();
+  return error ? (
+    <span className="block font-normal text-red-800" id={id} role="alert">
+      {t(error)}
+    </span>
+  ) : null;
+}
+
+function clearAuthFieldError(
+  setFieldErrors: Dispatch<SetStateAction<AuthValidationErrors>>,
+  field: AuthValidationField,
+) {
+  setFieldErrors((current) => {
+    if (!current[field]) return current;
+    const next = { ...current };
+    delete next[field];
+    return next;
+  });
 }
 
 const inputClassName =
