@@ -395,6 +395,41 @@ const englishMessages = {
   Score: "Score",
   "Loading…": "Loading…",
   "to view this private photo.": "to view this private photo.",
+  "No waste was detected above the model threshold. You can still see the photo and description you submitted.":
+    "No waste was detected above the model threshold. You can still see the photo and description you submitted.",
+  "Scores are per-detection model confidence, not calibrated probabilities.":
+    "Scores are per-detection model confidence, not calibrated probabilities.",
+  "Processed in {count} ms.": "Processed in {count} ms.",
+  "Suggestion outcome": "Suggestion outcome",
+  "Classification complete": "Classification complete",
+  "No waste detected": "No waste detected",
+  "Classification attempts": "Classification attempts",
+  "Classification attempts: {count}.": "Classification attempts: {count}.",
+  "Only a failed classification can be retried.":
+    "Only a failed classification can be retried.",
+  Retryable: "Retryable",
+  "Not retryable": "Not retryable",
+  Waste: "Waste",
+  "{percent}% confidence": "{percent}% confidence",
+  "confidence unavailable": "confidence unavailable",
+  "{count} region(s)": "{count} region(s)",
+  "The classification service is temporarily unavailable.":
+    "The classification service is temporarily unavailable.",
+  "The classification service is overloaded right now.":
+    "The classification service is overloaded right now.",
+  "Classification hit an unexpected internal error.":
+    "Classification hit an unexpected internal error.",
+  "The uploaded photo could not be processed.":
+    "The uploaded photo could not be processed.",
+  "The classification request timed out.":
+    "The classification request timed out.",
+  "The classification model could not be loaded.":
+    "The classification model could not be loaded.",
+  "The report photo was unavailable for processing.":
+    "The report photo was unavailable for processing.",
+  "Model ID": "Model ID",
+  "We could not reach the report service. Please try again.":
+    "We could not reach the report service. Please try again.",
 } as const;
 
 const swahiliMessages: Record<keyof typeof englishMessages, string> = {
@@ -797,6 +832,41 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Failed: "Imeshindwa",
   Score: "Alama",
   "Loading…": "Inapakia…",
+  "No waste was detected above the model threshold. You can still see the photo and description you submitted.":
+    "Hakuna taka iliyogunduliwa zaidi ya kizingiti cha muundo wa AI. Bado unaweza kuona picha na maelezo uliyowasilisha.",
+  "Scores are per-detection model confidence, not calibrated probabilities.":
+    "Alama ni uhakika wa utambuzi mmoja mmoja wa muundo wa AI, sio uwezekano uliorekebishwa.",
+  "Processed in {count} ms.": "Uchakataji ulichukua milisekunde {count}.",
+  "Suggestion outcome": "Matokeo ya pendekezo",
+  "Classification complete": "Uainishaji umekamilika",
+  "No waste detected": "Taka haikugunduliwa",
+  "Classification attempts": "Majaribio ya uainishaji",
+  "Classification attempts: {count}.": "Majaribio ya uainishaji: {count}.",
+  "Only a failed classification can be retried.":
+    "Ni uainishaji uliofaulu pekee unaoweza kujaribiwa tena.",
+  Retryable: "Inaweza kujaribiwa tena",
+  "Not retryable": "Haiwezi kujaribiwa tena",
+  Waste: "Taka",
+  "{percent}% confidence": "asilimia {percent} ya uhakika",
+  "confidence unavailable": "uhakika haupatikani",
+  "{count} region(s)": "eneo {count}",
+  "The classification service is temporarily unavailable.":
+    "Huduma ya uainishaji haipatikani kwa muda.",
+  "The classification service is overloaded right now.":
+    "Huduma ya uainishaji imejaa kazi kwa sasa.",
+  "Classification hit an unexpected internal error.":
+    "Uainishaji umepata hitilafu ya ndani isiyotarajiwa.",
+  "The uploaded photo could not be processed.":
+    "Picha iliyowasilishwa haikuweza kuchakatwa.",
+  "The classification request timed out.":
+    "Muda wa ombi la uainishaji uliisha.",
+  "The classification model could not be loaded.":
+    "Muundo wa uainishaji haukuweza kupakiwa.",
+  "The report photo was unavailable for processing.":
+    "Picha ya taarifa haipatikani kwa uchakataji.",
+  "Model ID": "Kitambulisho cha muundo wa AI",
+  "We could not reach the report service. Please try again.":
+    "Hatukuweza kufikia huduma ya taarifa. Tafadhali jaribu tena.",
 };
 
 export type MessageKey = keyof typeof englishMessages;

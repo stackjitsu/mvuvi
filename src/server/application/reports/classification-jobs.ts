@@ -1,3 +1,4 @@
+import { readMlWorkerConfig } from "@/server/ml-adapter/config";
 import type { PhotoInput } from "./types";
 
 export type ClaimedClassificationJob = {
@@ -84,6 +85,15 @@ type CandidateJob = {
   attempts: number;
 };
 
+/**
+ * Marks the attempt row of a worker that died between claiming a job and
+ * calling `complete` or `fail`. Its `finishedAt` stays null; the code records
+ * why the attempt never finished.
+ */
+const INTERRUPTED_ATTEMPT_CODE = "CLAIM_LEASE_EXPIRED";
+const INTERRUPTED_ATTEMPT_MESSAGE =
+  "The processing claim lease expired before this attempt finished; the job was requeued.";
+
 type ClaimedReport = {
   id: string;
   photoStorageKey: string;
@@ -93,6 +103,7 @@ type ClaimedReport = {
 export class PrismaClassificationJobStore implements ClassificationJobStore {
   constructor(
     private readonly clientProvider: () => Promise<PrismaClassificationClient> = loadPrismaClassificationClient,
+    private readonly claimLeaseMs: number = readMlWorkerConfig().claimLeaseMs,
   ) {}
 
   private async database(): Promise<PrismaClassificationClient> {
@@ -102,6 +113,47 @@ export class PrismaClassificationJobStore implements ClassificationJobStore {
   async claimNext(now: Date): Promise<ClaimedClassificationJob | null> {
     const database = await this.database();
     return database.$transaction(async (transaction) => {
+      const cutoff = new Date(now.getTime() - this.claimLeaseMs);
+
+      // A worker that dies after `claimNext` leaves its job on "processing"
+      // with `attemptStartedAt` set at claim time, so no worker would ever
+      // claim it again. Claims older than the lease are treated as
+      // interrupted: the open attempt row is marked first (while its job
+      // still reads as "processing"), then the job returns to "queued".
+      // Both updates re-run the same stale-claim predicate instead of a
+      // captured id list, so racing workers only double-write equivalent
+      // values and a re-claim in between never matches. `attempts` stays as
+      // it was, keeping the retry budget and the `attempts == attemptInBudget`
+      // completion fence for the interrupted claim intact; job-level
+      // `lastError*` fields keep describing the last persisted failure.
+      await transaction.classificationAttempt.updateMany({
+        where: {
+          finishedAt: null,
+          job: {
+            status: "processing",
+            attempts: { gt: 0 },
+            attemptStartedAt: { lt: cutoff },
+          },
+        },
+        data: {
+          errorCode: INTERRUPTED_ATTEMPT_CODE,
+          errorMessage: INTERRUPTED_ATTEMPT_MESSAGE,
+        },
+      });
+      await transaction.classificationJob.updateMany({
+        where: {
+          status: "processing",
+          attempts: { gt: 0 },
+          attemptStartedAt: { lt: cutoff },
+        },
+        data: {
+          status: "queued",
+          attemptStartedAt: null,
+          nextAttemptAt: null,
+          completedAt: null,
+        },
+      });
+
       const candidates = (await transaction.classificationJob.findMany({
         where: {
           status: "queued",
@@ -180,8 +232,15 @@ export class PrismaClassificationJobStore implements ClassificationJobStore {
   ): Promise<void> {
     const database = await this.database();
     await database.$transaction(async (transaction) => {
-      await transaction.classificationJob.updateMany({
-        where: { id: jobId, attempts: attemptInBudget },
+      // Fencing: `attempts == attemptInBudget` rejects any other claim, and
+      // `status == "processing"` rejects a claim whose lease expired and whose
+      // job was requeued before it could finalize. A recovered job keeps its
+      // `attempts` value, so both guards together mean a stale claim can never
+      // overwrite a requeued or re-claimed job. The attempt row is stamped
+      // only when the job fence matched, so a rejected claim leaves the
+      // interrupted attempt marking intact.
+      const finalized = await transaction.classificationJob.updateMany({
+        where: { id: jobId, attempts: attemptInBudget, status: "processing" },
         data: {
           status:
             completion.outcome === "needs_review"
@@ -196,6 +255,7 @@ export class PrismaClassificationJobStore implements ClassificationJobStore {
           lastErrorRetryable: null,
         },
       });
+      if (finalized.count !== 1) return;
       await transaction.classificationAttempt.updateMany({
         where: { jobId, attemptNumber },
         data: {
@@ -223,8 +283,12 @@ export class PrismaClassificationJobStore implements ClassificationJobStore {
   ): Promise<void> {
     const database = await this.database();
     await database.$transaction(async (transaction) => {
-      await transaction.classificationJob.updateMany({
-        where: { id: jobId, attempts: attemptInBudget },
+      // Same fence as `complete`: only the claim that owns the current budget
+      // counter and still holds the "processing" status may record its result.
+      // The attempt row is stamped only when the job fence matched, so a
+      // rejected stale claim leaves the interrupted attempt marking intact.
+      const recorded = await transaction.classificationJob.updateMany({
+        where: { id: jobId, attempts: attemptInBudget, status: "processing" },
         data: {
           status: failure.retryAt ? "queued" : "failed",
           attemptStartedAt: null,
@@ -235,6 +299,7 @@ export class PrismaClassificationJobStore implements ClassificationJobStore {
           lastErrorRetryable: failure.retryable,
         },
       });
+      if (recorded.count !== 1) return;
       await transaction.classificationAttempt.updateMany({
         where: { jobId, attemptNumber },
         data: {

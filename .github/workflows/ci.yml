@@ -123,4 +123,4 @@ jobs:
           npx vitest run \
             tests/auth/reporter-authentication.integration.test.ts \
             tests/reports/report-persistence.integration.test.ts \
-            tests/reports/classification-worker.integration.test.ts
+            tests/reports/classification-recovery.integration.test.ts

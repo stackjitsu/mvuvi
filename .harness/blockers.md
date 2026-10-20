@@ -2,13 +2,13 @@
 
 ## MVUVI-01 implementation
 
-- **ML contract coordination:** The external service's image-transfer mechanism, endpoint/mode, supported label taxonomy, uncertainty policy, score semantics, error envelope, and authentication are not yet agreed. Owner: ML integration owner with separate ML team. Next action: review `docs/contracts/ml-classification-v1.md` jointly and publish fixtures.
+- **ML contract coordination:** The beta v1 handoff was signed off 2026-10-20 for local beta use only (single `waste` label, `max_detection_confidence`, 0.25/0.55 defaults, v1 error vocabulary). Hosted endpoint/token, rate/retention, calibration or an accepted production score meaning, model-quality target, and release/versioning policy remain open. The document records the sign-off as made on the ML team's behalf; direct confirmation is recommended. Owner: ML integration owner with ML team. Next action: obtain hosted access and complete the production release review.
 - **Hosted environment:** Production hosting, database service, object-storage provider, and real email provider are not selected. Owner: deployment/backend owner. Next action: select sandbox services before hosted acceptance.
 - **Device acceptance:** Actual Android Chrome, iPhone Safari, and desktop Chrome verification requires devices or browser test access. Owner: validation owner. Next action: identify available test devices before Slice 1 acceptance.
 - **MVUVI-05 email language:** Client auth/report flows now support English and Kiswahili, but verification and password-reset email templates remain English-only. Owner: backend/auth owner with product owner. Next action: confirm whether email messages are part of the bilingual acceptance scope; if yes, coordinate an additive server-side change.
 - **MVUVI-05 location permissions:** Reporter location remains manually entered and confirmed WGS84; device GPS and map correction are not implemented. Owner: product owner with frontend/validation owner. Next action: confirm GPS/map scope before implementation; do not select a map/tile provider implicitly.
 - **MVUVI-05 local reproduction:** README now documents local Node/PostgreSQL/MailDev/app/mock-worker steps, but a clean setup walkthrough has not been rerun. Owner: validation owner. Next action: verify the documented local setup when the local Postgres/MailDev environment is available.
-- **MVUVI-09 first CI run:** GitHub Actions is configured with ephemeral PostgreSQL integration coverage; its first hosted run awaits a push or pull request. Owner: application backend/CI owner. Next action: inspect the first GitHub Actions result when changes are pushed; no production credentials or deployment are required.
+- **First CI run pending push:** three local commits (checkpoint, ML bridge merge, integration follow-up) are ready on `main`; the workflow and its ephemeral PostgreSQL suites run once they are pushed or opened as a PR. Owner: application backend/CI owner. Next action: after user approval to push, inspect the first GitHub Actions result; no production credentials or deployment are required.
 
 ## MVUVI-02 implementation boundaries
 

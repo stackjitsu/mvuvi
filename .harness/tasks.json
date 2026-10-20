@@ -487,14 +487,14 @@
         "fuzz-full"
       ],
       "dependencies": ["MVUVI-02"],
-      "nextAction": "MVUVI-04 mock-backed implementation and isolated PostgreSQL acceptance are complete. Continue MVUVI-05 local PWA/language work; hosted and device acceptance remain gated by provider and device decisions.",
+      "nextAction": "Application acceptance is complete against the adopted beta ML boundary, including recovery of interrupted claims. Live beta and hosted acceptance remain tracked separately in MVUVI-06.",
       "evidence": [
-        "`src/workers/classification-worker.ts`, `src/workers/classification-entrypoint.ts`, and `src/server/application/classification/repository.ts`: durable atomic claims, lease recovery/fencing, append-only attempt events, automatic retry/exhaustion, and injected deterministic mock classifier; inference is outside database transactions.",
-        "`prisma/migrations/20261018010000_classification_worker_durability/migration.sql` adds attempt history, lease/retry fields, and persisted suggestion/failure state. `POST /api/v1/reports/{reportId}/classification/retries` is owner-only, idempotent for queued/processing work, and operates on the existing job.",
-        "`src/features/reports/classification-panel.tsx`: distinct submitted/classification status, AI-suggestion disclaimer, explicit opaque score semantics, needs-review clarification, safe failure codes, bounded refresh, and retry only when backend `retry.allowed` is true.",
-        "Mock adapter fixtures use `mock-only` labels/model/score semantics; `tests/contracts/ml-adapter.contract.test.ts` validates adapter outcomes and shape without asserting live ML compatibility. External taxonomy, score meaning, image transfer, auth, processing mode, and retry policy remain open with the ML team.",
-        "Isolated PostgreSQL acceptance passed on project `spring-wind-21502433`, non-default schema-only branch `mvuvi-02-schema-validation` (`br-dawn-glade-b5njwx5z`): additive migration status up to date; 1 integration test passed for restart/lease recovery, stale completion fencing, concurrent claims, history, retry/exhaustion, ownership, and report/photo durability. Synthetic rows/photos cleaned; temp credential file removed; `.env`, `.neon`, and default `production` branch untouched.",
-        "`npm run format`, `npm run lint`, `npm run static`, `npm run unit`, `npm run contract`, `npm run fuzz-smoke`, `npm run fuzz-full -- --testTimeout=60000`, `npm run build`, and `git diff --check`: passed. Test runs: 102 passed, 1 opt-in PostgreSQL test skipped in the regular suite; the opt-in test separately passed against the isolated branch."
+        "Adopted the ML team's signed-off beta bridge (`src/server/ml-adapter/{client,contract,config,errors,mock,retry,runtime}.ts`, `src/workers/classification-loop.ts`, `src/workers/classification-worker.ts`): authenticated multipart v1 calls, strict response parsing, `ML_REQUEST_TIMEOUT_MS` timeout mapped to retryable `REQUEST_TIMEOUT`, mock outcomes `completed`/`needs_review`/`no_match`/`invalid_input`/`timeout`/`transient`/`permanent`, and exponential retry scheduling.",
+        "`src/server/application/reports/classification-jobs.ts` and migration `20261020000000_classification_results_and_attempts`: conditional queued claims, monotonic attempt history across manual retries, per-budget attempt fencing, persisted result/last-error state, and owner-only `POST /api/v1/reports/{reportId}/classification/retry` (202 on requeue, 409 otherwise).",
+        "MVUVI-10 durability closure: `claimNext` recovers claims whose `attemptStartedAt` exceeds `ML_CLAIM_LEASE_MS` (default 120000), requeues the job, marks the interrupted attempt `CLAIM_LEASE_EXPIRED`, and preserves history; `complete`/`fail` now require `status: processing` plus matching budget, so stale completions are rejected.",
+        "`src/features/reports/classification-panel.tsx` and the localized report detail: distinct submission/classification status, AI-suggestion disclaimer with beta score semantics, `no_match`/needs-review copy, localized failure codes and retry state, retry gated on `retryAvailable`; stored detections are not presented to reporters in Slice 1.",
+        "`tests/unit/ml-*.test.ts`, `tests/unit/classification-*.test.ts`, and `tests/fixtures/ml-classification/`: deterministic coverage of every mock outcome, retry/exhaustion, lease recovery, stale fencing, manual retry numbering, and strict contract parsing. `tests/reports/classification-recovery.integration.test.ts` is the opt-in PostgreSQL suite and is wired into CI's ephemeral service (not run locally in this environment).",
+        "Post-merge checks (2026-10-20): `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 opt-in skip; 23 files), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run fuzz-full -- --testTimeout=60000` (3 passed), `npm run build`, and `git diff --check`: passed."
       ]
     },
     {
@@ -571,9 +571,14 @@
       ],
       "checks": [],
       "dependencies": ["MVUVI-04", "MVUVI-05"],
-      "blocker": "The separate ML team has not yet agreed the request/response contract or provided service access.",
-      "nextAction": "Review the proposed v1 contract jointly and obtain test credentials/service endpoint from the ML team.",
-      "evidence": []
+      "blocker": "The beta v1 contract was signed off 2026-10-20 for local beta use only (recorded in `docs/contracts/ml-classification-v1.md` on behalf of the ML team). Hosted access (endpoint and bearer token), rate/retention policy, calibration or an accepted production score meaning, a model-quality target, and a production release/versioning policy remain open.",
+      "nextAction": "Obtain an authorized hosted ML endpoint and credentials from the ML team, re-run the live acceptance matrix against it, and complete the production release review before closing this task.",
+      "evidence": [
+        "ML-team commits `dbd5413`, `be1e34e`, `a2534f7`: `ml-service/` FastAPI wrapper for two YOLO11s checkpoints (bearer auth, image validation, v1 error vocabulary; weights intentionally outside the repository), Mvuvi live adapter plus durable job store/worker, retry service tests, fixtures, and the beta sign-off document.",
+        "Recorded beta live gate (2026-10-20): both checkpoints returned real results (warm latency ~35-40 ms), success and forced `SERVICE_UNAVAILABLE` were persisted through the worker/PostgreSQL path with attempt history and manual retry, and 401/415/400 rejections were exercised directly against the service.",
+        "Timeout, transient, and permanent paths are covered deterministically rather than re-exercised live. Post-merge deterministic checks passed (see MVUVI-04); no hosted or production ML compatibility is claimed.",
+        "Beta sign-off caveat: the document states the sign-off was recorded by the project owner on behalf of the ML team. Direct ML-team confirmation of the beta scope is recommended before relying on it beyond local beta; production use remains gated by the open items above."
+      ]
     },
     {
       "id": "MVUVI-07",
@@ -654,7 +659,7 @@
       "acceptanceCriteria": [
         "GitHub Actions runs on pull requests, pushes to main, and manual dispatch.",
         "The workflow uses the supported Node.js/npm toolchain and runs format, lint, static, unit, contract, fuzz-smoke, and production build checks.",
-        "Opt-in PostgreSQL auth, report-persistence, and classification-worker integration tests run against an ephemeral PostgreSQL service after applying migrations.",
+        "Opt-in PostgreSQL auth, report-persistence, and classification-recovery integration tests run against an ephemeral PostgreSQL service after applying migrations.",
         "The workflow needs no production secrets, external database, Neon access, or deployment permissions.",
         "Workflow syntax and repository validation commands pass locally where executable."
       ],
@@ -671,10 +676,63 @@
       "dependencies": ["MVUVI-01", "MVUVI-02", "MVUVI-04"],
       "nextAction": "Workflow is ready for its first GitHub-hosted run after the changes are pushed; PostgreSQL service tests were not run against any local or Neon database.",
       "evidence": [
-        "`.github/workflows/ci.yml`: PR, main-push, and manual triggers; read-only repository permission; same-ref cancellation; Node 22/npm 11.13.0; format/lint/static/unit/contract/fuzz-smoke/build; formatter mutation guard; and three PostgreSQL integration suites behind migrations on an ephemeral PostgreSQL 17 service. No deployment, production secrets, or external database is configured.",
+        "`.github/workflows/ci.yml`: PR, main-push, and manual triggers; read-only repository permission; same-ref cancellation; Node 22/npm 11.13.0; format/lint/static/unit/contract/fuzz-smoke/build; formatter mutation guard; and three PostgreSQL integration suites (auth, report persistence, classification recovery) behind migrations on an ephemeral PostgreSQL 17 service. No deployment, production secrets, or external database is configured.",
         "Workflow formatting passed with `npx prettier --check .github/workflows/ci.yml`; delegated YAML parsing passed. The Prisma formatting guard was exercised locally: the first formatter run formatted the in-progress schema, and the next run left its SHA-256 unchanged.",
-        "Local validation passed: `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (110 passed, 1 skipped), `npm run contract` (12 passed), `npm run fuzz-smoke` (4 passed), `npm run build`, and `git diff --check`.",
+        "Local validation passed: `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run build`, and `git diff --check`.",
         "PostgreSQL integration workflow configuration was reviewed, but those database-backed suites were not run locally; their first execution is delegated to the isolated GitHub Actions service after push/PR. No Neon or production database was accessed."
+      ]
+    },
+    {
+      "id": "MVUVI-10",
+      "title": "Integrate the beta ML bridge with local reporter work",
+      "status": "completed",
+      "goal": "Adopt the ML team's signed-off beta bridge alongside the local MVUVI-03/04/05 work, close the interrupted-claim gap, and restore bilingual reporting UI.",
+      "acceptanceCriteria": [
+        "The beta ML contract, adapter, service, fixtures, and retry semantics are adopted as the single ML boundary.",
+        "A crashed worker no longer strands a classification job in processing; attempt history is preserved and stale workers cannot finalize work.",
+        "The report detail and classification UI remain fully English/Kiswahili with safe localized error fallbacks.",
+        "Published API and setup documentation describe the adopted wire shape and recovery behavior.",
+        "All configured checks and the production build pass on the integrated tree; nothing is pushed or deployed without approval."
+      ],
+      "context": "ml-integration + application-backend + reporter-pwa",
+      "owner": "Orchestrator with delegated general-agent sessions (waves 1-3)",
+      "allowedPaths": [
+        "src/**",
+        "tests/**",
+        "prisma/**",
+        "docs/**",
+        "README.md",
+        ".env.example",
+        ".github/workflows/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md"
+      ],
+      "invariants": [
+        "Report submission remains independent of ML availability.",
+        "AI suggestions remain distinct from human verification.",
+        "Retry and recovery never create a second report or erase attempt evidence.",
+        "No production credentials, hosted endpoints, or Neon branches are used by this integration."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-01", "MVUVI-02", "MVUVI-04"],
+      "nextAction": "Three local commits are ready on main (checkpoint, merge, integration follow-up). Push and the first GitHub-hosted CI run await user approval; then resume MVUVI-05 decisions and the approved browser-automation work.",
+      "evidence": [
+        "Wave 1 committed the local MVUVI-03/04/05 baseline (`439812d`), merged `origin/main` (`0f1c0f7`), archived the superseded parallel classification implementation to `/tmp/opencode/mvuvi-parallel-archive/`, and adopted the ML team's boundary for schema/migrations/adapter/worker/store/tests while preserving local draft, locale, PWA, and auth work.",
+        "Wave 2 added stale-claim recovery and completion fencing in `classification-jobs.ts` with `ML_CLAIM_LEASE_MS` config, new recovery/fencing unit tests, an opt-in PostgreSQL recovery integration test wired into CI, and reconciled API/README classification documentation including the singular `/retry` semantics.",
+        "Wave 3 restored full English/Kiswahili coverage for the report detail and classification panel (`messages.ts` new keys per locale, localized outcome/status/failure/retry copy, safe fallback for unknown server errors) and added focused locale tests.",
+        "Orchestrator glue: `ML_CLAIM_LEASE_MS` added to `.env.example`; `.github/workflows/ci.yml` now runs `tests/reports/classification-recovery.integration.test.ts` instead of the archived worker suite.",
+        "Integrated validation (2026-10-20): `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped; 23 files), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run fuzz-full -- --testTimeout=60000` (3 passed), `npm run build`, and `git diff --check`: passed.",
+        "Not verified: the opt-in PostgreSQL recovery suite has not been executed locally or in hosted CI, and no hosted-ML or device acceptance was performed. Nothing was pushed."
       ]
     }
   ]

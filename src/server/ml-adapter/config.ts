@@ -15,6 +15,11 @@ export type MlWorkerConfig = {
   maxAttempts: number;
   retryBaseDelayMs: number;
   retryMaxDelayMs: number;
+  /**
+   * How long a `processing` claim stays trusted before the next worker treats
+   * it as interrupted and requeues the job.
+   */
+  claimLeaseMs: number;
 };
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:8000";
@@ -88,6 +93,11 @@ export function readMlWorkerConfig(
       min: 100,
       max: 86_400_000,
       name: "ML_RETRY_MAX_DELAY_MS",
+    }),
+    claimLeaseMs: parseInteger(env.ML_CLAIM_LEASE_MS, 120_000, {
+      min: 5_000,
+      max: 1_800_000,
+      name: "ML_CLAIM_LEASE_MS",
     }),
   };
 }

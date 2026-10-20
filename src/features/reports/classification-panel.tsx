@@ -8,38 +8,20 @@ import {
   retryReportClassification,
   type ReportRecord,
 } from "./report-api";
-import { formatReportDate, formatReportStatus } from "./report-presentation";
+import {
+  classificationFailureSummary,
+  classificationRetryButtonLabel,
+  classificationStatusSummary,
+  displayFailureCode,
+  formatDetectionCount,
+  formatPredictionLabel,
+  formatPredictionScore,
+  formatReportDate,
+  formatRetryability,
+  formatSuggestionOutcome,
+  translateReportApiError,
+} from "./report-presentation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
-import type { MessageKey } from "@/features/locale/messages";
-
-/** Mirrors the adopted classification shape of the beta ML bridge. */
-type ReportClassification = {
-  status?: string;
-  attempts?: number;
-  suggestion?: {
-    outcome?: string;
-    labels?: Array<{
-      label?: string;
-      score?: number;
-      scoreSemantics?: string;
-      detectionCount?: number;
-    }>;
-    model?: {
-      id?: string;
-      name?: string;
-      version?: string;
-    };
-    contractVersion?: string;
-    processedAt?: string;
-    durationMs?: number;
-  } | null;
-  lastError?: {
-    code?: string;
-    message?: string;
-    retryable?: boolean;
-  } | null;
-  retryAvailable?: boolean;
-};
 
 const REFRESH_INTERVAL_MS = 10_000;
 const MAX_AUTOMATIC_REFRESHES = 12;
@@ -50,7 +32,7 @@ export function ClassificationPanel({
   onReport,
 }: {
   reportId: string;
-  classification: ReportClassification | undefined;
+  classification: ReportRecord["classification"];
   onReport: Dispatch<SetStateAction<ReportRecord | null>>;
 }) {
   const { t, locale } = useReporterLocale();
@@ -61,6 +43,11 @@ export function ClassificationPanel({
   const retryInFlight = useRef(false);
   const automaticRefreshCount = useRef(0);
   const status = classification?.status;
+  const suggestion = classification?.suggestion;
+  const labels = suggestion?.labels ?? [];
+  const lastError = classification?.lastError;
+  const failureCode = displayFailureCode(lastError?.code);
+  const retryAvailable = classification?.retryAvailable === true;
   const isProcessing = status === "queued" || status === "processing";
 
   const refresh = useCallback(async () => {
@@ -111,8 +98,7 @@ export function ClassificationPanel({
   }, [refresh, status]);
 
   async function retry() {
-    if (retryInFlight.current || classification?.retryAvailable !== true)
-      return;
+    if (retryInFlight.current || !retryAvailable) return;
 
     retryInFlight.current = true;
     setRetrying(true);
@@ -128,20 +114,25 @@ export function ClassificationPanel({
     }
   }
 
-  const suggestion = asRecord(classification?.suggestion);
-  const predictions = displayPredictions(suggestion?.labels);
   const model = asRecord(suggestion?.model);
   const modelName = nonEmptyString(model?.name);
   const modelVersion = nonEmptyString(model?.version);
+  const modelId = nonEmptyString(model?.id);
   const contractVersion = nonEmptyString(suggestion?.contractVersion);
   const processedAt = nonEmptyString(suggestion?.processedAt);
-  const failureCode = displayFailureCode(classification?.lastError?.code);
-  const isMockFixture =
-    contractVersion === "mock-only-v1" ||
-    modelName === "mvuvi-mock-only-classifier" ||
-    modelName === "Deterministic mock ML model" ||
-    modelVersion === "mock-fixture-1" ||
-    failureCode?.startsWith("mock_fixture_") === true;
+  const outcome = nonEmptyString(suggestion?.outcome);
+  const attempts =
+    typeof classification?.attempts === "number" &&
+    Number.isFinite(classification.attempts)
+      ? classification.attempts
+      : null;
+  const isMockFixture = isMockClassification({
+    contractVersion,
+    modelId,
+    modelName,
+    modelVersion,
+    failureCode,
+  });
 
   return (
     <section
@@ -168,7 +159,7 @@ export function ClassificationPanel({
       </div>
 
       <p className="mt-3 leading-6 text-slate-700" aria-live="polite">
-        {classificationStatusMessage(status, locale, t)}
+        {classificationStatusSummary(status, locale)}
       </p>
 
       {status === "needs_review" ? (
@@ -181,15 +172,28 @@ export function ClassificationPanel({
 
       {status === "failed" ? (
         <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-950">
-          {failureCode ? (
-            <p>
-              {t("Failure code")}:{" "}
-              <code className="font-semibold">{failureCode}</code>
-            </p>
-          ) : (
-            <p>{t("No safe failure code was provided.")}</p>
-          )}
           <p>
+            {failureCode ? (
+              <>
+                {t("Failure code")}:{" "}
+                <code className="font-semibold">{failureCode}</code>
+              </>
+            ) : (
+              t("No safe failure code was provided.")
+            )}
+          </p>
+          <p className="mt-1 text-xs text-red-800">
+            {formatRetryability(lastError?.retryable, locale)}
+            {attempts !== null
+              ? ` · ${t("Classification attempts: {count}.", {
+                  count: attempts,
+                })}`
+              : ""}
+          </p>
+          <p className="mt-2">
+            {classificationFailureSummary(failureCode, locale)}
+          </p>
+          <p className="mt-2">
             {t("Your submitted report and photo are unchanged.")}{" "}
             {failureCode
               ? t("If this persists, contact support and share this code.")
@@ -202,38 +206,46 @@ export function ClassificationPanel({
 
       {suggestion ? (
         <div className="mt-4 border-t border-slate-200 pt-4">
-          {predictions.length > 0 ? (
-            <ul
-              className="space-y-3"
-              aria-label={t("AI suggestion predictions")}
-            >
-              {predictions.map((prediction, index) => (
-                <li
-                  className="rounded-xl bg-sky-50 p-4"
-                  key={`${prediction.label}-${index}`}
-                >
-                  <p className="font-semibold text-slate-950">
-                    {prediction.label}
-                  </p>
-                  {prediction.score !== undefined &&
-                  prediction.scoreSemantics ? (
-                    <p className="mt-1 text-sm leading-6 text-slate-700">
-                      {t("Score")}: {String(prediction.score)} —{" "}
-                      {prediction.scoreSemantics}
+          {labels.length > 0 ? (
+            <>
+              <ul
+                className="space-y-3"
+                aria-label={t("AI suggestion predictions")}
+              >
+                {labels.map((label, index) => (
+                  <li
+                    className="rounded-xl bg-sky-50 p-4"
+                    key={`${label.label ?? "label"}-${index}`}
+                  >
+                    <p className="font-semibold text-slate-950">
+                      {formatPredictionLabel(label.label, locale)}
                     </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+                    <p className="mt-1 text-sm leading-6 text-slate-700">
+                      {formatPredictionScore(label.score, locale)}
+                      {formatRegionSuffix(label.detectionCount, locale)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                {t(
+                  "Scores are per-detection model confidence, not calibrated probabilities.",
+                )}
+              </p>
+            </>
           ) : (
             <p className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              {t("No prediction details are available for this suggestion.")}
+              {t(
+                "No waste was detected above the model threshold. You can still see the photo and description you submitted.",
+              )}
             </p>
           )}
 
           {modelName ||
           modelVersion ||
-          (processedAt && isValidDate(processedAt)) ? (
+          outcome ||
+          (processedAt && isValidDate(processedAt)) ||
+          attempts !== null ? (
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
               {modelName || modelVersion ? (
                 <MetadataField
@@ -243,16 +255,30 @@ export function ClassificationPanel({
                     .join(" · ")}
                 />
               ) : null}
+              {outcome ? (
+                <MetadataField
+                  label={t("Suggestion outcome")}
+                  value={formatSuggestionOutcome(outcome, locale)}
+                />
+              ) : null}
               {processedAt && isValidDate(processedAt) ? (
                 <MetadataField
                   label={t("Suggestion returned")}
                   value={formatReportDate(processedAt, locale)}
                 />
               ) : null}
+              {attempts !== null ? (
+                <MetadataField
+                  label={t("Classification attempts")}
+                  value={t("Classification attempts: {count}.", {
+                    count: attempts,
+                  })}
+                />
+              ) : null}
             </dl>
           ) : null}
 
-          {contractVersion ? (
+          {contractVersion || modelId ? (
             <details className="mt-3 text-sm text-slate-600">
               <summary className="w-fit cursor-pointer font-medium underline">
                 {t("Technical suggestion details")}
@@ -264,7 +290,18 @@ export function ClassificationPanel({
                     value={contractVersion}
                   />
                 ) : null}
+                {modelId ? (
+                  <MetadataField label={t("Model ID")} value={modelId} />
+                ) : null}
               </dl>
+              {typeof suggestion?.durationMs === "number" &&
+              Number.isFinite(suggestion.durationMs) ? (
+                <p className="mt-2">
+                  {t("Processed in {count} ms.", {
+                    count: suggestion.durationMs,
+                  })}
+                </p>
+              ) : null}
             </details>
           ) : null}
         </div>
@@ -279,7 +316,7 @@ export function ClassificationPanel({
             ? t(
                 "Your session has ended. Sign in again to update classification status.",
               )
-            : t("We could not update classification status. Please try again.")}
+            : translateReportApiError(locale, error)}
         </p>
       ) : null}
 
@@ -299,7 +336,7 @@ export function ClassificationPanel({
         </div>
       ) : null}
 
-      {status === "failed" && classification?.retryAvailable === true ? (
+      {retryAvailable ? (
         <div className="mt-4">
           <button
             className="rounded-xl bg-teal-800 px-4 py-3 font-semibold text-white hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"
@@ -307,9 +344,7 @@ export function ClassificationPanel({
             onClick={() => void retry()}
             type="button"
           >
-            {retrying
-              ? t("Retrying classification…")
-              : t("Retry AI classification")}
+            {classificationRetryButtonLabel(retrying, locale)}
           </button>
           <p className="mt-2 text-sm text-slate-600">
             {t(
@@ -331,70 +366,36 @@ function MetadataField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function classificationStatusMessage(
-  status: string | undefined,
+function formatRegionSuffix(
+  detectionCount: number | undefined,
   locale: "en" | "sw",
-  t: (message: MessageKey, values?: Record<string, string | number>) => string,
 ): string {
-  switch (status) {
-    case "queued":
-      return t(
-        "Classification is queued. Your report has already been submitted.",
-      );
-    case "processing":
-      return t(
-        "Classification is processing. Your report has already been submitted.",
-      );
-    case "result_ready":
-      return t(
-        "An AI suggestion is available below. It is not a verified finding.",
-      );
-    case "needs_review":
-      return t("The AI result needs review; the report remains submitted.");
-    case "failed":
-      return t(
-        "AI classification failed. The accepted report remains available.",
-      );
-    default:
-      return t("Classification status: {status}.", {
-        status: formatReportStatus(status, locale),
-      });
-  }
+  const regions = formatDetectionCount(detectionCount, locale);
+  return regions ? ` · ${regions}` : "";
 }
 
-function displayPredictions(value: unknown) {
-  if (!Array.isArray(value)) return [];
-
-  return value.flatMap((entry) => {
-    const prediction = asRecord(entry);
-    const label = nonEmptyString(prediction?.label);
-    if (!label) return [];
-
-    const score = prediction?.score;
-    const scoreSemantics = nonEmptyString(prediction?.scoreSemantics);
-    return [
-      {
-        label,
-        ...(typeof score === "number" &&
-        Number.isFinite(score) &&
-        scoreSemantics
-          ? { score, scoreSemantics }
-          : {}),
-      },
-    ];
-  });
-}
-
-function displayFailureCode(value: unknown): string | null {
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > 128 ||
-    /[\u0000-\u001f\u007f]/u.test(value)
-  ) {
-    return null;
-  }
-  return value;
+function isMockClassification({
+  contractVersion,
+  modelId,
+  modelName,
+  modelVersion,
+  failureCode,
+}: {
+  contractVersion: string | null;
+  modelId: string | null;
+  modelName: string | null;
+  modelVersion: string | null;
+  failureCode: string | null;
+}): boolean {
+  return (
+    contractVersion === "mock-only-v1" ||
+    modelId === "mock-mvuvi-beta" ||
+    modelName === "mvuvi-mock-only-classifier" ||
+    modelName === "Deterministic mock ML model" ||
+    modelVersion === "mock-fixture-1" ||
+    modelVersion === "mock-1" ||
+    failureCode?.startsWith("mock_fixture_") === true
+  );
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

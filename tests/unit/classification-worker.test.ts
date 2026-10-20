@@ -31,6 +31,7 @@ const config: MlWorkerConfig = {
   maxAttempts: 3,
   retryBaseDelayMs: 1_000,
   retryMaxDelayMs: 10_000,
+  claimLeaseMs: 120_000,
 };
 
 const claimedJob: ClaimedClassificationJob = {
@@ -272,7 +273,7 @@ describe("classification worker", () => {
     });
   });
 
-  it("returns false when no job is queued", async () => {
+  it("returns false when a poll claims nothing, including after stale-claim recovery requeued every expired job", async () => {
     const { deps, store } = dependencies();
     store.claimed = null;
 
