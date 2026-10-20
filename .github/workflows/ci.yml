@@ -72,6 +72,13 @@ jobs:
         run: npm run fuzz-smoke
 
       - name: Production build
+        env:
+          # Build-time placeholders only: Next.js imports server modules while
+          # collecting page data, and the guards require these to be present.
+          # Nothing connects to this database or uses this secret.
+          DATABASE_URL: postgresql://mvuvi:mvuvi@127.0.0.1:5432/mvuvi?schema=public
+          BETTER_AUTH_SECRET: ci-build-only-secret-placeholder-0000
+          BETTER_AUTH_URL: http://localhost:3000
         run: npm run build
 
   postgres-integration:
