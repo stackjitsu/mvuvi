@@ -13,11 +13,15 @@
 
 - **Production photo storage:** The development slice will use a private filesystem adapter outside `public/`; this is not suitable for hosted multi-instance durability. Owner: deployment/backend owner. Next action: select and configure a durable private object-storage provider before hosted acceptance.
 
+## Ops console scope
+
+- **Development-only pipeline view:** `/ops` is a local, token-gated, read-only view of the classification pipeline. It grants no reporter, reviewer, or admin capability, is disabled when `OPS_CONSOLE_TOKEN` is unset, and shows no reporter coordinates, descriptions, photos, or identities. It is English-only and is not part of the bilingual reporter experience. An authorized hosted equivalent belongs to the MVUVI-07 reviewer queue and is not claimed here. Owner: application backend agent. Next action: keep the console development-only, or promote it into MVUVI-07 with administrator-provisioned access.
+
 ## Resolved for specification
 
 - Reporter account mode: email/password with verification and reset; reviewer access is provisioned.
 - Local MailDev accepted a test email over SMTP; auth email callback and verification/reset flows pass against Better Auth's memory adapter.
-- First classification domain: marine/coastal waste; exact supported labels remain an ML-team contract item.
+- First classification domain: marine/coastal waste; the beta taxonomy is the single `waste` detection label.
 - Report submission is independent of ML availability; classification runs asynchronously.
 - Human classification and verification are Slice 2, separate from AI result state.
 - Mvuvi's manifest is active after schema validation and successful execution of all seven configured harness checks.

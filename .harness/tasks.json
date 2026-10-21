@@ -734,6 +734,63 @@
         "Integrated validation (2026-10-20): `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped; 23 files), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run fuzz-full -- --testTimeout=60000` (3 passed), `npm run build`, and `git diff --check`: passed.",
         "Pushed in commits `1348052`, `a599cd6`, and `a878790`. Hosted CI run 39440524732 passed routine checks and the ephemeral PostgreSQL suite, including `classification-recovery.integration.test.ts`, which had not run locally. Hosted-ML, production, and device acceptance remain unverified and unclaimed."
       ]
+    },
+    {
+      "id": "MVUVI-OPS-01",
+      "title": "Provide a development ops console for the classification pipeline",
+      "status": "completed",
+      "goal": "Give the team a small local view of the workers operating against the real backend, so live success, retry, and failure behavior can be watched instead of inferred.",
+      "acceptanceCriteria": [
+        "A local page shows queue counts, job state, attempt history, model metadata, and real error codes without exposing reporter coordinates, descriptions, photos, or identities.",
+        "The console is gated by a local development token rather than a product role, and it is disabled when no token is configured.",
+        "The console never mutates product state; retry stays a reporter action on the report page.",
+        "Demo data is created through the real submission path so seeded reports behave exactly like reporter submissions.",
+        "All configured checks and the production build pass."
+      ],
+      "context": "application-backend + reporter-pwa",
+      "owner": "Application backend agent",
+      "allowedPaths": [
+        "src/app/(ops)/**",
+        "src/app/api/v1/ops/**",
+        "src/features/ops/**",
+        "src/server/application/ops/**",
+        "scripts/**",
+        "tests/unit/ops-pipeline.test.ts",
+        "docs/architecture/context-map.md",
+        "docs/contracts/application-api.md",
+        "README.md",
+        ".env.example",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md"
+      ],
+      "invariants": [
+        "The console grants no reporter, reviewer, or admin capability.",
+        "The console never displays reporter personal data, coordinates, or photos.",
+        "The console is read-only; submission, classification, and human review stay separate.",
+        "The console is disabled unless a local token is configured."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-02", "MVUVI-04", "MVUVI-10"],
+      "nextAction": "Watch the console during the next model swap; an authorized hosted equivalent belongs to the MVUVI-07 reviewer work and is not claimed here.",
+      "evidence": [
+        "src/server/application/ops/: read model over classification jobs and attempt history, token access check with constant-time comparison, and a JSON route at /api/v1/ops/pipeline that returns 404 when the console is disabled and 401 without a valid token.",
+        "src/app/(ops)/ops/page.tsx and src/features/ops/pipeline-console.tsx: two-second auto-refreshing view of queue counts, per-job status, outcome, label and score, model id and version, duration, last error, and expandable attempt history.",
+        "scripts/seed-ops-demo.ts (`npm run ops:seed`): seeds demo reports through the real ReportService submission path so photo storage, report rows, and queued jobs match reporter submissions.",
+        "Live local verification (2026-10-21, NVIDIA T500, disposable PostgreSQL): three seeded reports were classified by the worker with mvuvi-v3-waste-ft@2026-10-19+18dd7cfb85bb, outcome completed, label waste at 0.783509 with 2 detections, and the console API returned the persisted results and attempt history.",
+        "Live failure and recovery (2026-10-21): with the ML service stopped the worker recorded three SERVICE_UNAVAILABLE attempts, the job went to failed with the report preserved, and a manual requeue produced attempt 4 completed with all four attempt rows retained.",
+        "npm run format, lint, static, unit (152 passed, 1 skipped), contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-21): passed."
+      ]
     }
   ]
 }

@@ -90,6 +90,25 @@ The language switcher translates Mvuvi UI copy only. Verification and password-r
 
 The location form currently requires manually entered and confirmed WGS84 coordinates. Device GPS permission and online map correction are not implemented; no map/tile provider is configured. Local checks do not constitute hosted HTTPS, real email delivery, production photo-storage, target-device PWA installation, or live ML acceptance. Android Chrome/iPhone Safari and hosted acceptance remain open gates.
 
+## Ops console (development)
+
+`/ops` is a small read-only view of the classification pipeline: queue counts, job state, attempt history, model output, and real failures, refreshed every two seconds. It exists to watch the worker operate against the real backend; it is a development tool, not a product surface.
+
+- It is gated by a local shared token (`OPS_CONSOLE_TOKEN`), not by a product role, so it grants no reporter, reviewer, or admin capability and leaves the Slice 2 reviewer surface untouched. The console is disabled entirely when the token is unset.
+- It never shows reporter coordinates, descriptions, photos, or identities. It shows report identifiers, job state, attempts, model metadata, and error codes only.
+- The console copy is English-only; it is not part of the bilingual reporter experience.
+
+```sh
+# 1. Set OPS_CONSOLE_TOKEN in .env and restart the app.
+# 2. Seed demo reports through the real submission path (photo + report + queued job).
+npm run ops:seed -- --image path/to/photo.jpg --count 3
+# 3. Start the worker in another terminal.
+npm run worker
+# 4. Open http://localhost:3000/ops and paste the token.
+```
+
+`npm run ops:seed` reuses the production submission path, so seeded reports look and behave exactly like reporter submissions. A failed job keeps its report and attempt history and can be retried from the reporter report page.
+
 ## Validation commands
 
 The harness check commands are native npm scripts: `npm run format`, `npm run lint`, `npm run static`, `npm run unit`, `npm run contract`, `npm run fuzz-smoke`, and `npm run fuzz-full`. Auth API tests use Better Auth's in-memory adapter and captured mail; database-backed acceptance still requires the PostgreSQL service described above.
