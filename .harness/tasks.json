@@ -789,7 +789,8 @@
         "scripts/seed-ops-demo.ts (`npm run ops:seed`): seeds demo reports through the real ReportService submission path so photo storage, report rows, and queued jobs match reporter submissions.",
         "Live local verification (2026-10-21, NVIDIA T500, disposable PostgreSQL): three seeded reports were classified by the worker with mvuvi-v3-waste-ft@2026-10-19+18dd7cfb85bb, outcome completed, label waste at 0.783509 with 2 detections, and the console API returned the persisted results and attempt history.",
         "Live failure and recovery (2026-10-21): with the ML service stopped the worker recorded three SERVICE_UNAVAILABLE attempts, the job went to failed with the report preserved, and a manual requeue produced attempt 4 completed with all four attempt rows retained.",
-        "npm run format, lint, static, unit (152 passed, 1 skipped), contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-21): passed."
+        "npm run format, lint, static, unit (152 passed, 1 skipped), contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-21): passed.",
+        "src/app/api/v1/ops/reports/[reportId]/photo/route.ts: token-gated development photo route for the console. The console overlays the stored v1 detection boxes on the image so a result can be checked against what the model saw; live verification rendered the marine-debris report photo with the waste boxes (0.784 and 0.582) and the failed-then-recovered attempt history side by side."
       ]
     }
   ]

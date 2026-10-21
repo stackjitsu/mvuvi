@@ -95,7 +95,8 @@ The location form currently requires manually entered and confirmed WGS84 coordi
 `/ops` is a small read-only view of the classification pipeline: queue counts, job state, attempt history, model output, and real failures, refreshed every two seconds. It exists to watch the worker operate against the real backend; it is a development tool, not a product surface.
 
 - It is gated by a local shared token (`OPS_CONSOLE_TOKEN`), not by a product role, so it grants no reporter, reviewer, or admin capability and leaves the Slice 2 reviewer surface untouched. The console is disabled entirely when the token is unset.
-- It never shows reporter coordinates, descriptions, photos, or identities. It shows report identifiers, job state, attempts, model metadata, and error codes only.
+- It shows report identifiers, job state, attempts, model metadata, and error codes. It never shows reporter coordinates, descriptions, or identities.
+- Expanding a job shows the stored report photo with the model's detection boxes overlaid, so a result can be checked against what the model actually saw. The photo bytes are served by a separate token-gated development route; the reporter-facing photo route stays session-scoped and ownership-checked.
 - The console copy is English-only; it is not part of the bilingual reporter experience.
 
 ```sh

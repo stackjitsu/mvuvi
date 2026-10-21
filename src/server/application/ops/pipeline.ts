@@ -19,6 +19,12 @@ export type OpsAttemptView = {
   modelVersion: string | null;
 };
 
+export type OpsDetectionView = {
+  label: string;
+  score: number;
+  box: { x1: number; y1: number; x2: number; y2: number };
+};
+
 export type OpsJobView = {
   jobId: string;
   reportId: string;
@@ -32,6 +38,7 @@ export type OpsJobView = {
   score: number | null;
   detectionCount: number | null;
   scoreSemantics: string | null;
+  detections: OpsDetectionView[];
   modelId: string | null;
   modelVersion: string | null;
   contractVersion: string | null;
@@ -167,6 +174,7 @@ function toJobView(row: DatabaseJob): OpsJobView {
     score: result.score,
     detectionCount: result.detectionCount,
     scoreSemantics: result.scoreSemantics,
+    detections: result.detections,
     modelId: result.modelId ?? row.attemptHistory?.[0]?.modelId ?? null,
     modelVersion:
       result.modelVersion ?? row.attemptHistory?.[0]?.modelVersion ?? null,
@@ -209,6 +217,7 @@ type ParsedResult = {
   score: number | null;
   detectionCount: number | null;
   scoreSemantics: string | null;
+  detections: OpsDetectionView[];
   modelId: string | null;
   modelVersion: string | null;
   contractVersion: string | null;
@@ -222,6 +231,7 @@ function parseResult(value: unknown): ParsedResult {
     score: null,
     detectionCount: null,
     scoreSemantics: null,
+    detections: [],
     modelId: null,
     modelVersion: null,
     contractVersion: null,
@@ -245,6 +255,7 @@ function parseResult(value: unknown): ParsedResult {
       label && typeof label.scoreSemantics === "string"
         ? label.scoreSemantics
         : null,
+    detections: parseDetections(value.detections),
     modelId:
       isRecord(value.model) && typeof value.model.id === "string"
         ? value.model.id
@@ -257,6 +268,32 @@ function parseResult(value: unknown): ParsedResult {
       typeof value.contractVersion === "string" ? value.contractVersion : null,
     durationMs: typeof value.durationMs === "number" ? value.durationMs : null,
   };
+}
+
+function parseDetections(value: unknown): OpsDetectionView[] {
+  if (!Array.isArray(value)) return [];
+
+  const detections: OpsDetectionView[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry) || !isRecord(entry.box)) continue;
+    const { x1, y1, x2, y2 } = entry.box;
+    if (
+      typeof x1 !== "number" ||
+      typeof y1 !== "number" ||
+      typeof x2 !== "number" ||
+      typeof y2 !== "number" ||
+      typeof entry.label !== "string" ||
+      typeof entry.score !== "number"
+    ) {
+      continue;
+    }
+    detections.push({
+      label: entry.label,
+      score: entry.score,
+      box: { x1, y1, x2, y2 },
+    });
+  }
+  return detections;
 }
 
 function clampLimit(value: number | undefined): number {

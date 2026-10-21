@@ -11,6 +11,12 @@ export type OpsAttempt = {
   modelVersion: string | null;
 };
 
+export type OpsDetection = {
+  label: string;
+  score: number;
+  box: { x1: number; y1: number; x2: number; y2: number };
+};
+
 export type OpsJob = {
   jobId: string;
   reportId: string;
@@ -22,6 +28,7 @@ export type OpsJob = {
   score: number | null;
   detectionCount: number | null;
   scoreSemantics: string | null;
+  detections: OpsDetection[];
   modelId: string | null;
   modelVersion: string | null;
   contractVersion: string | null;
@@ -92,6 +99,28 @@ export async function fetchOpsPipeline(
   }
 
   return body;
+}
+
+export async function fetchOpsPhotoBlob(
+  token: string,
+  reportId: string,
+): Promise<Blob> {
+  const response = await fetch(
+    `/api/v1/ops/reports/${encodeURIComponent(reportId)}/photo`,
+    {
+      headers: { "x-ops-console-token": token },
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    throw new OpsApiError(
+      "The stored report photo could not be read.",
+      response.status,
+    );
+  }
+
+  return response.blob();
 }
 
 function isOpsPipeline(value: unknown): value is OpsPipeline {

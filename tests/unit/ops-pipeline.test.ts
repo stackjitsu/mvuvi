@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, afterEach } from "vitest";
 import {
   isOpsConsoleAuthorized,
   opsConsoleToken,
   readOpsConsoleToken,
 } from "../../src/server/application/ops/access";
+import {
+  createOpsApi,
+  type OpsPhoto,
+} from "../../src/server/application/ops/http";
 import {
   readOpsPipeline,
   type OpsPipelineDelegate,
@@ -49,6 +53,18 @@ const completedJob = {
         score: 0.83,
         scoreSemantics: "max_detection_confidence",
         detectionCount: 2,
+      },
+    ],
+    detections: [
+      {
+        label: "waste",
+        score: 0.83,
+        box: { x1: 0.12, y1: 0.31, x2: 0.44, y2: 0.78 },
+      },
+      {
+        label: "waste",
+        score: 0.42,
+        box: { x1: 0.6, y1: 0.1, x2: 0.8, y2: 0.3 },
       },
     ],
     model: { id: "mvuvi-v3-waste-ft", version: "2026-10-19+abc" },
@@ -138,6 +154,12 @@ describe("ops pipeline read model", () => {
     expect(completed?.durationMs).toBe(37);
     expect(completed?.attemptCount).toBe(1);
     expect(completed?.lastError).toBeNull();
+    expect(completed?.detections).toHaveLength(2);
+    expect(completed?.detections[0]).toEqual({
+      label: "waste",
+      score: 0.83,
+      box: { x1: 0.12, y1: 0.31, x2: 0.44, y2: 0.78 },
+    });
 
     expect(failed?.status).toBe("failed");
     expect(failed?.lastError).toEqual({
@@ -159,7 +181,84 @@ describe("ops pipeline read model", () => {
     expect(job?.outcome).toBeNull();
     expect(job?.label).toBeNull();
     expect(job?.score).toBeNull();
+    expect(job?.detections).toEqual([]);
     expect(job?.lastError?.code).toBe("SERVICE_UNAVAILABLE");
+  });
+});
+
+describe("ops console photo access", () => {
+  const originalToken = process.env.OPS_CONSOLE_TOKEN;
+
+  afterEach(() => {
+    if (originalToken === undefined) delete process.env.OPS_CONSOLE_TOKEN;
+    else process.env.OPS_CONSOLE_TOKEN = originalToken;
+  });
+
+  function api(readPhoto: (reportId: string) => Promise<OpsPhoto | null>) {
+    return createOpsApi({
+      readPipeline: async () => ({
+        generatedAt: "2026-10-21T10:00:00.000Z",
+        total: 0,
+        counts: {},
+        oldestQueuedAt: null,
+        lastActivityAt: null,
+        jobs: [],
+      }),
+      readPhoto,
+    });
+  }
+
+  it("is disabled without a configured token", async () => {
+    delete process.env.OPS_CONSOLE_TOKEN;
+    const response = await api(async () => null).photo(
+      new Request("http://localhost/api/v1/ops/reports/report-1/photo"),
+      "report-1",
+    );
+
+    expect(response.status).toBe(404);
+  });
+
+  it("rejects a request without a valid token", async () => {
+    process.env.OPS_CONSOLE_TOKEN = "secret";
+    const response = await api(async () => null).photo(
+      new Request("http://localhost/api/v1/ops/reports/report-1/photo"),
+      "report-1",
+    );
+
+    expect(response.status).toBe(401);
+  });
+
+  it("returns the stored photo bytes for an authorized request", async () => {
+    process.env.OPS_CONSOLE_TOKEN = "secret";
+    const response = await api(async () => ({
+      bytes: new Uint8Array([1, 2, 3]),
+      mediaType: "image/jpeg",
+    })).photo(
+      new Request("http://localhost/api/v1/ops/reports/report-1/photo", {
+        headers: { "x-ops-console-token": "secret" },
+      }),
+      "report-1",
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2, 3]),
+    );
+  });
+
+  it("reports a missing photo without leaking storage details", async () => {
+    process.env.OPS_CONSOLE_TOKEN = "secret";
+    const response = await api(async () => null).photo(
+      new Request("http://localhost/api/v1/ops/reports/report-1/photo", {
+        headers: { "x-ops-console-token": "secret" },
+      }),
+      "report-1",
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).not.toContain("photoStorageKey");
   });
 });
 

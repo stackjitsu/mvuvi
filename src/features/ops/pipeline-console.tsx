@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  fetchOpsPhotoBlob,
   fetchOpsPipeline,
   type OpsJob,
   type OpsPipeline,
@@ -204,6 +205,7 @@ export function OpsConsole({ enabled }: { enabled: boolean }) {
                     <JobRow
                       key={job.jobId}
                       job={job}
+                      token={activeToken ?? ""}
                       expanded={expandedJob === job.jobId}
                       onToggle={() =>
                         setExpandedJob((current) =>
@@ -235,10 +237,12 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
 
 function JobRow({
   job,
+  token,
   expanded,
   onToggle,
 }: {
   job: OpsJob;
+  token: string;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -296,67 +300,157 @@ function JobRow({
 
       {expanded ? (
         <div className="border-t border-slate-200 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Attempt history
-          </p>
-          {job.attemptHistory.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-600">
-              No attempt has started yet.
-            </p>
-          ) : (
-            <ol className="mt-2 space-y-2">
-              {job.attemptHistory.map((attempt) => (
-                <li
-                  key={attempt.attemptNumber}
-                  className="rounded-lg bg-white px-3 py-2 text-xs text-slate-700 ring-1 ring-slate-200"
-                >
-                  <span className="font-semibold">
-                    Attempt {attempt.attemptNumber}
-                  </span>
-                  <span className="ml-2 text-slate-500">
-                    {formatTime(attempt.startedAt)}
-                  </span>
-                  {attempt.finishedAt ? (
-                    <span className="ml-2 text-slate-500">
-                      → {formatTime(attempt.finishedAt)}
-                    </span>
-                  ) : (
-                    <span className="ml-2 font-semibold text-sky-700">
-                      in progress
-                    </span>
-                  )}
-                  {attempt.outcome ? (
-                    <span className="ml-2 font-semibold">
-                      {attempt.outcome}
-                    </span>
-                  ) : null}
-                  {attempt.errorCode ? (
-                    <span className="ml-2 font-semibold text-rose-700">
-                      {attempt.errorCode}
-                    </span>
-                  ) : null}
-                  {attempt.modelId ? (
-                    <span className="ml-2 text-slate-500">
-                      {attempt.modelId}
-                      {attempt.modelVersion ? `@${attempt.modelVersion}` : ""}
-                    </span>
-                  ) : null}
-                  {attempt.durationMs !== null ? (
-                    <span className="ml-2 text-slate-500">
-                      {attempt.durationMs} ms
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          )}
-          <p className="mt-3 text-xs text-slate-500">
-            job {job.jobId} · contract {job.contractVersion ?? "—"} ·{" "}
-            {job.scoreSemantics ?? "no score semantics"}
-          </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <JobPhoto
+              token={token}
+              reportId={job.reportId}
+              detections={job.detections}
+            />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Attempt history
+              </p>
+              {job.attemptHistory.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-600">
+                  No attempt has started yet.
+                </p>
+              ) : (
+                <ol className="mt-2 space-y-2">
+                  {job.attemptHistory.map((attempt) => (
+                    <li
+                      key={attempt.attemptNumber}
+                      className="rounded-lg bg-white px-3 py-2 text-xs text-slate-700 ring-1 ring-slate-200"
+                    >
+                      <span className="font-semibold">
+                        Attempt {attempt.attemptNumber}
+                      </span>
+                      <span className="ml-2 text-slate-500">
+                        {formatTime(attempt.startedAt)}
+                      </span>
+                      {attempt.finishedAt ? (
+                        <span className="ml-2 text-slate-500">
+                          → {formatTime(attempt.finishedAt)}
+                        </span>
+                      ) : (
+                        <span className="ml-2 font-semibold text-sky-700">
+                          in progress
+                        </span>
+                      )}
+                      {attempt.outcome ? (
+                        <span className="ml-2 font-semibold">
+                          {attempt.outcome}
+                        </span>
+                      ) : null}
+                      {attempt.errorCode ? (
+                        <span className="ml-2 font-semibold text-rose-700">
+                          {attempt.errorCode}
+                        </span>
+                      ) : null}
+                      {attempt.modelId ? (
+                        <span className="ml-2 text-slate-500">
+                          {attempt.modelId}
+                          {attempt.modelVersion
+                            ? `@${attempt.modelVersion}`
+                            : ""}
+                        </span>
+                      ) : null}
+                      {attempt.durationMs !== null ? (
+                        <span className="ml-2 text-slate-500">
+                          {attempt.durationMs} ms
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="mt-3 text-xs text-slate-500">
+                job {job.jobId} · contract {job.contractVersion ?? "—"} ·{" "}
+                {job.scoreSemantics ?? "no score semantics"}
+              </p>
+            </div>
+          </div>
         </div>
       ) : null}
     </li>
+  );
+}
+
+function JobPhoto({
+  token,
+  reportId,
+  detections,
+}: {
+  token: string;
+  reportId: string;
+  detections: OpsJob["detections"];
+}) {
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    let objectUrl: string | null = null;
+
+    fetchOpsPhotoBlob(token, reportId)
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPhotoUrl(objectUrl);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("The stored report photo could not be read.");
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [token, reportId]);
+
+  return (
+    <figure className="space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Report photo and model detections
+      </p>
+      {error ? (
+        <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+          {error}
+        </p>
+      ) : null}
+      {photoUrl ? (
+        <div className="relative inline-block max-w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element -- private blob URL from the token-gated ops photo route; next/image optimization and caching do not apply */}
+          <img
+            src={photoUrl}
+            alt={`Report photo for report ${reportId}`}
+            className="block max-h-96 w-auto rounded-lg ring-1 ring-slate-300"
+          />
+          {detections.map((detection, index) => (
+            <div
+              key={`${detection.label}-${index}`}
+              className="absolute border-2 border-emerald-400"
+              style={{
+                left: `${detection.box.x1 * 100}%`,
+                top: `${detection.box.y1 * 100}%`,
+                width: `${(detection.box.x2 - detection.box.x1) * 100}%`,
+                height: `${(detection.box.y2 - detection.box.y1) * 100}%`,
+              }}
+            >
+              <span className="absolute -top-5 left-0 whitespace-nowrap rounded bg-emerald-500 px-1 text-[10px] font-bold text-white">
+                {detection.label} {detection.score.toFixed(3)}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {photoUrl && detections.length === 0 ? (
+        <p className="text-xs text-slate-500">
+          The model returned no detection boxes for this image.
+        </p>
+      ) : null}
+    </figure>
   );
 }
 

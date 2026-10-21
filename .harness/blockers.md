@@ -15,7 +15,7 @@
 
 ## Ops console scope
 
-- **Development-only pipeline view:** `/ops` is a local, token-gated, read-only view of the classification pipeline. It grants no reporter, reviewer, or admin capability, is disabled when `OPS_CONSOLE_TOKEN` is unset, and shows no reporter coordinates, descriptions, photos, or identities. It is English-only and is not part of the bilingual reporter experience. An authorized hosted equivalent belongs to the MVUVI-07 reviewer queue and is not claimed here. Owner: application backend agent. Next action: keep the console development-only, or promote it into MVUVI-07 with administrator-provisioned access.
+- **Development-only pipeline view:** `/ops` is a local, token-gated, read-only view of the classification pipeline. It grants no reporter, reviewer, or admin capability, is disabled when `OPS_CONSOLE_TOKEN` is unset, and shows no reporter coordinates, descriptions, or identities. It can show the stored report photo with the model's detection boxes for anyone holding the console token, so the token must stay a local development secret. It is English-only and is not part of the bilingual reporter experience. An authorized hosted equivalent belongs to the MVUVI-07 reviewer queue and is not claimed here. Owner: application backend agent. Next action: keep the console development-only, or promote it into MVUVI-07 with administrator-provisioned access.
 
 ## Resolved for specification
 
