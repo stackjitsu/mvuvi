@@ -1,5 +1,14 @@
 # Blockers
 
+## MVUVI-12 integration and audit follow-up
+
+- **Security integration resolved locally:** MVUVI-13 integrated reviewed 16.4.3 patch content into the main dirty checkout with user approval, preserved browser work, passed all eight Playwright tests, and restarted localhost:3000 on 16.4.3. Separate commit `ccc9744` remains in the security worktree. Current combined changes are uncommitted/unpushed; remote publishing still requires permission.
+- **Remaining dependency findings:** 2026-10-24 security-branch full audit reports 10 findings (4 moderate, 6 high), none in Next.js; this supersedes older audit counts below. Owner: backend/security owner. Next action: separately triage direct and transitive runtime/development exposure (including Nodemailer/MailDev), rather than forcing unrelated or major dependency changes into this bounded patch. Evidence: `/tmp/mvuvi-12/audit.json` and MVUVI-12 task record.
+
+## MVUVI-11 hosted browser follow-up
+
+- **New browser CI job not yet executed:** Local normal and CI-mode runs passed all eight synthetic browser tests; local Node 26 execution is not evidence of the configured GitHub-hosted Node 22 job or artifact upload. Owner: orchestrator/CI owner. Next action: obtain separate push approval, then verify the browser job and seven-day screenshot/report artifacts. Local implementation is complete; no commit, push, or deployment has occurred. API-fixture coverage does not close authenticated-backend, service-worker, or physical-device acceptance.
+
 ## MVUVI-01 implementation
 
 - **ML contract coordination:** The beta v1 handoff was signed off 2026-10-20 for local beta use only (single `waste` label, `max_detection_confidence`, 0.25/0.55 defaults, v1 error vocabulary). Hosted endpoint/token, rate/retention, calibration or an accepted production score meaning, model-quality target, and release/versioning policy remain open. The document records the sign-off as made on the ML team's behalf; direct confirmation is recommended. Owner: ML integration owner with ML team. Next action: obtain hosted access and complete the production release review.

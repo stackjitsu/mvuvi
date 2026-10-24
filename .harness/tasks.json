@@ -734,6 +734,186 @@
         "Integrated validation (2026-10-20): `npm run format`, `npm run lint`, `npm run static`, `npm run unit` (147 passed, 1 skipped; 23 files), `npm run contract` (9 passed), `npm run fuzz-smoke` (3 passed), `npm run fuzz-full -- --testTimeout=60000` (3 passed), `npm run build`, and `git diff --check`: passed.",
         "Pushed in commits `1348052`, `a599cd6`, and `a878790`. Hosted CI run 39440524732 passed routine checks and the ephemeral PostgreSQL suite, including `classification-recovery.integration.test.ts`, which had not run locally. Hosted-ML, production, and device acceptance remain unverified and unclaimed."
       ]
+    },
+    {
+      "id": "MVUVI-11",
+      "title": "Automate browser interactions and screenshot evidence in CI",
+      "status": "completed",
+      "goal": "Make representative reporter browser behavior repeatable with Playwright and retain synthetic screenshot evidence in CI.",
+      "acceptanceCriteria": [
+        "Playwright drives real application interactions, including English/Kiswahili behavior and representative mobile/desktop layouts.",
+        "Tests use synthetic data and isolated local services or explicitly documented API fixtures; no production or Neon resources are used.",
+        "CI runs browser checks and uploads screenshots and failure diagnostics with bounded retention.",
+        "README documents local execution, coverage boundaries, and artifact interpretation without claiming real-device or hosted-ML acceptance.",
+        "Applicable repository checks pass; executable browser validation and any environment limitations are recorded."
+      ],
+      "context": "application-backend (test/toolchain owner) + reporter-pwa consumer",
+      "owner": "Playwright worker session mvuvi-11-browser; orchestrator reviews",
+      "allowedPaths": [
+        "tests/**",
+        "playwright.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".github/workflows/**",
+        ".gitignore",
+        "README.md",
+        "docs/testing/**",
+        "tsconfig.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/testing/testing-contract.md",
+        ".scratch/waste-photo-reporting/spec.md"
+      ],
+      "invariants": [
+        "Never load project .env or contact external databases/ML services during browser checks.",
+        "No application authentication bypass or test-only production route is introduced.",
+        "Synthetic screenshots are evidence, not an assertion of approved pixel baselines or real-device acceptance.",
+        "No commit, push, deployment, provider selection, or production resource changes."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-09", "MVUVI-10"],
+      "nextAction": "Local implementation and orchestrator review are complete. Await separate push approval, then verify the new GitHub-hosted Node 22 browser job and uploaded artifacts. Resume MVUVI-05 provider/device decisions; browser fixtures do not close backend, service-worker, or real-device acceptance.",
+      "evidence": [
+        "2026-10-24: delegated worker mvuvi-11-browser implemented playwright.config.ts, tests/browser/{reporter.spec.ts,isolated-server.mjs,isolation.mjs}, three isolation unit tests, npm scripts/dependency, CI browser job, ignored output paths, and README coverage/limitations. No product source, API contract, schema, provider, or production resource changed; nothing committed, pushed, or deployed.",
+        "Full local Playwright matrix passed twice: 8 tests (English/Kiswahili x desktop Chromium/Pixel 7 emulation x two flows), including final CI=1 run: 8 passed in 2.7 minutes without retries. Tests cover account forms, IndexedDB text/photo persistence and account isolation, offline blocking, explicit same-key retry after simulated failure, and submitted/queued presentation against API fixtures. Sixteen synthetic screenshot checkpoints were generated; these are review artifacts, not approved pixel baselines.",
+        "Isolation reviewed: allowlisted temporary app excludes project env files and rejects nested env/source symlinks; child env is minimal; outbound Node TCP is blocked; browser rejects unexpected API/external HTTP and blocks service workers. Three regression tests pass, including real Next env-loader canaries. CI uploads only playwright-report/ and test-results/, with seven-day retention and a fifteen-minute job timeout.",
+        "Worker validation passed format, lint, static, unit (150 passed, 1 skipped), contract (9), fuzz-smoke (3), workflow formatting/YAML assertions, and git diff --check. Orchestrator independently reran lint/static/unit/contract/fuzz-smoke, the three isolation tests, changed-file formatting, ledger schema validation, and diff checks successfully; inspected desktop registration and mobile offline-draft screenshots.",
+        "Local runtime is Node 26.1.0/npm 11.13.0 with Playwright 1.64.1; CI targets Node 22. Hosted job has not run. Production build, fuzz-full, and PostgreSQL suites were not rerun for this test/toolchain-only change. Service-worker/offline document reload, authenticated dashboard/sign-out/history/detail, Safari/physical devices, hosted email/storage/HTTPS, and live ML remain separate acceptance gates. Worker handoff: /tmp/mvuvi-11/result.md (ephemeral); reproducible commands and limits are in README.md."
+      ]
+    },
+    {
+      "id": "MVUVI-12",
+      "title": "Apply Next.js security patch in an isolated worktree",
+      "status": "completed",
+      "goal": "Follow next upgrade --agent=security instructions to upgrade Next.js 16.4.0 to exact 16.4.3 without disturbing current browser work or the running app.",
+      "acceptanceCriteria": [
+        "Read the generated shared and same-major guides and attempt duplicate checks before implementation.",
+        "Install and lock exact Next.js 16.4.3, preserve npm version and policies, and configure experimental.agentUpgrade=security if supported.",
+        "Applicable checks, clean installation, production build, and local application HTTP smoke pass using synthetic local placeholders without external services.",
+        "Commit verified upgrade changes only in security/next-16.4.3 worktree; do not push, open a PR, or alter the main checkout.",
+        "Record tool result once after verification and report evidence, unavailable checks, and integration limits."
+      ],
+      "context": "application-backend (toolchain/security owner)",
+      "owner": "Security worker session mvuvi-12-security; orchestrator reviews",
+      "allowedPaths": [
+        "package.json",
+        "package-lock.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "tsconfig.json",
+        "tests/**"
+      ],
+      "contractRefs": [
+        "/tmp/next-upgrade-nm4LQl/upgrade/shared.md",
+        "/tmp/next-upgrade-nm4LQl/upgrade/same-major.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Implementation occurs only in /home/me/Documents/project/mvuvi-security-upgrade, branch security/next-16.4.3, based on local 163cf2d.",
+        "No project .env, Neon, external ML, migrations, production resources, remote pushes, or PR creation.",
+        "Existing main checkout and localhost:3000 server remain unchanged; use another loopback port for smoke checks.",
+        "No major migration, codemod, unrelated dependency churn, or browser-test changes are included in the security commit."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": [],
+      "nextAction": "Integration was approved and completed as MVUVI-13; current checkout and localhost:3000 now use Next.js 16.4.3, with all eight browser tests passing. Separate security commit remains available as ccc9744. Ask permission before any remote push or draft PR.",
+      "evidence": [
+        "Requested next upgrade --agent=security executed successfully with an isolated temporary npm cache and official registry after the default npm cache proved incomplete. Tool target: 16.4.3; generated handoff /tmp/next-upgrade-nm4LQl/upgrade/{shared,same-major}.md.",
+        "Duplicate checks: local branches/commits/worktrees and fetched remote history/config/package diff show no equivalent upgrade. Initial GitHub PR list timed out; a bounded retry succeeded with [] (no open PRs). origin/main has two unrelated ops-console commits beyond local HEAD; not merged as part of this request.",
+        "2026-10-24 verified local commit ccc974420e90f55cf2c4c3159bb5dec35f1465dd on security/next-16.4.3 in ../mvuvi-security-upgrade/. Clean worktree; only package.json, package-lock.json, and next.config.ts changed. Exact next=16.4.3 and supported experimental.agentUpgrade=security; locked version deltas are limited to next, @next/env, and eight SWC platform packages. Main checkout, running server, and uncommitted browser work were preserved; no push/PR.",
+        "Official-registry installation and clean npm ci passed under env-isolated synthetic local placeholders. Next.js v16.4.3 confirmed. Format, lint, static, unit (147 passed, 1 skipped), contract (9), fuzz-smoke (3), production build, and diff checks passed. Production HTTP smoke on temporary loopback port 3107 returned 200 and expected content for /sign-in, /register, /offline; smoke server stopped. Local runtime Node 26.1.0/npm 11.13.0; Node 22 hosted CI, PostgreSQL, live ML, fuzz-full, and main checkout's uncommitted browser tests were not run for this patch.",
+        "Orchestrator reviewed the complete dependency/config diff, independently confirmed Next.js v16.4.3 and that locked package version changes are Next-only, checked diff whitespace, and inspected build/unit/HTTP smoke logs. Upgrade-tool success reporting ran once after verification/commit and exited 0. Ephemeral worker handoff and logs: /tmp/mvuvi-12/result.md and /tmp/mvuvi-12/*.log.",
+        "Security-branch npm audit still reports 10 findings (4 moderate, 6 high) in other dependency chains, with no Next.js entry. No unrelated fixes or major upgrades applied; this is not a clean overall dependency-audit claim. Audit evidence: /tmp/mvuvi-12/audit.json."
+      ]
+    },
+    {
+      "id": "MVUVI-13",
+      "title": "Integrate security patch and enable local email walkthrough",
+      "status": "completed",
+      "goal": "Apply approved security commit content without losing uncommitted browser work, validate Playwright on 16.4.3, and make localhost app and MailDev usable for the reporter walkthrough.",
+      "acceptanceCriteria": [
+        "Current checkout uses exact Next.js 16.4.3 and the reviewed security policy, while retaining all MVUVI-11 changes.",
+        "Applicable checks and the eight Playwright browser tests pass on the integrated dependency.",
+        "The app on localhost:3000 and loopback-only MailDev inbox on localhost:1080 remain running; local SMTP delivery is verified with synthetic mail.",
+        "User receives registration, sign-in, dashboard, and inbox URLs with accurate account-verification instructions and any remaining blockers."
+      ],
+      "context": "application-backend (toolchain/security owner) + local runtime coordination",
+      "owner": "Integration worker mvuvi-13-integration; orchestrator owns local MailDev and handoff",
+      "allowedPaths": [
+        "package.json",
+        "package-lock.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "tsconfig.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/testing/testing-contract.md",
+        "README.md"
+      ],
+      "invariants": [
+        "No git reset/stash/checkout of user changes, automatic cherry-pick commit, push, deployment, migrations, or remote branch integration.",
+        "Preserve uncommitted browser tests, npm scripts/dependency, CI, documentation, and harness state.",
+        "Validation uses isolated fixtures/synthetic local placeholders, never project .env or external databases/ML.",
+        "Real local app may load its existing development environment; override SMTP and auth base URL only for this process, not .env. No synthetic accounts or reports are created on the configured external database without separate approval.",
+        "MailDev binds web and SMTP to loopback, with no relay or real email-provider credentials."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-11", "MVUVI-12"],
+      "nextAction": "User walkthrough: register or sign in with an unverified account at http://localhost:3000, open fresh verification email at http://localhost:1080, verify, then sign in and visit /dashboard and /reports/new. No real account/report was created by agents; database-backed acceptance and report submission remain unverified in this session. Commit/push/hosted CI still require approval.",
+      "evidence": [
+        "2026-10-24: worker mvuvi-13-integration applied only reviewed exact next16.4.3/package-lock/security config changes into the existing dirty tree, without cherry-picking, committing, or losing browser work. All browser/config/CI/README preservation hashes passed; no packages were added or removed relative to entry, and changed lock entries exactly match ccc9744. npm11.13.0 preserved; local Node26.1.0.",
+        "Isolated generation/install, format, lint, static, unit (150 pass/1 skip), contract (9), fuzz-smoke (3), and CI-mode Playwright (8 pass in2.4min) passed on Next16.4.3 with clean env/synthetic fixtures. No external DB/ML/SMTP, project env, migrations, or user-account mutations used in validation. Production build of integrated tree was not repeated; reviewed security commit's build had already passed in MVUVI-12. Worker handoff/logs: /tmp/mvuvi-13/result.md and named logs.",
+        "Orchestrator started loopback-only MailDev: SMTP127.0.0.1:1025, UI127.0.0.1:1080, max100 messages, no relay credentials. Synthetic SMTP mail accepted and visible through API and a real Playwright-rendered inbox (HTTP200). MailDev v3 UI requires text/html Accept for root requests; API health at /api/healthz.",
+        "Actual development app restarted in tmux mvuvi-dev using installed Next16.4.3 and existing .env, with process-only SMTP_HOST=127.0.0.1/SMTP_PORT=1025/SMTP_SECURE=false/empty SMTP credentials and BETTER_AUTH_URL=http://localhost:3000. .env unchanged. Sign-in/register/offline return200; unauthenticated /dashboard correctly redirects307 to /sign-in. App, SMTP, and inbox bind loopback only and remain running in tmux mvuvi-dev/mvuvi-maildev. No commit, push, deployment, or remote merge."
+      ]
+    },
+    {
+      "id": "MVUVI-14",
+      "title": "Checkpoint tested work and merge upstream ops console",
+      "status": "claimed",
+      "goal": "Preserve the validated browser/security work in a local commit, integrate fetched upstream ops-console commits, and verify the combined tree without touching the email agent's work.",
+      "acceptanceCriteria": [
+        "Checkpoint only explicitly reviewed MVUVI-11/12/13 files and harness state; preserve unrelated/concurrent edits and never stage secrets or generated inbox artifacts.",
+        "Merge upstream 90039bc and 83a4295 while preserving browser scripts/config/security pin, upstream ops script/format coverage, and every distinct harness task record.",
+        "Applicable checks, Playwright matrix, isolated production build, task ledger schema and unique-ID checks pass on the combined tree.",
+        "No email-stack implementation, account/report creation, DB migration, external DB/ML access, push, or deployment; restart the local app after review."
+      ],
+      "context": "application-backend (integration/toolchain owner) + project-coordination",
+      "owner": "Integration worker mvuvi-14-merge; orchestrator reviews and restarts local app",
+      "allowedPaths": [
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "next.config.ts",
+        "next-env.d.ts",
+        "playwright.config.ts",
+        "tests/browser/**",
+        "tests/unit/browser-isolation.test.ts",
+        ".github/workflows/ci.yml",
+        ".gitignore",
+        "README.md",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/architecture/context-map.md",
+        "docs/testing/testing-contract.md",
+        "docs/contracts/application-api.md"
+      ],
+      "invariants": [
+        "Email agent owns auth/email implementation; do not edit src/server/auth, auth forms, actual .env, or SMTP setup. Stop on unexpected concurrent changes to shared files.",
+        "No broad git add, stash/reset/checkout restoration, amend, force operations, remote pushes, or unrelated upstream merges.",
+        "Only reviewed checkpoint files may be committed; upstream product files enter through the requested merge, not incidental edits.",
+        "Preserve Next16.4.3, Playwright dependency/scripts, scripts formatter glob, all task records, and synthetic-only browser isolation.",
+        "Validation must not load checkout .env; production build runs from an allowlisted temporary copy with synthetic placeholders. Existing MailDev stays running; no ops seed execution."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-11", "MVUVI-12", "MVUVI-13"],
+      "nextAction": "Delegate explicit-file checkpoint and bounded upstream merge/validation; orchestrator reviews conflicts, commits, and local runtime evidence before closure.",
+      "evidence": [
+        "User authorized checkpoint and upstream integration after noting separate agent ownership of email stack. Fresh fetch confirms only upstream 90039bc and 83a4295 beyond local163cf2d; no uncommitted email-source changes were present at preflight."
+      ]
     }
   ]
 }

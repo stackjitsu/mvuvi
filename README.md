@@ -90,6 +90,44 @@ The language switcher translates Mvuvi UI copy only. Verification and password-r
 
 The location form currently requires manually entered and confirmed WGS84 coordinates. Device GPS permission and online map correction are not implemented; no map/tile provider is configured. Local checks do not constitute hosted HTTPS, real email delivery, production photo-storage, target-device PWA installation, or live ML acceptance. Android Chrome/iPhone Safari and hosted acceptance remain open gates.
 
+## Browser checks and synthetic screenshot evidence
+
+```sh
+DOTENV_CONFIG_PATH=/dev/null npm ci # Prevent Prisma's install hook loading .env
+npx playwright install chromium # On supported Linux: add --with-deps if needed
+npm run browser
+npm run browser:report
+# Focus one emulation profile when iterating:
+npm run browser -- --project=mobile-chromium
+```
+
+No `.env`, database, SMTP server, ML service, credentials, or manual sign-in is needed. Do **not** source `.env` for these checks. Port `127.0.0.1:3107` must be free; Playwright refuses to reuse an existing server. CI runs the same suite on pull requests, main pushes, and manual dispatch without secrets or deployment access.
+
+### Coverage and mock boundary
+
+Eight browser tests run the real Next/React UI in Chromium with desktop (1280×720) and Pixel 7 mobile emulation, each in English and Kiswahili. They exercise:
+
+- Registration validation and a generic successful response; rejected unverified sign-in and password-recovery feedback; language selection retained across navigation.
+- The public offline workspace: no-account state, real IndexedDB draft creation, image selection/preview, coordinate confirmation invalidation, saved text/photo restoration across reloads, and isolation between two remembered synthetic account IDs.
+- Offline submission disabling in an already-open form, reconnect without automatic submission, explicit submission, network-failure preservation, same-idempotency-key retry with matching multipart contents, separate submitted/queued feedback, and draft removal after fixture success.
+- Horizontal-overflow checks at screenshot checkpoints in both layouts.
+
+**All browser API responses are deterministic Playwright fixtures**, including auth responses and report acceptance. The tests seed only the offline workspace's remembered reporter ID in IndexedDB, not a session or credential. Unexpected API calls and external HTTP requests are aborted and fail the test. Nothing bypasses application authentication; no product route or source code is changed. Backend auth, authorization, persistence, durable jobs, and ML behavior are tested separately by the existing unit/contract/PostgreSQL suites—not proven by these browser fixtures.
+
+Service workers are blocked so they cannot hide requests from the fixture boundary. This suite does not prove offline document reload/navigation, service-worker caching, authenticated dashboard/sign-out, server report history/detail/classification screens, successful verification/reset token consumption, PWA installation, camera/GPS permissions, real email delivery, hosted HTTPS, live ML, Safari/iPhone compatibility, or actual-device acceptance. Mobile emulation is not an Android-device test. The browser server uses development mode with webpack; the existing production-build CI check remains separate.
+
+### Environment isolation
+
+`tests/browser/isolated-server.mjs` launches Next from an allowlisted temporary copy of application source/public assets and required config files, with only `node_modules` symlinked. It neither copies project env files nor runs the normal `dev`, `build`, worker, or Prisma CLI scripts. Nested source env files and symlinks fail closed. The child process receives a new minimal environment with synthetic placeholders, not inherited credentials or `NODE_OPTIONS`. A preload blocks outbound Node TCP sockets in Next and its workers; the browser separately blocks external HTTP and unconfigured APIs. Temporary files are removed on normal exit/signals; after a forced kill, remove only the abandoned `mvuvi-browser-*` directory under your OS's temporary directory.
+
+This is intentional: inspection of the installed `@next/env` loader shows that `loadEnvConfig` reads `.env.development.local`, `.env.local`, `.env.development`, and `.env` from the app directory. Setting `NODE_ENV=test` still reads `.env`, and `__NEXT_PROCESSED_ENV` only affects processing **after file reads**; neither is a safe way to prevent loading a checkout's secrets. Regression tests invoke the real loader in an isolated synthetic checkout containing env canaries and verify that no env files or canary values are loaded. Existing project `.env` files are never read by this browser launcher.
+
+### Artifact interpretation and retention
+
+`test-results/` contains full-page `synthetic-*.png` checkpoint screenshots. `playwright-report/` links these attachments; failing tests also retain a screenshot, error context, and Playwright trace (inspect with `npx playwright show-trace <trace.zip>`). Videos are disabled. Screenshots contain only generated account details, synthetic coordinates/text, and a generated one-pixel PNG—not submitted/user photos. No approved pixel baselines are invented, and there are no `toHaveScreenshot` assertions: screenshots are review evidence, not a visual-design approval or pixel-regression guarantee. Locale assertions use the product's message catalog, with independent English/Kiswahili heading checks; they do not establish translation quality.
+
+CI uploads only these two ignored artifact directories with **7-day retention**, including on test failure. No temporary app, env file, database dump, or browser storage-state file is uploaded. Treat traces as potentially sensitive if extending the tests; keep every future fixture synthetic and never point this suite at hosted services. A new local run replaces the previous test output; remove `playwright-report/` and `test-results/` when no longer needed.
+
 ## Validation commands
 
 The harness check commands are native npm scripts: `npm run format`, `npm run lint`, `npm run static`, `npm run unit`, `npm run contract`, `npm run fuzz-smoke`, and `npm run fuzz-full`. Auth API tests use Better Auth's in-memory adapter and captured mail; database-backed acceptance still requires the PostgreSQL service described above.
