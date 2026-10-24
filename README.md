@@ -82,7 +82,7 @@ The worker uses the live HTTP adapter by default. Set `ML_MODE=mock` and `ML_MOC
 
 `ML_CLAIM_LEASE_MS` controls stale-claim recovery: a job that stays `processing` longer than this lease (default `120000`, minimum `5000`, maximum `1800000`) is treated as interrupted by the next worker, which requeues it with all attempt history preserved. The interrupted attempt row is marked `CLAIM_LEASE_EXPIRED`, and completion/failure writes from the interrupted claim stay fenced out. Keep the lease comfortably above the ML request timeout (`ML_REQUEST_TIMEOUT_MS`) so a slow-but-live response is not treated as an interruption.
 
-To run the local beta models, follow [`ml-service/README.md`](ml-service/README.md), then point `ML_SERVICE_URL` and `ML_SERVICE_TOKEN` at that service. `ML_MODEL_ID` selects `mvuvi-v3-waste-ft` (default) or `mvuvi-v3-t4-full`. The ML service, adapter, and classifier remain beta scope; no live ML acceptance is claimed.
+To run the local beta model, follow [`ml-service/README.md`](ml-service/README.md), then point `ML_SERVICE_URL` and `ML_SERVICE_TOKEN` at that service. `ML_MODEL_ID` selects `mvuvi-v3-waste-ft`, the only registered model: a single-class `waste` detector. The ML service, adapter, and classifier remain beta scope; no live ML acceptance is claimed.
 
 The browser stores only the English/Kiswahili preference as a non-secret local preference. The service worker may retain only the generic offline workspace shell and Next.js static build assets; private pages, API responses, photos, report data, and credentials are never cached. Submitted report history/details still require a connection. Offline drafts remain in the separate account-bound local workspace and are submitted only by an explicit online action.
 

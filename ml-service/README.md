@@ -8,15 +8,16 @@ Mvuvi backend adapter and worker can exercise the real inference path.
 The checkpoints are **not** committed to this repository. Point
 `ML_MODELS_DIR` at the directory that contains them.
 
-## Current models
+## Current model
 
-Both checkpoints are single-class (`waste`) YOLO11s detectors trained at
-`imgsz=640`. They are beta artifacts and are expected to be replaced.
+One checkpoint is registered. It is a single-class (`waste`) YOLO11s detector
+trained at `imgsz=640`, fine-tuned from the v3 T4 full run with the original
+dataset's classes remapped to `waste`. It is a beta artifact and is expected to
+be replaced.
 
-| Registry id         | Weights                                                   | Validation mAP50 | Notes                             |
-| ------------------- | --------------------------------------------------------- | ---------------- | --------------------------------- |
-| `mvuvi-v3-waste-ft` | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | 0.7057           | Default; finetune of the base run |
-| `mvuvi-v3-t4-full`  | `weights/best.pt`                                         | 0.7027           | 120-epoch base run                |
+| Registry id         | Weights                                                   | Validation mAP50 | Notes                                           |
+| ------------------- | --------------------------------------------------------- | ---------------- | ----------------------------------------------- |
+| `mvuvi-v3-waste-ft` | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | 0.7057           | Default and only model; single `waste` taxonomy |
 
 Scores returned to Mvuvi are **per-detection objectness/class confidence** from
 YOLO, aggregated as the maximum detection confidence per label. They are not
@@ -43,7 +44,6 @@ With the service running and `ML_SERVICE_TOKEN` set in the shell:
 
 ```powershell
 python scripts/smoke.py path\to\photo.jpg
-python scripts/smoke.py path\to\photo.jpg --model mvuvi-v3-t4-full
 ```
 
 Exit status `0` means the service returned a contract `200` response. The
