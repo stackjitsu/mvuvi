@@ -24,12 +24,11 @@ Report submission stays asynchronous: Mvuvi stores the report and durably queues
 
 ## Beta implementation
 
-The current beta model is a single-class YOLO11s detector (`waste`) trained at `imgsz=640`. Two checkpoints are registered:
+The current beta model is a single-class YOLO11s detector (`waste`) trained at `imgsz=640`. One checkpoint is registered:
 
-| Registry id | Validation mAP50 | Role |
-|---|---|---|
-| `mvuvi-v3-waste-ft` | 0.7057 | Default beta model |
-| `mvuvi-v3-t4-full` | 0.7027 | Previous beta run, selectable per request |
+| Registry id         | Validation mAP50 | Role                                                 |
+| ------------------- | ---------------- | ---------------------------------------------------- |
+| `mvuvi-v3-waste-ft` | 0.7057           | Default and only beta model; single `waste` taxonomy |
 
 The service implementation and its run instructions live in `ml-service/`. Checkpoints are intentionally not committed to this repository.
 
@@ -37,13 +36,13 @@ The service implementation and its run instructions live in `ml-service/`. Check
 
 `POST /v1/classify` with `multipart/form-data` and one image:
 
-| Part | Required | Meaning |
-|---|---|---|
-| `image` | yes | Exactly one JPEG, PNG, or WebP image, at most 10 MiB (10,485,760 bytes) |
-| `requestId` | yes | Stable classification job identifier; 1–200 characters |
-| `reportId` | yes | Mvuvi report identifier for correlation only, never an authorization token; 1–200 characters |
-| `contractVersion` | yes | `"1"` |
-| `modelId` | no | Registered model selection; server default when omitted |
+| Part              | Required | Meaning                                                                                      |
+| ----------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `image`           | yes      | Exactly one JPEG, PNG, or WebP image, at most 10 MiB (10,485,760 bytes)                      |
+| `requestId`       | yes      | Stable classification job identifier; 1–200 characters                                       |
+| `reportId`        | yes      | Mvuvi report identifier for correlation only, never an authorization token; 1–200 characters |
+| `contractVersion` | yes      | `"1"`                                                                                        |
+| `modelId`         | no       | Registered model selection; server default when omitted                                      |
 
 Authentication uses `Authorization: Bearer <ML_SERVICE_TOKEN>`. Credentials stay server-side and are never exposed to the browser.
 
@@ -109,11 +108,11 @@ The beta taxonomy is fixed to the single label `waste`; this is waste detection 
 
 Outcome policy with the beta defaults:
 
-| Condition | `outcome` | Mvuvi status |
-|---|---|---|
-| No detection at or above `ML_CONFIDENCE_THRESHOLD` (0.25) | `no_match` | `result_ready` |
-| Best detection below `ML_REVIEW_THRESHOLD` (0.55) | `needs_review` | `needs_review` |
-| Best detection at or above `ML_REVIEW_THRESHOLD` | `completed` | `result_ready` |
+| Condition                                                 | `outcome`      | Mvuvi status   |
+| --------------------------------------------------------- | -------------- | -------------- |
+| No detection at or above `ML_CONFIDENCE_THRESHOLD` (0.25) | `no_match`     | `result_ready` |
+| Best detection below `ML_REVIEW_THRESHOLD` (0.55)         | `needs_review` | `needs_review` |
+| Best detection at or above `ML_REVIEW_THRESHOLD`          | `completed`    | `result_ready` |
 
 `no_match` is a valid completed answer, not an error. `needs_review` is a classification outcome; it does not mean a human reviewed the report.
 
@@ -131,28 +130,28 @@ Errors use a machine-readable body:
 }
 ```
 
-| Code | HTTP | `retryable` | Meaning |
-|---|---|---|---|
-| `AUTHENTICATION_REQUIRED` | 401 | false | Missing or invalid bearer token |
-| `CONTRACT_VERSION_UNSUPPORTED` | 400 | false | Unsupported contract version |
-| `INVALID_REQUEST` | 422 | false | Missing or malformed metadata |
-| `INVALID_IMAGE` | 422 | false | Bytes are not a decodable image |
-| `UNSUPPORTED_MEDIA_TYPE` | 415 | false | Not JPEG/PNG/WebP, or declared type mismatch |
-| `IMAGE_TOO_LARGE` | 413 | false | Above the byte or pixel limit |
-| `MODEL_NOT_FOUND` | 404 | false | Unknown `modelId` |
-| `MODEL_LOAD_FAILED` | 503 | false | Weights missing or unloadable |
-| `SERVICE_OVERLOADED` | 503 | true | Temporarily unable to serve |
-| `INTERNAL_ERROR` | 500 | true | Unexpected inference failure |
+| Code                           | HTTP | `retryable` | Meaning                                      |
+| ------------------------------ | ---- | ----------- | -------------------------------------------- |
+| `AUTHENTICATION_REQUIRED`      | 401  | false       | Missing or invalid bearer token              |
+| `CONTRACT_VERSION_UNSUPPORTED` | 400  | false       | Unsupported contract version                 |
+| `INVALID_REQUEST`              | 422  | false       | Missing or malformed metadata                |
+| `INVALID_IMAGE`                | 422  | false       | Bytes are not a decodable image              |
+| `UNSUPPORTED_MEDIA_TYPE`       | 415  | false       | Not JPEG/PNG/WebP, or declared type mismatch |
+| `IMAGE_TOO_LARGE`              | 413  | false       | Above the byte or pixel limit                |
+| `MODEL_NOT_FOUND`              | 404  | false       | Unknown `modelId`                            |
+| `MODEL_LOAD_FAILED`            | 503  | false       | Weights missing or unloadable                |
+| `SERVICE_OVERLOADED`           | 503  | true        | Temporarily unable to serve                  |
+| `INTERNAL_ERROR`               | 500  | true        | Unexpected inference failure                 |
 
 Client-side failures use the same shape in the adapter, with no HTTP response:
 
-| Code | `retryable` | Meaning |
-|---|---|---|
-| `REQUEST_TIMEOUT` | true | No response within `ML_REQUEST_TIMEOUT_MS` |
-| `SERVICE_UNAVAILABLE` | true | Connection/DNS/transport failure |
-| `INVALID_RESPONSE` | true/false | Response violates this contract; mismatched identifiers are permanent |
-| `CONFIGURATION_INVALID` | false | Adapter configuration is unusable |
-| `PHOTO_UNAVAILABLE` | false | The stored private photo is missing or corrupt |
+| Code                    | `retryable` | Meaning                                                               |
+| ----------------------- | ----------- | --------------------------------------------------------------------- |
+| `REQUEST_TIMEOUT`       | true        | No response within `ML_REQUEST_TIMEOUT_MS`                            |
+| `SERVICE_UNAVAILABLE`   | true        | Connection/DNS/transport failure                                      |
+| `INVALID_RESPONSE`      | true/false  | Response violates this contract; mismatched identifiers are permanent |
+| `CONFIGURATION_INVALID` | false       | Adapter configuration is unusable                                     |
+| `PHOTO_UNAVAILABLE`     | false       | The stored private photo is missing or corrupt                        |
 
 A service failure never deletes or invalidates the report. The worker records every attempt, retries transient failures with exponential backoff, and leaves the job failed with a retry action once the attempt budget is exhausted.
 
@@ -181,11 +180,11 @@ Application acceptance may also run the adapter in `ML_MODE=mock` with `ML_MOCK_
 ## Acceptance gates
 
 - **Application gate:** Mvuvi report submission, job recovery, state presentation, and retry behavior pass against deterministic fixtures.
-- **Beta live gate:** passed for the recorded beta scope on 2026-10-20. Both registered checkpoints returned real results; success and forced service-unavailable failure were persisted through the adapter/worker, including attempt history and manual retry. Authentication, media-type, and contract-version rejections were exercised directly against the service. Timeout, transient, and permanent outcome paths remain covered deterministically rather than all being re-exercised live.
+- **Beta live gate:** passed for the recorded beta scope on 2026-10-20. Both checkpoints registered at that time returned real results; success and forced service-unavailable failure were persisted through the adapter/worker, including attempt history and manual retry. Authentication, media-type, and contract-version rejections were exercised directly against the service. Timeout, transient, and permanent outcome paths remain covered deterministically rather than all being re-exercised live.
 - **Beta sign-off gate:** complete 2026-10-20 for the local beta handoff only, with the single `waste` label and beta score semantics. Model quality is not accepted as final.
 - **Production release gate (open):** authorized hosted access, rate/retention policy, calibrated confidence or an accepted production score meaning, a model quality target, and a production version/release policy must be reviewed before hosted production use.
 
-Passing the application gate does not imply live ML integration is complete. The current models are beta artifacts with mAP50 around 0.70 and are expected to change.
+Passing the application gate does not imply live ML integration is complete. The current model is a beta artifact with mAP50 around 0.70 and is expected to change.
 
 ## Beta decisions and deferred items
 

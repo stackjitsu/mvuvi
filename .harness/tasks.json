@@ -577,7 +577,8 @@
         "ML-team commits `dbd5413`, `be1e34e`, `a2534f7`: `ml-service/` FastAPI wrapper for two YOLO11s checkpoints (bearer auth, image validation, v1 error vocabulary; weights intentionally outside the repository), Mvuvi live adapter plus durable job store/worker, retry service tests, fixtures, and the beta sign-off document.",
         "Recorded beta live gate (2026-10-20): both checkpoints returned real results (warm latency ~35-40 ms), success and forced `SERVICE_UNAVAILABLE` were persisted through the worker/PostgreSQL path with attempt history and manual retry, and 401/415/400 rejections were exercised directly against the service.",
         "Timeout, transient, and permanent paths are covered deterministically rather than re-exercised live. Post-merge deterministic checks passed (see MVUVI-04); no hosted or production ML compatibility is claimed.",
-        "Beta sign-off caveat: the document states the sign-off was recorded by the project owner on behalf of the ML team. Direct ML-team confirmation of the beta scope is recommended before relying on it beyond local beta; production use remains gated by the open items above."
+        "Beta sign-off caveat: the document states the sign-off was recorded by the project owner on behalf of the ML team. Direct ML-team confirmation of the beta scope is recommended before relying on it beyond local beta; production use remains gated by the open items above.",
+        "2026-10-24 single-model registry: `ml-service/models.json` now registers only `mvuvi-v3-waste-ft` (`mvuvi_v3_waste_finetune_original_data-2/weights/best.pt`), a fine-tune of the v3 T4 full run with the original dataset classes remapped to one `waste` label. Direct checkpoint inspection reported `nc=1` and `names={0: 'waste'}`. Live verification: `GET /v1/models` returned exactly one registered, loaded model; `POST /v1/classify` returned `completed` with only `waste` labels (0.783509, 2 detections, version `2026-10-19+18dd7cfb85bb`); two reports submitted through the real `ReportService` path were classified by the worker as `result_ready` / `completed` / `waste` 0.783509 with 2 detections. `mvuvi-v3-t4-full` was removed from the registry, contract table, root README, and smoke instructions."
       ]
     },
     {
@@ -981,7 +982,7 @@
     {
       "id": "MVUVI-15",
       "title": "Merge upstream single-model ML registry",
-      "status": "claimed",
+      "status": "completed",
       "goal": "Merge a5ea5c2 without rewriting local commits or changing email work, then validate the single waste-model registry and application contract compatibility.",
       "acceptanceCriteria": [
         "a5ea5c2 is an ancestor of the final local HEAD; local browser/security/ops changes and all task records remain intact.",
@@ -1010,9 +1011,13 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-14"],
-      "nextAction": "Merge and verify bounded upstream registry change, then record local merge result and any unexecuted live acceptance.",
+      "nextAction": "Orchestrator independently reviews the local merge and /tmp/mvuvi-15/result.md. Remote publishing requires separate approval; leave email implementation and existing servers to their owners. Hosted ML and production release gates remain open.",
       "evidence": [
-        "Preflight: main clean, ahead3/behind1; a5ea5c2 changes only six registry/documentation/harness files and introduces no auth/email or application code changes."
+        "Preflight: main clean, ahead3/behind1; a5ea5c2 changes only six registry/documentation/harness files and introduces no auth/email or application code changes.",
+        "2026-10-24 MVUVI-15: confirmed clean tree at c63060f and origin/main exactly a5ea5c2f1a579ef81b8331a2e18c164665fba384, then git merge --no-ff origin/main. Only .harness/plan.md conflicted; retained local browser/security/runtime integration history and upstream model-scope evidence, explicitly attributed as upstream, not rerun. README/tasks auto-merges reviewed; all parent task IDs and prior evidence retained.",
+        "Isolated env -i checks passed with allowlisted PATH/HOME, DOTENV_CONFIG_PATH=/dev/null, synthetic loopback DB/auth placeholders, mock ML and disabled telemetry: format, lint, static, unit159 passed/1 opt-in PostgreSQL skip (24 files passed/1 skipped), contract9, fuzz-smoke3. Logs: /tmp/mvuvi-15/{format,lint,static,unit,contract,fuzz-smoke}.log. No checkout env loaded or external service used.",
+        "Deterministic registry assertion passed against actual keys contractVersion/defaultModelId/models and model path: exactly one model mvuvi-v3-waste-ft, matching defaultModelId, original checkpoint path mvuvi_v3_waste_finetune_original_data-2/weights/best.pt retained unchanged from both parents. Current README/contract/smoke instructions offer no removed-model choice; historical two-checkpoint evidence remains explicitly historical.",
+        "AJV ledger schema, 20 unique IDs, task-ID union preservation from both parents, prior task evidence preservation, conflict-marker scan, bounded-path diff and git diff --check passed. Next16.4.3/package/browser/ops/auth/email/app content unchanged from local parent. No build/browser/fuzz-full/PostgreSQL/live inference rerun for docs/registry-only merge; upstream live verification is upstream evidence only. No server restart, env edits, seeds, migrations, accounts/reports, push or deployment. Local merge hash and final clean status are recorded in /tmp/mvuvi-15/result.md."
       ]
     }
   ]

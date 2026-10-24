@@ -1,5 +1,9 @@
 # Blockers
 
+## MVUVI-15 integration follow-up
+
+- **Single-model integration resolved locally:** Merged upstream `a5ea5c2` into local history; only plan conflict, preserving both sides. Deterministic registry/default/checkpoint-path assertion and configured format/lint/static/unit159+1skip/contract9/fuzz-smoke3 pass, with 20 unique schema-valid task IDs and parent records preserved. No new integration blocker. Owner: orchestrator. Next action: independently review `/tmp/mvuvi-15/result.md`; obtain separate approval before any push. No checkout env, external DB/ML, email implementation or running services touched. Build/browser/live inference not rerun for docs/registry-only scope; upstream live evidence is not local validation. Existing hosted ML, device/provider, email-owner and audit gates remain open.
+
 ## MVUVI-12 integration and audit follow-up
 
 - **Security integration resolved locally:** MVUVI-13 integrated reviewed 16.4.3 patch content into the main dirty checkout with user approval, preserved browser work, passed all eight Playwright tests, and restarted localhost:3000 on 16.4.3. Separate commit `ccc9744` remains in the security worktree. MVUVI-14 subsequently checkpointed the combined changes locally in `7174080` and validated the bounded upstream ops-console merge; remote publishing still requires permission. Merge87c7dcd is reviewed and the patched app is restarted at localhost:3000; MailDev remains running. Email implementation remains separately owned; current app retains earlier process-only local SMTP overrides.
