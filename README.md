@@ -128,6 +128,26 @@ This is intentional: inspection of the installed `@next/env` loader shows that `
 
 CI uploads only these two ignored artifact directories with **7-day retention**, including on test failure. No temporary app, env file, database dump, or browser storage-state file is uploaded. Treat traces as potentially sensitive if extending the tests; keep every future fixture synthetic and never point this suite at hosted services. A new local run replaces the previous test output; remove `playwright-report/` and `test-results/` when no longer needed.
 
+## Ops console (development)
+
+`/ops` is a small read-only view of the classification pipeline: queue counts, job state, attempt history, model output, and real failures, refreshed every two seconds. It exists to watch the worker operate against the real backend; it is a development tool, not a product surface.
+
+- It is gated by a local shared token (`OPS_CONSOLE_TOKEN`), not by a product role, so it grants no reporter, reviewer, or admin capability and leaves the Slice 2 reviewer surface untouched. The console is disabled entirely when the token is unset.
+- It shows report identifiers, job state, attempts, model metadata, and error codes. It never shows reporter coordinates, descriptions, or identities.
+- Expanding a job shows the stored report photo with the model's detection boxes overlaid, so a result can be checked against what the model actually saw. The photo bytes are served by a separate token-gated development route; the reporter-facing photo route stays session-scoped and ownership-checked.
+- The console copy is English-only; it is not part of the bilingual reporter experience.
+
+```sh
+# 1. Set OPS_CONSOLE_TOKEN in .env and restart the app.
+# 2. Seed demo reports through the real submission path (photo + report + queued job).
+npm run ops:seed -- --image path/to/photo.jpg --count 3
+# 3. Start the worker in another terminal.
+npm run worker
+# 4. Open http://localhost:3000/ops and paste the token.
+```
+
+`npm run ops:seed` reuses the production submission path, so seeded reports look and behave exactly like reporter submissions. A failed job keeps its report and attempt history and can be retried from the reporter report page.
+
 ## Validation commands
 
 The harness check commands are native npm scripts: `npm run format`, `npm run lint`, `npm run static`, `npm run unit`, `npm run contract`, `npm run fuzz-smoke`, and `npm run fuzz-full`. Auth API tests use Better Auth's in-memory adapter and captured mail; database-backed acceptance still requires the PostgreSQL service described above.

@@ -2,12 +2,12 @@
 
 ## MVUVI-12 integration and audit follow-up
 
-- **Security integration resolved locally:** MVUVI-13 integrated reviewed 16.4.3 patch content into the main dirty checkout with user approval, preserved browser work, passed all eight Playwright tests, and restarted localhost:3000 on 16.4.3. Separate commit `ccc9744` remains in the security worktree. Current combined changes are uncommitted/unpushed; remote publishing still requires permission.
+- **Security integration resolved locally:** MVUVI-13 integrated reviewed 16.4.3 patch content into the main dirty checkout with user approval, preserved browser work, passed all eight Playwright tests, and restarted localhost:3000 on 16.4.3. Separate commit `ccc9744` remains in the security worktree. MVUVI-14 subsequently checkpointed the combined changes locally in `7174080` and validated the bounded upstream ops-console merge; remote publishing still requires permission. The app is stopped pending orchestrator review/restart; MailDev remains running.
 - **Remaining dependency findings:** 2026-10-24 security-branch full audit reports 10 findings (4 moderate, 6 high), none in Next.js; this supersedes older audit counts below. Owner: backend/security owner. Next action: separately triage direct and transitive runtime/development exposure (including Nodemailer/MailDev), rather than forcing unrelated or major dependency changes into this bounded patch. Evidence: `/tmp/mvuvi-12/audit.json` and MVUVI-12 task record.
 
 ## MVUVI-11 hosted browser follow-up
 
-- **New browser CI job not yet executed:** Local normal and CI-mode runs passed all eight synthetic browser tests; local Node 26 execution is not evidence of the configured GitHub-hosted Node 22 job or artifact upload. Owner: orchestrator/CI owner. Next action: obtain separate push approval, then verify the browser job and seven-day screenshot/report artifacts. Local implementation is complete; no commit, push, or deployment has occurred. API-fixture coverage does not close authenticated-backend, service-worker, or physical-device acceptance.
+- **New browser CI job not yet executed:** Local normal and CI-mode runs passed all eight synthetic browser tests; local Node 26 execution is not evidence of the configured GitHub-hosted Node 22 job or artifact upload. Owner: orchestrator/CI owner. Next action: obtain separate push approval, then verify the browser job and seven-day screenshot/report artifacts. Local implementation is complete and checkpointed in `7174080` under MVUVI-14; no push or deployment has occurred. API-fixture coverage does not close authenticated-backend, service-worker, or physical-device acceptance.
 
 ## MVUVI-01 implementation
 
@@ -22,11 +22,15 @@
 
 - **Production photo storage:** The development slice will use a private filesystem adapter outside `public/`; this is not suitable for hosted multi-instance durability. Owner: deployment/backend owner. Next action: select and configure a durable private object-storage provider before hosted acceptance.
 
+## Ops console scope
+
+- **Development-only pipeline view:** `/ops` is a local, token-gated, read-only view of the classification pipeline. It grants no reporter, reviewer, or admin capability, is disabled when `OPS_CONSOLE_TOKEN` is unset, and shows no reporter coordinates, descriptions, or identities. It can show the stored report photo with the model's detection boxes for anyone holding the console token, so the token must stay a local development secret. It is English-only and is not part of the bilingual reporter experience. An authorized hosted equivalent belongs to the MVUVI-07 reviewer queue and is not claimed here. Owner: application backend agent. Next action: keep the console development-only, or promote it into MVUVI-07 with administrator-provisioned access.
+
 ## Resolved for specification
 
 - Reporter account mode: email/password with verification and reset; reviewer access is provisioned.
 - Local MailDev accepted a test email over SMTP; auth email callback and verification/reset flows pass against Better Auth's memory adapter.
-- First classification domain: marine/coastal waste; exact supported labels remain an ML-team contract item.
+- First classification domain: marine/coastal waste; the beta taxonomy is the single `waste` detection label.
 - Report submission is independent of ML availability; classification runs asynchronously.
 - Human classification and verification are Slice 2, separate from AI result state.
 - Mvuvi's manifest is active after schema validation and successful execution of all seven configured harness checks.

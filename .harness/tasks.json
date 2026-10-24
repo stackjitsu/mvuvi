@@ -817,7 +817,7 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": [],
-      "nextAction": "Integration was approved and completed as MVUVI-13; current checkout and localhost:3000 now use Next.js 16.4.3, with all eight browser tests passing. Separate security commit remains available as ccc9744. Ask permission before any remote push or draft PR.",
+      "nextAction": "Integration was approved and completed as MVUVI-13 and checkpointed under MVUVI-14; current checkout uses Next.js 16.4.3 with eight browser tests passing. The app is stopped pending orchestrator review/restart. Separate security commit remains available as ccc9744. Ask permission before any remote push or draft PR.",
       "evidence": [
         "Requested next upgrade --agent=security executed successfully with an isolated temporary npm cache and official registry after the default npm cache proved incomplete. Tool target: 16.4.3; generated handoff /tmp/next-upgrade-nm4LQl/upgrade/{shared,same-major}.md.",
         "Duplicate checks: local branches/commits/worktrees and fetched remote history/config/package diff show no equivalent upgrade. Initial GitHub PR list timed out; a bounded retry succeeded with [] (no open PRs). origin/main has two unrelated ops-console commits beyond local HEAD; not merged as part of this request.",
@@ -861,7 +861,7 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-11", "MVUVI-12"],
-      "nextAction": "User walkthrough: register or sign in with an unverified account at http://localhost:3000, open fresh verification email at http://localhost:1080, verify, then sign in and visit /dashboard and /reports/new. No real account/report was created by agents; database-backed acceptance and report submission remain unverified in this session. Commit/push/hosted CI still require approval.",
+      "nextAction": "MVUVI-14 checkpointed the integrated work locally. Orchestrator must review and restart the stopped app, coordinating with the separate email owner, before the user registration/verification/dashboard walkthrough. MailDev remains at http://localhost:1080. Database-backed acceptance and report submission are not claimed by this integration. Push and hosted browser CI still require separate approval.",
       "evidence": [
         "2026-10-24: worker mvuvi-13-integration applied only reviewed exact next16.4.3/package-lock/security config changes into the existing dirty tree, without cherry-picking, committing, or losing browser work. All browser/config/CI/README preservation hashes passed; no packages were added or removed relative to entry, and changed lock entries exactly match ccc9744. npm11.13.0 preserved; local Node26.1.0.",
         "Isolated generation/install, format, lint, static, unit (150 pass/1 skip), contract (9), fuzz-smoke (3), and CI-mode Playwright (8 pass in2.4min) passed on Next16.4.3 with clean env/synthetic fixtures. No external DB/ML/SMTP, project env, migrations, or user-account mutations used in validation. Production build of integrated tree was not repeated; reviewed security commit's build had already passed in MVUVI-12. Worker handoff/logs: /tmp/mvuvi-13/result.md and named logs.",
@@ -910,9 +910,71 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-11", "MVUVI-12", "MVUVI-13"],
-      "nextAction": "Delegate explicit-file checkpoint and bounded upstream merge/validation; orchestrator reviews conflicts, commits, and local runtime evidence before closure.",
+      "nextAction": "Local checkpoint and bounded upstream merge are validated; task remains claimed for orchestrator conflict/evidence review and approved local app restart. MailDev remains running. Remote push and hosted browser CI require separate approval.",
       "evidence": [
-        "User authorized checkpoint and upstream integration after noting separate agent ownership of email stack. Fresh fetch confirms only upstream 90039bc and 83a4295 beyond local163cf2d; no uncommitted email-source changes were present at preflight."
+        "User authorized checkpoint and upstream integration after noting separate agent ownership of email stack. Fresh fetch confirms only upstream 90039bc and 83a4295 beyond local163cf2d; no uncommitted email-source changes were present at preflight.",
+        "2026-10-24 MVUVI-14: explicit-file checkpoint 7174080 preserved MVUVI-11/12/13 and claimed MVUVI-14. Merged only origin/main 83a4295 (90039bc plus 83a4295). Manual conflicts: package.json (browser/ops scripts and both formatter globs retained), README.md (both sections), .harness/tasks.json (all distinct tasks retained); reviewed automatic tsconfig/harness merges. Next16.4.3 and npm11.13.0 remain pinned. No independent upstream product edits.",
+        "Merged-tree clean-environment checks passed: format, lint, static, unit159 passed/1 skipped (24 passed files/1 skipped), contract9, fuzz-smoke3, and CI=1 Playwright8 passed without retries (2.2min; sixteen screenshots). Task schema and unique IDs validated before merge commit. Synthetic local placeholders and DOTENV_CONFIG_PATH=/dev/null; no external DB/ML, migrations, ops seed, email-stack changes, account/report writes, push, or deployment.",
+        "Production npm run build passed with Next16.4.3 from an env-free prepareIsolatedApp temporary copy, extended only there with scripts/Prisma config/schema. Clean official-registry npm ci and Prisma generation passed there. Initial symlinked node_modules failed Turbopack root resolution; clean temp installation fixed it. Browser TCP guard also blocks Turbopack local build IPC, so final build omitted that guard but retained clean env, no env files, synthetic loopback DB and mock ML. No tracked helper/config modification. Temp install audit retains10 findings (4 moderate/6 high); separate security follow-up remains.",
+        "Handoff and exact merge hash: /tmp/mvuvi-14/result.md; logs /tmp/mvuvi-14/*.log. Pre-staging baseline path/hash comparison passed; final tracked-file and upstream-product comparisons recorded there. Production build/browser generation stayed in temp; no generated AGENTS block or next-env change staged. Orchestrator owns runtime restart and final review; hosted Node22 browser job, physical devices, PostgreSQL suites and fuzz-full not rerun."
+      ]
+    },
+    {
+      "id": "MVUVI-OPS-01",
+      "title": "Provide a development ops console for the classification pipeline",
+      "status": "completed",
+      "goal": "Give the team a small local view of the workers operating against the real backend, so live success, retry, and failure behavior can be watched instead of inferred.",
+      "acceptanceCriteria": [
+        "A local page shows queue counts, job state, attempt history, model metadata, and real error codes without exposing reporter coordinates, descriptions, photos, or identities.",
+        "The console is gated by a local development token rather than a product role, and it is disabled when no token is configured.",
+        "The console never mutates product state; retry stays a reporter action on the report page.",
+        "Demo data is created through the real submission path so seeded reports behave exactly like reporter submissions.",
+        "All configured checks and the production build pass."
+      ],
+      "context": "application-backend + reporter-pwa",
+      "owner": "Application backend agent",
+      "allowedPaths": [
+        "src/app/(ops)/**",
+        "src/app/api/v1/ops/**",
+        "src/features/ops/**",
+        "src/server/application/ops/**",
+        "scripts/**",
+        "tests/unit/ops-pipeline.test.ts",
+        "docs/architecture/context-map.md",
+        "docs/contracts/application-api.md",
+        "README.md",
+        ".env.example",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md"
+      ],
+      "invariants": [
+        "The console grants no reporter, reviewer, or admin capability.",
+        "The console never displays reporter personal data, coordinates, or photos.",
+        "The console is read-only; submission, classification, and human review stay separate.",
+        "The console is disabled unless a local token is configured."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-02", "MVUVI-04", "MVUVI-10"],
+      "nextAction": "Watch the console during the next model swap; an authorized hosted equivalent belongs to the MVUVI-07 reviewer work and is not claimed here.",
+      "evidence": [
+        "src/server/application/ops/: read model over classification jobs and attempt history, token access check with constant-time comparison, and a JSON route at /api/v1/ops/pipeline that returns 404 when the console is disabled and 401 without a valid token.",
+        "src/app/(ops)/ops/page.tsx and src/features/ops/pipeline-console.tsx: two-second auto-refreshing view of queue counts, per-job status, outcome, label and score, model id and version, duration, last error, and expandable attempt history.",
+        "scripts/seed-ops-demo.ts (`npm run ops:seed`): seeds demo reports through the real ReportService submission path so photo storage, report rows, and queued jobs match reporter submissions.",
+        "Live local verification (2026-10-21, NVIDIA T500, disposable PostgreSQL): three seeded reports were classified by the worker with mvuvi-v3-waste-ft@2026-10-19+18dd7cfb85bb, outcome completed, label waste at 0.783509 with 2 detections, and the console API returned the persisted results and attempt history.",
+        "Live failure and recovery (2026-10-21): with the ML service stopped the worker recorded three SERVICE_UNAVAILABLE attempts, the job went to failed with the report preserved, and a manual requeue produced attempt 4 completed with all four attempt rows retained.",
+        "npm run format, lint, static, unit (152 passed, 1 skipped), contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-21): passed.",
+        "src/app/api/v1/ops/reports/[reportId]/photo/route.ts: token-gated development photo route for the console. The console overlays the stored v1 detection boxes on the image so a result can be checked against what the model saw; live verification rendered the marine-debris report photo with the waste boxes (0.784 and 0.582) and the failed-then-recovered attempt history side by side."
       ]
     }
   ]
