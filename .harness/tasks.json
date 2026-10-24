@@ -977,6 +977,43 @@
         "npm run format, lint, static, unit (152 passed, 1 skipped), contract, fuzz-smoke, fuzz-full, and npm run build (2026-10-21): passed.",
         "src/app/api/v1/ops/reports/[reportId]/photo/route.ts: token-gated development photo route for the console. The console overlays the stored v1 detection boxes on the image so a result can be checked against what the model saw; live verification rendered the marine-debris report photo with the waste boxes (0.784 and 0.582) and the failed-then-recovered attempt history side by side."
       ]
+    },
+    {
+      "id": "MVUVI-15",
+      "title": "Merge upstream single-model ML registry",
+      "status": "claimed",
+      "goal": "Merge a5ea5c2 without rewriting local commits or changing email work, then validate the single waste-model registry and application contract compatibility.",
+      "acceptanceCriteria": [
+        "a5ea5c2 is an ancestor of the final local HEAD; local browser/security/ops changes and all task records remain intact.",
+        "Registry contains only mvuvi-v3-waste-ft with a matching default; current documentation no longer offers the removed model.",
+        "Format, lint, static, unit, contract, fuzz-smoke, ledger schema/unique-ID and whitespace checks pass.",
+        "Changes remain local; no live inference, database or email mutations, push, deployment, or email-source edits."
+      ],
+      "context": "ml-integration + project-coordination",
+      "owner": "Merge worker mvuvi-15-merge; orchestrator reviews",
+      "allowedPaths": [
+        ".harness/**",
+        "README.md",
+        "docs/contracts/ml-classification-v1.md",
+        "ml-service/README.md",
+        "ml-service/models.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/ml-classification-v1.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Merge only a5ea5c2; preserve Next16.4.3, Playwright, ops implementation and all prior local commits.",
+        "No auth/email edits, real .env reads, dependency upgrades, account/report mutation, migrations, live ML, seed, push, or deployment.",
+        "Stop on concurrent or unexpected changes; stage explicit paths only; do not stash, reset, amend, or rewrite history.",
+        "Treat upstream live verification as upstream evidence, not tests rerun by this merge."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-14"],
+      "nextAction": "Merge and verify bounded upstream registry change, then record local merge result and any unexecuted live acceptance.",
+      "evidence": [
+        "Preflight: main clean, ahead3/behind1; a5ea5c2 changes only six registry/documentation/harness files and introduces no auth/email or application code changes."
+      ]
     }
   ]
 }
