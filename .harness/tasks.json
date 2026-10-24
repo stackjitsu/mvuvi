@@ -817,7 +817,7 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": [],
-      "nextAction": "Integration was approved and completed as MVUVI-13 and checkpointed under MVUVI-14; current checkout uses Next.js 16.4.3 with eight browser tests passing. The app is stopped pending orchestrator review/restart. Separate security commit remains available as ccc9744. Ask permission before any remote push or draft PR.",
+      "nextAction": "Integration was approved and completed as MVUVI-13 and checkpointed under MVUVI-14; current checkout uses Next.js 16.4.3 with eight browser tests passing. Orchestrator reviewed merge87c7dcd and restarted localhost:3000 on Next16.4.3. Separate security commit remains available as ccc9744. Ask permission before any remote push or draft PR.",
       "evidence": [
         "Requested next upgrade --agent=security executed successfully with an isolated temporary npm cache and official registry after the default npm cache proved incomplete. Tool target: 16.4.3; generated handoff /tmp/next-upgrade-nm4LQl/upgrade/{shared,same-major}.md.",
         "Duplicate checks: local branches/commits/worktrees and fetched remote history/config/package diff show no equivalent upgrade. Initial GitHub PR list timed out; a bounded retry succeeded with [] (no open PRs). origin/main has two unrelated ops-console commits beyond local HEAD; not merged as part of this request.",
@@ -861,7 +861,7 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-11", "MVUVI-12"],
-      "nextAction": "MVUVI-14 checkpointed the integrated work locally. Orchestrator must review and restart the stopped app, coordinating with the separate email owner, before the user registration/verification/dashboard walkthrough. MailDev remains at http://localhost:1080. Database-backed acceptance and report submission are not claimed by this integration. Push and hosted browser CI still require separate approval.",
+      "nextAction": "MVUVI-14 checkpointed and merged the integrated work, and orchestrator restarted localhost:3000 successfully. Email implementation remains separately owned; existing runtime still uses process-only local MailDev SMTP overrides. MailDev remains at http://localhost:1080. User walkthrough and database-backed acceptance remain unclaimed; push and hosted browser CI require approval.",
       "evidence": [
         "2026-10-24: worker mvuvi-13-integration applied only reviewed exact next16.4.3/package-lock/security config changes into the existing dirty tree, without cherry-picking, committing, or losing browser work. All browser/config/CI/README preservation hashes passed; no packages were added or removed relative to entry, and changed lock entries exactly match ccc9744. npm11.13.0 preserved; local Node26.1.0.",
         "Isolated generation/install, format, lint, static, unit (150 pass/1 skip), contract (9), fuzz-smoke (3), and CI-mode Playwright (8 pass in2.4min) passed on Next16.4.3 with clean env/synthetic fixtures. No external DB/ML/SMTP, project env, migrations, or user-account mutations used in validation. Production build of integrated tree was not repeated; reviewed security commit's build had already passed in MVUVI-12. Worker handoff/logs: /tmp/mvuvi-13/result.md and named logs.",
@@ -872,7 +872,7 @@
     {
       "id": "MVUVI-14",
       "title": "Checkpoint tested work and merge upstream ops console",
-      "status": "claimed",
+      "status": "completed",
       "goal": "Preserve the validated browser/security work in a local commit, integrate fetched upstream ops-console commits, and verify the combined tree without touching the email agent's work.",
       "acceptanceCriteria": [
         "Checkpoint only explicitly reviewed MVUVI-11/12/13 files and harness state; preserve unrelated/concurrent edits and never stage secrets or generated inbox artifacts.",
@@ -910,13 +910,14 @@
       ],
       "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
       "dependencies": ["MVUVI-11", "MVUVI-12", "MVUVI-13"],
-      "nextAction": "Local checkpoint and bounded upstream merge are validated; task remains claimed for orchestrator conflict/evidence review and approved local app restart. MailDev remains running. Remote push and hosted browser CI require separate approval.",
+      "nextAction": "Local checkpoint7174080, merge87c7dcd, orchestrator review and runtime restart are complete. No upstream commits remain missing. Request approval before push/hosted CI; leave email implementation to its separate owner. Ops console remains disabled without a token, and its older no-photos task wording needs owner reconciliation with the merged photo evidence.",
       "evidence": [
         "User authorized checkpoint and upstream integration after noting separate agent ownership of email stack. Fresh fetch confirms only upstream 90039bc and 83a4295 beyond local163cf2d; no uncommitted email-source changes were present at preflight.",
         "2026-10-24 MVUVI-14: explicit-file checkpoint 7174080 preserved MVUVI-11/12/13 and claimed MVUVI-14. Merged only origin/main 83a4295 (90039bc plus 83a4295). Manual conflicts: package.json (browser/ops scripts and both formatter globs retained), README.md (both sections), .harness/tasks.json (all distinct tasks retained); reviewed automatic tsconfig/harness merges. Next16.4.3 and npm11.13.0 remain pinned. No independent upstream product edits.",
         "Merged-tree clean-environment checks passed: format, lint, static, unit159 passed/1 skipped (24 passed files/1 skipped), contract9, fuzz-smoke3, and CI=1 Playwright8 passed without retries (2.2min; sixteen screenshots). Task schema and unique IDs validated before merge commit. Synthetic local placeholders and DOTENV_CONFIG_PATH=/dev/null; no external DB/ML, migrations, ops seed, email-stack changes, account/report writes, push, or deployment.",
         "Production npm run build passed with Next16.4.3 from an env-free prepareIsolatedApp temporary copy, extended only there with scripts/Prisma config/schema. Clean official-registry npm ci and Prisma generation passed there. Initial symlinked node_modules failed Turbopack root resolution; clean temp installation fixed it. Browser TCP guard also blocks Turbopack local build IPC, so final build omitted that guard but retained clean env, no env files, synthetic loopback DB and mock ML. No tracked helper/config modification. Temp install audit retains10 findings (4 moderate/6 high); separate security follow-up remains.",
-        "Handoff and exact merge hash: /tmp/mvuvi-14/result.md; logs /tmp/mvuvi-14/*.log. Pre-staging baseline path/hash comparison passed; final tracked-file and upstream-product comparisons recorded there. Production build/browser generation stayed in temp; no generated AGENTS block or next-env change staged. Orchestrator owns runtime restart and final review; hosted Node22 browser job, physical devices, PostgreSQL suites and fuzz-full not rerun."
+        "Handoff and exact merge hash: /tmp/mvuvi-14/result.md; logs /tmp/mvuvi-14/*.log. Pre-staging baseline path/hash comparison passed; final tracked-file and upstream-product comparisons recorded there. Production build/browser generation stayed in temp; no generated AGENTS block or next-env change staged. Hosted Node22 browser job, physical devices, PostgreSQL suites and fuzz-full not rerun.",
+        "Orchestrator verified merge87c7dcd has checkpoint7174080 and origin/main83a4295 as parents, upstream is an ancestor, 19 unique schema-valid task IDs remain, both formatter globs/browser/ops scripts/security pin are retained, and auth/email paths are unchanged. Restarted loopback localhost:3000 on16.4.3 with prior process-only MailDev SMTP overrides; sign-in/register/offline/ops return200, unauthenticated dashboard307 to sign-in, and ops API404 because token is unset. MailDev API health passes. Startup-generated AGENTS/next-env changes alone were reversed precisely to retain tracked content. No seed/account/report mutation, remote push, or deployment."
       ]
     },
     {
