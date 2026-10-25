@@ -2,7 +2,11 @@ import { cp, lstat, mkdtemp, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
-export async function prepareIsolatedApp(root, temporaryParent = tmpdir()) {
+export async function prepareIsolatedApp(
+  root,
+  temporaryParent = tmpdir(),
+  { installDependencies = false } = {},
+) {
   const app = await mkdtemp(join(temporaryParent, "mvuvi-browser-"));
   try {
     for (const path of [
@@ -13,6 +17,7 @@ export async function prepareIsolatedApp(root, temporaryParent = tmpdir()) {
       "next-env.d.ts",
       "next.config.ts",
       "postcss.config.mjs",
+      ...(installDependencies ? ["package-lock.json"] : []),
     ]) {
       await cp(join(root, path), join(app, path), {
         recursive: true,
@@ -29,7 +34,13 @@ export async function prepareIsolatedApp(root, temporaryParent = tmpdir()) {
         },
       });
     }
-    await symlink(join(root, "node_modules"), join(app, "node_modules"), "dir");
+    if (!installDependencies) {
+      await symlink(
+        join(root, "node_modules"),
+        join(app, "node_modules"),
+        "dir",
+      );
+    }
     return app;
   } catch (error) {
     const { rm } = await import("node:fs/promises");

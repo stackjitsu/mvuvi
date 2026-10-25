@@ -1019,6 +1019,108 @@
         "Deterministic registry assertion passed against actual keys contractVersion/defaultModelId/models and model path: exactly one model mvuvi-v3-waste-ft, matching defaultModelId, original checkpoint path mvuvi_v3_waste_finetune_original_data-2/weights/best.pt retained unchanged from both parents. Current README/contract/smoke instructions offer no removed-model choice; historical two-checkpoint evidence remains explicitly historical.",
         "AJV ledger schema, 20 unique IDs, task-ID union preservation from both parents, prior task evidence preservation, conflict-marker scan, bounded-path diff and git diff --check passed. Next16.4.3/package/browser/ops/auth/email/app content unchanged from local parent. No build/browser/fuzz-full/PostgreSQL/live inference rerun for docs/registry-only merge; upstream live verification is upstream evidence only. No server restart, env edits, seeds, migrations, accounts/reports, push or deployment. Local merge hash and final clean status are recorded in /tmp/mvuvi-15/result.md."
       ]
+    },
+    {
+      "id": "MVUVI-16",
+      "title": "Verify real service-worker offline navigation and recovery",
+      "status": "completed",
+      "goal": "Close the browser automation gap for actual service-worker offline reload/navigation and local draft/photo recovery without external services or changes to the email stack.",
+      "acceptanceCriteria": [
+        "Real Chromium service worker controls an isolated app and serves the generic offline workspace across document reload and navigation while offline.",
+        "Synthetic draft text/photo survives reload and private-route fallback preserves the intended draft route without revealing another remembered account's draft.",
+        "Service-worker cache contains only generic shell/static assets, not private documents, API responses, photos, report data or credentials; test the boundary with synthetic probes.",
+        "Original API-fixture browser suite keeps service workers blocked and passes unchanged in meaning; new tests are clearly separated and executable locally and in CI with bounded synthetic artifacts.",
+        "Applicable checks pass and evidence explains browser emulation, seeded remembered IDs, production/development mode and actual-device/backend acceptance limits."
+      ],
+      "context": "application-backend (browser toolchain owner) + reporter-pwa (offline behavior owner)",
+      "owner": "Offline browser worker mvuvi-16-offline; orchestrator reviews",
+      "allowedPaths": [
+        "tests/browser/**",
+        "tests/unit/**",
+        "playwright.config.ts",
+        "playwright.offline.config.ts",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        ".github/workflows/ci.yml",
+        "README.md",
+        "docs/testing/**",
+        "public/service-worker.js",
+        "src/components/app-runtime.tsx"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/waste-photo-reporting/issues/03-offline-drafts.md",
+        ".scratch/waste-photo-reporting/issues/05-bilingual-hosted-pwa.md",
+        "docs/contracts/application-api.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "User explicitly confirmed the actual-browser/service-worker boundary before tests; use factual public behavior, not internal function mocks, and establish red-capable tests one slice at a time.",
+        "No auth/email implementation, real .env, external DB/SMTP/ML, production data, migrations, accounts/reports, provider selection, push, deployment or commits.",
+        "No test-only product auth routes/bypasses, fake HTML standing in for the app, broad cache permissions, or changes that weaken private-data isolation.",
+        "Service-worker HTTP bypass of Playwright routing must be addressed by an env-free isolated app and runtime network controls, not by assuming context.route catches every request.",
+        "Only minimal service-worker/registration fixes backed by a failing behavior test are allowed; broader product changes require a follow-up owner decision.",
+        "Synthetic remembered reporter IDs are not authenticated sessions; browser tests do not close authenticated backend or physical-device acceptance."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-03", "MVUVI-05", "MVUVI-11"],
+      "nextAction": "Bounded offline-browser implementation and orchestrator review are complete locally; checkpointed under MVUVI-17. Obtain separate approval before publishing/hosted CI. Return to MVUVI-05 provider/device/GPS-map/clean-setup decisions and coordinate email acceptance with its separate owner; authenticated backend, real credentials, physical-device/browser-restart and installation acceptance remain open. Local app/inbox and test servers are stopped.",
+      "evidence": [
+        "Preflight main is clean at d7180d7, ahead5 of origin/main. Previous tmp handoffs and tmux app/inbox processes are gone; browser binaries and dependencies remain. No running local app/email service is claimed in this session.",
+        "2026-10-25: delegated worker implemented six real-service-worker Chromium tests (three behaviors across desktop and Pixel7 emulation) in a separate production configuration. Actual offline reload/root/private navigation, new/draftId fallback preservation, saved text/coordinates/confirmation/renderable PNG recovery, remembered-ID isolation and generic-only Cache Storage policy pass. English desktop and Kiswahili mobile recovery screenshots are synthetic. Remembered IDs are not sessions; private document probe is a boundary403 and API/photo responses are explicitly labeled fixtures, not authenticated backend acceptance.",
+        "Isolation uses filtered env-free temporary source/lockfile copy, real temp-local npm ci --ignore-scripts --include=dev with fresh official-registry cache, and direct next build/start. Build omits TCP preload for Turbopack IPC, retains dead-loopback placeholders/no project credentials; runtime restores Node TCP guard. A fail-closed loopback boundary forwards only public offline/worker/static GETs, refuses real backend routes, and adds self-only CSP. Regression also rejects lockfile source symlinks. This is not an OS egress sandbox; no reliance on Playwright routing for worker-owned requests.",
+        "Final clean-env checks pass: format/lint/static, unit161 passed/1 opt-in skip, contract9, fuzz-smoke3; original API-fixture browser8 pass (3m39s), separate fresh-production offline6 pass (3m54s including preparation). Initial concurrent original run had one timeout; stable full rerun passed with no product or retry-policy change. Negative controls altered only a temporary worker: disabling fetch, dropping draftId and caching API responses each failed the relevant test, then passed after restoration. Fresh final copy was unmodified. Lockfile-symlink regression also demonstrated red then green. Detailed evidence and initial launcher/CSP test-harness failures: /tmp/mvuvi-16/result.md and logs.",
+        "Orchestrator reviewed diff, launcher/boundary/test semantics, final logs and both recovered-draft screenshots; independently reran five isolation/boundary tests successfully. Original reporter.spec.ts, product source/public worker, auth/email, package lock, AGENTS and next-env remain unchanged. Both test launchers/temp apps are cleaned up; no app/MailDev started. CI runs original then offline suite with separate nested artifacts/seven-day retention and20min job bound; hosted Node22 execution remains unverified. No checkout env, external DB/SMTP/ML, migrations, real accounts/reports, commits, push or deployment. Fuzz-full/PostgreSQL/physical devices/browser-process restart/live services were not rerun."
+      ]
+    },
+    {
+      "id": "MVUVI-17",
+      "title": "Checkpoint offline acceptance and prepare authenticated walkthrough",
+      "status": "completed",
+      "goal": "Preserve reviewed MVUVI-16 work in a local commit, locate the email owner's handoff and establish safe prerequisites for genuine authenticated acceptance.",
+      "acceptanceCriteria": [
+        "Reviewed MVUVI-16 files and coordination state are checkpointed using explicit paths, with no product/email edits or remote publishing.",
+        "Local and available upstream email handoff evidence is inspected without merging or changing its implementation; missing evidence is recorded honestly.",
+        "Walkthrough readiness records environment, disposable-data permission, email-owner coordination and remaining blockers without reading project secrets or mutating backend data.",
+        "Applicable checks, ledger schema/unique IDs and unchanged product/auth/email paths are verified; final commit and precise limits are handed back."
+      ],
+      "context": "project-coordination + application-backend validation",
+      "owner": "Checkpoint/readiness worker mvuvi-17-checkpoint; orchestrator reviews",
+      "allowedPaths": [
+        ".harness/**",
+        "README.md",
+        ".github/workflows/ci.yml",
+        "package.json",
+        "playwright.config.ts",
+        "playwright.offline.config.ts",
+        "tsconfig.json",
+        "tests/browser/**",
+        "tests/unit/browser-isolation.test.ts",
+        "tests/unit/offline-boundary.test.ts",
+        "docs/testing/**"
+      ],
+      "contractRefs": [
+        "docs/testing/testing-contract.md",
+        ".scratch/waste-photo-reporting/issues/05-bilingual-hosted-pwa.md",
+        "docs/agents/delegation-protocol.md"
+      ],
+      "invariants": [
+        "User authorized recommended local checkpoint and walkthrough preparation; no push, PR, deployment, provider selection or upstream merge.",
+        "Another agent owns email. No auth/email/product edits, real .env reads, credentials, migrations, seeds, external DB/SMTP/ML calls or actual account/report mutations.",
+        "Stop on unexpected concurrent changes. Explicit staging only; no broad add, stash/reset/checkout restoration, amend or history rewrite.",
+        "Synthetic fixtures are not authenticated acceptance; readiness cannot be marked as a completed database-backed walkthrough.",
+        "Preserve prior MVUVI-16 evidence; only coordination/readiness changes are allowed beyond its reviewed snapshot."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-16"],
+      "blocker": "Genuine authenticated walkthrough remains blocked: no identifiable email-owner handoff and no explicitly authorized disposable database/private-photo/inbox target. Preparation/checkpoint scope is complete, not authenticated acceptance.",
+      "nextAction": "Orchestrator reviews the local checkpoint and docs/testing/authenticated-walkthrough-readiness.md, asks user for the email owner's reviewed handoff/ref and named disposable-target/startup/mutation/cleanup permission. No live walkthrough or remote publication before separate approval.",
+      "evidence": [
+        "2026-10-25 user said proceed to recommended checkpoint/email handoff/authenticated walkthrough. Preflight HEAD d7180d7; only reviewed MVUVI-16 changes present. Existing tmux sessions belong to unrelated assistant worktrees, not Mvuvi/email; do not interfere.",
+        "Read-only fetch succeeded 2026-10-25; origin/main exactly a5ea5c2f1a579ef81b8331a2e18c164665fba384 (2026-10-24T19:06:11+03:00), main ahead5/behind0 before checkpoint. Registered worktrees/branches, all-ref commit subjects and scoped project handoff docs show no identifiable email-owner handoff. No coordination occurred; unpublished changes may exist. Durable readiness inventory: docs/testing/authenticated-walkthrough-readiness.md.",
+        "Available Node26.1.0/npm11.13.0, PostgreSQL clients and project MailDev; no PostgreSQL server/container commands on PATH, no listeners on scoped app/inbox/database/browser ports. No env/credentials read, services started, databases contacted or accounts/reports mutated. Existing auth integration captures email in memory and browser tests use fixtures; genuine authenticated walkthrough is not executed. Reused MVUVI-16 stable browser8+offline6/build evidence, not a new run. Exact local commit/parent/files/status and fresh configured-check evidence are in /tmp/mvuvi-17/result.md."
+      ]
     }
   ]
 }

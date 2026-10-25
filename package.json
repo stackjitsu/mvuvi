@@ -12,6 +12,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "browser": "playwright test",
+    "browser:offline": "playwright test --config=playwright.offline.config.ts",
     "browser:report": "playwright show-report",
     "email:dev": "maildev --smtp 1025 --web 1080",
     "db:generate": "prisma generate",

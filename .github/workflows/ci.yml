@@ -82,9 +82,9 @@ jobs:
         run: npm run build
 
   browser:
-    name: Synthetic browser checks (API fixtures)
+    name: Synthetic browser checks (API fixtures and real offline worker)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       # Prisma's npm-ci generation hook must not discover an env file either.
       DOTENV_CONFIG_PATH: /dev/null
@@ -110,6 +110,9 @@ jobs:
 
       - name: Run browser interactions and capture synthetic screenshots
         run: npm run browser
+
+      - name: Run production offline service-worker checks
+        run: npm run browser:offline
 
       - name: Retain synthetic screenshots and failure diagnostics
         if: ${{ always() && !cancelled() }}

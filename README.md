@@ -95,15 +95,17 @@ The location form currently requires manually entered and confirmed WGS84 coordi
 ```sh
 DOTENV_CONFIG_PATH=/dev/null npm ci # Prevent Prisma's install hook loading .env
 npx playwright install chromium # On supported Linux: add --with-deps if needed
-npm run browser
+npm run browser # Original eight API-fixture tests; service workers blocked
+npm run browser:offline # Six real-worker tests against a temporary production build
 npm run browser:report
+# Offline HTML report: npx playwright show-report playwright-report/offline
 # Focus one emulation profile when iterating:
 npm run browser -- --project=mobile-chromium
 ```
 
-No `.env`, database, SMTP server, ML service, credentials, or manual sign-in is needed. Do **not** source `.env` for these checks. Port `127.0.0.1:3107` must be free; Playwright refuses to reuse an existing server. CI runs the same suite on pull requests, main pushes, and manual dispatch without secrets or deployment access.
+No `.env`, database, SMTP server, ML service, credentials, or manual sign-in is needed. Do **not** source `.env` for these checks. Ports `127.0.0.1:3107` (API fixtures), `3108` (offline boundary), and `3109` (isolated production Next) must be free; Playwright refuses to reuse an existing server. CI runs both suites on pull requests, main pushes, and manual dispatch without secrets or deployment access.
 
-### Coverage and mock boundary
+### API-fixture coverage and mock boundary
 
 Eight browser tests run the real Next/React UI in Chromium with desktop (1280×720) and Pixel 7 mobile emulation, each in English and Kiswahili. They exercise:
 
@@ -112,13 +114,27 @@ Eight browser tests run the real Next/React UI in Chromium with desktop (1280×7
 - Offline submission disabling in an already-open form, reconnect without automatic submission, explicit submission, network-failure preservation, same-idempotency-key retry with matching multipart contents, separate submitted/queued feedback, and draft removal after fixture success.
 - Horizontal-overflow checks at screenshot checkpoints in both layouts.
 
-**All browser API responses are deterministic Playwright fixtures**, including auth responses and report acceptance. The tests seed only the offline workspace's remembered reporter ID in IndexedDB, not a session or credential. Unexpected API calls and external HTTP requests are aborted and fail the test. Nothing bypasses application authentication; no product route or source code is changed. Backend auth, authorization, persistence, durable jobs, and ML behavior are tested separately by the existing unit/contract/PostgreSQL suites—not proven by these browser fixtures.
+**All API responses in `npm run browser` are deterministic Playwright fixtures**, including auth responses and report acceptance. The tests seed only the offline workspace's remembered reporter ID in IndexedDB, not a session or credential. Unexpected API calls and external HTTP requests are aborted and fail the test. Nothing bypasses application authentication; no product route or source code is changed. Backend auth, authorization, persistence, durable jobs, and ML behavior are tested separately by the existing unit/contract/PostgreSQL suites—not proven by these browser fixtures.
 
 Service workers are blocked so they cannot hide requests from the fixture boundary. This suite does not prove offline document reload/navigation, service-worker caching, authenticated dashboard/sign-out, server report history/detail/classification screens, successful verification/reset token consumption, PWA installation, camera/GPS permissions, real email delivery, hosted HTTPS, live ML, Safari/iPhone compatibility, or actual-device acceptance. Mobile emulation is not an Android-device test. The browser server uses development mode with webpack; the existing production-build CI check remains separate.
+
+### Real service-worker offline coverage
+
+`npm run browser:offline` uses a separate configuration with service workers **enabled**, a production Next build, desktop Chromium and Pixel 7 emulation (three tests each):
+
+- Worker-controlled document reload while offline, plus root, dashboard and report-route document fallbacks to the generic workspace.
+- Offline creation/save and document reload recovery of synthetic draft text, coordinates, confirmation and a renderable one-pixel photo; `/reports/new` fallback preserves `draftId` (or `new=1`). Switching the remembered reporter ID hides the draft and photo; switching back restores access. Recovery runs in English on desktop and Kiswahili on mobile.
+- Cache Storage enumeration accepts only the generic `/offline` document and same-origin Next static assets, with no saved draft text/remembered ID in the shell. Private-document denial and explicitly labeled synthetic API/photo probes are not cached or available offline. The photo probe returns a generated PNG; **neither probe is an authenticated backend response**.
+
+The original eight tests still block workers, and their API-fixture meaning is unchanged. Neither suite proves authenticated backend offline behavior, account/session authorization, installation, physical-device/browser restart persistence, Safari support or hosted acceptance. Service-worker negative controls were exercised only in a temporary app: disabling fetch handling breaks offline reload; dropping the fallback `draftId` breaks recovery navigation; caching API probes breaks the cache allowlist assertion. No product code was changed to force these failures.
 
 ### Environment isolation
 
 `tests/browser/isolated-server.mjs` launches Next from an allowlisted temporary copy of application source/public assets and required config files, with only `node_modules` symlinked. It neither copies project env files nor runs the normal `dev`, `build`, worker, or Prisma CLI scripts. Nested source env files and symlinks fail closed. The child process receives a new minimal environment with synthetic placeholders, not inherited credentials or `NODE_OPTIONS`. A preload blocks outbound Node TCP sockets in Next and its workers; the browser separately blocks external HTTP and unconfigured APIs. Temporary files are removed on normal exit/signals; after a forced kill, remove only the abandoned `mvuvi-browser-*` directory under your OS's temporary directory.
+
+`tests/browser/offline-server.mjs` reuses that allowlist but installs real temporary dependencies using `npm ci --ignore-scripts --include=dev`, a fresh temporary npm cache and the official npm registry (network access/disk space required). It does not symlink dependencies or run the product build/Prisma scripts. Generated Prisma source must already exist from the documented dependency installation. The env-free `next build` has no TCP preload because Turbopack requires compiler IPC; it has only dead-loopback synthetic database placeholders and no project credentials. `next start` then runs with the TCP guard restored. This is scoped test isolation, not an OS network sandbox.
+
+A separate loopback HTTP boundary forwards only GET `/offline`, `/service-worker.js` and safe `/_next/static/` asset paths to Next. All actual auth/API/private-document requests are refused before reaching Next; only two exact synthetic API/photo paths return labeled fixtures. A self-only connect/worker CSP constrains browser requests. This boundary applies to worker-owned requests too: **offline isolation does not rely on `context.route`, which service workers can bypass**. Real-loopback regression tests verify forwarding/refusal and probe labeling. No fake app HTML or product auth bypass exists. The production launcher allows six minutes for preparation; CI's browser job has a twenty-minute bound for dependency/browser installation and both suites.
 
 This is intentional: inspection of the installed `@next/env` loader shows that `loadEnvConfig` reads `.env.development.local`, `.env.local`, `.env.development`, and `.env` from the app directory. Setting `NODE_ENV=test` still reads `.env`, and `__NEXT_PROCESSED_ENV` only affects processing **after file reads**; neither is a safe way to prevent loading a checkout's secrets. Regression tests invoke the real loader in an isolated synthetic checkout containing env canaries and verify that no env files or canary values are loaded. Existing project `.env` files are never read by this browser launcher.
 
@@ -126,7 +142,7 @@ This is intentional: inspection of the installed `@next/env` loader shows that `
 
 `test-results/` contains full-page `synthetic-*.png` checkpoint screenshots. `playwright-report/` links these attachments; failing tests also retain a screenshot, error context, and Playwright trace (inspect with `npx playwright show-trace <trace.zip>`). Videos are disabled. Screenshots contain only generated account details, synthetic coordinates/text, and a generated one-pixel PNG—not submitted/user photos. No approved pixel baselines are invented, and there are no `toHaveScreenshot` assertions: screenshots are review evidence, not a visual-design approval or pixel-regression guarantee. Locale assertions use the product's message catalog, with independent English/Kiswahili heading checks; they do not establish translation quality.
 
-CI uploads only these two ignored artifact directories with **7-day retention**, including on test failure. No temporary app, env file, database dump, or browser storage-state file is uploaded. Treat traces as potentially sensitive if extending the tests; keep every future fixture synthetic and never point this suite at hosted services. A new local run replaces the previous test output; remove `playwright-report/` and `test-results/` when no longer needed.
+CI uploads only these two ignored artifact directories with **7-day retention**, including on test failure. No temporary app, env file, database dump, or browser storage-state file is uploaded. Treat traces as potentially sensitive if extending the tests; keep every future fixture synthetic and never point this suite at hosted services. The offline suite writes only `test-results/offline/` and `playwright-report/offline/`; the original suite replaces the parent output directories, so run the original suite first if retaining both. Temporary build/dependency/cache files are never CI artifacts. A new local run replaces its previous test output; remove `playwright-report/` and `test-results/` when no longer needed.
 
 ## Ops console (development)
 

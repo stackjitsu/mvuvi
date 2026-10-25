@@ -72,6 +72,31 @@ describe("browser server isolation", () => {
     expect(JSON.parse(result)).toEqual({ files: [], canary: null });
   });
 
+  it("prepares production dependencies without a node_modules symlink or inherited env files", async () => {
+    const root = await syntheticCheckout();
+    await writeFile(join(root, "package-lock.json"), '{"lockfileVersion":3}');
+    await writeFile(
+      join(root, ".env.production"),
+      "MVUVI_ENV_CANARY=forbidden",
+    );
+    const app = await prepareIsolatedApp(root, root, {
+      installDependencies: true,
+    });
+    await expect(
+      access(join(app, "package-lock.json")),
+    ).resolves.toBeUndefined();
+    await expect(access(join(app, "node_modules"))).rejects.toThrow();
+    await expect(access(join(app, ".env.production"))).rejects.toThrow();
+    await rm(join(root, "package-lock.json"));
+    await symlink(
+      join(root, ".env.production"),
+      join(root, "package-lock.json"),
+    );
+    await expect(
+      prepareIsolatedApp(root, root, { installDependencies: true }),
+    ).rejects.toThrow("Source symlink is not allowed");
+  });
+
   it("rejects env files and symlinks nested inside allowlisted source", async () => {
     const root = await syntheticCheckout();
     await writeFile(join(root, "src/.env"), "SYNTHETIC=forbidden");

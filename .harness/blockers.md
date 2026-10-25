@@ -1,5 +1,10 @@
 # Blockers
 
+## MVUVI-16 offline browser follow-up
+
+- **Offline automation gap resolved locally:** Six real-worker production-browser tests and the original eight worker-blocked fixture tests pass; format/lint/static/unit161+1skip/contract9/fuzz-smoke3 pass. Orchestrator reviewed synthetic screenshots and independently passed five isolation/boundary regressions. No product/auth/email changes or new bounded implementation blocker. Owner: orchestrator/validation owner. Next action: separately authorize publishing before verifying hosted Node22 execution; continue MVUVI-05 actual-device/install/provider/GPS-map/clean-setup decisions and coordinate the email owner. Synthetic remembered IDs, refused private documents and labeled API/photo fixtures do not establish backend/session authorization or real-credential handling. Browser-process restart and physical devices remain untested. Evidence: task MVUVI-16, README, `/tmp/mvuvi-16/result.md`.
+- **Current runtime supersedes older handoffs:** As of 2026-10-25 no local app/MailDev was started; isolated test servers and temporary apps are cleaned up. Older statements that localhost:3000/MailDev remain running refer to the prior session. MVUVI-16 changes are local and uncommitted; no push/deployment is authorized.
+
 ## MVUVI-15 integration follow-up
 
 - **Single-model integration resolved locally:** Merged upstream `a5ea5c2` into local history; only plan conflict, preserving both sides. Deterministic registry/default/checkpoint-path assertion and configured format/lint/static/unit159+1skip/contract9/fuzz-smoke3 pass, with 20 unique schema-valid task IDs and parent records preserved. No new integration blocker. Owner: orchestrator. Next action: independently review `/tmp/mvuvi-15/result.md`; obtain separate approval before any push. No checkout env, external DB/ML, email implementation or running services touched. Build/browser/live inference not rerun for docs/registry-only scope; upstream live evidence is not local validation. Existing hosted ML, device/provider, email-owner and audit gates remain open.
@@ -11,7 +16,7 @@
 
 ## MVUVI-11 hosted browser follow-up
 
-- **New browser CI job not yet executed:** Local normal and CI-mode runs passed all eight synthetic browser tests; local Node 26 execution is not evidence of the configured GitHub-hosted Node 22 job or artifact upload. Owner: orchestrator/CI owner. Next action: obtain separate push approval, then verify the browser job and seven-day screenshot/report artifacts. Local implementation is complete and checkpointed in `7174080` under MVUVI-14; no push or deployment has occurred. API-fixture coverage does not close authenticated-backend, service-worker, or physical-device acceptance.
+- **New browser CI job not yet executed:** Local normal and CI-mode runs passed all eight synthetic browser tests; local Node 26 execution is not evidence of the configured GitHub-hosted Node 22 job or artifact upload. Owner: orchestrator/CI owner. Next action: obtain separate push approval, then verify the browser job and seven-day screenshot/report artifacts. Local implementation is complete and checkpointed in `7174080` under MVUVI-14; no push or deployment has occurred. API-fixture coverage alone does not close authenticated-backend, service-worker, or physical-device acceptance. MVUVI-16 now adds separate actual-worker automation; hosted execution of both suites and physical-device/backend acceptance remain open.
 
 ## MVUVI-01 implementation
 
