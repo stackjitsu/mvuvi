@@ -17,6 +17,7 @@ import {
   type ReportRecord,
 } from "./report-api";
 import { formatReportStatus } from "./report-presentation";
+import { MapLocationPicker } from "./map-location-picker";
 import { submitSavedReportDraft } from "./report-draft-submission";
 import { mapReportFieldErrors } from "./report-field-errors";
 import {
@@ -821,15 +822,12 @@ export function ReportForm({
           <FieldError error={fieldErrors.observedAt} id="observed-at-error" />
         </div>
 
-        <fieldset className="space-y-4">
-          <legend className="font-semibold text-slate-900">
-            {t("Observation location")}
-          </legend>
-          <p className="text-sm leading-5 text-slate-600">
-            {t(
-              "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
-            )}
-          </p>
+        <MapLocationPicker
+          description={t(
+            "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
+          )}
+          title={t("Observation location")}
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
@@ -897,7 +895,7 @@ export function ReportForm({
             </div>
           </div>
           <div>
-            <label className="flex items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-800">
+            <label className="flex items-start gap-3 rounded-md bg-[var(--color-surface-muted)] p-4 text-sm leading-6 text-[var(--color-ink)]">
               <input
                 aria-describedby={
                   fieldErrors.locationConfirmation
@@ -925,7 +923,7 @@ export function ReportForm({
               id="location-confirmation-error"
             />
           </div>
-        </fieldset>
+        </MapLocationPicker>
 
         <div>
           <label
