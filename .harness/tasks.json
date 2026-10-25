@@ -1143,6 +1143,7 @@
         "src/app/(reporter)/sign-in/**",
         "src/app/(reporter)/register/**",
         "src/features/auth/**",
+        "src/components/app-runtime.tsx",
         "tests/browser/reporter.spec.ts",
         "tests/unit/**"
       ],
