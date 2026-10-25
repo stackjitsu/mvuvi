@@ -46,18 +46,20 @@ function AuthFormFrame({
   return (
     <form className="space-y-5" noValidate onSubmit={onSubmit}>
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-800">
+        <p className="text-sm font-medium text-[var(--color-ink-muted)]">
           {t("Mvuvi reporter")}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
           {t(title)}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">{t(description)}</p>
+        <p className="mt-3 max-w-md leading-7 text-[var(--color-ink-muted)]">
+          {t(description)}
+        </p>
       </div>
 
       {notice ? (
         <p
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="border-l-4 border-[var(--color-signal)] bg-[#fff7e8] px-4 py-3 text-sm text-[#6f481d]"
           role="status"
         >
           {t(notice)}
@@ -68,7 +70,7 @@ function AuthFormFrame({
 
       {status.error ? (
         <p
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="border-l-4 border-[var(--color-danger)] bg-[#fff1f1] px-4 py-3 text-sm text-[#7f2828]"
           role="alert"
         >
           {t(status.error)}
@@ -76,7 +78,7 @@ function AuthFormFrame({
       ) : null}
       {status.success ? (
         <p
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          className="border-l-4 border-[var(--color-brand)] bg-[var(--color-brand-soft)] px-4 py-3 text-sm text-[var(--color-brand-strong)]"
           role="status"
         >
           {t(status.success)}
@@ -84,7 +86,7 @@ function AuthFormFrame({
       ) : null}
 
       <button
-        className="w-full rounded-xl bg-teal-800 px-4 py-3 font-semibold text-white transition hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"
+        className="min-h-12 w-full bg-[var(--color-brand)] px-4 py-3 font-semibold text-white transition-colors hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)] disabled:cursor-wait disabled:opacity-60"
         disabled={busy}
         type="submit"
       >
@@ -596,4 +598,4 @@ function clearAuthFieldError(
 }
 
 const inputClassName =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-800 focus:ring-2 focus:ring-teal-800/20";
+  "min-h-12 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-base text-[var(--color-ink)] outline-none transition-colors placeholder:text-slate-400 focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-focus)]/20";

@@ -1121,6 +1121,50 @@
         "Read-only fetch succeeded 2026-10-25; origin/main exactly a5ea5c2f1a579ef81b8331a2e18c164665fba384 (2026-10-24T19:06:11+03:00), main ahead5/behind0 before checkpoint. Registered worktrees/branches, all-ref commit subjects and scoped project handoff docs show no identifiable email-owner handoff. No coordination occurred; unpublished changes may exist. Durable readiness inventory: docs/testing/authenticated-walkthrough-readiness.md.",
         "Available Node26.1.0/npm11.13.0, PostgreSQL clients and project MailDev; no PostgreSQL server/container commands on PATH, no listeners on scoped app/inbox/database/browser ports. No env/credentials read, services started, databases contacted or accounts/reports mutated. Existing auth integration captures email in memory and browser tests use fixtures; genuine authenticated walkthrough is not executed. Reused MVUVI-16 stable browser8+offline6/build evidence, not a new run. Local checkpoint is 7d89cdb (parent d7180d7); the worker handoff file was not produced after the model limit, so commit/status were independently verified by the orchestrator."
       ]
+    },
+    {
+      "id": "MVUVI-18",
+      "title": "Audit and define the Mvuvi visual design system",
+      "status": "claimed",
+      "goal": "Replace the current generic UI direction with a documented, accessible, mobile-first visual system before redesigning reporter and unified staff surfaces.",
+      "acceptanceCriteria": [
+        "Current reporter, offline and staff/ops surfaces are inspected at desktop, tablet and mobile widths with concrete findings.",
+        "A product-specific visual direction, token strategy, typography, color, spacing, surface and interaction rules are documented.",
+        "Reporter and unified staff workspace questions, navigation boundaries and redesign priorities are documented without changing product behavior.",
+        "No auth, email, API, database, ML, service-worker or provider behavior changes are made during the audit."
+      ],
+      "context": "reporter-pwa frontend + staff workspace design",
+      "owner": "Orchestrator using UI/UX, Tailwind and taste skills; implementation follows after review",
+      "allowedPaths": [
+        "docs/design/**",
+        ".harness/**",
+        "design-system/**",
+        "src/app/globals.css",
+        "src/app/(reporter)/sign-in/**",
+        "src/app/(reporter)/register/**",
+        "src/features/auth/**",
+        "tests/browser/reporter.spec.ts",
+        "tests/unit/**"
+      ],
+      "contractRefs": [
+        ".scratch/waste-photo-reporting/spec.md",
+        ".scratch/waste-photo-reporting/issues/05-bilingual-hosted-pwa.md",
+        "docs/architecture/context-map.md"
+      ],
+      "invariants": [
+        "Preserve existing behavior and accessibility while redesigning; no framework or styling-library migration.",
+        "Keep reporter, operations, analytics and institutional response data boundaries distinct even when they share a staff shell.",
+        "Do not invent hotspot data, testimonials, metrics, photos, or authenticated states.",
+        "Use existing Tailwind v4 and React/Next stack; do not add providers or dependencies during the audit.",
+        "Use real product language and synthetic data only; no credentials or external service calls."
+      ],
+      "checks": ["format", "lint", "static"],
+      "dependencies": ["MVUVI-05", "MVUVI-16", "MVUVI-17"],
+      "nextAction": "Review the audit and approve the visual direction; then delegate the shared tokens/primitives before page redesigns.",
+      "evidence": [
+        "2026-10-25: inspected existing sign-in, offline and disabled ops surfaces with the installed taste inspector at 1440/768/390; current screenshots and measurements showed generic Arial, large empty space, resting shadows and missing app-screen headings/states. UI/UX guidance was loaded for accessibility, touch, responsive layout, forms and app screens.",
+        "Initial design-system search returned a landing-page/dark editorial result unsuitable for this product and was rejected rather than adopted. App-specific taste directions were narrowed to light editorial-greeting or achromatic-ledger; the audit will choose a product-specific light system without committing generated output."
+      ]
     }
   ]
 }
