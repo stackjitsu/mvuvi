@@ -44,6 +44,7 @@ class Settings:
     max_image_bytes: int
     max_image_pixels: int
     preload_default: bool
+    preload_all: bool
 
     @property
     def default_model_id(self) -> str:
@@ -83,6 +84,7 @@ def load_settings() -> Settings:
         max_image_bytes=_int("ML_MAX_IMAGE_BYTES", 10 * 1024 * 1024),
         max_image_pixels=_int("ML_MAX_IMAGE_PIXELS", 40_000_000),
         preload_default=_bool("ML_PRELOAD_DEFAULT", True),
+        preload_all=_bool("ML_PRELOAD_ALL", False),
     )
     if settings.review_threshold < settings.confidence_threshold:
         raise RuntimeError(

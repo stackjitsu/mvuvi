@@ -6,7 +6,13 @@
       "id": "mvuvi-v3-waste-ft",
       "name": "Mvuvi v3 waste finetune (beta)",
       "path": "mvuvi_v3_waste_finetune_original_data-2/weights/best.pt",
-      "notes": "Finetune of the v3 T4 full run on original data, remapped to a single waste label. The only registered beta model."
+      "notes": "Finetune of the v3 T4 full run on original data, remapped to a single waste label. Champion of the 2026-10-25 bake-off and the default beta model."
+    },
+    {
+      "id": "mvuvi-v3-t4-full",
+      "name": "Mvuvi v3 T4 full (beta)",
+      "path": "weights/best.pt",
+      "notes": "120-epoch v3 run, single-class waste. Staged as a selectable fallback for comparison; second in the 2026-10-25 bake-off."
     }
   ]
 }

@@ -36,17 +36,21 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if resolved_settings.preload_default:
-            try:
-                await run_in_threadpool(
-                    resolved_registry.metadata, resolved_registry.default_model_id
-                )
-                LOGGER.info(
-                    "Preloaded ML model %s on %s",
-                    resolved_registry.default_model_id,
-                    resolved_registry.device,
-                )
-            except Exception:  # noqa: BLE001 - keep the service diagnosable
-                LOGGER.exception("Could not preload the default ML model")
+            model_ids = (
+                [entry.id for entry in resolved_registry.entries()]
+                if resolved_settings.preload_all
+                else [resolved_registry.default_model_id]
+            )
+            for model_id in model_ids:
+                try:
+                    await run_in_threadpool(resolved_registry.metadata, model_id)
+                    LOGGER.info(
+                        "Preloaded ML model %s on %s",
+                        model_id,
+                        resolved_registry.device,
+                    )
+                except Exception:  # noqa: BLE001 - keep the service diagnosable
+                    LOGGER.exception("Could not preload ML model %s", model_id)
         yield
 
     app = FastAPI(

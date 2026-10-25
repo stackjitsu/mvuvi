@@ -8,16 +8,30 @@ Mvuvi backend adapter and worker can exercise the real inference path.
 The checkpoints are **not** committed to this repository. Point
 `ML_MODELS_DIR` at the directory that contains them.
 
-## Current model
+## Registered models
 
-One checkpoint is registered. It is a single-class (`waste`) YOLO11s detector
-trained at `imgsz=640`, fine-tuned from the v3 T4 full run with the original
-dataset's classes remapped to `waste`. It is a beta artifact and is expected to
-be replaced.
+Two contract-compatible checkpoints are registered. Both are single-class
+(`waste`) YOLO11s detectors trained at `imgsz=640`. They are beta artifacts and
+are expected to be replaced.
 
-| Registry id         | Weights                                                   | Validation mAP50 | Notes                                           |
-| ------------------- | --------------------------------------------------------- | ---------------- | ----------------------------------------------- |
-| `mvuvi-v3-waste-ft` | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | 0.7057           | Default and only model; single `waste` taxonomy |
+| Registry id         | Weights                                                   | Common-set AP50 | Role                              |
+| ------------------- | --------------------------------------------------------- | ---------------- | --------------------------------- |
+| `mvuvi-v3-waste-ft` | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | **0.7141**       | Default and champion              |
+| `mvuvi-v3-t4-full`  | `weights/best.pt`                                         | 0.7063           | Selectable fallback for comparison |
+
+The older 7-class `plastic_v2` checkpoint is deliberately **not** registered: it
+returns labels outside the signed beta taxonomy and scored 0.4205 AP50 on the
+same waste validation set. It stays an offline benchmark.
+
+### Model bake-off
+
+On 287 labeled validation images (2,806 boxes, IoU 0.5, service threshold
+0.25), `mvuvi-v3-waste-ft` led on AP50 and F1; `mvuvi-v3-t4-full` traded
+precision for recall and finished close behind. Running all models and picking
+the highest-confidence result per image scored 0.6089 AP50 — worse than the
+champion alone — so the beta does not do per-image selection. Full method,
+metrics, and limitations:
+[`docs/evaluations/2026-10-25-waste-detector-bakeoff.md`](../docs/evaluations/2026-10-25-waste-detector-bakeoff.md).
 
 Scores returned to Mvuvi are **per-detection objectness/class confidence** from
 YOLO, aggregated as the maximum detection confidence per label. They are not
@@ -144,6 +158,7 @@ Errors use `{ "error": { "code", "message", "retryable" } }`.
 | `ML_MAX_IMAGE_BYTES`      | `10485760`                   | Upload limit (matches the app's 10 MiB photo limit) |
 | `ML_MAX_IMAGE_PIXELS`     | `40000000`                   | Decompression-bomb guard                            |
 | `ML_PRELOAD_DEFAULT`      | `true`                       | Load the default model at startup                   |
+| `ML_PRELOAD_ALL`          | `false`                      | Load every registered model at startup              |
 
 ## Notes for the Mvuvi team
 

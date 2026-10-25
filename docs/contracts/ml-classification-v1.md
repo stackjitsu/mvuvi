@@ -24,11 +24,18 @@ Report submission stays asynchronous: Mvuvi stores the report and durably queues
 
 ## Beta implementation
 
-The current beta model is a single-class YOLO11s detector (`waste`) trained at `imgsz=640`. One checkpoint is registered:
+The current beta models are single-class YOLO11s detectors (`waste`) trained at
+`imgsz=640`. Two contract-compatible checkpoints are registered:
 
-| Registry id         | Validation mAP50 | Role                                                 |
-| ------------------- | ---------------- | ---------------------------------------------------- |
-| `mvuvi-v3-waste-ft` | 0.7057           | Default and only beta model; single `waste` taxonomy |
+| Registry id         | Common-set AP50 | Role                                        |
+| ------------------- | --------------- | ------------------------------------------- |
+| `mvuvi-v3-waste-ft` | 0.7141          | Default; single `waste` taxonomy            |
+| `mvuvi-v3-t4-full`  | 0.7063          | Selectable fallback; single `waste` taxonomy |
+
+Both return only `waste`. The older 7-class benchmark checkpoint is not
+registered because its labels are outside this contract. The comparison method
+and limitations are recorded in
+[`docs/evaluations/2026-10-25-waste-detector-bakeoff.md`](../evaluations/2026-10-25-waste-detector-bakeoff.md).
 
 The service implementation and its run instructions live in `ml-service/`. Checkpoints are intentionally not committed to this repository.
 
