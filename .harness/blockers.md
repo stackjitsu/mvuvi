@@ -1,5 +1,16 @@
 # Blockers
 
+## Next-slice authorization and environment gates (2026-10-25)
+
+The next implementation step is gated on inputs, not code. No implementation or environment change should be proposed until these are supplied:
+
+- **Email owner handoff:** The email owner's reviewed branch/commit or documented handoff has not been received. Owner: email/auth owner. Next action: provide the reviewed branch name and commit SHA (or handoff notes) and confirm it is the version to integrate. Blocks: email-template/flow implementation and acceptance.
+- **Disposable PostgreSQL target:** No named disposable PostgreSQL instance is authorized for this step. Owner: environment owner. Next action: name the target, connection scope, retention window, and cleanup responsibility. Blocks: migration and integration verification.
+- **Private photo storage location:** No authorized private (non-public) photo-storage path or bucket is designated for this step. Owner: deployment/environment owner. Next action: designate the location and its retention/cleanup rules. Blocks: photo persistence and privacy acceptance.
+- **Loopback inbox and synthetic-data permission:** No authorized loopback inbox and no explicit permission to create and clean synthetic accounts and reports have been granted for this step. Owner: validation/environment owner. Next action: authorize the local inbox and state the create/clean scope. Blocks: email and end-to-end acceptance.
+
+The running local demo stack (local PostgreSQL container, development photo directory, and local inbox) is not a substitute for these authorizations.
+
 ## MVUVI-01 implementation
 
 - **ML contract coordination:** The beta v1 handoff was signed off 2026-10-20 for local beta use only (single `waste` label, `max_detection_confidence`, 0.25/0.55 defaults, v1 error vocabulary). Hosted endpoint/token, rate/retention, calibration or an accepted production score meaning, model-quality target, and release/versioning policy remain open. The document records the sign-off as made on the ML team's behalf; direct confirmation is recommended. Owner: ML integration owner with ML team. Next action: obtain hosted access and complete the production release review.
