@@ -168,7 +168,10 @@ def _detections(
         coordinates, confidences, class_ids, strict=True
     ):
         index = int(class_id)
-        label = classes[index] if 0 <= index < len(classes) else str(index)
+        if loaded.entry.serving_label is not None:
+            label = loaded.entry.serving_label
+        else:
+            label = classes[index] if 0 <= index < len(classes) else str(index)
         x1, y1, x2, y2 = (float(value) for value in coordinate)
         detections.append(
             Detection(

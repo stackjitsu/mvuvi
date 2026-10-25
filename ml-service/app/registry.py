@@ -18,6 +18,7 @@ class ModelEntry:
     name: str
     path: Path
     notes: str | None = None
+    serving_label: str | None = None
 
 
 @dataclass(frozen=True)
@@ -69,11 +70,19 @@ class ModelRegistry:
             path = Path(relative_path)
             if not path.is_absolute():
                 path = settings.models_dir / path
+            serving_label = raw.get("servingLabel")
+            if serving_label is not None:
+                if not isinstance(serving_label, str) or not serving_label.strip():
+                    raise RuntimeError(
+                        "servingLabel must be a non-empty string when provided"
+                    )
+                serving_label = serving_label.strip()
             entries[model_id] = ModelEntry(
                 id=model_id,
                 name=name,
                 path=path.resolve(),
                 notes=raw.get("notes") if isinstance(raw.get("notes"), str) else None,
+                serving_label=serving_label,
             )
         return entries
 
@@ -159,7 +168,9 @@ def _metadata_for(entry: ModelEntry, model: Any, path: Path) -> ModelMetadata:
     names = getattr(inner, "names", None)
     if not isinstance(names, dict):
         names = getattr(model, "names", None)
-    if isinstance(names, dict):
+    if entry.serving_label is not None:
+        classes = [entry.serving_label]
+    elif isinstance(names, dict):
         classes = [str(names[key]) for key in sorted(names)]
     elif isinstance(names, list):
         classes = [str(name) for name in names]

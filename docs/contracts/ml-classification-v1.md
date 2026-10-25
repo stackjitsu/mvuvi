@@ -24,17 +24,19 @@ Report submission stays asynchronous: Mvuvi stores the report and durably queues
 
 ## Beta implementation
 
-The current beta models are single-class YOLO11s detectors (`waste`) trained at
-`imgsz=640`. Two contract-compatible checkpoints are registered:
+The current beta service registers three checkpoints trained at `imgsz=640`: two
+native single-class (`waste`) YOLO11s detectors and one 7-class YOLOv8n
+benchmark collapsed to `waste`.
 
-| Registry id         | Common-set AP50 | Role                                        |
-| ------------------- | --------------- | ------------------------------------------- |
-| `mvuvi-v3-waste-ft` | 0.7141          | Default; single `waste` taxonomy            |
-| `mvuvi-v3-t4-full`  | 0.7063          | Selectable fallback; single `waste` taxonomy |
+| Registry id            | Common-set AP50 | Role                                                        |
+| ---------------------- | --------------- | ----------------------------------------------------------- |
+| `mvuvi-v3-waste-ft`    | 0.7141          | Default; single `waste` taxonomy                            |
+| `mvuvi-v3-t4-full`     | 0.7063          | Selectable fallback; single `waste` taxonomy                |
+| `plastic-v2-benchmark` | 0.4205          | Local comparison; seven native classes collapsed to `waste` |
 
-Both return only `waste`. The older 7-class benchmark checkpoint is not
-registered because its labels are outside this contract. The comparison method
-and limitations are recorded in
+All three return only `waste`. The 7-class benchmark is registered only for
+comparison, with its native labels collapsed at the service boundary; it is not
+a default candidate. The comparison method and limitations are recorded in
 [`docs/evaluations/2026-10-25-waste-detector-bakeoff.md`](../evaluations/2026-10-25-waste-detector-bakeoff.md).
 
 The service implementation and its run instructions live in `ml-service/`. Checkpoints are intentionally not committed to this repository.

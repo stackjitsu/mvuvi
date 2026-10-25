@@ -13,6 +13,13 @@
       "name": "Mvuvi v3 T4 full (beta)",
       "path": "weights/best.pt",
       "notes": "120-epoch v3 run, single-class waste. Staged as a selectable fallback for comparison; second in the 2026-10-25 bake-off."
+    },
+    {
+      "id": "plastic-v2-benchmark",
+      "name": "Plastic v2 7-class (benchmark)",
+      "path": "plastic_v2/best.pt",
+      "servingLabel": "waste",
+      "notes": "Older 7-class YOLOv8n experiment; its native classes are collapsed to waste at the service boundary. Bake-off AP50 0.4205. Staged for local comparison only; not recommended as a default."
     }
   ]
 }

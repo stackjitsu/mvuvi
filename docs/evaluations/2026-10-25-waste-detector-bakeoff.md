@@ -84,8 +84,10 @@ matches the metrics.
 - **Champion/default:** `mvuvi-v3-waste-ft`.
 - **Selectable fallback:** `mvuvi-v3-t4-full` (contract-compatible, single
   `waste` label, close second).
-- **Not served:** `plastic-v2`. It returns non-contract labels and scored far
-  lower on the waste task. It remains an offline benchmark only.
+- **Staged for local comparison:** `plastic-v2-benchmark`. Its seven native
+  classes are collapsed to `waste` at the service boundary, so the single-label
+  contract still holds, but it is not a default candidate. It scored far lower
+  on the common set.
 - **No per-image selection in the beta.** The usable rules underperform the
   champion; a composite would add latency and a model-selection contract
   without evidence of gain.

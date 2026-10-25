@@ -10,18 +10,21 @@ The checkpoints are **not** committed to this repository. Point
 
 ## Registered models
 
-Two contract-compatible checkpoints are registered. Both are single-class
-(`waste`) YOLO11s detectors trained at `imgsz=640`. They are beta artifacts and
-are expected to be replaced.
+Three checkpoints are registered. The two Mvuvi v3 checkpoints are native
+single-class (`waste`) YOLO11s detectors trained at `imgsz=640`. The third is an
+older 7-class YOLOv8n benchmark whose native labels are collapsed to `waste` at
+the service boundary. All are beta artifacts and are expected to be replaced.
 
-| Registry id         | Weights                                                   | Common-set AP50 | Role                              |
-| ------------------- | --------------------------------------------------------- | ---------------- | --------------------------------- |
-| `mvuvi-v3-waste-ft` | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | **0.7141**       | Default and champion              |
-| `mvuvi-v3-t4-full`  | `weights/best.pt`                                         | 0.7063           | Selectable fallback for comparison |
+| Registry id            | Weights                                                   | Common-set AP50 | Role                                                        |
+| ---------------------- | --------------------------------------------------------- | --------------- | ----------------------------------------------------------- |
+| `mvuvi-v3-waste-ft`    | `mvuvi_v3_waste_finetune_original_data-2/weights/best.pt` | **0.7141**      | Default and champion                                        |
+| `mvuvi-v3-t4-full`     | `weights/best.pt`                                         | 0.7063          | Selectable fallback for comparison                          |
+| `plastic-v2-benchmark` | `plastic_v2/best.pt`                                      | 0.4205          | Local comparison only; 7 native classes collapsed to `waste` |
 
-The older 7-class `plastic_v2` checkpoint is deliberately **not** registered: it
-returns labels outside the signed beta taxonomy and scored 0.4205 AP50 on the
-same waste validation set. It stays an offline benchmark.
+The 7-class checkpoint is registered for local comparison. Its `servingLabel`
+setting makes every detection report as `waste`, so the single-label contract
+still holds. It is not a default candidate: its AP50 is far lower, and its
+higher confidence on some single images is not a reliable selection signal.
 
 ### Model bake-off
 
