@@ -9,7 +9,7 @@ export function ReporterNavigation({ email }: { email?: string }) {
 
   return (
     <div>
-      <p className="mb-2 text-sm text-slate-600">
+      <p className="mb-2 text-sm text-[var(--color-ink-muted)]">
         {email
           ? t("Private reports for {email}", { email })
           : t("Your private reports")}
@@ -20,19 +20,19 @@ export function ReporterNavigation({ email }: { email?: string }) {
           className="flex flex-wrap items-center gap-2 text-sm font-semibold"
         >
           <Link
-            className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
+            className="rounded-md px-2 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)]"
             href="/dashboard"
           >
             {t("Reports")}
           </Link>
           <a
-            className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
+            className="rounded-md px-2 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)]"
             href="/offline"
           >
             {t("Offline workspace")}
           </a>
           <Link
-            className="rounded-lg bg-teal-800 px-3 py-2 text-white hover:bg-teal-900"
+            className="rounded-md bg-[var(--color-brand)] px-3 py-2 font-semibold text-white hover:bg-[var(--color-brand-strong)]"
             href="/reports/new"
           >
             {t("New report")}

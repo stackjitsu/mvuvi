@@ -78,23 +78,23 @@ export function ReportHistory({ userId }: { userId: string }) {
 
   return (
     <section aria-labelledby="report-history-heading">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
+          <p className="text-sm font-medium text-[var(--color-ink-muted)]">
             {t("Your reports")}
           </p>
           <h1
-            className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+            className="mt-2 text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl"
             id="report-history-heading"
           >
             {t("Report history")}
           </h1>
-          <p className="mt-2 max-w-xl leading-6 text-slate-600">
+          <p className="mt-3 max-w-xl leading-7 text-[var(--color-ink-muted)]">
             {t("Only you can view your reports and their private photos.")}
           </p>
         </div>
         <Link
-          className="rounded-xl bg-teal-800 px-5 py-3 text-center font-semibold text-white shadow-sm hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800"
+          className="rounded-md bg-[var(--color-brand)] px-5 py-3 text-center font-semibold text-white hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
           href="/reports/new"
         >
           {t("Submit a report")}
@@ -105,13 +105,13 @@ export function ReportHistory({ userId }: { userId: string }) {
 
       {loading ? (
         <p
-          className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+          className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-[var(--color-ink-muted)]"
           role="status"
         >
           {t("Loading your reports…")}
         </p>
       ) : reports.length === 0 && !error ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+        <div className="border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-12 text-center">
           <h2 className="text-lg font-semibold text-slate-900">
             {t("No reports yet")}
           </h2>
@@ -121,7 +121,7 @@ export function ReportHistory({ userId }: { userId: string }) {
             )}
           </p>
           <Link
-            className="mt-5 inline-flex rounded-xl bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900"
+            className="mt-5 inline-flex rounded-md bg-[var(--color-brand)] px-5 py-3 font-semibold text-white hover:bg-[var(--color-brand-strong)]"
             href="/reports/new"
           >
             {t("Create your first report")}
@@ -137,13 +137,13 @@ export function ReportHistory({ userId }: { userId: string }) {
               <li key={key}>
                 {id ? (
                   <Link
-                    className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-300 hover:shadow-md focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 sm:p-6"
+                    className="block border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-brand)] hover:bg-[var(--color-surface-muted)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)] sm:p-6"
                     href={`/reports/${encodeURIComponent(id)}`}
                   >
                     <ReportCard report={report} />
                   </Link>
                 ) : (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
                     <ReportCard report={report} />
                   </div>
                 )}

@@ -14,19 +14,19 @@ export function ReporterShell({
   userId: string;
 }) {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-[var(--color-canvas)] px-4 py-5 text-[var(--color-ink)] sm:px-6 sm:py-8">
       <ReporterRuntime userId={userId} />
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-8 border-b border-[var(--color-border)] pb-5 sm:mb-10 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <Link
-              className="text-xl font-bold tracking-tight text-teal-900"
+              className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
               href="/dashboard"
             >
               Mvuvi
             </Link>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:mt-0">
             <ReporterNavigation email={email} />
             <SignOutButton userId={userId} />
           </div>
