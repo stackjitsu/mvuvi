@@ -17,6 +17,7 @@ import {
   type ReportRecord,
 } from "./report-api";
 import { formatReportStatus } from "./report-presentation";
+import { MapLocationPicker } from "./map-location-picker";
 import { submitSavedReportDraft } from "./report-draft-submission";
 import { mapReportFieldErrors } from "./report-field-errors";
 import {
@@ -893,15 +894,12 @@ export function ReportForm({
           <FieldError error={fieldErrors.observedAt} id="observed-at-error" />
         </div>
 
-        <fieldset className="space-y-4">
-          <legend className="font-semibold text-slate-900">
-            {t("Observation location")}
-          </legend>
-          <p className="text-sm leading-5 text-slate-600">
-            {t(
-              "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.",
-            )}
-          </p>
+        <MapLocationPicker
+          description={t(
+            "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.",
+          )}
+          title={t("Observation location")}
+        >
           <button
             className="rounded-xl border border-teal-800 px-4 py-3 font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-60"
             disabled={locationBusy || busy}
@@ -1008,7 +1006,7 @@ export function ReportForm({
             </div>
           </div>
           <div>
-            <label className="flex items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-800">
+            <label className="flex items-start gap-3 rounded-md bg-[var(--color-surface-muted)] p-4 text-sm leading-6 text-[var(--color-ink)]">
               <input
                 aria-describedby={
                   fieldErrors.locationConfirmation
@@ -1036,7 +1034,7 @@ export function ReportForm({
               id="location-confirmation-error"
             />
           </div>
-        </fieldset>
+        </MapLocationPicker>
 
         <div>
           <label
