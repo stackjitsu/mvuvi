@@ -87,6 +87,26 @@ const englishMessages = {
   "Reporter navigation": "Reporter navigation",
   Reports: "Reports",
   "Offline workspace": "Offline workspace",
+  "Fish species demo": "Fish species demo",
+  "Hackathon demo": "Hackathon demo",
+  "Fish species suggestions": "Fish species suggestions",
+  "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
+    "Use one clear photo with a single visible fish. The model returns up to three candidate species.",
+  "Fish photo": "Fish photo",
+  "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.":
+    "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.",
+  "Selected fish photo preview": "Selected fish photo preview",
+  "Checking the fish photo…": "Checking the fish photo…",
+  "Suggest species": "Suggest species",
+  "The fish photo could not be classified. Try again.":
+    "The fish photo could not be classified. Try again.",
+  "The fish-species service returned an invalid response.":
+    "The fish-species service returned an invalid response.",
+  "Candidate species — confirm before relying on the result":
+    "Candidate species — confirm before relying on the result",
+  "ranking score": "ranking score",
+  "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
+    "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
   "New report": "New report",
   "Sign out": "Sign out",
   "Signing out…": "Signing out…",
@@ -519,6 +539,27 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Reporter navigation": "Urambazaji wa mtoa taarifa",
   Reports: "Taarifa",
   "Offline workspace": "Sehemu ya kazi bila mtandao",
+  "Fish species demo": "Onyesho la utambuzi wa samaki",
+  "Hackathon demo": "Onyesho la hackathon",
+  "Fish species suggestions": "Mapendekezo ya aina za samaki",
+  "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
+    "Tumia picha moja iliyo wazi yenye samaki mmoja anayeonekana. Muundo utatoa hadi mapendekezo matatu ya aina za samaki.",
+  "Fish photo": "Picha ya samaki",
+  "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.":
+    "Picha inatumwa kwa muundo wa onyesho kwa ombi hili pekee na haihifadhiwi kama taarifa ya Mvuvi.",
+  "Selected fish photo preview":
+    "Onyesho la awali la picha ya samaki iliyochaguliwa",
+  "Checking the fish photo…": "Inakagua picha ya samaki…",
+  "Suggest species": "Pendekeza aina",
+  "The fish photo could not be classified. Try again.":
+    "Picha ya samaki haikuweza kuainishwa. Jaribu tena.",
+  "The fish-species service returned an invalid response.":
+    "Huduma ya aina za samaki imerudisha jibu lisilo sahihi.",
+  "Candidate species — confirm before relying on the result":
+    "Aina za samaki zinazowezekana — thibitisha kabla ya kutegemea matokeo",
+  "ranking score": "alama ya upangaji",
+  "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
+    "Alama hizi hazijarekebishwa kuwa uwezekano. Onyesho hili halijathibitishwa kwa makundi ya samaki, samaki wa aina nyingi kwenye picha moja, au aina ambazo muundo haujafundishwa.",
   "New report": "Taarifa mpya",
   "Sign out": "Toka",
   "Signing out…": "Unatoka…",

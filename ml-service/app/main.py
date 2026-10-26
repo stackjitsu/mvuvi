@@ -21,6 +21,7 @@ from .schemas import (
     RegisteredModel,
 )
 from .settings import Settings, load_settings
+from .species import SpeciesPredictor
 
 LOGGER = logging.getLogger("mvuvi.ml")
 
@@ -29,9 +30,11 @@ def create_app(
     *,
     settings: Settings | None = None,
     registry: ModelRegistry | None = None,
+    species_predictor: SpeciesPredictor | None = None,
 ) -> FastAPI:
     resolved_settings = settings or load_settings()
     resolved_registry = registry or ModelRegistry(resolved_settings)
+    resolved_species_predictor = species_predictor or SpeciesPredictor()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -53,8 +56,9 @@ def create_app(
         title="Mvuvi ML classification service",
         version="1.0.0-beta",
         description=(
-            "Beta HTTP boundary for Mvuvi AI waste suggestions. "
-            "Contract: docs/contracts/ml-classification-v1.md"
+            "Beta HTTP boundary for Mvuvi AI waste suggestions plus a separate "
+            "local fish-species demo endpoint. The species demo is not part of "
+            "the waste-report classification contract."
         ),
         lifespan=lifespan,
     )
@@ -221,6 +225,46 @@ def create_app(
                 "X-Mvuvi-Contract-Version": "1",
                 "X-Mvuvi-Model-Id": result.model.id,
                 "X-Mvuvi-Model-Version": result.model.version,
+            },
+        )
+
+    @app.post("/v1/species/classify", dependencies=[Depends(authorize)])
+    async def classify_species_endpoint(
+        image: Annotated[UploadFile, File()],
+        contract_version: Annotated[str, Form(alias="contractVersion")] = "1",
+        top_k: Annotated[int, Form(alias="topK")] = 3,
+    ) -> JSONResponse:
+        if contract_version != "1":
+            raise ServiceError(
+                "CONTRACT_VERSION_UNSUPPORTED",
+                f"Species contract version {contract_version!r} is not supported.",
+                400,
+                False,
+            )
+        if top_k < 1 or top_k > 3:
+            raise invalid_request("topK must be between 1 and 3.")
+        payload = await image.read(resolved_settings.max_image_bytes + 1)
+        if len(payload) > resolved_settings.max_image_bytes:
+            raise ServiceError(
+                "IMAGE_TOO_LARGE",
+                f"The uploaded image exceeds {resolved_settings.max_image_bytes} bytes.",
+                413,
+                False,
+            )
+        result = await run_in_threadpool(
+            resolved_species_predictor.classify,
+            payload,
+            image.content_type,
+            resolved_settings,
+            top_k,
+        )
+        return JSONResponse(
+            status_code=200,
+            content=result,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Mvuvi-Species-Contract-Version": "1",
+                "X-Mvuvi-Model-Id": "mvuvi-fish-species-demo",
             },
         )
 

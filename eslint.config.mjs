@@ -5,5 +5,10 @@ import nextTypeScript from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextCoreWebVitals,
   ...nextTypeScript,
-  globalIgnores([".next/**", "src/generated/**", "coverage/**"]),
+  globalIgnores([
+    ".next/**",
+    "src/generated/**",
+    "coverage/**",
+    "ml-service/.venv/**",
+  ]),
 ]);

@@ -25,6 +25,12 @@ export function ReporterNavigation({ email }: { email?: string }) {
           >
             {t("Reports")}
           </Link>
+          <Link
+            className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
+            href="/species-demo"
+          >
+            {t("Fish species demo")}
+          </Link>
           <a
             className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
             href="/offline"

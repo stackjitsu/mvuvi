@@ -1166,6 +1166,60 @@
         "2026-10-25: inspected existing sign-in, offline and disabled ops surfaces with the installed taste inspector at 1440/768/390; current screenshots and measurements showed generic Arial, large empty space, resting shadows and missing app-screen headings/states. UI/UX guidance was loaded for accessibility, touch, responsive layout, forms and app screens.",
         "Initial design-system search returned a landing-page/dark editorial result unsuitable for this product and was rejected rather than adopted. App-specific taste directions were narrowed to light editorial-greeting or achromatic-ledger; the audit will choose a product-specific light system without committing generated output."
       ]
+    },
+    {
+      "id": "MVUVI-SPECIES-DEMO-01",
+      "title": "Wire the local fish-species hackathon demo",
+      "status": "claimed",
+      "goal": "Expose the user-supplied 36-class BioCLIP classifier as a separate, authenticated local demo without changing waste-report classification or persisting fish photos.",
+      "acceptanceCriteria": [
+        "An authenticated reporter can submit one JPEG, PNG, or WebP photo and receive up to three species suggestions through a same-origin Mvuvi page.",
+        "The server calls a separate species endpoint; the waste-only /v1/classify contract, durable report jobs, and human-review state remain unchanged.",
+        "The app clearly says scores are uncalibrated suggestions and the demo is limited to one clearly visible fish; photos are not persisted.",
+        "The saved evaluated and all-data classifiers remain distinguishable, ordered class labels are retained, and the trusted bundle stays out of Git.",
+        "Service/API boundary checks pass; live encoder and model inference are verified using the supplied artifact in a compatible Python runtime before claiming live acceptance."
+      ],
+      "context": "reporter-pwa + application-backend + ml-integration",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "ml-service/app/**",
+        "ml-service/requirements.txt",
+        "ml-service/README.md",
+        "ml-service/models/fish-species-demo/**",
+        "src/app/api/species/**",
+        "src/app/(reporter)/species-demo/**",
+        "src/features/species/**",
+        "src/components/reporter-navigation.tsx",
+        "src/features/locale/messages.ts",
+        "tests/contracts/species-classification-demo.contract.test.ts",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/contracts/application-api.md",
+        "README.md",
+        ".env.example",
+        "eslint.config.mjs",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/application-api.md"
+      ],
+      "invariants": [
+        "Never relabel fish predictions as waste or feed them into waste report classification jobs.",
+        "Never describe ranking scores as calibrated probabilities or verified species identities.",
+        "Do not persist the demo photo or write reports, classification jobs, coordinates, or review decisions.",
+        "Only load the trusted project-supplied joblib artifact from the ignored local models directory; never load user-uploaded pickle/joblib files."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-01", "MVUVI-10"],
+      "nextAction": "Using the installed Python 3.12 ML-service environment, warm/download the BioCLIP encoder, call /v1/species/classify with a test image, verify the waste endpoint independently, then exercise /species-demo from an authenticated reporter session. Keep any resulting real image local and unpersisted.",
+      "evidence": [
+        "User-provided ZIP inspected; it contains fish_species_classifier_all_288_images.joblib and fish_species_models_and_metadata.joblib, not BioCLIP encoder weights or detection annotations.",
+        "The bundle metadata records 36 classes, encoder hf-hub:imageomics/bioclip, scikit-learn 1.6.1, and separate evaluated/all-data classifiers. The bundle's manifest hash matches the local dataset manifest.",
+        "The trusted model bundle was copied to ml-service/models/fish-species-demo/, which is covered by the existing ml-service/models/ Git ignore rule; no model binaries are staged for commit.",
+        "Implemented separate POST /v1/species/classify and authenticated POST /api/species/classify plus reporter-only /species-demo; waste contract and report persistence path were not changed.",
+        "Validation: static, lint, format, unit, contract, fuzz-smoke, fuzz-full, Python syntax compile, and a FastAPI fake-predictor endpoint smoke passed. Installed Python 3.12.13 and ML-service requirements in ignored ml-service/.venv; real BioCLIP weight loading/inference is not yet tested. The existing system Python 3.14 has torch 2.14.0+cu130 and sees the NVIDIA T500; no CUDA changes were made to the ML-service venv."
+      ]
     }
   ]
 }

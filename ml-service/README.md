@@ -27,7 +27,7 @@ calibrated probabilities and must be presented as AI suggestions only.
 
 ```powershell
 cd ml-service
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
@@ -54,13 +54,42 @@ version.
 
 | Method and path            | Purpose                                                                                                     |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `POST /v1/classify`        | Classify one report image. `multipart/form-data` with `image`, `requestId`, `reportId`, optional `modelId`. |
+| `POST /v1/classify`        | Classify one waste report image using the waste-only contract.                                               |
+| `POST /v1/species/classify` | Local fish demo: one image in, up to three species suggestions out; separate contract.                       |
 | `GET /v1/models`           | List registered models and load state.                                                                      |
 | `GET /v1/models/{modelId}` | Load (if needed) and return model metadata.                                                                 |
 | `GET /healthz`             | Liveness plus loaded-model state.                                                                           |
 
 `POST /v1/classify` requires `Authorization: Bearer <ML_SERVICE_TOKEN>` unless
 `ML_REQUIRE_AUTH=false`.
+
+## Separate fish-species hackathon demo
+
+The waste endpoint and its signed-off single-label contract remain unchanged.
+The additive `/v1/species/classify` endpoint is a separate local demo and does
+not create or update waste reports. It accepts one clear single-fish photo and
+returns up to three BioCLIP-plus-classifier suggestions. It is not validated
+for schools, mixed catches, or hosted/production use. Contract details:
+[`docs/contracts/species-classification-demo-v1.md`](../docs/contracts/species-classification-demo-v1.md).
+
+Copy the trusted `fish_species_models_and_metadata.joblib` from the supplied
+hackathon ZIP to `ml-service/models/fish-species-demo/`. The model directory is
+Git-ignored. Install the added `open_clip_torch`, `scikit-learn==1.6.1`, and
+`joblib` dependencies from `requirements.txt`; Python 3.12 is recommended for
+the saved sklearn artifact. The first inference loads BioCLIP weights from the
+Hugging Face model repository and may need internet access; subsequent runs can
+use the local model cache. Never configure the joblib path to an uploaded user
+file: joblib deserialization can execute code.
+
+The reporter-only demo page is `/species-demo`. Set the existing server-side
+`ML_SERVICE_URL` and `ML_SERVICE_TOKEN` for the Next.js app; the browser never
+calls the ML service directly. The photo is processed for the request and is
+not saved as a report.
+
+For a fish-only local run without the separate YOLO waste checkpoint, set
+`ML_PRELOAD_DEFAULT=false` in the ML-service process before starting Uvicorn.
+This leaves the existing waste model unloaded; only the species endpoint loads
+BioCLIP on first use. The waste classifier still requires its own checkpoint.
 
 ### Response
 

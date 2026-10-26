@@ -29,6 +29,10 @@ Session tokens are carried only in server-managed cookies with `HttpOnly` and `S
 
 Registration requires a name, a valid email address, and an 8–128 character password. Unverified accounts cannot sign in. Signup and password-reset responses avoid revealing whether an email address is already registered. Verification and reset tokens expire and may be consumed only once. Email delivery uses the configured SMTP adapter; local development defaults to MailDev at `127.0.0.1:1025`.
 
+### Species hackathon demo (additive, local-only)
+
+`POST /api/species/classify` accepts one multipart `image` for the reporter-only single-fish demo. It returns up to three candidate species synchronously, does not create a report or persist the photo, and is explicitly separate from waste-report classification/retry and human review. Photos are limited to 10 MiB JPEG/PNG/WebP. The upstream ML token remains server-side. See [`species-classification-demo-v1.md`](species-classification-demo-v1.md); this endpoint is not hosted/production-approved.
+
 ### Reporting
 
 | `POST /api/v1/reports/{reportId}/corrections` | Create a new report linked to the immutable original. | Owning reporter |
