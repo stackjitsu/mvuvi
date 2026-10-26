@@ -22,9 +22,10 @@ const reportPayload = {
 function createRequest(options?: {
   reporterId?: string;
   key?: string;
+  report?: Record<string, unknown>;
 }): Request {
   const form = new FormData();
-  form.set("report", JSON.stringify(reportPayload));
+  form.set("report", JSON.stringify(options?.report ?? reportPayload));
   form.set(
     "photo",
     new File([JPEG_BYTES], "shore.jpg", { type: "image/jpeg" }),
@@ -156,9 +157,49 @@ describe("report HTTP contract", () => {
       retryAvailable: false,
     });
     expect(firstBody.submission).toEqual({ status: "submitted" });
+    expect(firstBody.location).toEqual({
+      latitude: -6.1623,
+      longitude: 39.1921,
+      confirmed: true,
+      source: "manual_entry",
+      accuracyMeters: null,
+    });
     expect(replay.status).toBe(200);
     expect(replay.headers.get("Idempotent-Replay")).toBe("true");
     expect(repository.records).toHaveLength(1);
+  });
+
+  it("persists and returns GPS source and accuracy separately from the coordinates", async () => {
+    const { api, repository } = makeApi();
+    const response = await api.create(
+      createRequest({
+        reporterId: REPORTER_A,
+        key: IDEMPOTENCY_KEY,
+        report: {
+          ...reportPayload,
+          location: {
+            latitude: -4.0435,
+            longitude: 39.6682,
+            confirmed: true,
+            source: "browser_geolocation",
+            accuracyMeters: 18.4,
+          },
+        },
+      }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(repository.records[0]).toMatchObject({
+      latitude: -4.0435,
+      longitude: 39.6682,
+      locationSource: "browser_geolocation",
+      locationAccuracyMeters: 18.4,
+    });
+    expect(body.location).toMatchObject({
+      source: "browser_geolocation",
+      accuracyMeters: 18.4,
+    });
   });
 
   it("gives identical 404s for missing and non-owned reports", async () => {

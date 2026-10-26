@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ApplicationApiError } from "../../src/server/application/reports/errors";
 import {
@@ -82,8 +83,60 @@ describe("report input validation", () => {
       observedAt: new Date("2026-10-17T10:20:30.000Z"),
       latitude: -6.1623,
       longitude: 39.1921,
+      locationSource: "manual_entry",
+      locationAccuracyMeters: null,
       description: null,
     });
+  });
+
+  it("accepts GPS provenance with non-negative accuracy and defaults old clients to manual", () => {
+    const manual = parseReportJson(payload);
+    expect(manual.locationSource).toBe("manual_entry");
+    expect(manual.locationAccuracyMeters).toBeNull();
+
+    const gps = parseReportJson({
+      ...payload,
+      location: {
+        ...payload.location,
+        source: "browser_geolocation",
+        accuracyMeters: 24.5,
+      },
+    });
+    expect(gps).toMatchObject({
+      locationSource: "browser_geolocation",
+      locationAccuracyMeters: 24.5,
+    });
+  });
+
+  it.each([
+    [
+      "unknown location source",
+      { ...payload, location: { ...payload.location, source: "exif" } },
+    ],
+    [
+      "GPS without accuracy",
+      {
+        ...payload,
+        location: { ...payload.location, source: "browser_geolocation" },
+      },
+    ],
+    [
+      "negative accuracy",
+      {
+        ...payload,
+        location: {
+          ...payload.location,
+          source: "browser_geolocation",
+          accuracyMeters: -1,
+        },
+      },
+    ],
+    [
+      "accuracy for manual location",
+      { ...payload, location: { ...payload.location, accuracyMeters: 4 } },
+    ],
+  ])("rejects %s", (_label, value) => {
+    expect(() => parseReportJson(value)).toThrowError(ApplicationApiError);
   });
 
   it.each([
@@ -229,6 +282,22 @@ describe("report input validation", () => {
       ...payload,
       observedAt: "2026-10-17T10:20:30Z",
     });
+    const legacyMetadata = JSON.stringify({
+      observedAt: validReportInput.observedAt.toISOString(),
+      latitude: validReportInput.latitude,
+      longitude: validReportInput.longitude,
+      description: validReportInput.description,
+      correctionOfId: null,
+      mediaType: validPhoto.mediaType,
+    });
+    const legacyHash = createHash("sha256")
+      .update(legacyMetadata, "utf8")
+      .update("\0")
+      .update(validPhoto.bytes)
+      .digest("hex");
+    expect(canonicalRequestHash(validReportInput, validPhoto, null)).toBe(
+      legacyHash,
+    );
     expect(canonicalRequestHash(validReportInput, validPhoto, null)).toBe(
       canonicalRequestHash(equivalent, validPhoto, null),
     );
@@ -239,5 +308,13 @@ describe("report input validation", () => {
         null,
       ),
     ).not.toBe(canonicalRequestHash(validReportInput, validPhoto, null));
+    const gpsInput = {
+      ...validReportInput,
+      locationSource: "browser_geolocation" as const,
+      locationAccuracyMeters: 12,
+    };
+    expect(canonicalRequestHash(gpsInput, validPhoto, null)).not.toBe(
+      canonicalRequestHash(validReportInput, validPhoto, null),
+    );
   });
 });

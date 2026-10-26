@@ -9,6 +9,8 @@ const USER_INDEX = "by-user";
 const ACTIVE_REPORTER_KEY = "active-reporter";
 const DRAFT_SCHEMA_VERSION = 1;
 
+export type ReportLocationSource = "manual_entry" | "browser_geolocation";
+
 export type ReportDraft = {
   schemaVersion: 1;
   userId: string;
@@ -18,6 +20,8 @@ export type ReportDraft = {
   observedAt: string;
   latitude: string;
   longitude: string;
+  locationSource: ReportLocationSource;
+  locationAccuracyMeters: number | null;
   confirmedLocation: boolean;
   description: string;
   photo: Blob | null;
@@ -32,6 +36,8 @@ export type ReportDraftFields = Pick<
   | "observedAt"
   | "latitude"
   | "longitude"
+  | "locationSource"
+  | "locationAccuracyMeters"
   | "confirmedLocation"
   | "description"
   | "photo"
@@ -387,7 +393,33 @@ export function validateDraft(
     );
   }
 
-  return value as ReportDraft;
+  const locationSource =
+    value.locationSource === undefined ? "manual_entry" : value.locationSource;
+  const locationAccuracyMeters =
+    value.locationAccuracyMeters === undefined
+      ? null
+      : value.locationAccuracyMeters;
+  if (
+    (locationSource !== "manual_entry" &&
+      locationSource !== "browser_geolocation") ||
+    (locationAccuracyMeters !== null &&
+      (typeof locationAccuracyMeters !== "number" ||
+        !Number.isFinite(locationAccuracyMeters) ||
+        locationAccuracyMeters < 0)) ||
+    (locationSource === "manual_entry" && locationAccuracyMeters !== null) ||
+    (locationSource === "browser_geolocation" &&
+      locationAccuracyMeters === null)
+  ) {
+    throw new ReportDraftStorageError(
+      "A saved draft has invalid location provenance.",
+    );
+  }
+
+  return {
+    ...value,
+    locationSource,
+    locationAccuracyMeters,
+  } as ReportDraft;
 }
 
 export function newUuidV4(): string {

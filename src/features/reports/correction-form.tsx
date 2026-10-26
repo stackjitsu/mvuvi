@@ -93,6 +93,8 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
         observedAt: original.observedAt,
         latitude: original.location?.latitude,
         longitude: original.location?.longitude,
+        locationSource: original.location?.source,
+        locationAccuracyMeters: original.location?.accuracyMeters,
         description: original.description,
       }}
     />

@@ -21,6 +21,8 @@ export const validReportInput: NormalizedReportInput = {
   observedAt: new Date("2026-10-17T10:20:30.000Z"),
   latitude: -6.1623,
   longitude: 39.1921,
+  locationSource: "manual_entry",
+  locationAccuracyMeters: null,
   description: "Plastic near the shore",
 };
 
@@ -39,6 +41,8 @@ export function makeRecord(input: Partial<ReportRecord> = {}): ReportRecord {
     description: validReportInput.description,
     latitude: validReportInput.latitude,
     longitude: validReportInput.longitude,
+    locationSource: "manual_entry",
+    locationAccuracyMeters: null,
     correctionOfId: null,
     photoStorageKey: randomUUID(),
     photoMediaType: "image/jpeg",

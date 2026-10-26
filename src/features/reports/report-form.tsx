@@ -36,7 +36,12 @@ import {
   reportDraftStore,
   type ReportDraft,
   type ReportDraftFields,
+  type ReportLocationSource,
 } from "./report-draft-storage";
+import {
+  locationCaptureErrorMessage,
+  requestBrowserLocation,
+} from "./report-location";
 import { useReporterAccountScope } from "./use-reporter-account-scope";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
@@ -45,6 +50,8 @@ type InitialValues = {
   observedAt?: string;
   latitude?: number;
   longitude?: number;
+  locationSource?: ReportLocationSource;
+  locationAccuracyMeters?: number | null;
   description?: string | null;
 };
 
@@ -77,7 +84,15 @@ export function ReportForm({
       ? ""
       : String(initialValues.longitude),
   );
+  const [locationSource, setLocationSource] = useState<ReportLocationSource>(
+    initialValues?.locationSource ?? "manual_entry",
+  );
+  const [locationAccuracyMeters, setLocationAccuracyMeters] = useState<
+    number | null
+  >(initialValues?.locationAccuracyMeters ?? null);
   const [confirmedLocation, setConfirmedLocation] = useState(false);
+  const [locationBusy, setLocationBusy] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [description, setDescription] = useState(
     initialValues?.description ?? "",
   );
@@ -108,6 +123,7 @@ export function ReportForm({
     null,
   );
   const idempotencyKey = useRef<string | null>(null);
+  const locationRequestVersion = useRef(0);
   const photoInput = useRef<HTMLInputElement>(null);
   const draftRef = useRef<ReportDraft | null>(null);
   const [loadedDraftRoute, setLoadedDraftRoute] = useState<{
@@ -118,6 +134,8 @@ export function ReportForm({
     observedAt,
     latitude,
     longitude,
+    locationSource,
+    locationAccuracyMeters,
     confirmedLocation: false,
     description,
     photo: null,
@@ -127,6 +145,7 @@ export function ReportForm({
   });
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const clearDraftContents = useCallback(() => {
+    locationRequestVersion.current += 1;
     draftRef.current = null;
     draftFieldsRef.current = emptyDraftFields();
     idempotencyKey.current = null;
@@ -137,6 +156,9 @@ export function ReportForm({
     setObservedAt("");
     setLatitude("");
     setLongitude("");
+    setLocationSource("manual_entry");
+    setLocationAccuracyMeters(null);
+    setLocationError(null);
     setConfirmedLocation(false);
     setDescription("");
     setFieldErrors({});
@@ -223,6 +245,8 @@ export function ReportForm({
             observedAt: record.observedAt,
             latitude: record.latitude,
             longitude: record.longitude,
+            locationSource: record.locationSource,
+            locationAccuracyMeters: record.locationAccuracyMeters,
             confirmedLocation: record.confirmedLocation,
             description: record.description,
             photo: record.photo,
@@ -310,6 +334,8 @@ export function ReportForm({
     setObservedAt(fields.observedAt);
     setLatitude(fields.latitude);
     setLongitude(fields.longitude);
+    setLocationSource(fields.locationSource);
+    setLocationAccuracyMeters(fields.locationAccuracyMeters);
     setConfirmedLocation(fields.confirmedLocation);
     setDescription(fields.description);
   }
@@ -417,6 +443,12 @@ export function ReportForm({
       observedAt: String(formData.get("observedAt") ?? ""),
       latitude: String(formData.get("latitude") ?? ""),
       longitude: String(formData.get("longitude") ?? ""),
+      locationSource: coordinatesChanged
+        ? "manual_entry"
+        : previous.locationSource,
+      locationAccuracyMeters: coordinatesChanged
+        ? null
+        : previous.locationAccuracyMeters,
       confirmedLocation: coordinatesChanged
         ? false
         : form.elements.namedItem("confirmedLocation") instanceof
@@ -445,6 +477,41 @@ export function ReportForm({
     idempotencyKey.current = isDraft ? newUuidV4() : null;
     if (isDraft && idempotencyKey.current) {
       void scheduleDraftSave(fields, idempotencyKey.current);
+    }
+  }
+
+  async function handleUseCurrentLocation() {
+    const requestVersion = ++locationRequestVersion.current;
+    setLocationBusy(true);
+    setLocationError(null);
+    try {
+      const captured = await requestBrowserLocation(navigator.geolocation);
+      if (requestVersion !== locationRequestVersion.current) return;
+      const fields: ReportDraftFields = {
+        ...draftFieldsRef.current,
+        latitude: String(captured.latitude),
+        longitude: String(captured.longitude),
+        locationSource: "browser_geolocation",
+        locationAccuracyMeters: captured.accuracyMeters,
+        confirmedLocation: false,
+      };
+      setFields(fields);
+      if (isDraft && userId && isCurrentAccount()) {
+        const requestKey = newUuidV4();
+        idempotencyKey.current = requestKey;
+        await scheduleDraftSave(fields, requestKey);
+      }
+    } catch (error) {
+      if (requestVersion !== locationRequestVersion.current) return;
+      setLocationError(
+        error instanceof Error
+          ? error.message
+          : locationCaptureErrorMessage("position_unavailable"),
+      );
+    } finally {
+      if (requestVersion === locationRequestVersion.current) {
+        setLocationBusy(false);
+      }
     }
   }
 
@@ -495,6 +562,8 @@ export function ReportForm({
         latitude: Number(latitude),
         longitude: Number(longitude),
         confirmed: true as const,
+        source: locationSource,
+        accuracyMeters: locationAccuracyMeters,
       },
       ...(normalizedDescription === undefined
         ? {}
@@ -536,6 +605,9 @@ export function ReportForm({
         setObservedAt(toLocalDateTimeInput(new Date().toISOString()));
         setLatitude("");
         setLongitude("");
+        setLocationSource("manual_entry");
+        setLocationAccuracyMeters(null);
+        setLocationError(null);
         setConfirmedLocation(false);
         setDescription("");
         setFieldErrors({});
@@ -827,9 +899,38 @@ export function ReportForm({
           </legend>
           <p className="text-sm leading-5 text-slate-600">
             {t(
-              "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
+              "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.",
             )}
           </p>
+          <button
+            className="rounded-xl border border-teal-800 px-4 py-3 font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-60"
+            disabled={locationBusy || busy}
+            onClick={() => void handleUseCurrentLocation()}
+            type="button"
+          >
+            {locationBusy
+              ? t("Getting location…")
+              : t("Use my current location")}
+          </button>
+          {locationError ? (
+            <p className="text-sm font-medium text-amber-900" role="alert">
+              {translateKnownOrFallback(
+                locale,
+                locationError,
+                "The location is temporarily unavailable. Enter coordinates manually.",
+              )}
+            </p>
+          ) : null}
+          {locationSource === "browser_geolocation" &&
+          locationAccuracyMeters !== null ? (
+            <p className="text-sm leading-5 text-slate-600" role="status">
+              {t("Approximate GPS accuracy")}: ±
+              {formatAccuracy(locationAccuracyMeters, locale)} m.{" "}
+              {t(
+                "Check the coordinates against the place you observed before confirming.",
+              )}
+            </p>
+          ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
@@ -848,7 +949,12 @@ export function ReportForm({
                   min="-90"
                   name="latitude"
                   onChange={(event) => {
+                    locationRequestVersion.current += 1;
+                    setLocationBusy(false);
                     setLatitude(event.currentTarget.value);
+                    setLocationSource("manual_entry");
+                    setLocationAccuracyMeters(null);
+                    setLocationError(null);
                     setConfirmedLocation(false);
                   }}
                   placeholder="-3.3869"
@@ -880,7 +986,12 @@ export function ReportForm({
                   min="-180"
                   name="longitude"
                   onChange={(event) => {
+                    locationRequestVersion.current += 1;
+                    setLocationBusy(false);
                     setLongitude(event.currentTarget.value);
+                    setLocationSource("manual_entry");
+                    setLocationAccuracyMeters(null);
+                    setLocationError(null);
                     setConfirmedLocation(false);
                   }}
                   placeholder="35.7516"
@@ -916,7 +1027,7 @@ export function ReportForm({
               />
               <span>
                 {t(
-                  "I confirm that I entered the correct WGS84 coordinates for this observation.",
+                  "I confirm that the displayed WGS84 coordinates are correct for this observation.",
                 )}
               </span>
             </label>
@@ -1059,6 +1170,12 @@ function toLocalDateTimeInput(value: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function formatAccuracy(meters: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(
+    meters,
+  );
+}
+
 function formatBytes(bytes: number): string {
   return bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB`
@@ -1070,6 +1187,8 @@ function emptyDraftFields(): ReportDraftFields {
     observedAt: "",
     latitude: "",
     longitude: "",
+    locationSource: "manual_entry",
+    locationAccuracyMeters: null,
     confirmedLocation: false,
     description: "",
     photo: null,

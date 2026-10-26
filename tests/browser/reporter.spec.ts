@@ -174,6 +174,89 @@ for (const locale of ["en", "sw"] as const) {
     await evidence(page, `${locale}-recovery-fixture`);
   });
 
+  test(`${locale}: GPS is opt-in, editable, confirmed, and submitted with provenance (API fixture)`, async ({
+    page,
+    context,
+    api,
+  }) => {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({
+      latitude: -4.0435,
+      longitude: 39.6682,
+      accuracy: 18.4,
+    });
+    let submittedReport: Record<string, unknown> | undefined;
+    api.set("POST /api/v1/reports", async (route) => {
+      const form = await new Response(
+        Uint8Array.from(route.request().postDataBuffer() ?? []),
+        {
+          headers: {
+            "content-type": route.request().headers()["content-type"],
+          },
+        },
+      ).formData();
+      submittedReport = JSON.parse(String(form.get("report")));
+      await route.fulfill({
+        status: 201,
+        json: {
+          id: "synthetic-gps-report",
+          submission: { status: "submitted" },
+          classification: {
+            status: "queued",
+            attempts: 0,
+            suggestion: null,
+            lastError: null,
+            retryAvailable: false,
+          },
+        },
+      });
+    });
+
+    await page.goto("/offline");
+    await language(page, locale);
+    await rememberOfflineReporter(page, "synthetic-gps-reporter");
+    await page
+      .getByRole("link", { name: t("Create a local draft"), exact: true })
+      .click();
+    await page.locator("#report-photo").setInputFiles({
+      name: "synthetic-pixel.png",
+      mimeType: "image/png",
+      buffer: syntheticPhoto,
+    });
+    await page.locator("#observed-at").fill("2026-01-02T12:30");
+
+    await page
+      .getByRole("button", { name: t("Use my current location") })
+      .click();
+    await expect(page.locator("#latitude")).toHaveValue("-4.0435");
+    await expect(page.locator("#longitude")).toHaveValue("39.6682");
+    await expect(page.locator("fieldset [role='status']")).toContainText(
+      "18 m",
+    );
+    await expect(page.getByRole("checkbox")).not.toBeChecked();
+
+    await page.locator("#longitude").fill("39.6683");
+    await expect(page.locator("fieldset [role='status']")).toHaveCount(0);
+    await page
+      .getByRole("button", { name: t("Use my current location") })
+      .click();
+    await expect(page.locator("#longitude")).toHaveValue("39.6682");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: t("Submit this draft") }).click();
+    await expect(page.getByRole("status")).toContainText(
+      t("Your report was submitted."),
+    );
+    expect(submittedReport).toMatchObject({
+      location: {
+        latitude: -4.0435,
+        longitude: 39.6682,
+        confirmed: true,
+        source: "browser_geolocation",
+        accuracyMeters: 18.4,
+      },
+    });
+  });
+
   test(`${locale}: draft persists photo and fields, blocks offline submit, isolates remembered accounts, retries explicitly (API fixture)`, async ({
     page,
     context,
@@ -319,7 +402,13 @@ for (const locale of ["en", "sw"] as const) {
     expect(submissions[1]).toEqual(submissions[0]);
     expect(submissions[0].report).toMatchObject({
       observedAt: "2026-01-02T09:30:00.000Z",
-      location: { latitude: 0, longitude: 1, confirmed: true },
+      location: {
+        latitude: 0,
+        longitude: 1,
+        confirmed: true,
+        source: "manual_entry",
+        accuracyMeters: null,
+      },
     });
     expect(submissions[0].photoSize).toBe(syntheticPhoto.length);
     await evidence(page, `${locale}-submitted-queued-api-fixture`);

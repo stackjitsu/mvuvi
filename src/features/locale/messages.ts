@@ -88,6 +88,34 @@ const englishMessages = {
   Reports: "Reports",
   "Offline workspace": "Offline workspace",
   "Fish species demo": "Fish species demo",
+  "Two-model demo": "Two-model demo",
+  "Local model demo": "Local model demo",
+  "Two-model photo demo": "Two-model photo demo",
+  "Send one selected photo to the waste and fish models independently.":
+    "Send one selected photo to the waste and fish models independently.",
+  "Photo for both models": "Photo for both models",
+  "Demo limits": "Demo limits",
+  "Waste output is an AI suggestion, not a verified finding. The fish model classifies the whole image; it does not locate individual fish and is not validated for schools or mixed catches.":
+    "Waste output is an AI suggestion, not a verified finding. The fish model classifies the whole image; it does not locate individual fish and is not validated for schools or mixed catches.",
+  "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.":
+    "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.",
+  "Selected photo preview": "Selected photo preview",
+  "Running both models…": "Running both models…",
+  "Run both model suggestions": "Run both model suggestions",
+  "Independent model results": "Independent model results",
+  "Waste-model suggestion": "Waste-model suggestion",
+  "Fish-species suggestion": "Fish-species suggestion",
+  "Both models could not process this photo.":
+    "Both models could not process this photo.",
+  "The model services returned an invalid response.":
+    "The model services returned an invalid response.",
+  "This model did not return a result.": "This model did not return a result.",
+  "Ranking scores are uncalibrated and are not probabilities.":
+    "Ranking scores are uncalibrated and are not probabilities.",
+  "Request reference": "Request reference",
+  "{count} waste region(s) suggested": "{count} waste region(s) suggested",
+  "regions: {count}": "regions: {count}",
+  "model score": "model score",
   "Hackathon demo": "Hackathon demo",
   "Fish species suggestions": "Fish species suggestions",
   "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
@@ -296,14 +324,33 @@ const englishMessages = {
   "Replace photo": "Replace photo",
   "Date and time observed": "Date and time observed",
   "Observation location": "Observation location",
-  "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.":
-    "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.",
+  "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.":
+    "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.",
+  "Use my current location": "Use my current location",
+  "Getting location…": "Getting location…",
+  "Approximate GPS accuracy": "Approximate GPS accuracy",
+  "Check the coordinates against the place you observed before confirming.":
+    "Check the coordinates against the place you observed before confirming.",
+  "I confirm that the displayed WGS84 coordinates are correct for this observation.":
+    "I confirm that the displayed WGS84 coordinates are correct for this observation.",
+  "This browser does not support location. Enter coordinates manually.":
+    "This browser does not support location. Enter coordinates manually.",
+  "Location permission was denied. You can enter coordinates manually.":
+    "Location permission was denied. You can enter coordinates manually.",
+  "The location is temporarily unavailable. Enter coordinates manually.":
+    "The location is temporarily unavailable. Enter coordinates manually.",
+  "Getting location took too long. Try again or enter coordinates manually.":
+    "Getting location took too long. Try again or enter coordinates manually.",
+  "The browser returned an invalid location. Enter coordinates manually.":
+    "The browser returned an invalid location. Enter coordinates manually.",
+  "Location source": "Location source",
+  "Browser geolocation": "Browser geolocation",
+  "Manually entered": "Manually entered",
   Latitude: "Latitude",
   "WGS84, from −90 to 90": "WGS84, from −90 to 90",
   Longitude: "Longitude",
   "WGS84, from −180 to 180": "WGS84, from −180 to 180",
-  "I confirm that I entered the correct WGS84 coordinates for this observation.":
-    "I confirm that I entered the correct WGS84 coordinates for this observation.",
+
   "(optional)": "(optional)",
   "What did you notice about the waste?":
     "What did you notice about the waste?",
@@ -329,8 +376,8 @@ const englishMessages = {
     "Enter a latitude between −90 and 90.",
   "Enter a longitude between −180 and 180.":
     "Enter a longitude between −180 and 180.",
-  "Confirm that these manually entered coordinates are correct.":
-    "Confirm that these manually entered coordinates are correct.",
+  "Confirm that these coordinates are correct for this observation.":
+    "Confirm that these coordinates are correct for this observation.",
   "Provide an RFC 3339 timestamp with an offset.":
     "Provide an RFC 3339 timestamp with an offset.",
   "Provide a valid RFC 3339 timestamp with an offset.":
@@ -435,6 +482,8 @@ const englishMessages = {
   "to view this private photo.": "to view this private photo.",
   "No waste was detected above the model threshold. You can still see the photo and description you submitted.":
     "No waste was detected above the model threshold. You can still see the photo and description you submitted.",
+  "No waste was detected above the model threshold.":
+    "No waste was detected above the model threshold.",
   "Scores are per-detection model confidence, not calibrated probabilities.":
     "Scores are per-detection model confidence, not calibrated probabilities.",
   "Processed in {count} ms.": "Processed in {count} ms.",
@@ -558,6 +607,35 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Reports: "Taarifa",
   "Offline workspace": "Sehemu ya kazi bila mtandao",
   "Fish species demo": "Onyesho la utambuzi wa samaki",
+  "Two-model demo": "Onyesho la miundo miwili",
+  "Local model demo": "Onyesho la miundo ya ndani",
+  "Two-model photo demo": "Onyesho la picha la miundo miwili",
+  "Send one selected photo to the waste and fish models independently.":
+    "Tuma picha moja iliyochaguliwa kwa miundo ya taka na samaki kila mmoja kivyake.",
+  "Photo for both models": "Picha ya miundo yote miwili",
+  "Demo limits": "Mipaka ya onyesho",
+  "Waste output is an AI suggestion, not a verified finding. The fish model classifies the whole image; it does not locate individual fish and is not validated for schools or mixed catches.":
+    "Matokeo ya taka ni pendekezo la AI, si uthibitisho. Muundo wa samaki huainisha picha nzima; hautambui mahali pa kila samaki na haujathibitishwa kwa makundi au samaki mchanganyiko.",
+  "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.":
+    "Onyesho hili haliundi taarifa wala kuhifadhi picha au matokeo. Tumia utaratibu wa kuripoti taka kutuma uchunguzi kwa ukaguzi wa mtu.",
+  "Selected photo preview": "Onyesho la awali la picha iliyochaguliwa",
+  "Running both models…": "Inaendesha miundo yote miwili…",
+  "Run both model suggestions": "Pata mapendekezo ya miundo yote miwili",
+  "Independent model results": "Matokeo tofauti ya kila muundo",
+  "Waste-model suggestion": "Pendekezo la muundo wa taka",
+  "Fish-species suggestion": "Pendekezo la aina ya samaki",
+  "Both models could not process this photo.":
+    "Miundo yote miwili haikuweza kuchakata picha hii.",
+  "The model services returned an invalid response.":
+    "Huduma za miundo zimerejesha jibu lisilo sahihi.",
+  "This model did not return a result.": "Muundo huu haukurejesha matokeo.",
+  "Ranking scores are uncalibrated and are not probabilities.":
+    "Alama za upangaji hazijakalibishwa na si uwezekano wa uhakika.",
+  "Request reference": "Namba ya rejea ya ombi",
+  "{count} waste region(s) suggested":
+    "Maeneo {count} ya taka yaliyopendekezwa",
+  "regions: {count}": "maeneo: {count}",
+  "model score": "alama ya muundo",
   "Hackathon demo": "Onyesho la hackathon",
   "Fish species suggestions": "Mapendekezo ya aina za samaki",
   "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
@@ -780,14 +858,33 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Replace photo": "Badilisha picha",
   "Date and time observed": "Tarehe na saa ilipoonekana",
   "Observation location": "Eneo la uchunguzi",
-  "Enter the location coordinates manually in WGS84 decimal degrees. GPS and maps are not used here.":
-    "Weka viwianishi vya eneo mwenyewe kwa digrii za desimali za WGS84. GPS na ramani hazitumiki hapa.",
+  "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.":
+    "Chagua kuomba GPS mara moja au kuweka viwianishi vya WGS84 mwenyewe. Mvuvi haisomi metadata ya picha. Ukiziwasilisha, viwianishi, chanzo na makadirio ya usahihi wa GPS ya kivinjari huhifadhiwa pamoja na taarifa yako ya faragha.",
+  "Use my current location": "Tumia eneo nilipo sasa",
+  "Getting location…": "Inapata eneo…",
+  "Approximate GPS accuracy": "Usahihi wa makadirio ya GPS",
+  "Check the coordinates against the place you observed before confirming.":
+    "Linganisha viwianishi na mahali ulipoona kabla ya kuthibitisha.",
+  "I confirm that the displayed WGS84 coordinates are correct for this observation.":
+    "Ninathibitisha kuwa viwianishi vya WGS84 vinavyoonyeshwa ni sahihi kwa uchunguzi huu.",
+  "This browser does not support location. Enter coordinates manually.":
+    "Kivinjari hiki hakiwezi kupata eneo. Weka viwianishi mwenyewe.",
+  "Location permission was denied. You can enter coordinates manually.":
+    "Ruhusa ya eneo imekataliwa. Unaweza kuweka viwianishi mwenyewe.",
+  "The location is temporarily unavailable. Enter coordinates manually.":
+    "Eneo halipatikani kwa sasa. Weka viwianishi mwenyewe.",
+  "Getting location took too long. Try again or enter coordinates manually.":
+    "Kupata eneo kumechukua muda mrefu. Jaribu tena au weka viwianishi mwenyewe.",
+  "The browser returned an invalid location. Enter coordinates manually.":
+    "Kivinjari kimetoa eneo lisilo sahihi. Weka viwianishi mwenyewe.",
+  "Location source": "Chanzo cha eneo",
+  "Browser geolocation": "Eneo kutoka GPS ya kivinjari",
+  "Manually entered": "Limewekwa mwenyewe",
   Latitude: "Latitudo",
   "WGS84, from −90 to 90": "WGS84, kuanzia −90 hadi 90",
   Longitude: "Longitudo",
   "WGS84, from −180 to 180": "WGS84, kuanzia −180 hadi 180",
-  "I confirm that I entered the correct WGS84 coordinates for this observation.":
-    "Ninathibitisha kuwa nimeweka viwianishi sahihi vya WGS84 vya uchunguzi huu.",
+
   "(optional)": "(si lazima)",
   "What did you notice about the waste?": "Umegundua nini kuhusu taka hizi?",
   "Maximum 1,000 Unicode code points.": "Upeo wa alama 1,000 za Unicode.",
@@ -811,8 +908,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Enter a latitude between −90 and 90.": "Weka latitudo kati ya −90 na 90.",
   "Enter a longitude between −180 and 180.":
     "Weka longitudo kati ya −180 na 180.",
-  "Confirm that these manually entered coordinates are correct.":
-    "Thibitisha kuwa viwianishi ulivyoweka mwenyewe ni sahihi.",
+  "Confirm that these coordinates are correct for this observation.":
+    "Thibitisha kuwa viwianishi hivi ni sahihi kwa uchunguzi huu.",
   "Provide an RFC 3339 timestamp with an offset.":
     "Weka tarehe na saa ya RFC 3339 pamoja na tofauti ya saa za eneo.",
   "Provide a valid RFC 3339 timestamp with an offset.":
@@ -913,6 +1010,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Loading…": "Inapakia…",
   "No waste was detected above the model threshold. You can still see the photo and description you submitted.":
     "Hakuna taka iliyogunduliwa zaidi ya kizingiti cha muundo wa AI. Bado unaweza kuona picha na maelezo uliyowasilisha.",
+  "No waste was detected above the model threshold.":
+    "Hakuna taka iliyogunduliwa juu ya kiwango cha muundo.",
   "Scores are per-detection model confidence, not calibrated probabilities.":
     "Alama ni uhakika wa utambuzi mmoja mmoja wa muundo wa AI, sio uwezekano uliorekebishwa.",
   "Processed in {count} ms.": "Uchakataji ulichukua milisekunde {count}.",

@@ -1259,6 +1259,139 @@
         "`species-catalog.json` is a static lookup joined by canonical scientific label after inference; the browser sends no image or user data to FishBase/iNaturalist. UI shows the names with country attribution, facts with source links, reference date, duplicate-name/landing-site caveat, and source-English note. No market-price integration was added.",
         "Validation passed: npm run static, lint, format, unit (165 passed, 1 skipped), contract (12 passed), catalog exact 36-class order/integrity tests, and git diff --check."
       ]
+    },
+    {
+      "id": "MVUVI-GPS-01",
+      "title": "Capture optional GPS location with provenance for reports",
+      "status": "blocked",
+      "goal": "Let reporters explicitly request browser geolocation, inspect and confirm the suggested coordinates, and preserve location source and GPS accuracy through offline drafts and report persistence.",
+      "acceptanceCriteria": [
+        "GPS is requested only after a reporter action; unsupported, denied, timed-out, and inaccurate readings leave manual coordinate entry available.",
+        "A GPS reading only fills editable WGS84 fields; explicit confirmation remains required before submission, and manual edits update provenance and clear GPS accuracy.",
+        "Location source and nullable accuracy in meters are persisted, included in idempotency comparison, returned by the private report API, and retained in offline drafts and corrections.",
+        "Existing reports and older clients remain compatible through a migration/default and an optional additive request field.",
+        "English and Kiswahili explain permission, accuracy, confirmation, and manual fallback; unit/contract/browser checks cover the behavior."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Orchestrator (coordinating frontend and backend ownership boundaries)",
+      "allowedPaths": [
+        "src/features/reports/**",
+        "src/features/locale/messages.ts",
+        "src/server/application/reports/**",
+        "src/app/api/v1/reports/**",
+        "prisma/**",
+        "docs/contracts/application-api.md",
+        "tests/**",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        ".scratch/waste-photo-reporting/spec.md",
+        "docs/architecture/rules.md"
+      ],
+      "invariants": [
+        "GPS is user-initiated and never inferred from EXIF or model output.",
+        "The reporter must review and explicitly confirm coordinates; GPS accuracy is metadata, not a guarantee of correctness.",
+        "Precise location remains private and is not sent to an ML model.",
+        "A location metadata change participates in idempotency and never mutates a submitted report."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-02", "MVUVI-03"],
+      "blocker": "The browser-fixture server does not start in the available Node 24.16 Windows runtime: Next's filesystem watcher assertion fails and cleanup reports EBUSY, so no browser test ran. A disposable PostgreSQL target is not authorized/available; the additive migration has not been applied.",
+      "nextAction": "Rerun the browser fixture suite with a supported runtime or repaired Windows watcher cleanup, then validate the migration and GPS persistence only against an explicitly authorized disposable PostgreSQL environment. Do not touch project .env or any default/production database.",
+      "evidence": [
+        "Implemented user-triggered browser geolocation with explicit manual fallback, editable WGS84 coordinates, approximate accuracy display, a separate confirmation step, source/accuracy in account-bound offline drafts, and private report persistence/detail display. Photo EXIF and model outputs are not location sources; no coordinates are sent to the ML adapter.",
+        "Added an additive Prisma migration with legacy manual defaults and source/accuracy consistency constraints. Existing manual idempotency hashes retain their historical JSON shape; GPS source/accuracy are included in the hash. Old IndexedDB drafts default to manual provenance.",
+        "Validation passed: static (TypeScript/Prisma), lint, format, unit (177 passed, 1 skipped), contract (12), fuzz-smoke (3), fuzz-full (3), git diff --check, Prisma client generation, and an isolated env-free temporary-copy production build. The opt-in PostgreSQL suites and migration application were not run.",
+        "Added bilingual UI copy, geolocation utility tests, API/DB boundary tests, and a Playwright fixture scenario for GPS confirmation/provenance. Browser execution was attempted but failed before test startup under Node 24.16 on Windows (filesystem watcher assertion; EBUSY temp cleanup). Simulated or physical GPS acceptance is not claimed."
+      ]
+    },
+    {
+      "id": "MVUVI-GIS-DATA-01",
+      "title": "Inventory GIS, fisheries, GEE, and weather data readiness",
+      "status": "completed",
+      "goal": "Document separate evidence layers, the fish-school localization data gap, relevant GEE catalog candidates, and a vetted local marine forecast candidate without starting training or selecting a provider.",
+      "acceptanceCriteria": [
+        "Waste verification, voluntary catch/effort, environmental context, and forecasts are distinct layers with explicit evidence limitations.",
+        "Fish-school detection/classification stages and locally relevant annotation/evaluation needs are documented; no training is started.",
+        "Official GEE catalog candidates include collection IDs, resolution/cadence/availability where observed, use cases, and limitations.",
+        "An official local marine forecast source is identified, and machine-access/terms gaps are stated without scraping or integrating it.",
+        "No external credentials, private data, GEE exports, large dataset downloads, provider selections, or model artifacts are used."
+      ],
+      "context": "GIS/data planning + ML integration",
+      "owner": "Orchestrator",
+      "allowedPaths": ["docs/gis-fisheries-data-readiness.md", ".harness/**"],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/architecture/rules.md",
+        "docs/design/dashboard-wireframes.md"
+      ],
+      "invariants": [
+        "GEE products are environmental context, not catch records, species labels, or proof of pollution/overfishing.",
+        "Exact reporter/fishing locations remain private; any future GIS display is coarse and thresholded.",
+        "AI suggestions remain suggestions; verified waste hotspots require persisted human-review decisions.",
+        "Do not start training or install CUDA before local data/domain evaluation needs are explicit and approved."
+      ],
+      "checks": ["format"],
+      "dependencies": ["User approval for next-phase planning"],
+      "nextAction": "After approval/access, retrieve and inspect the DeepFish annotations, obtain an authorized GEE project and data-use terms, agree catch/effort schema and GIS privacy thresholds, and request KMD machine-access documentation before implementing ingestion.",
+      "evidence": [
+        "Created `docs/gis-fisheries-data-readiness.md` separating verified waste, voluntary fisher-entered catch/effort, environmental context, and forecast evidence.",
+        "Checked official GEE catalog pages on 2026-10-26 for NOAA OISST, MODIS Aqua L3SMI, ERA5/ERA5-Land, CHIRPS, and Sentinel-2 SR; recorded dataset IDs, temporal availability, pixel scale/cadence, and known limits. No exports or credentials were used.",
+        "Reviewed official KMD daily and seven-day marine forecast pages for Kenyan coastal/waters coverage. The public pages are a credible source candidate; a documented API/schema/usage agreement was not established, so no scraping or integration was performed.",
+        "No DeepFish archive was found in the searched local Documents/Downloads/temp data roots; previous project notes identify it as a potentially useful Australian localization prototype but not local species validation. No archive was downloaded or unpacked."
+      ]
+    },
+    {
+      "id": "MVUVI-DUAL-IMAGE-DEMO-01",
+      "title": "Run independent waste and fish models on one demo photo",
+      "status": "completed",
+      "goal": "Provide an authenticated, non-persistent demo that sends one selected photo to the existing waste and fish inference endpoints in parallel and presents the independent outcomes.",
+      "acceptanceCriteria": [
+        "The same image bytes are sent server-side to the waste v1 classifier and fish species classifier in parallel; service credentials are never exposed to the browser.",
+        "Waste and fish outcomes have independent success/failure states so one model failure does not hide the other result.",
+        "The route rejects unauthenticated, empty, oversized, and unsupported image submissions before model calls.",
+        "The demo does not create a report, save the photo, persist suggestions, set location, or change review/verification state.",
+        "The UI clearly says waste output is an AI suggestion and the fish image classifier is not validated for schools, mixed catches, or fish crops."
+      ],
+      "context": "reporter-pwa + application-backend + ML integration",
+      "owner": "Orchestrator coordinating existing context owners",
+      "allowedPaths": [
+        "src/app/api/image-analysis/**",
+        "src/app/(reporter)/image-analysis-demo/**",
+        "src/components/reporter-navigation.tsx",
+        "src/features/image-analysis/**",
+        "src/features/locale/messages.ts",
+        "tests/contracts/**",
+        "tests/unit/**",
+        "docs/contracts/**",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/contracts/application-api.md",
+        "docs/architecture/context-map.md"
+      ],
+      "invariants": [
+        "The waste and fish model outputs remain separate suggestions with separate provenance and failure states.",
+        "The whole-image fish classifier is not represented as an individual-fish detector or validated school/mixed-catch model.",
+        "The demo remains outside waste-report submission, persistence, and human review."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "MVUVI-06",
+        "MVUVI-SPECIES-DEMO-01",
+        "User approval to continue"
+      ],
+      "nextAction": "Keep report-linked dual outputs pending until fish localization, an explicit fish-present action, and saved-result provenance are designed; this standalone demo is not that workflow.",
+      "evidence": [
+        "Added authenticated `/image-analysis-demo` and `/api/image-analysis/classify`. The server sends the same in-memory image bytes concurrently to the existing waste and fish endpoints; each outcome settles independently, and service tokens remain server-side.",
+        "The demo is non-persistent and report-independent: no report, photo, result, location, or verification state is created. UI and contract explicitly warn that waste output is not verified and the whole-image fish classifier is not validated for schools, mixed catches, or individual fish crops.",
+        "Contract tests cover same-byte forwarding, server-only auth, independent partial failure, malformed fish responses, anonymous rejection, and unsupported media type. `npm run format`, `npm run lint`, `npm run static`, and `npm run unit` (177 passed, 1 skipped) pass; `npm run contract` passes (17 tests). No live model service, database, or browser session was used."
+      ]
     }
   ]
 }

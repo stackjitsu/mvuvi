@@ -77,6 +77,8 @@ for (let index = 0; index < count; index += 1) {
       observedAt: new Date(Date.now() - index * 60_000),
       latitude: DEMO_LATITUDE + index * 0.0005,
       longitude: DEMO_LONGITUDE + index * 0.0005,
+      locationSource: "manual_entry",
+      locationAccuracyMeters: null,
       description: `Ops console demo report ${index + 1}`,
     },
     photo: { bytes, mediaType },

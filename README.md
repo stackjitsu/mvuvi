@@ -99,14 +99,14 @@ The browser stores only the English/Kiswahili preference as a non-secret local p
 
 The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
 
-The location form currently requires manually entered and confirmed WGS84 coordinates. Device GPS permission and online map correction are not implemented; no map/tile provider is configured. Local checks do not constitute hosted HTTPS, real email delivery, production photo-storage, target-device PWA installation, or live ML acceptance. Android Chrome/iPhone Safari and hosted acceptance remain open gates.
+The location form supports manual WGS84 entry or an explicit one-time browser GPS request. GPS coordinates remain editable, show the browser's estimated accuracy, and still require the reporter's confirmation; the source and accuracy are saved privately with the report. Photo EXIF is not read, and online map pin correction is not implemented or configured. Simulated browser checks are not real-device GPS accuracy/permission acceptance. Hosted HTTPS, real email, production photo storage, target-device PWA installation, and live ML acceptance remain open gates.
 
 ## Browser checks and synthetic screenshot evidence
 
 ```sh
 DOTENV_CONFIG_PATH=/dev/null npm ci # Prevent Prisma's install hook loading .env
 npx playwright install chromium # On supported Linux: add --with-deps if needed
-npm run browser # Original eight API-fixture tests; service workers blocked
+npm run browser # API-fixture tests; service workers blocked
 npm run browser:offline # Six real-worker tests against a temporary production build
 npm run browser:report
 # Offline HTML report: npx playwright show-report playwright-report/offline
@@ -118,16 +118,17 @@ No `.env`, database, SMTP server, ML service, credentials, or manual sign-in is 
 
 ### API-fixture coverage and mock boundary
 
-Eight browser tests run the real Next/React UI in Chromium with desktop (1280×720) and Pixel 7 mobile emulation, each in English and Kiswahili. They exercise:
+Twelve browser tests run the real Next/React UI in Chromium with desktop (1280×720) and Pixel 7 mobile emulation, each in English and Kiswahili. They exercise:
 
 - Registration validation and a generic successful response; rejected unverified sign-in and password-recovery feedback; language selection retained across navigation.
 - The public offline workspace: no-account state, real IndexedDB draft creation, image selection/preview, coordinate confirmation invalidation, saved text/photo restoration across reloads, and isolation between two remembered synthetic account IDs.
+- User-initiated browser geolocation using synthetic browser coordinates: editable coordinate values, approximate accuracy display, reconfirmation after edits, and separate source/accuracy metadata in the submitted report fixture.
 - Offline submission disabling in an already-open form, reconnect without automatic submission, explicit submission, network-failure preservation, same-idempotency-key retry with matching multipart contents, separate submitted/queued feedback, and draft removal after fixture success.
 - Horizontal-overflow checks at screenshot checkpoints in both layouts.
 
 **All API responses in `npm run browser` are deterministic Playwright fixtures**, including auth responses and report acceptance. The tests seed only the offline workspace's remembered reporter ID in IndexedDB, not a session or credential. Unexpected API calls and external HTTP requests are aborted and fail the test. Nothing bypasses application authentication; no product route or source code is changed. Backend auth, authorization, persistence, durable jobs, and ML behavior are tested separately by the existing unit/contract/PostgreSQL suites—not proven by these browser fixtures.
 
-Service workers are blocked so they cannot hide requests from the fixture boundary. This suite does not prove offline document reload/navigation, service-worker caching, authenticated dashboard/sign-out, server report history/detail/classification screens, successful verification/reset token consumption, PWA installation, camera/GPS permissions, real email delivery, hosted HTTPS, live ML, Safari/iPhone compatibility, or actual-device acceptance. Mobile emulation is not an Android-device test. The browser server uses development mode with webpack; the existing production-build CI check remains separate.
+Service workers are blocked so they cannot hide requests from the fixture boundary. The simulated geolocation flow does not prove physical-device GPS accuracy or permission behavior. This suite does not prove offline document reload/navigation, service-worker caching, authenticated dashboard/sign-out, server report history/detail/classification screens, successful verification/reset token consumption, PWA installation, camera access, real email delivery, hosted HTTPS, live ML, Safari/iPhone compatibility, or actual-device acceptance. Mobile emulation is not an Android-device test. The browser server uses development mode with webpack; the existing production-build CI check remains separate.
 
 ### Real service-worker offline coverage
 
@@ -137,7 +138,7 @@ Service workers are blocked so they cannot hide requests from the fixture bounda
 - Offline creation/save and document reload recovery of synthetic draft text, coordinates, confirmation and a renderable one-pixel photo; `/reports/new` fallback preserves `draftId` (or `new=1`). Switching the remembered reporter ID hides the draft and photo; switching back restores access. Recovery runs in English on desktop and Kiswahili on mobile.
 - Cache Storage enumeration accepts only the generic `/offline` document and same-origin Next static assets, with no saved draft text/remembered ID in the shell. Private-document denial and explicitly labeled synthetic API/photo probes are not cached or available offline. The photo probe returns a generated PNG; **neither probe is an authenticated backend response**.
 
-The original eight tests still block workers, and their API-fixture meaning is unchanged. Neither suite proves authenticated backend offline behavior, account/session authorization, installation, physical-device/browser restart persistence, Safari support or hosted acceptance. Service-worker negative controls were exercised only in a temporary app: disabling fetch handling breaks offline reload; dropping the fallback `draftId` breaks recovery navigation; caching API probes breaks the cache allowlist assertion. No product code was changed to force these failures.
+The API-fixture suite blocks workers, and its fixture-only meaning is unchanged. Neither suite proves authenticated backend offline behavior, account/session authorization, installation, physical-device/browser restart persistence, Safari support or hosted acceptance. Service-worker negative controls were exercised only in a temporary app: disabling fetch handling breaks offline reload; dropping the fallback `draftId` breaks recovery navigation; caching API probes breaks the cache allowlist assertion. No product code was changed to force these failures.
 
 ### Environment isolation
 

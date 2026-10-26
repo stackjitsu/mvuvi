@@ -58,7 +58,7 @@ export function validateReportDraftFields({
 
   if (!confirmedLocation) {
     errors.locationConfirmation =
-      "Confirm that these manually entered coordinates are correct.";
+      "Confirm that these coordinates are correct for this observation.";
   }
 
   if ([...description].length > MAX_DESCRIPTION_CODE_POINTS) {

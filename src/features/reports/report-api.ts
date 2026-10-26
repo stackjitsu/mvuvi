@@ -7,6 +7,8 @@ export type ReportRecord = {
   location?: {
     latitude?: number;
     longitude?: number;
+    source?: "manual_entry" | "browser_geolocation";
+    accuracyMeters?: number | null;
   };
   photo?: {
     href?: string;
@@ -133,7 +135,13 @@ export async function submitReport({
 }: {
   report: {
     observedAt: string;
-    location: { latitude: number; longitude: number; confirmed: true };
+    location: {
+      latitude: number;
+      longitude: number;
+      confirmed: true;
+      source?: "manual_entry" | "browser_geolocation";
+      accuracyMeters?: number | null;
+    };
     description?: string;
   };
   photo: File;

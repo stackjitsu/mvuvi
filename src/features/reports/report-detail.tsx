@@ -170,6 +170,21 @@ export function ReportDetail({ reportId }: { reportId: string }) {
             label={t("Longitude (WGS84)")}
             value={formatCoordinate(report.location?.longitude, locale)}
           />
+          <DetailField
+            label={t("Location source")}
+            value={
+              report.location?.source === "browser_geolocation"
+                ? t("Browser geolocation")
+                : t("Manually entered")
+            }
+          />
+          {report.location?.source === "browser_geolocation" &&
+          typeof report.location.accuracyMeters === "number" ? (
+            <DetailField
+              label={t("Approximate GPS accuracy")}
+              value={`±${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(report.location.accuracyMeters)} m`}
+            />
+          ) : null}
           <DetailField label={t("Report ID")} value={id} />
         </dl>
       </section>

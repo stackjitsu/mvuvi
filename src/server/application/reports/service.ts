@@ -63,6 +63,8 @@ export class ReportService {
         observedAt: input.report.observedAt,
         latitude: input.report.latitude,
         longitude: input.report.longitude,
+        locationSource: input.report.locationSource,
+        locationAccuracyMeters: input.report.locationAccuracyMeters,
         description: input.report.description,
         correctionOfId,
         photoStorageKey,

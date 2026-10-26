@@ -51,6 +51,8 @@ describe.skipIf(!runPostgresIntegration)(
             observedAt: at(-3_600_000),
             latitude: -4.0435,
             longitude: 39.6682,
+            locationSource: "manual_entry" as const,
+            locationAccuracyMeters: null,
             description: `PostgreSQL classification recovery ${runId} report ${index}`,
           },
           photo: {

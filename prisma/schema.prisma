@@ -79,23 +79,25 @@ enum ClassificationJobStatus {
 }
 
 model Report {
-  id                String             @id @default(uuid())
-  reporterId        String
-  reporter          User               @relation(fields: [reporterId], references: [id], onDelete: Restrict)
-  observedAt        DateTime           @db.Timestamptz(3)
-  submittedAt       DateTime           @default(now()) @db.Timestamptz(3)
-  description       String?
-  latitude          Float
-  longitude         Float
-  correctionOfId    String?
-  correctionOf      Report?            @relation("ReportCorrections", fields: [correctionOfId], references: [id], onDelete: Restrict)
-  corrections       Report[]           @relation("ReportCorrections")
-  photoStorageKey   String             @unique
-  photoMediaType    String
-  photoSha256       String
-  idempotencyKey    String
-  requestHash       String
-  classificationJob ClassificationJob?
+  id                     String             @id @default(uuid())
+  reporterId             String
+  reporter               User               @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  observedAt             DateTime           @db.Timestamptz(3)
+  submittedAt            DateTime           @default(now()) @db.Timestamptz(3)
+  description            String?
+  latitude               Float
+  longitude              Float
+  locationSource         String             @default("manual_entry")
+  locationAccuracyMeters Float?
+  correctionOfId         String?
+  correctionOf           Report?            @relation("ReportCorrections", fields: [correctionOfId], references: [id], onDelete: Restrict)
+  corrections            Report[]           @relation("ReportCorrections")
+  photoStorageKey        String             @unique
+  photoMediaType         String
+  photoSha256            String
+  idempotencyKey         String
+  requestHash            String
+  classificationJob      ClassificationJob?
 
   @@unique([reporterId, idempotencyKey])
   @@index([reporterId, submittedAt(sort: Desc), id(sort: Desc)])

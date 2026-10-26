@@ -45,6 +45,8 @@ describe.skipIf(!runPostgresIntegration)(
           observedAt: new Date("2026-10-17T10:20:30.000Z"),
           latitude: -4.0435,
           longitude: 39.6682,
+          locationSource: "browser_geolocation" as const,
+          locationAccuracyMeters: 23.8,
           description: `PostgreSQL integration report ${runId}`,
         },
         photo: {
@@ -58,6 +60,8 @@ describe.skipIf(!runPostgresIntegration)(
           observedAt: new Date("2026-10-17T10:22:30.000Z"),
           latitude: -4.0437,
           longitude: 39.6684,
+          locationSource: "manual_entry" as const,
+          locationAccuracyMeters: null,
           description: `PostgreSQL integration other reporter report ${runId}`,
         },
         photo: {
@@ -71,6 +75,8 @@ describe.skipIf(!runPostgresIntegration)(
           observedAt: new Date("2026-10-17T10:25:30.000Z"),
           latitude: -4.0436,
           longitude: 39.6683,
+          locationSource: "manual_entry" as const,
+          locationAccuracyMeters: null,
           description: `PostgreSQL integration correction ${runId}`,
         },
         photo: {
@@ -146,6 +152,8 @@ describe.skipIf(!runPostgresIntegration)(
           description: originalInput.report.description,
           latitude: originalInput.report.latitude,
           longitude: originalInput.report.longitude,
+          locationSource: originalInput.report.locationSource,
+          locationAccuracyMeters: originalInput.report.locationAccuracyMeters,
           correctionOfId: null,
           idempotencyKey: originalInput.idempotencyKey,
           classificationJob: {

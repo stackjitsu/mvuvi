@@ -1,7 +1,11 @@
+export type ReportLocationSource = "manual_entry" | "browser_geolocation";
+
 export type NormalizedReportInput = {
   observedAt: Date;
   latitude: number;
   longitude: number;
+  locationSource: ReportLocationSource;
+  locationAccuracyMeters: number | null;
   description: string | null;
 };
 
@@ -41,6 +45,8 @@ export type NewReportInput = {
   observedAt: Date;
   latitude: number;
   longitude: number;
+  locationSource: ReportLocationSource;
+  locationAccuracyMeters: number | null;
   description: string | null;
   correctionOfId: string | null;
   photoStorageKey: string;
@@ -56,6 +62,8 @@ export type ReportRecord = {
   description: string | null;
   latitude: number;
   longitude: number;
+  locationSource: ReportLocationSource;
+  locationAccuracyMeters: number | null;
   correctionOfId: string | null;
   photoStorageKey: string;
   photoMediaType: PhotoInput["mediaType"];
@@ -78,6 +86,8 @@ export type ReportRepresentation = {
     latitude: number;
     longitude: number;
     confirmed: true;
+    source: ReportLocationSource;
+    accuracyMeters: number | null;
   };
   photo: { href: string };
   correctionOf: string | null;
@@ -113,6 +123,8 @@ export function toReportRepresentation(
       latitude: report.latitude,
       longitude: report.longitude,
       confirmed: true,
+      source: report.locationSource,
+      accuracyMeters: report.locationAccuracyMeters,
     },
     photo: { href: `/api/v1/reports/${report.id}/photo` },
     correctionOf: report.correctionOfId,

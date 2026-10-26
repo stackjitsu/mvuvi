@@ -31,6 +31,8 @@ function fields(overrides: Partial<ReportDraftFields> = {}): ReportDraftFields {
     observedAt: "2026-10-18T10:20",
     latitude: "-4.05",
     longitude: "39.66",
+    locationSource: "manual_entry",
+    locationAccuracyMeters: null,
     confirmedLocation: true,
     description: "Plastic near the shore",
     photo,
@@ -72,6 +74,28 @@ describe("reporter local drafts", () => {
     expect(() => validateDraft(draft, REPORTER_B)).toThrow(
       /invalid or belongs to a different reporter/,
     );
+  });
+
+  it("migrates old local drafts to manual location provenance and preserves GPS metadata", async () => {
+    const store = new MemoryReportDraftStore();
+    const manualDraft = await store.create(REPORTER_A, fields());
+    const oldDraft = { ...manualDraft } as Record<string, unknown>;
+    delete oldDraft.locationSource;
+    delete oldDraft.locationAccuracyMeters;
+    expect(validateDraft(oldDraft).locationSource).toBe("manual_entry");
+    expect(validateDraft(oldDraft).locationAccuracyMeters).toBeNull();
+
+    const gpsDraft = await store.create(
+      REPORTER_A,
+      fields({
+        locationSource: "browser_geolocation",
+        locationAccuracyMeters: 18.4,
+      }),
+    );
+    expect(await store.load(REPORTER_A, gpsDraft.draftId)).toMatchObject({
+      locationSource: "browser_geolocation",
+      locationAccuracyMeters: 18.4,
+    });
   });
 
   it("does not submit validation failures and leaves the incomplete draft intact", async () => {

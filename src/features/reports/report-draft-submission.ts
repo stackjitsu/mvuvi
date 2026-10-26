@@ -32,6 +32,8 @@ export async function submitSavedReportDraft(
       latitude: Number(draft.latitude),
       longitude: Number(draft.longitude),
       confirmed: true as const,
+      source: draft.locationSource,
+      accuracyMeters: draft.locationAccuracyMeters,
     },
     ...(draft.description.trim() ? { description: draft.description } : {}),
   };

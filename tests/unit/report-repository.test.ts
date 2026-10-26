@@ -12,6 +12,8 @@ const newReport = {
   observedAt: new Date("2026-10-17T10:20:30.000Z"),
   latitude: -6.1623,
   longitude: 39.1921,
+  locationSource: "browser_geolocation" as const,
+  locationAccuracyMeters: 22.5,
   description: "shoreline waste",
   correctionOfId: null,
   photoStorageKey: "c8642b9e-fce1-4a9d-a7d8-3291b35fb65c",
@@ -81,6 +83,12 @@ describe("Prisma report persistence boundary", () => {
       data: { reportId: record.id, status: "queued" },
     });
     expect(record.classificationStatus).toBe("queued");
+    expect(record.locationSource).toBe("browser_geolocation");
+    expect(record.locationAccuracyMeters).toBe(22.5);
+    expect(database.reportData.mock.calls[0]?.[0].data).toMatchObject({
+      locationSource: "browser_geolocation",
+      locationAccuracyMeters: 22.5,
+    });
     expect(database.reportData.mock.calls[0]?.[0].data).not.toHaveProperty(
       "photoBytes",
     );

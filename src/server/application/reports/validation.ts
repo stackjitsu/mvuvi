@@ -120,11 +120,50 @@ export function parseReportJson(value: unknown): NormalizedReportInput {
   if (!isRecord(value.location)) {
     failField("location", "Provide confirmed latitude and longitude.");
   }
-  if (!hasOnlyKeys(value.location, ["latitude", "longitude", "confirmed"])) {
+  if (
+    !hasOnlyKeys(value.location, [
+      "latitude",
+      "longitude",
+      "confirmed",
+      "source",
+      "accuracyMeters",
+    ])
+  ) {
     failField("location", "The location contains an unsupported field.");
   }
 
   const { latitude, longitude, confirmed } = value.location;
+  const source =
+    value.location.source === undefined
+      ? "manual_entry"
+      : value.location.source;
+  const accuracyMeters =
+    value.location.accuracyMeters === undefined
+      ? null
+      : value.location.accuracyMeters;
+  if (source !== "manual_entry" && source !== "browser_geolocation") {
+    failField("location.source", "Choose a supported location source.");
+  }
+  if (
+    accuracyMeters !== null &&
+    (typeof accuracyMeters !== "number" ||
+      !Number.isFinite(accuracyMeters) ||
+      accuracyMeters < 0)
+  ) {
+    failField(
+      "location.accuracyMeters",
+      "Location accuracy must be non-negative meters.",
+    );
+  }
+  if (
+    (source === "browser_geolocation" && accuracyMeters === null) ||
+    (source === "manual_entry" && accuracyMeters !== null)
+  ) {
+    failField(
+      "location.accuracyMeters",
+      "Provide accuracy only for a GPS location.",
+    );
+  }
   if (
     typeof latitude !== "number" ||
     !Number.isFinite(latitude) ||
@@ -160,6 +199,8 @@ export function parseReportJson(value: unknown): NormalizedReportInput {
     observedAt,
     latitude,
     longitude,
+    locationSource: source,
+    locationAccuracyMeters: accuracyMeters,
     description,
   };
 }
@@ -315,6 +356,12 @@ export function canonicalRequestHash(
     observedAt: report.observedAt.toISOString(),
     latitude: report.latitude,
     longitude: report.longitude,
+    ...(report.locationSource === "browser_geolocation"
+      ? {
+          locationSource: report.locationSource,
+          locationAccuracyMeters: report.locationAccuracyMeters,
+        }
+      : {}),
     description: report.description,
     correctionOfId,
     mediaType: photo.mediaType,

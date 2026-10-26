@@ -47,6 +47,8 @@ type DatabaseReport = {
   description: string | null;
   latitude: number;
   longitude: number;
+  locationSource: ReportRecord["locationSource"];
+  locationAccuracyMeters: number | null;
   correctionOfId: string | null;
   photoStorageKey: string;
   photoMediaType: ReportRecord["photoMediaType"];
@@ -89,6 +91,12 @@ function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
     description: row.description,
     latitude: Number(row.latitude),
     longitude: Number(row.longitude),
+    locationSource: row.locationSource ?? "manual_entry",
+    locationAccuracyMeters:
+      row.locationAccuracyMeters === null ||
+      row.locationAccuracyMeters === undefined
+        ? null
+        : Number(row.locationAccuracyMeters),
     correctionOfId: row.correctionOfId,
     photoStorageKey: row.photoStorageKey,
     photoMediaType: row.photoMediaType,
@@ -204,6 +212,8 @@ export class PrismaReportRepository implements ReportRepository {
           description: input.description,
           latitude: input.latitude,
           longitude: input.longitude,
+          locationSource: input.locationSource,
+          locationAccuracyMeters: input.locationAccuracyMeters,
           correctionOfId: input.correctionOfId,
           photoStorageKey: input.photoStorageKey,
           photoMediaType: input.photoMediaType,
