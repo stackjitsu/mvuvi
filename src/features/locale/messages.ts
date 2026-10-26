@@ -172,6 +172,9 @@ const englishMessages = {
   Cancel: "Cancel",
   "Discard drafts and sign out": "Discard drafts and sign out",
   "Your reports": "Your reports",
+  "Private community waste reporting": "Private community waste reporting",
+  "Start a report": "Start a report",
+  "You can save a draft when offline.": "You can save a draft when offline.",
   "Report history": "Report history",
   "Only you can view your reports and their private photos.":
     "Only you can view your reports and their private photos.",
@@ -695,6 +698,10 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Cancel: "Ghairi",
   "Discard drafts and sign out": "Tupa rasimu na utoke",
   "Your reports": "Taarifa zako",
+  "Private community waste reporting": "Taarifa za kibinafsi za taka za jamii",
+  "Start a report": "Anza taarifa",
+  "You can save a draft when offline.":
+    "Unaweza kuhifadhi rasimu ukiwa nje ya mtandao.",
   "Report history": "Historia ya taarifa",
   "Only you can view your reports and their private photos.":
     "Ni wewe pekee unayeweza kuona taarifa zako na picha zake za faragha.",

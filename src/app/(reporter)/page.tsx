@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ReportEntry } from "@/features/landing/report-entry";
 
 export default function HomePage() {
-  redirect("/sign-in");
+  return <ReportEntry />;
 }

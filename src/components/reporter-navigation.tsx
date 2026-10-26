@@ -1,57 +1,112 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
-export function ReporterNavigation({ email }: { email?: string }) {
+export function ReporterNavigation({
+  email,
+  userId,
+}: {
+  email?: string;
+  userId: string;
+}) {
   const { t } = useReporterLocale();
+  const [open, setOpen] = useState(false);
 
   return (
-    <div>
-      <p className="mb-2 text-sm text-[var(--color-ink-muted)]">
-        {email
-          ? t("Private reports for {email}", { email })
-          : t("Your private reports")}
-      </p>
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <nav
-          aria-label={t("Reporter navigation")}
-          className="flex flex-wrap items-center gap-2 text-sm font-semibold"
+    <>
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 sm:hidden">
+        <Link
+          className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
+          href="/dashboard"
         >
-          <Link
-            className="rounded-md px-2 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)]"
-            href="/dashboard"
-          >
-            {t("Reports")}
-          </Link>
-          <Link
-            className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
-            href="/species-demo"
-          >
-            {t("Fish species demo")}
-          </Link>
-          <Link
-            className="rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-100"
-            href="/image-analysis-demo"
-          >
-            {t("Two-model demo")}
-          </Link>
-          <a
-            className="rounded-md px-2 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)]"
-            href="/offline"
-          >
-            {t("Offline workspace")}
-          </a>
-          <Link
-            className="rounded-md bg-[var(--color-brand)] px-3 py-2 font-semibold text-white hover:bg-[var(--color-brand-strong)]"
-            href="/reports/new"
-          >
-            {t("New report")}
-          </Link>
-        </nav>
-        <LocaleSwitcher />
+          Mvuvi
+        </Link>
+        <button
+          aria-expanded={open}
+          aria-label={t("Reporter navigation")}
+          className="flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+          onClick={() => setOpen((current) => !current)}
+          type="button"
+        >
+          <span aria-hidden="true" className="flex flex-col gap-1">
+            <span className="block h-0.5 w-5 bg-current" />
+            <span className="block h-0.5 w-5 bg-current" />
+            <span className="block h-0.5 w-5 bg-current" />
+          </span>
+        </button>
       </div>
-    </div>
+      {open ? (
+        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 sm:hidden">
+          <ReporterLinks onNavigate={() => setOpen(false)} />
+          <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-4">
+            <LocaleSwitcher />
+            <SignOutButton userId={userId} />
+          </div>
+        </div>
+      ) : null}
+
+      <aside className="hidden min-h-screen border-r border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-6 sm:flex sm:flex-col">
+        <Link
+          className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
+          href="/dashboard"
+        >
+          Mvuvi
+        </Link>
+        <p className="mt-8 text-sm leading-6 text-[var(--color-ink-muted)]">
+          {email
+            ? t("Private reports for {email}", { email })
+            : t("Your private reports")}
+        </p>
+        <ReporterLinks />
+        <div className="mt-auto border-t border-[var(--color-border)] pt-4">
+          <LocaleSwitcher />
+          <div className="mt-3">
+            <SignOutButton userId={userId} />
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function ReporterLinks({
+  onNavigate,
+}: {
+  email?: string;
+  onNavigate?: () => void;
+}) {
+  const { t } = useReporterLocale();
+  const links = [
+    { href: "/dashboard", label: t("Reports") },
+    { href: "/offline", label: t("Offline workspace") },
+  ];
+
+  return (
+    <nav
+      aria-label={t("Reporter navigation")}
+      className="mt-4 grid gap-1 text-sm font-semibold"
+    >
+      {links.map((link) => (
+        <Link
+          className="flex min-h-11 items-center rounded px-3 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+          href={link.href}
+          key={link.href}
+          onClick={onNavigate}
+        >
+          {link.label}
+        </Link>
+      ))}
+      <Link
+        className="mt-2 flex min-h-11 items-center justify-center rounded bg-[var(--color-brand)] px-3 py-2 text-white hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+        href="/reports/new"
+        onClick={onNavigate}
+      >
+        {t("New report")}
+      </Link>
+    </nav>
   );
 }
