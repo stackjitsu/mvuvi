@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
+import { MvuviMark } from "@/components/mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export function ReportEntry() {
@@ -12,9 +13,10 @@ export function ReportEntry() {
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-3xl flex-col border border-[var(--color-border)] bg-[var(--color-surface)]">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] px-5 py-4 sm:px-8">
           <Link
-            className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
+            className="flex items-center gap-2 text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
             href="/"
           >
+            <MvuviMark className="text-[var(--color-brand)]" size={28} />
             Mvuvi
           </Link>
           <LocaleSwitcher />

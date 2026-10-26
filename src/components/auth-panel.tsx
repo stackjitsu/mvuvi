@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
+import { MvuviMark } from "./mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export type AuthFooterKind =
@@ -23,9 +24,7 @@ export function AuthPanel({
         <aside className="hidden bg-[var(--color-brand-strong)] p-10 text-white sm:flex sm:flex-col sm:justify-between">
           <div>
             <div className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 text-sm">
-                M
-              </span>
+              <MvuviMark className="text-white" size={34} />
               Mvuvi
             </div>
             <p className="mt-24 max-w-xs text-3xl font-medium leading-tight">
@@ -40,9 +39,7 @@ export function AuthPanel({
         <section className="flex min-w-0 flex-col p-6 sm:p-10">
           <div className="mb-8 flex justify-between gap-4">
             <div className="flex items-center gap-2 text-base font-semibold tracking-tight sm:hidden">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-brand-soft)] text-sm text-[var(--color-brand-strong)]">
-                M
-              </span>
+              <MvuviMark className="text-[var(--color-brand)]" size={30} />
               Mvuvi
             </div>
             <div className="ml-auto">

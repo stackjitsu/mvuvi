@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
+import { MvuviIcon, MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
@@ -20,9 +21,10 @@ export function ReporterNavigation({
     <>
       <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 sm:hidden">
         <Link
-          className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
+          className="flex items-center gap-2 text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
           href="/dashboard"
         >
+          <MvuviMark className="text-[var(--color-brand)]" size={28} />
           Mvuvi
         </Link>
         <button
@@ -32,11 +34,7 @@ export function ReporterNavigation({
           onClick={() => setOpen((current) => !current)}
           type="button"
         >
-          <span aria-hidden="true" className="flex flex-col gap-1">
-            <span className="block h-0.5 w-5 bg-current" />
-            <span className="block h-0.5 w-5 bg-current" />
-            <span className="block h-0.5 w-5 bg-current" />
-          </span>
+          <MvuviIcon name={open ? "close" : "menu"} size={22} />
         </button>
       </div>
       {open ? (
@@ -51,9 +49,10 @@ export function ReporterNavigation({
 
       <aside className="hidden min-h-screen border-r border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-6 sm:flex sm:flex-col">
         <Link
-          className="text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
+          className="flex items-center gap-2 text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
           href="/dashboard"
         >
+          <MvuviMark className="text-[var(--color-brand)]" size={28} />
           Mvuvi
         </Link>
         <p className="mt-8 text-sm leading-6 text-[var(--color-ink-muted)]">
@@ -73,12 +72,7 @@ export function ReporterNavigation({
   );
 }
 
-function ReporterLinks({
-  onNavigate,
-}: {
-  email?: string;
-  onNavigate?: () => void;
-}) {
+function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useReporterLocale();
   const links = [
     { href: "/dashboard", label: t("Reports") },
@@ -97,6 +91,10 @@ function ReporterLinks({
           key={link.href}
           onClick={onNavigate}
         >
+          <MvuviIcon
+            name={link.href === "/offline" ? "offline" : "reports"}
+            size={18}
+          />
           {link.label}
         </Link>
       ))}
@@ -105,6 +103,7 @@ function ReporterLinks({
         href="/reports/new"
         onClick={onNavigate}
       >
+        <MvuviIcon name="plus" size={18} />
         {t("New report")}
       </Link>
     </nav>
