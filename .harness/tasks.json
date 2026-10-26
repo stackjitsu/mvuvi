@@ -1392,6 +1392,52 @@
         "The demo is non-persistent and report-independent: no report, photo, result, location, or verification state is created. UI and contract explicitly warn that waste output is not verified and the whole-image fish classifier is not validated for schools, mixed catches, or individual fish crops.",
         "Contract tests cover same-byte forwarding, server-only auth, independent partial failure, malformed fish responses, anonymous rejection, and unsupported media type. `npm run format`, `npm run lint`, `npm run static`, and `npm run unit` (177 passed, 1 skipped) pass; `npm run contract` passes (17 tests). No live model service, database, or browser session was used."
       ]
+    },
+    {
+      "id": "MVUVI-MAP-01",
+      "title": "Opt-in MapLibre and Stadia location correction",
+      "status": "completed",
+      "goal": "Allow reporter map correction without changing the WGS84 API or offline privacy boundary.",
+      "acceptanceCriteria": [
+        "No provider requests before Open map; bilingual disclosure and manual fallback.",
+        "Map clicks update draft coordinates as manual_entry, clear GPS accuracy and confirmation, cancel pending GPS, and save through the existing account-bound draft path.",
+        "Renderer is loaded lazily; failures leave manual/GPS inputs usable; no third-party service-worker caching.",
+        "Attribution and keyboard-operable coordinate fallback remain visible; local development needs no key; hosted domain authentication is documented."
+      ],
+      "context": "reporter-pwa",
+      "owner": "Delegated map frontend worker; orchestrator review",
+      "allowedPaths": [
+        "src/features/reports/map-location-picker.tsx",
+        "src/features/reports/report-map.tsx",
+        "src/features/reports/report-form.tsx",
+        "src/features/locale/messages.ts",
+        "package.json",
+        "package-lock.json",
+        "tests/browser/reporter.spec.ts",
+        "tests/unit/report-map-location.test.ts",
+        "docs/design/map-integration.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/map-provider-research.md"
+      ],
+      "invariants": [
+        "Existing WGS84 source manual_entry covers map selection; no schema/API changes.",
+        "No .env, auth/email/backend/ML/provider account changes; preserve existing unstaged UI work.",
+        "No public coordinate map, user report payloads or credentials sent to provider; no map auto-loading."
+      ],
+      "checks": ["format", "lint", "static", "unit"],
+      "dependencies": [
+        "User authorized MapLibre + Stadia implementation and registered an evaluation account"
+      ],
+      "nextAction": "Local implementation and regression review complete. Configure hosted domain authentication and validate physical devices/coverage and production-build/offline-SW behavior before hosted Slice 1 acceptance; review/commit accumulated UI and map changes separately from documentation before any push.",
+      "evidence": [
+        "Delegated frontend implementation and correctness follow-up preserve manual/GPS controls, current WGS84 contract, existing UI work, account-bound saves and explicit submission. No auth/email/backend/ML/service-worker code changes or credentials added.",
+        "Env-free temporary Next development copy and synthetic remembered account: real Stadia OSM Bright tiles rendered; zero provider requests before Open map; GPS then map click reset source to manual_entry, accuracy to null and confirmation to false. IndexedDB saved/reopened corrected coordinates; screenshots inspected at 390/768/1440px without overflow or browser page errors. Temporary live-map review server stopped.",
+        "Final lint/static pass. Full Vitest with DOTENV_CONFIG_PATH=/dev/null RUN_POSTGRES_AUTH_INTEGRATION=0 and --maxWorkers=1: 36 passing files, 3 skipped; 214 passing tests, 3 skipped (39.75s). Initial concurrent runs timed out in unchanged extended role fuzz; isolated same test passed and no timeout/config changes were needed.",
+        "Initial Playwright run interrupted with timeout/hydration failures; delegated follow-up fixed unsolicited map alerts on offline/reconnect and made new fixture readiness explicit. Fresh complete run passed all 16 English/Kiswahili desktop/mobile Chromium tests (7.7m, exit 0): auth fixtures, opt-in/offline/WebGL fallback, GPS provenance and draft persistence/retry/account isolation. API fixtures and synthetic identities are not authenticated hosted acceptance.",
+        "Durable feature/authentication/privacy boundaries: docs/design/map-integration.md. Hosted domain setup, real-device GPS/WebGL/outdoor contrast/coverage and production bundler/offline-SW acceptance remain separate; no commit/push/deployment or paid subscription."
+      ]
     }
   ]
 }
