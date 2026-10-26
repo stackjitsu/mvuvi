@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import {
+  getSpeciesProfile,
+  speciesCatalogVersion,
+  type SpeciesProfile,
+} from "@/features/species/species-catalog";
 
 type Suggestion = { label: string; score: number; rank: number };
 type Result = { suggestions: Suggestion[] };
@@ -71,7 +76,7 @@ export function FishSpeciesDemo() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl">
+    <section className="mx-auto max-w-3xl">
       <header className="mb-5">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
           {t("Hackathon demo")}
@@ -145,25 +150,42 @@ export function FishSpeciesDemo() {
           >
             {t("Candidate species — confirm before relying on the result")}
           </h2>
-          <ol className="mt-3 space-y-2">
-            {result.suggestions.map((suggestion) => (
-              <li
-                className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-4 py-3"
-                key={`${suggestion.rank}-${suggestion.label}`}
-              >
-                <span>
-                  <span className="mr-2 font-bold text-teal-900">
-                    {suggestion.rank}.
-                  </span>
-                  <i>{suggestion.label}</i>
-                </span>
-                <span className="shrink-0 text-sm text-slate-600">
-                  {t("ranking score")}: {suggestion.score.toFixed(3)}
-                </span>
-              </li>
-            ))}
+          <ol className="mt-3 space-y-3">
+            {result.suggestions.map((suggestion) => {
+              const profile = getSpeciesProfile(suggestion.label);
+              return (
+                <li
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                  key={`${suggestion.rank}-${suggestion.label}`}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <div>
+                      <span className="mr-2 font-bold text-teal-900">
+                        {suggestion.rank}.
+                      </span>
+                      <span className="font-semibold text-slate-950">
+                        {profile?.englishCommonName ?? suggestion.label}
+                      </span>
+                      <span className="ml-2 text-sm text-slate-600">
+                        <i>{suggestion.label}</i>
+                      </span>
+                    </div>
+                    <span className="text-sm text-slate-600">
+                      {t("ranking score")}: {suggestion.score.toFixed(3)}
+                    </span>
+                  </div>
+                  {profile ? (
+                    <SpeciesFacts profile={profile} />
+                  ) : (
+                    <p className="mt-2 text-sm text-slate-600">
+                      {t("No reference profile is available for this label.")}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ol>
-          <p className="mt-3 text-sm leading-6 text-amber-900">
+          <p className="mt-4 text-sm leading-6 text-amber-900">
             {t(
               "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
             )}
@@ -172,6 +194,108 @@ export function FishSpeciesDemo() {
       ) : null}
     </section>
   );
+}
+
+function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
+  const { t } = useReporterLocale();
+  const maxLength = profile.maxLength;
+  const lengthBasis = maxLength ? t(lengthBasisMessage(maxLength.basis)) : null;
+
+  return (
+    <div className="mt-3 border-t border-slate-200 pt-3">
+      <p className="text-sm font-medium text-slate-800">
+        {t("Kiswahili names recorded in source")}:{" "}
+        {profile.swahiliNames.length > 0 ? (
+          profile.swahiliNames.map((name) => (
+            <span
+              className="mr-2 inline-block rounded-md bg-white px-2 py-1"
+              key={`${name.name}-${name.country}`}
+            >
+              {name.name}{" "}
+              <span className="text-slate-500">({name.country})</span>
+            </span>
+          ))
+        ) : (
+          <span className="font-normal text-slate-600">
+            {t("No Kiswahili name is recorded in these references.")}
+          </span>
+        )}
+      </p>
+      <details className="mt-3 rounded-lg bg-white p-3">
+        <summary className="cursor-pointer font-semibold text-teal-900">
+          {t("Species facts and sources")}
+        </summary>
+        <dl className="mt-3 space-y-3 text-sm leading-6">
+          {profile.family ? (
+            <Fact label={t("Family")} value={profile.family} />
+          ) : null}
+          {profile.habitat ? (
+            <Fact label={t("Habitat and depth")} value={profile.habitat} />
+          ) : null}
+          {profile.distribution ? (
+            <Fact
+              label={t("Recorded range summary")}
+              value={profile.distribution}
+            />
+          ) : null}
+          {maxLength && lengthBasis ? (
+            <Fact
+              label={t("Maximum recorded length")}
+              value={`${maxLength.value} ${maxLength.unit} (${lengthBasis})`}
+            />
+          ) : null}
+        </dl>
+        <p className="mt-3 text-xs leading-5 text-slate-600">
+          {t(
+            "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.",
+          )}
+        </p>
+        <p className="mt-1 text-xs text-slate-500">
+          {t("Reference data snapshot")}: {speciesCatalogVersion}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm font-medium">
+          <a
+            className="text-teal-800 underline"
+            href={profile.fishBaseUrl}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("FishBase species record")}
+          </a>
+          {profile.iNaturalistUrl ? (
+            <a
+              className="text-teal-800 underline"
+              href={profile.iNaturalistUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {t("iNaturalist common-name record")}
+            </a>
+          ) : null}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="font-semibold text-slate-900">{label}</dt>
+      <dd className="text-slate-700">{value}</dd>
+    </div>
+  );
+}
+
+function lengthBasisMessage(basis: "TL" | "FL" | "SL") {
+  switch (basis) {
+    case "TL":
+      return "total length";
+    case "FL":
+      return "fork length";
+    case "SL":
+      return "standard length";
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

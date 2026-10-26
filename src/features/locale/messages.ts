@@ -105,6 +105,24 @@ const englishMessages = {
   "Candidate species — confirm before relying on the result":
     "Candidate species — confirm before relying on the result",
   "ranking score": "ranking score",
+  "No reference profile is available for this label.":
+    "No reference profile is available for this label.",
+  "Kiswahili names recorded in source": "Kiswahili names recorded in source",
+  "No Kiswahili name is recorded in these references.":
+    "No Kiswahili name is recorded in these references.",
+  "Species facts and sources": "Species facts and sources",
+  Family: "Family",
+  "Habitat and depth": "Habitat and depth",
+  "Recorded range summary": "Recorded range summary",
+  "Maximum recorded length": "Maximum recorded length",
+  "total length": "total length",
+  "fork length": "fork length",
+  "standard length": "standard length",
+  "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.":
+    "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.",
+  "FishBase species record": "FishBase species record",
+  "iNaturalist common-name record": "iNaturalist common-name record",
+  "Reference data snapshot": "Reference data snapshot",
   "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
     "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
   "New report": "New report",
@@ -558,6 +576,26 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Candidate species — confirm before relying on the result":
     "Aina za samaki zinazowezekana — thibitisha kabla ya kutegemea matokeo",
   "ranking score": "alama ya upangaji",
+  "No reference profile is available for this label.":
+    "Hakuna maelezo ya rejea yaliyopo kwa jina hili.",
+  "Kiswahili names recorded in source":
+    "Majina ya Kiswahili yaliyo kwenye chanzo",
+  "No Kiswahili name is recorded in these references.":
+    "Hakuna jina la Kiswahili lililorekodiwa katika marejeo haya.",
+  "Species facts and sources": "Ukweli kuhusu samaki na vyanzo",
+  Family: "Familia",
+  "Habitat and depth": "Makazi na kina cha maji",
+  "Recorded range summary": "Muhtasari wa eneo la usambazaji lililorekodiwa",
+  "Maximum recorded length": "Urefu wa juu uliorekodiwa",
+  "total length": "urefu wote kuanzia kichwa hadi mkia",
+  "fork length": "urefu kuanzia pua hadi uma wa mkia",
+  "standard length": "urefu kuanzia pua hadi mwanzo wa mkia",
+  "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.":
+    "Majina haya yameorodheshwa na chanzo kwa Kenya au Tanzania, lakini hayajathibitishwa na jamii za maeneo ya kutua samaki Mombasa; jina la eneo linaweza kutumiwa kwa aina tofauti. Maelezo ya chanzo yako kwa Kiingereza, na urefu wa juu ni rekodi zilizoripotiwa, si ukubwa wa kawaida wa samaki wanaovuliwa.",
+  "FishBase species record": "Rekodi ya aina ya samaki katika FishBase",
+  "iNaturalist common-name record":
+    "Rekodi ya jina la kawaida katika iNaturalist",
+  "Reference data snapshot": "Tarehe ya data ya marejeo",
   "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
     "Alama hizi hazijarekebishwa kuwa uwezekano. Onyesho hili halijathibitishwa kwa makundi ya samaki, samaki wa aina nyingi kwenye picha moja, au aina ambazo muundo haujafundishwa.",
   "New report": "Taarifa mpya",

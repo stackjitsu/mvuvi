@@ -8,6 +8,12 @@ The demo accepts one JPEG, PNG, or WebP image containing one clearly visible fis
 
 The current model is a scikit-learn classifier trained on frozen `hf-hub:imageomics/bioclip` image embeddings. The service loads the local trusted joblib bundle and the BioCLIP encoder. The joblib file is executable serialization: configure it only to a project-owned artifact, never a user-uploaded file.
 
+## Species names and facts
+
+After inference, the reporter app joins each scientific label to the checked-in `src/features/species/species-catalog.json`; it makes no extra network request and does not send the photo to a reference provider. The catalog covers all 36 classifier classes. English common names are from the iNaturalist Taxa API (`locale=en`). Kiswahili vernacular names and their country attribution are from FishBase ComNamesXML; family, environment/depth, distribution, and maximum recorded length are from FishBase species summaries. Each profile links to its source record. The snapshot was retrieved 2026-10-26.
+
+Regional names are shown with FishBase's country label (Kenya or Tanzania), not presented as Mombasa-approved terms. Names can be shared across species or vary by landing site. Six classes have no Kiswahili entry in the queried source and are intentionally left without a guessed local name. Local fishers/KMFRI should validate the terminology before it is treated as accepted locally. FishBase facts remain in source English; maximum length is a recorded maximum, not a typical catch size. Review upstream data-use terms before any hosted or commercial use. No market-price data is included.
+
 ## Mvuvi application endpoint
 
 `POST /api/species/classify` requires an authenticated reporter session and accepts `multipart/form-data` with one `image` field. The image must be a non-empty JPEG, PNG, or WebP no larger than 10 MiB. The application streams the image to the configured server-side ML service. The browser never receives the ML service bearer token and the photo is not persisted.

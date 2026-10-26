@@ -1,0 +1,884 @@
+{
+  "catalogVersion": "2026-10-26",
+  "sources": {
+    "englishCommonNames": "iNaturalist Taxa API (locale=en), https://api.inaturalist.org/v1/taxa",
+    "swahiliNames": "FishBase ComNamesXML (Swahili entries attributed to Kenya/Tanzania)",
+    "facts": "FishBase species summaries: family, environment, distribution, and maximum recorded length"
+  },
+  "species": [
+    {
+      "scientificName": "Acanthocybium solandri",
+      "englishCommonName": "Wahoo",
+      "swahiliNames": [
+        {
+          "name": "Nguru-maskati",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Nguru-ngazija",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Scombridae",
+      "habitat": "Marine; pelagic-oceanic; oceanodromous; depth range 0 - 20 m, usually 0 - 12 m",
+      "distribution": "Atlantic, Indian and Pacific Oceans: in tropical and subtropical waters, including the Caribbean and Mediterranean seas",
+      "maxLength": {
+        "value": 250.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Acanthocybium-solandri.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/47257"
+    },
+    {
+      "scientificName": "Acanthurus lineatus",
+      "englishCommonName": "Striped Surgeonfish",
+      "swahiliNames": [
+        {
+          "name": "Kingoye",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Acanthuridae",
+      "habitat": "Marine; reef-associated; depth range 0 - 15 m, usually 1 - 3 m",
+      "distribution": "Indo-Pacific: East Africa, including the Mascarene Islands to the Hawaiian, Marquesas and Tuamoto islands, north to southern Japan, south to the Great Barrier Reef and New Caledonia. Replaced by the closely related Acanthurus sohal in the Red Sea",
+      "maxLength": {
+        "value": 38.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Acanthurus-lineatus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/135283"
+    },
+    {
+      "scientificName": "Acanthurus triostegus",
+      "englishCommonName": "Convict Surgeonfishes",
+      "swahiliNames": [
+        {
+          "name": "Togoo",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Acanthuridae",
+      "habitat": "Marine; reef-associated; depth range 0 - 90 m, usually 0 - 90 m",
+      "distribution": "Indo-Pacific: throughout the region except for the seas around the Arabian Peninsula. Eastern Pacific: lower Gulf of California to Panama, including the Revillagigedo, Cocos, Clipperton, and Galapagos islands",
+      "maxLength": {
+        "value": 27.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Acanthurus-triostegus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/1661203"
+    },
+    {
+      "scientificName": "Caranx ignobilis",
+      "englishCommonName": "Giant Trevally",
+      "swahiliNames": [
+        {
+          "name": "Karambazi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kolekole",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Carangidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 10 - 188 m",
+      "distribution": "Indo-Pacific: Red Sea and east coast of Africa to the Hawaiian and Marquesan islands, north to southern Japan and the Ogasawara Islands, south to northern Australia. Hybrid with Caranx melampygus found in Hawaii",
+      "maxLength": {
+        "value": 170.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Caranx-ignobilis.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/153280"
+    },
+    {
+      "scientificName": "Caranx sexfasciatus",
+      "englishCommonName": "Bigeye Trevally",
+      "swahiliNames": [
+        {
+          "name": "Karambazi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kole-kole",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Carangidae",
+      "habitat": "Marine; freshwater; brackish; reef-associated; amphidromous; depth range 0 - 146 m",
+      "distribution": "Indo-Pacific: Red Sea and East Africa to Hawaii, north to southern Japan and the Ogasawara Islands, south to Australia and New Caledonia. Eastern Pacific: southwestern coast of Baja California Sur, Mexico and the Gulf of California to Ecuador and the Galapagos Islands",
+      "maxLength": {
+        "value": 120.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Caranx-sexfasciatus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/47228"
+    },
+    {
+      "scientificName": "Chlorurus sordidus",
+      "englishCommonName": "Bullethead Parrotfishes",
+      "swahiliNames": [],
+      "family": "Labridae",
+      "habitat": "Marine; brackish; reef-associated; oceanodromous; depth range 0 - 50 m",
+      "distribution": "Indian Ocean",
+      "maxLength": {
+        "value": 40.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Chlorurus-sordidus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/1661205"
+    },
+    {
+      "scientificName": "Chlorurus strongylocephalus",
+      "englishCommonName": "Roundhead Parrotfish",
+      "swahiliNames": [],
+      "family": "Labridae",
+      "habitat": "Marine; reef-associated; depth range 2 - 35 m",
+      "distribution": "Indian Ocean: East Africa to southwest Indonesia, north to the Andaman Sea. The species complex comprise of Chlorurus gibbus in the Red Sea, Chlorurus strongylocephalus in the Indian Ocean and Chlorurus microrhinos in the west-central Pacific",
+      "maxLength": {
+        "value": 70.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Chlorurus-strongylocephalus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/97647"
+    },
+    {
+      "scientificName": "Coryphaena hippurus",
+      "englishCommonName": "Common Dolphinfish",
+      "swahiliNames": [
+        {
+          "name": "Fulusi",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Coryphaenidae",
+      "habitat": "Marine; brackish; pelagic-neritic; oceanodromous; depth range 0 - 85 m, usually 5 - 10 m",
+      "distribution": "Atlantic, Indian and Pacific: in tropical and subtropical waters. Highly migratory species",
+      "maxLength": {
+        "value": 210.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Coryphaena-hippurus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/98531"
+    },
+    {
+      "scientificName": "Epinephelus coeruleopunctatus",
+      "englishCommonName": "Whitespotted Grouper",
+      "swahiliNames": [],
+      "family": "Epinephelidae",
+      "habitat": "Marine; reef-associated; depth range 2 - 65 m",
+      "distribution": "Indo-Pacific: East Africa south to East London, South Africa Red Sea but not Persian Gulf to east to Fiji, Tonga. Record from northwestern Australia is doubtful",
+      "maxLength": {
+        "value": 76.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Epinephelus-coeruleopunctatus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/100088"
+    },
+    {
+      "scientificName": "Epinephelus coioides",
+      "englishCommonName": "Goldspotted Rockcod",
+      "swahiliNames": [],
+      "family": "Epinephelidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 1 - 100 m",
+      "distribution": "Indo-West Pacific: Red Sea south to at least Durban, South Africa and eastward to Palau and Fiji, north to the Ryukyu Islands, south to the Arafura Sea and Australia. Recently reported from the Mediterranean coast of Israel. Frequently misidentified as Epinephelus tauvina or Epinephelus malabaricus",
+      "maxLength": {
+        "value": 120.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Epinephelus-coioides.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/100089"
+    },
+    {
+      "scientificName": "Epinephelus fasciatus",
+      "englishCommonName": "Blacktip Grouper",
+      "swahiliNames": [],
+      "family": "Epinephelidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 4 - 160 m, usually 20 - 45 m",
+      "distribution": "Indo-Pacific: Red Sea to South Africa and eastward to the Pitcairn Group, north to Japan and Korea, south to the Arafura Sea, southern Queensland (Australia) and Lord Howe Island",
+      "maxLength": {
+        "value": 52.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Epinephelus-fasciatus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/100099"
+    },
+    {
+      "scientificName": "Epinephelus malabaricus",
+      "englishCommonName": "Malabar Grouper",
+      "swahiliNames": [
+        {
+          "name": "Chewa (Ng'ombe)",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Epinephelidae",
+      "habitat": "Marine; brackish; reef-associated; amphidromous; depth range 0 - 150 m",
+      "distribution": "Indo-Pacific: Red Sea and East Africa to Tonga, north to Japan, south to Australia. It is not known from the Persian Gulf, where the closely related Epinephelus coioides is common",
+      "maxLength": {
+        "value": 234.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Epinephelus-malabaricus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/100118"
+    },
+    {
+      "scientificName": "Epinephelus merra",
+      "englishCommonName": "Honeycomb Grouper",
+      "swahiliNames": [
+        {
+          "name": "Kivongui",
+          "country": "Kenya"
+        },
+        {
+          "name": "Tewa chui",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Epinephelidae",
+      "habitat": "Marine; reef-associated; depth range 0 - 50 m, usually ? - 20 m",
+      "distribution": "Indo-Pacific: South Africa to French Polynesia. Not known from the Red Sea, Persian Gulf, nor Asian mainland",
+      "maxLength": {
+        "value": 36.5,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Epinephelus-merra.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/100121"
+    },
+    {
+      "scientificName": "Istiophorus platypterus",
+      "englishCommonName": "Sailfish",
+      "swahiliNames": [
+        {
+          "name": "Mbassi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Nsuli nsuli",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Istiophoridae",
+      "habitat": "Marine; pelagic-oceanic; oceanodromous; depth range 0 - 200 m, usually 30 - ? m",
+      "distribution": "Indo-Pacific: tropical and temperate waters approximately 45°- 50°N and 40°-35°S in the western Pacific, 35°N and 35°S in the eastern Pacific; 45°S in western Indian Ocean and 35°S in eastern Indian Ocean. Entered Mediterranean Sea from Red sea via Suez Canal. Highly migratory species. Some authors recognize a single worldwide species, Istiophorus platypterus (Shaw & Nodder 1792) but we follow Nakamura 1990 retaining the usage of Istiophorus platypterus for the Indo-Pacific sailfish and Istiophorus albicans for the Atlantic sailfish in recognition of the differences between them",
+      "maxLength": {
+        "value": 348.0,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Istiophorus-platypterus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/119719"
+    },
+    {
+      "scientificName": "Katsuwonus pelamis",
+      "englishCommonName": "Skipjack Tuna",
+      "swahiliNames": [
+        {
+          "name": "Jodari",
+          "country": "Kenya"
+        },
+        {
+          "name": "Sehewa",
+          "country": "Kenya"
+        },
+        {
+          "name": "Sehewa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Zunuba",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Scombridae",
+      "habitat": "Marine; pelagic-oceanic; oceanodromous; depth range 0 - 260 m, usually 0 - ? m",
+      "distribution": "Cosmopolitan in tropical and warm-temperate waters. Not found in the Black Sea. Highly migratory species",
+      "maxLength": {
+        "value": 110.0,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Katsuwonus-pelamis.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/56943"
+    },
+    {
+      "scientificName": "Lethrinus harak",
+      "englishCommonName": "Thumbprint Emperor",
+      "swahiliNames": [
+        {
+          "name": "Changu doa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu kabaka",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu kidra",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu kole",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu ndizi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu-doa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu-ndizi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kibaba",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Mchakufa",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Lethrinidae",
+      "habitat": "Marine; brackish; reef-associated; non-migratory; depth range 0 - 20 m",
+      "distribution": "Indo-West Pacific: Red Sea and E ast Africa to Samoa, north to southern Japan, south to northeastern Australia",
+      "maxLength": {
+        "value": 54.9,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lethrinus-harak.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/201024"
+    },
+    {
+      "scientificName": "Lethrinus mahsena",
+      "englishCommonName": "Mahsena Emperor",
+      "swahiliNames": [
+        {
+          "name": "Changu",
+          "country": "Kenya"
+        },
+        {
+          "name": "Changu",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu tuku",
+          "country": "Kenya"
+        },
+        {
+          "name": "Tukwana",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Lethrinidae",
+      "habitat": "Marine; reef-associated; non-migratory; depth range 2 - 100 m",
+      "distribution": "Indian Ocean: Red Sea and East Africa to Sri Lanka. References to this species from the Central Pacific probably refer to Lethrinus atkinsoni",
+      "maxLength": {
+        "value": 65.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lethrinus-mahsena.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/516388"
+    },
+    {
+      "scientificName": "Lethrinus nebulosus",
+      "englishCommonName": "Spangled Emperor",
+      "swahiliNames": [
+        {
+          "name": "Changu",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu koko",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu m'zizi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu nyamvi",
+          "country": "Kenya"
+        },
+        {
+          "name": "Changu tewa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Changu-tewa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kiuwa",
+          "country": "Kenya"
+        },
+        {
+          "name": "M'changu",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Tukwana",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Lethrinidae",
+      "habitat": "Marine; brackish; reef-associated; non-migratory; depth range 10 - 75 m",
+      "distribution": "Indo-West Pacific: Red Sea, Persian Gulf and East Africa to southern Japan and Samoa. According to a genetic study, Lethrinus nebulosus and Lethrinus choerorynchus are two distinct species in Western Australia",
+      "maxLength": {
+        "value": 87.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lethrinus-nebulosus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/132389"
+    },
+    {
+      "scientificName": "Lutjanus argentimaculatus",
+      "englishCommonName": "Mangrove Red Snapper",
+      "swahiliNames": [
+        {
+          "name": "Chazanda",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kula-kula",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Unga",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Lutjanidae",
+      "habitat": "Marine; freshwater; brackish; reef-associated; oceanodromous; depth range 1 - 120 m",
+      "distribution": "Indo-West Pacific: East Africa to Samoa and the Line Islands, north to the Ryukyu Islands, south to Australia. Has dispersed into the eastern Mediterranean (off Lebanon) via the Suez Canal but not well established there",
+      "maxLength": {
+        "value": 150.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lutjanus-argentimaculatus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/125802"
+    },
+    {
+      "scientificName": "Lutjanus bohar",
+      "englishCommonName": "Two-spot Red Snapper",
+      "swahiliNames": [
+        {
+          "name": "Kungu",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Lutjanidae",
+      "habitat": "Marine; freshwater; brackish; reef-associated; depth range 0 - 180 m, usually 10 - 70 m",
+      "distribution": "Indo-Pacific: East Africa to the Marquesas and Line islands, north to the Ryukyu Islands, south to Australia. More common around oceanic islands than in continental areas",
+      "maxLength": {
+        "value": 90.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lutjanus-bohar.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/68030"
+    },
+    {
+      "scientificName": "Lutjanus ehrenbergii",
+      "englishCommonName": "Ehrenberg's Snapper",
+      "swahiliNames": [
+        {
+          "name": "Janja",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Lutjanidae",
+      "habitat": "Marine; freshwater; brackish; reef-associated; depth range 5 - 20 m",
+      "distribution": "Indo-West Pacific: Red Sea and East Africa to the Solomon east to Marshall Islands",
+      "maxLength": {
+        "value": 35.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lutjanus-ehrenbergii.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/204570"
+    },
+    {
+      "scientificName": "Lutjanus fulviflamma",
+      "englishCommonName": "Blackspot Snapper",
+      "swahiliNames": [
+        {
+          "name": "Janja",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kelea",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Tembo",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Lutjanidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 3 - 35 m",
+      "distribution": "Indo-Pacific: Red Sea, Persian Gulf and East Africa to Samoa, north to the Ryukyu Islands, south to Australia",
+      "maxLength": {
+        "value": 50.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lutjanus-fulviflamma.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/204571"
+    },
+    {
+      "scientificName": "Lutjanus gibbus",
+      "englishCommonName": "Humpback Snapper",
+      "swahiliNames": [
+        {
+          "name": "Haraki",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Lutjanidae",
+      "habitat": "Marine; reef-associated; depth range 1 - 150 m",
+      "distribution": "Indo-Pacific: Red Sea and East Africa to the Line and Society islands, north to southern Japan, south to Australia",
+      "maxLength": {
+        "value": 56.8,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Lutjanus-gibbus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/142704"
+    },
+    {
+      "scientificName": "Mugil cephalus",
+      "englishCommonName": "Sea Mullet",
+      "swahiliNames": [
+        {
+          "name": "Mkizi",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Mugilidae",
+      "habitat": "Marine; freshwater; brackish; benthopelagic; catadromous; depth range 0 - 120 m, usually 0 - 10 m",
+      "distribution": "Cosmopolitan in coastal waters of the tropical, subtropical and temperate zones of all seas. Eastern Pacific: California, USA to Chile. Western Pacific: Japan to Australia. Western Indian Ocean: from India to South Africa. Western Atlantic: Nova Scotia, Canada to Brazil; Cape Cod to southern Gulf of Mexico; absent in the Bahamas and most of West Indies and Caribbean (Ref. 7251, 9761 ). Eastern Atlantic: Bay of Biscay to South Africa, including the Mediterranean Sea and Black Sea. Reported in Sea of Okhotsk",
+      "maxLength": {
+        "value": 100.0,
+        "unit": "cm",
+        "basis": "SL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Mugil-cephalus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/106222"
+    },
+    {
+      "scientificName": "Parupeneus barberinus",
+      "englishCommonName": "Dot-and-dash Goatfish",
+      "swahiliNames": [
+        {
+          "name": "Mkundaji",
+          "country": "Kenya"
+        },
+        {
+          "name": "Mkundaji",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Mullidae",
+      "habitat": "Marine; reef-associated; depth range 0 - 100 m",
+      "distribution": "Indo-Pacific: Gulf of Aden and Oman, south on the east coast of Africa to Mossel Bay, South Africa, east to the islands of Micronesia, Line Islands, Marquesas Islands, and Tuamotu Archipelago; and from southern Japan to Australia and New Caledonia",
+      "maxLength": {
+        "value": 60.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Parupeneus-barberinus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/196838"
+    },
+    {
+      "scientificName": "Parupeneus indicus",
+      "englishCommonName": "Yellowspot Goatfish",
+      "swahiliNames": [
+        {
+          "name": "Mkundaji",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Mullidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 10 - 30 m",
+      "distribution": "Indo-Pacific: Yemen coast of the Gulf of Aden and southern Oman, along the east coast of Africa to Port Alfred, South Africa (33°S), east to the Caroline and Somoan islands; southern Japan to southern Queensland",
+      "maxLength": {
+        "value": 45.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Parupeneus-indicus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/180170"
+    },
+    {
+      "scientificName": "Plectorhinchus gaterinus",
+      "englishCommonName": "Blackspotted Rubberlip",
+      "swahiliNames": [
+        {
+          "name": "Mchone",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Mikeka",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Mleya",
+          "country": "Kenya"
+        },
+        {
+          "name": "Mleya",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Nyeya",
+          "country": "Kenya"
+        },
+        {
+          "name": "Pamamba",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Haemulidae",
+      "habitat": "Marine; reef-associated; depth range 55 - 80 m",
+      "distribution": "Western Indian Ocean: Persian Gulf and Red Sea south to Natal, South Africa, Mauritius, Madagascar and Comoro Islands. Reported as likely at Seychelles but Randall and van Egmond 1994 believe otherwise",
+      "maxLength": {
+        "value": 50.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Plectorhinchus-gaterinus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/338765"
+    },
+    {
+      "scientificName": "Pomadasys commersonnii",
+      "englishCommonName": "Small-spotted Grunter",
+      "swahiliNames": [
+        {
+          "name": "Pamamba",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Haemulidae",
+      "habitat": "Marine; brackish; reef-associated; oceanodromous; depth range 0 - 49 m",
+      "distribution": "Southeast Atlantic and Western Indian Ocean: Western and Eastern Cape, South Africa, East Africa, Persian Gulf, Socotra, Seychelles, Madagascar to northwest coast of India",
+      "maxLength": {
+        "value": 80.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Pomadasys-commersonnii.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/615160"
+    },
+    {
+      "scientificName": "Rastrelliger kanagurta",
+      "englishCommonName": "Longjaw Mackerel",
+      "swahiliNames": [
+        {
+          "name": "Bangra",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Kibua",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Machogololi",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Oona",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Scombridae",
+      "habitat": "Marine; pelagic-neritic; oceanodromous; depth range 20 - 90 m",
+      "distribution": "Indo-West Pacific: Durban, South Africa, Red Sea and East Africa to Indonesia, north to the Ryukyu Islands and China, south to Australia, Melanesia, Samoa and Tokelau. Entered the eastern Mediterranean Sea through the Suez Canal",
+      "maxLength": null,
+      "fishBaseUrl": "https://www.fishbase.se/summary/Rastrelliger-kanagurta.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/133530"
+    },
+    {
+      "scientificName": "Scarus psittacus",
+      "englishCommonName": "Palenose Parrotfish",
+      "swahiliNames": [],
+      "family": "Labridae",
+      "habitat": "Marine; reef-associated; depth range 2 - 25 m",
+      "distribution": "Indo-Pacific: Red Sea south to Sodwana Bay, South Africa and east to the Hawaiian, Marquesan, and Tuamoto islands, north to southern Japan, south to Shark Bay, Western Australia and Lord Howe Island",
+      "maxLength": {
+        "value": 43.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Scarus-psittacus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/52498"
+    },
+    {
+      "scientificName": "Scomberoides commersonnianus",
+      "englishCommonName": "Giant Queenfish",
+      "swahiliNames": [
+        {
+          "name": "Pandu",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Carangidae",
+      "habitat": "Marine; brackish; reef-associated; amphidromous; depth range ? - 50 m",
+      "distribution": "Indo-West Pacific",
+      "maxLength": {
+        "value": 120.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Scomberoides-commersonnianus.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/127132"
+    },
+    {
+      "scientificName": "Scomberomorus commerson",
+      "englishCommonName": "Narrow-banded Spanish Mackerel",
+      "swahiliNames": [
+        {
+          "name": "Nguru",
+          "country": "Kenya"
+        },
+        {
+          "name": "Nguru",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Nguru-maskati",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Nguru-mtwane",
+          "country": "Kenya"
+        },
+        {
+          "name": "Nguru-mtwane",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Scombridae",
+      "habitat": "Marine; pelagic-neritic; oceanodromous; depth range 10 - 70 m",
+      "distribution": "Southeast Atlantic: St. Helena. Indo-West Pacific: Red Sea and South Africa to Southeast Asia, north to China and Japan and south to southeast Australia, and to Fiji. Lessepsian migrant to the Mediterranean Sea",
+      "maxLength": {
+        "value": 240.0,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Scomberomorus-commerson.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/132369"
+    },
+    {
+      "scientificName": "Sphyraena barracuda",
+      "englishCommonName": "Great Barracuda",
+      "swahiliNames": [
+        {
+          "name": "Msusa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Tengesi",
+          "country": "Kenya"
+        }
+      ],
+      "family": "Sphyraenidae",
+      "habitat": "Marine; brackish; reef-associated; depth range 0 - 100 m, usually 3 - 30 m",
+      "distribution": "Indo-Pacific: Red Sea and east coast of Africa to Hawaii and the Marquesas and Tuamoto islands. Western Atlantic: Massachusetts (USA), Bermuda, and throughout the Caribbean Sea to Brazil. Eastern Atlantic: Sierra Leone, Côte d'Ivoire, Togo, Nigeria, Senegal, Mauritania, St. Paul's Rocks, and São Tomé Island",
+      "maxLength": {
+        "value": 200.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Sphyraena-barracuda.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/47251"
+    },
+    {
+      "scientificName": "Sphyraena jello",
+      "englishCommonName": "Pickhandle Barracuda",
+      "swahiliNames": [
+        {
+          "name": "Msusa",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Mzia",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Sphyraenidae",
+      "habitat": "Marine; brackish; reef-associated; oceanodromous; depth range 20 - 200 m, usually ? - 60 m",
+      "distribution": "Indo-West Pacific: Red Sea south to the southeastern coast of South Africa and east to New Caledonia and Vanuatu. Recently reported from Tonga. Due to a widespread confusion with Sphyraena putnamae and Sphyraena qenie, the exact range is uncertain",
+      "maxLength": {
+        "value": 150.0,
+        "unit": "cm",
+        "basis": "TL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Sphyraena-jello.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/47256"
+    },
+    {
+      "scientificName": "Thunnus albacares",
+      "englishCommonName": "Yellowfin Tuna",
+      "swahiliNames": [
+        {
+          "name": "Jodari",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Scombridae",
+      "habitat": "Marine; brackish; pelagic-oceanic; oceanodromous; depth range 1 - 1602 m, usually 1 - 250 m",
+      "distribution": "Worldwide in tropical and subtropical seas, but absent from the Mediterranean Sea. Highly migratory species",
+      "maxLength": {
+        "value": 239.0,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Thunnus-albacares.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/69675"
+    },
+    {
+      "scientificName": "Xiphias gladius",
+      "englishCommonName": "Broadbill Swordfish",
+      "swahiliNames": [
+        {
+          "name": "Nduwalo",
+          "country": "Tanzania"
+        },
+        {
+          "name": "Sansuli",
+          "country": "Tanzania"
+        }
+      ],
+      "family": "Xiphiidae",
+      "habitat": "Marine; pelagic-oceanic; oceanodromous; depth range 0 - 2878 m, usually 0 - 550 m",
+      "distribution": "Atlantic, Indian and Pacific: tropical and temperate and sometimes cold waters, including the Mediterranean Sea, the Sea of Marmara, the Black Sea, and the Sea of Azov. Highly migratory species. Mt DNA restriction analysis reveal that genetic differentiation occurs between populations inhabiting the Mediterranean Sea and the tropical Atlantic ocean, indicating little genetic exchange occurring between the two",
+      "maxLength": {
+        "value": 455.0,
+        "unit": "cm",
+        "basis": "FL"
+      },
+      "fishBaseUrl": "https://www.fishbase.se/summary/Xiphias-gladius.html",
+      "iNaturalistUrl": "https://www.inaturalist.org/taxa/115167"
+    }
+  ]
+}

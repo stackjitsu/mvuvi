@@ -1220,6 +1220,45 @@
         "Implemented separate POST /v1/species/classify and authenticated POST /api/species/classify plus reporter-only /species-demo; waste contract and report persistence path were not changed.",
         "Validation: static, lint, format, unit, contract, fuzz-smoke, fuzz-full, Python syntax compile, and a FastAPI fake-predictor endpoint smoke passed. Installed Python 3.12.13 and ML-service requirements in ignored ml-service/.venv. Live CPU smoke on 2026-10-26 loaded BioCLIP from Hugging Face and returned Acanthocybium solandri top-1 (0.498644) on a dataset training image; this is only a model-load/API check, not an accuracy result. The same service process had mvuvi-v3-waste-ft loaded and POST /v1/classify returned completed (waste, 28 detections, top score 0.786374) on a local validation mosaic; this is not an evaluation rerun. The existing system Python 3.14 has torch 2.14.0+cu130 and sees the NVIDIA T500; no CUDA changes were made to the ML-service venv."
       ]
+    },
+    {
+      "id": "MVUVI-SPECIES-FACTS-01",
+      "title": "Add sourced local names and species facts to fish suggestions",
+      "status": "completed",
+      "goal": "Enrich the 36 existing scientific-name suggestions with sourced English/Kiswahili names and useful species facts without changing classifier results or adding market prices.",
+      "acceptanceCriteria": [
+        "Every classifier class has a canonical-name lookup; English common name, family, habitat, range, and maximum recorded size are shown when sourced.",
+        "Kiswahili names are displayed only when recorded by a cited source, with source country/region; missing names are not guessed.",
+        "The UI explains that regional names may be shared or vary by landing site and that FishBase name entries are not locally validated by Mombasa fishers.",
+        "Facts include source links and retrieval date, and are joined locally after inference without sending photos or making third-party requests at prediction time.",
+        "No market prices, price API, or changes to either classifier contract are included."
+      ],
+      "context": "reporter-pwa + species demo data curation",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "src/features/species/**",
+        "src/features/locale/messages.ts",
+        "tests/unit/species-catalog.test.ts",
+        "docs/contracts/species-classification-demo-v1.md",
+        "README.md",
+        ".harness/**"
+      ],
+      "contractRefs": ["docs/contracts/species-classification-demo-v1.md"],
+      "invariants": [
+        "Scientific model output remains the primary stable identifier and is not overwritten by a common/local name.",
+        "Do not invent or imply local validation for missing or source-listed vernacular names.",
+        "Do not transmit fish photos or personal data to iNaturalist, FishBase, or another provider at lookup time.",
+        "Do not add market prices, commercial advice, or unsupported conservation/safety claims."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-SPECIES-DEMO-01"],
+      "nextAction": "Ask local fishers/KMFRI for Mombasa-area validation of the displayed Kenya/Tanzania name entries before treating them as accepted local terms; update the source catalog only from reviewed evidence.",
+      "evidence": [
+        "Read-only source research retrieved English common names from the iNaturalist Taxa API and Kiswahili vernacular names plus family/habitat/range/size facts from FishBase for the model's exact 36 scientific names.",
+        "FishBase name results include country attribution (Kenya/Tanzania); six of 36 classes had no Swahili entry in the queried FishBase data and remain unnamed rather than receive guesses.",
+        "`species-catalog.json` is a static lookup joined by canonical scientific label after inference; the browser sends no image or user data to FishBase/iNaturalist. UI shows the names with country attribution, facts with source links, reference date, duplicate-name/landing-site caveat, and source-English note. No market-price integration was added.",
+        "Validation passed: npm run static, lint, format, unit (165 passed, 1 skipped), contract (12 passed), catalog exact 36-class order/integrity tests, and git diff --check."
+      ]
     }
   ]
 }
