@@ -78,45 +78,13 @@ export function ReportHistory({ userId }: { userId: string }) {
 
   return (
     <section aria-labelledby="report-history-heading">
-      <div className="mb-6 border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[var(--color-brand-soft)] text-[var(--color-brand)]"
-          >
-            <span className="text-lg">•</span>
-          </div>
-          <div>
-            <p className="font-semibold text-[var(--color-ink)]">
-              {t("Private report")}
-            </p>
-            <p className="mt-1 text-sm leading-6 text-[var(--color-ink-muted)]">
-              {t("Only you can view your reports and their private photos.")}
-            </p>
-          </div>
-        </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <Link
-            className="flex min-h-12 items-center justify-center rounded bg-[var(--color-brand)] px-4 py-3 text-center font-semibold text-white hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
-            href="/reports/new"
-          >
-            {t("Submit a report")}
-          </Link>
-          <a
-            className="flex min-h-12 items-center justify-center rounded border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-4 py-3 text-center font-semibold text-[var(--color-ink)] hover:bg-[var(--color-brand-soft)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
-            href="/offline"
-          >
-            {t("Offline workspace")}
-          </a>
-        </div>
-      </div>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
           <p className="text-sm font-medium text-[var(--color-ink-muted)]">
             {t("Your reports")}
           </p>
           <h1
-            className="mt-2 text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl"
+            className="mt-2 text-2xl font-semibold tracking-tight text-ink"
             id="report-history-heading"
           >
             {t("Report history")}

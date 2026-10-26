@@ -1,6 +1,16 @@
 export type Locale = "en" | "sw";
 
 const englishMessages = {
+  "Open map": "Open map",
+  "Close map": "Close map",
+  "Loading map…": "Loading map…",
+  "Observation location map": "Observation location map",
+  "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.":
+    "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.",
+  "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.":
+    "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.",
+  "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.":
+    "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.",
   "Select language": "Select language",
   Language: "Language",
   "Mvuvi reporter": "Mvuvi reporter",
@@ -86,6 +96,7 @@ const englishMessages = {
   "Private reports for": "Private reports for",
   "Reporter navigation": "Reporter navigation",
   "Close navigation": "Close navigation",
+  "Open navigation": "Open navigation",
   Reports: "Reports",
   "Offline workspace": "Offline workspace",
   "Fish species demo": "Fish species demo",
@@ -524,6 +535,16 @@ const englishMessages = {
 } as const;
 
 const swahiliMessages: Record<keyof typeof englishMessages, string> = {
+  "Open map": "Fungua ramani",
+  "Close map": "Funga ramani",
+  "Loading map…": "Inapakia ramani…",
+  "Observation location map": "Ramani ya eneo la uchunguzi",
+  "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.":
+    "Kufungua ramani kunashiriki anwani yako ya IP na eneo la ramani unalotazama na Stadia Maps. Hakuna picha, taarifa za akaunti, vitambulisho vya ripoti, au maelezo yanayotumwa. Unaweza kuingiza viwianishi mwenyewe au kutumia GPS bila kufungua ramani.",
+  "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.":
+    "Ramani haipatikani. Angalia muunganisho wako au ingiza viwianishi mwenyewe. GPS bado inapatikana.",
+  "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.":
+    "Bofya ramani kuchagua eneo, au tumia sehemu za latitudo na longitudo hapa chini kwa kibodi yako. Thibitisha viwianishi kabla ya kuwasilisha.",
   "Select language": "Chagua lugha",
   Language: "Lugha",
   "Mvuvi reporter": "Mtoa taarifa wa Mvuvi",
@@ -609,6 +630,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Private reports for": "Taarifa za faragha za",
   "Reporter navigation": "Urambazaji wa mtoa taarifa",
   "Close navigation": "Funga urambazaji",
+  "Open navigation": "Fungua urambazaji",
   Reports: "Taarifa",
   "Offline workspace": "Sehemu ya kazi bila mtandao",
   "Fish species demo": "Onyesho la utambuzi wa samaki",

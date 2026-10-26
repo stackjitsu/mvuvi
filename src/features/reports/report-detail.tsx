@@ -69,10 +69,10 @@ export function ReportDetail({ reportId }: { reportId: string }) {
     <article className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
+          <p className="text-sm font-medium text-ink-muted">
             {t("Private report")}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             {t("Waste observation")}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
@@ -82,7 +82,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           </p>
         </div>
         <Link
-          className="rounded-xl border border-teal-800 px-4 py-3 text-center font-semibold text-teal-900 hover:bg-teal-50"
+          className="min-h-12 rounded border border-border bg-surface px-4 py-3 text-center font-semibold text-ink hover:bg-surface-muted"
           href={`/reports/${encodeURIComponent(id)}/correct`}
         >
           {t("Submit a correction")}
@@ -127,7 +127,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         </p>
       ) : null}
 
-      <section className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(15rem,0.8fr)] sm:p-6">
+      <section className="grid gap-6 border border-border bg-surface p-5 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.8fr)] sm:p-6">
         <div className="space-y-5">
           {photoHref ? (
             <div>
@@ -153,7 +153,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           ) : null}
         </div>
 
-        <dl className="space-y-4">
+        <dl className="space-y-4 border-t border-border pt-5 tabular-nums lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <DetailField
             label={t("Observed")}
             value={formatReportDate(report.observedAt, locale)}
@@ -296,7 +296,7 @@ function StatusCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="border border-border bg-surface p-4">
       <p className="text-sm font-medium text-slate-600">{label}</p>
       <p className="mt-1 text-lg font-bold text-slate-950">{value}</p>
       <p className="mt-1 text-sm text-slate-600">{description}</p>

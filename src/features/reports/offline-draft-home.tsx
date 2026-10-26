@@ -6,6 +6,7 @@ import { ReportDraftList } from "./report-draft-list";
 import { reportDraftStore } from "./report-draft-storage";
 import { subscribeToReporterAccountChanges } from "./reporter-account-changes";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
+import { MvuviMark } from "@/components/mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
 
@@ -68,24 +69,21 @@ export function OfflineDraftHome() {
   const editing = Boolean(route && (route.draftId || route.creating));
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-6 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-          <a
-            className="text-xl font-bold tracking-tight text-teal-900"
-            href="/offline"
-          >
-            Mvuvi
-          </a>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">
-              {t(
-                "Offline draft workspace · server reports are not stored here.",
-              )}
-            </p>
-            <LocaleSwitcher />
-          </div>
-        </header>
+    <main className="min-h-screen bg-canvas text-ink">
+      <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 sm:px-8">
+        <a
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink"
+          href="/offline"
+        >
+          <MvuviMark size={28} />
+          Mvuvi
+        </a>
+        <LocaleSwitcher compact />
+      </header>
+      <div className="w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+        <p className="mb-6 max-w-3xl border-b border-border pb-4 text-sm leading-6 text-ink-muted">
+          {t("Offline draft workspace · server reports are not stored here.")}
+        </p>
 
         {error ? (
           <p
@@ -102,7 +100,7 @@ export function OfflineDraftHome() {
 
         {!userId && checkingReporter && !error ? (
           <p
-            className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+            className="border border-border bg-surface p-6 text-ink-muted"
             role="status"
           >
             {t("Checking this device for a reporter account…")}
@@ -110,7 +108,7 @@ export function OfflineDraftHome() {
         ) : null}
 
         {!userId && !checkingReporter && !error ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <section className="border border-border bg-surface p-6">
             <h1 className="text-xl font-bold text-slate-950">
               {t("No reporter account is available offline")}
             </h1>
@@ -148,7 +146,7 @@ export function OfflineDraftHome() {
               )}
             </p>
             <a
-              className="inline-flex rounded-xl bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900"
+              className="inline-flex min-h-12 items-center rounded bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-strong"
               href="/offline?new=1"
             >
               {t("Create a local draft")}

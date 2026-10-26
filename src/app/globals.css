@@ -34,3 +34,61 @@
 body {
   margin: 0;
 }
+
+/* Native dialog supplies focus containment, Escape, and focus restoration. */
+.reporter-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(20rem, calc(100vw - 3rem));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  transform: translateX(-100%);
+  transition:
+    transform 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.reporter-drawer[open] {
+  transform: translateX(0);
+}
+
+.reporter-drawer::backdrop {
+  background: rgb(23 35 32 / 32%);
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.reporter-drawer[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .reporter-drawer[open] {
+    transform: translateX(-100%);
+  }
+  .reporter-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+body:has(.reporter-drawer[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reporter-drawer,
+  .reporter-drawer::backdrop {
+    transition: none;
+  }
+}

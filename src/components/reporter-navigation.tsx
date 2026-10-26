@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
 import { MvuviIcon, MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+
+const toggleClass =
+  "flex min-h-11 min-w-11 items-center justify-center rounded text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function ReporterNavigation({
   email,
@@ -15,89 +19,128 @@ export function ReporterNavigation({
   userId: string;
 }) {
   const { t } = useReporterLocale();
-  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(true);
 
-  useEffect(() => {
-    if (!open) return;
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [open]);
+  function closeMobile() {
+    dialog.current?.close();
+  }
 
-  return (
-    <>
-      <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 sm:hidden">
-        <Link
-          className="flex items-center gap-2 text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
-          href="/dashboard"
-        >
-          <MvuviMark className="text-[var(--color-brand)]" size={28} />
-          Mvuvi
-        </Link>
-        <button
-          aria-expanded={open}
-          aria-label={t("Reporter navigation")}
-          className="flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
-          onClick={() => setOpen((current) => !current)}
-          type="button"
-        >
-          <MvuviIcon name={open ? "close" : "menu"} size={22} />
-        </button>
-      </div>
-      <div
-        aria-hidden={!open}
-        className={`fixed inset-0 z-40 bg-[rgba(23,59,53,0.32)] transition-opacity duration-200 motion-reduce:transition-none sm:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        onClick={() => setOpen(false)}
-      />
-      <aside
-        aria-label={t("Reporter navigation")}
-        aria-hidden={!open}
-        inert={!open ? true : undefined}
-        className={`fixed inset-y-0 right-0 z-50 flex w-[min(20rem,calc(100vw-1rem))] flex-col border-l border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[-8px_0_24px_rgba(23,59,53,0.12)] transition-transform duration-200 motion-reduce:transition-none sm:hidden ${open ? "translate-x-0" : "pointer-events-none translate-x-full"}`}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
-          <div className="flex items-center gap-2 text-lg font-semibold text-[var(--color-brand-strong)]">
-            <MvuviMark className="text-[var(--color-brand)]" size={26} />
-            Mvuvi
-          </div>
-          <button
-            aria-label={t("Close navigation")}
-            className="flex min-h-11 min-w-11 items-center justify-center rounded border border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
-            onClick={() => setOpen(false)}
-            type="button"
-          >
-            <MvuviIcon name="close" size={22} />
-          </button>
-        </div>
-        <ReporterLinks onNavigate={() => setOpen(false)} />
-        <div className="mt-auto border-t border-[var(--color-border)] pt-4">
-          <LocaleSwitcher />
-          <div className="mt-3">
-            <SignOutButton userId={userId} />
-          </div>
-        </div>
-      </aside>
+  function openMobile() {
+    dialog.current?.showModal();
+    setMobileOpen(true);
+  }
 
-      <aside className="hidden min-h-screen border-r border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-6 sm:flex sm:flex-col">
-        <Link
-          className="flex items-center gap-2 text-xl font-semibold tracking-tight text-[var(--color-brand-strong)]"
-          href="/dashboard"
-        >
-          <MvuviMark className="text-[var(--color-brand)]" size={28} />
-          Mvuvi
-        </Link>
-        <p className="mt-8 text-sm leading-6 text-[var(--color-ink-muted)]">
+  function accountControls() {
+    return (
+      <div className="mt-auto space-y-4 border-t border-border pt-5">
+        <p className="break-words text-sm leading-6 text-ink-muted">
           {email
             ? t("Private reports for {email}", { email })
             : t("Your private reports")}
         </p>
-        <ReporterLinks />
-        <div className="mt-auto border-t border-[var(--color-border)] pt-4">
-          <LocaleSwitcher />
-          <div className="mt-3">
-            <SignOutButton userId={userId} />
+        <SignOutButton userId={userId} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 lg:hidden">
+        <div className="flex items-center gap-2">
+          <button
+            aria-controls="reporter-mobile-navigation"
+            aria-expanded={mobileOpen}
+            aria-label={t("Open navigation")}
+            className={toggleClass}
+            onClick={openMobile}
+            type="button"
+          >
+            <MvuviIcon name="menu" />
+          </button>
+          <Link
+            className="flex items-center gap-2 text-lg font-semibold"
+            href="/dashboard"
+          >
+            <MvuviMark size={24} />
+            Mvuvi
+          </Link>
+        </div>
+        <LocaleSwitcher compact />
+      </header>
+
+      <dialog
+        aria-label={t("Reporter navigation")}
+        className="reporter-drawer"
+        id="reporter-mobile-navigation"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          )
+            closeMobile();
+        }}
+        onClose={() => setMobileOpen(false)}
+        ref={dialog}
+      >
+        <div className="flex h-full flex-col p-5">
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <span className="flex items-center gap-2 text-lg font-semibold">
+              <MvuviMark size={28} /> Mvuvi
+            </span>
+            <button
+              aria-label={t("Close navigation")}
+              className={toggleClass}
+              onClick={closeMobile}
+              type="button"
+            >
+              <MvuviIcon name="close" />
+            </button>
+          </div>
+          <ReporterLinks onNavigate={closeMobile} />
+          {accountControls()}
+        </div>
+      </dialog>
+
+      <aside
+        className={`sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-border bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none lg:block ${desktopOpen ? "w-60" : "w-16"}`}
+      >
+        <div className="flex h-full flex-col p-3">
+          <div className="flex items-center justify-between gap-2">
+            {desktopOpen ? (
+              <Link
+                className="flex items-center gap-2 pl-2 text-lg font-semibold"
+                href="/dashboard"
+              >
+                <MvuviMark size={28} /> Mvuvi
+              </Link>
+            ) : null}
+            <button
+              aria-controls="reporter-desktop-navigation"
+              aria-expanded={desktopOpen}
+              aria-label={t(
+                desktopOpen ? "Close navigation" : "Open navigation",
+              )}
+              className={toggleClass}
+              onClick={() => setDesktopOpen((current) => !current)}
+              type="button"
+            >
+              <MvuviIcon name={desktopOpen ? "close" : "menu"} />
+            </button>
+          </div>
+          <div
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1"
+            hidden={!desktopOpen}
+            id="reporter-desktop-navigation"
+            inert={!desktopOpen}
+          >
+            <ReporterLinks />
+            {accountControls()}
           </div>
         </div>
       </aside>
@@ -107,38 +150,34 @@ export function ReporterNavigation({
 
 function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useReporterLocale();
+  const pathname = usePathname();
   const links = [
-    { href: "/dashboard", label: t("Reports") },
-    { href: "/offline", label: t("Offline workspace") },
+    { href: "/dashboard", label: t("Reports"), icon: "reports" as const },
+    { href: "/reports/new", label: t("New report"), icon: "plus" as const },
+    {
+      href: "/offline",
+      label: t("Offline workspace"),
+      icon: "offline" as const,
+    },
   ];
 
   return (
     <nav
       aria-label={t("Reporter navigation")}
-      className="mt-4 grid gap-1 text-sm font-semibold"
+      className="my-6 grid gap-1 text-sm"
     >
       {links.map((link) => (
         <Link
-          className="flex min-h-11 items-center rounded px-3 py-2 text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+          aria-current={pathname === link.href ? "page" : undefined}
+          className={`flex min-h-11 items-center gap-3 rounded px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${pathname === link.href ? "bg-surface-muted font-semibold text-ink" : "text-ink-muted hover:bg-surface-muted hover:text-ink"}`}
           href={link.href}
           key={link.href}
           onClick={onNavigate}
         >
-          <MvuviIcon
-            name={link.href === "/offline" ? "offline" : "reports"}
-            size={18}
-          />
+          <MvuviIcon name={link.icon} size={18} className="shrink-0" />
           {link.label}
         </Link>
       ))}
-      <Link
-        className="mt-2 flex min-h-11 items-center justify-center rounded bg-[var(--color-brand)] px-3 py-2 text-white hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
-        href="/reports/new"
-        onClick={onNavigate}
-      >
-        <MvuviIcon name="plus" size={18} />
-        {t("New report")}
-      </Link>
     </nav>
   );
 }

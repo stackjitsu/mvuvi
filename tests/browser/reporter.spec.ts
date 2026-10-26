@@ -174,6 +174,108 @@ for (const locale of ["en", "sw"] as const) {
     await evidence(page, `${locale}-recovery-fixture`);
   });
 
+  test(`${locale}: map stays opt-in and offline/WebGL failures keep coordinate controls usable (no provider access)`, async ({
+    page,
+    api,
+  }) => {
+    void api; // Activates the suite's strict no-external-request fixture.
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
+        ...args: Parameters<typeof original>
+      ) {
+        if (String(args[0]).includes("webgl")) return null;
+        return original.apply(this, args);
+      } as typeof original;
+    });
+    await page.goto("/offline");
+    // This heading only appears after the offline account check has hydrated.
+    // Wait before selecting a locale so slow initial hydration cannot reset it.
+    await expect(
+      page.getByRole("heading", {
+        name: "No reporter account is available offline",
+      }),
+    ).toBeVisible({ timeout: 30_000 });
+    await language(page, locale);
+    await expect(
+      page.getByRole("heading", {
+        name: t("No reporter account is available offline"),
+      }),
+    ).toBeVisible({ timeout: 30_000 });
+    await rememberOfflineReporter(page, "synthetic-map-reporter");
+    await expect(page.locator("html")).toHaveAttribute("lang", locale, {
+      timeout: 30_000,
+    });
+    const createDraft = page.getByRole("link", {
+      name: t("Create a local draft"),
+      exact: true,
+    });
+    await expect(createDraft).toBeVisible({ timeout: 30_000 });
+    await createDraft.click();
+    const openMap = page.getByRole("button", {
+      name: t("Open map"),
+      exact: true,
+    });
+    await expect(openMap).toBeEnabled({ timeout: 30_000 });
+    const mapFallback = page.getByRole("alert").filter({
+      hasText: t(
+        "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.",
+      ),
+    });
+    await expect(page.locator(".maplibregl-map")).toHaveCount(0);
+    await expect(page.locator("#latitude")).toHaveValue("");
+    await expect(page.locator("#longitude")).toHaveValue("");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        get: () => false,
+      });
+      window.dispatchEvent(new Event("offline"));
+    });
+    // Losing connectivity before opt-in must not invent a map failure/alert.
+    await expect(mapFallback).toHaveCount(0);
+    await page
+      .getByRole("button", { name: t("Open map"), exact: true })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({
+        hasText: t(
+          "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.",
+        ),
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".maplibregl-map")).toHaveCount(0);
+    await page.locator("#latitude").fill("0");
+    await page.locator("#longitude").fill("0");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        get: () => true,
+      });
+      window.dispatchEvent(new Event("online"));
+    });
+    // Reconnection clears only map failure and never opens a map.
+    await expect(mapFallback).toHaveCount(0);
+    await expect(page.locator(".maplibregl-map")).toHaveCount(0);
+    await page
+      .getByRole("button", { name: t("Open map"), exact: true })
+      .click();
+    await expect(
+      page.getByRole("alert").filter({
+        hasText: t(
+          "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.",
+        ),
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".maplibregl-map")).toHaveCount(0);
+    await expect(page.locator("#latitude")).toHaveValue("0");
+    await expect(page.locator("#longitude")).toHaveValue("0");
+    await expect(
+      page.getByRole("button", { name: t("Use my current location") }),
+    ).toBeEnabled();
+  });
+
   test(`${locale}: GPS is opt-in, editable, confirmed, and submitted with provenance (API fixture)`, async ({
     page,
     context,
@@ -376,6 +478,7 @@ for (const locale of ["en", "sw"] as const) {
     await expect(page.getByRole("checkbox")).toBeChecked();
     await context.setOffline(true);
     await expect(submit).toBeDisabled();
+    await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
     await evidence(page, `${locale}-saved-draft-offline`);
     expect(submissions).toHaveLength(0);
     await context.setOffline(false);

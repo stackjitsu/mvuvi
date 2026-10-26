@@ -17,7 +17,7 @@ import {
   type ReportRecord,
 } from "./report-api";
 import { formatReportStatus } from "./report-presentation";
-import { MapLocationPicker } from "./map-location-picker";
+import { MapLocationPicker, type MapCoordinates } from "./map-location-picker";
 import { submitSavedReportDraft } from "./report-draft-submission";
 import { mapReportFieldErrors } from "./report-field-errors";
 import {
@@ -481,6 +481,38 @@ export function ReportForm({
     }
   }
 
+  function handleMapSelect(coordinates: MapCoordinates) {
+    if (
+      busy ||
+      submittedSuccessfully ||
+      !draftReady ||
+      !draftRouteReady ||
+      (isDraft && !isCurrentAccount())
+    )
+      return;
+    locationRequestVersion.current += 1;
+    setLocationBusy(false);
+    setLocationError(null);
+    const fields: ReportDraftFields = {
+      ...draftFieldsRef.current,
+      latitude: String(coordinates.latitude),
+      longitude: String(coordinates.longitude),
+      locationSource: "manual_entry",
+      locationAccuracyMeters: null,
+      confirmedLocation: false,
+    };
+    setFields(fields);
+    setFieldErrors({});
+    setRequestError(null);
+    setNeedsSignIn(false);
+    setSubmittedSuccessfully(false);
+    setSuccessReportId(null);
+    setSuccessStatuses({});
+    const requestKey = newUuidV4();
+    idempotencyKey.current = requestKey;
+    if (isDraft) void scheduleDraftSave(fields, requestKey);
+  }
+
   async function handleUseCurrentLocation() {
     const requestVersion = ++locationRequestVersion.current;
     setLocationBusy(true);
@@ -710,17 +742,17 @@ export function ReportForm({
   }
 
   return (
-    <section className="mx-auto max-w-2xl">
+    <section className="w-full max-w-3xl">
       <div className="mb-5">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
+        <p className="text-sm font-medium text-ink-muted">
           {correctionOf ? t("Correct a report") : t("Community report")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {correctionOf
             ? t("Submit a correction")
             : t("Report a waste observation")}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">
+        <p className="mt-3 max-w-xl leading-7 text-ink-muted">
           {t(
             "Add one photo, confirm the location coordinates, and tell us when you observed it.",
           )}
@@ -733,7 +765,7 @@ export function ReportForm({
           </p>
         ) : null}
         {isDraft && !submittedSuccessfully ? (
-          <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-6 text-teal-950">
+          <div className="mt-5 border-l-2 border-brand bg-surface-muted px-4 py-3 text-sm leading-6 text-ink">
             <p className="font-semibold">
               {t("Local draft · not sent to Mvuvi")}
             </p>
@@ -809,7 +841,7 @@ export function ReportForm({
       ) : null}
 
       <form
-        className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-8 border border-border bg-surface p-5 sm:p-8"
         hidden={isDraft && submittedSuccessfully}
         noValidate
         onChange={handleChange}
@@ -827,7 +859,7 @@ export function ReportForm({
                 fieldErrors.photo ? "photo-error" : "photo-help"
               }
               aria-invalid={Boolean(fieldErrors.photo)}
-              className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-800 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:font-semibold file:text-teal-900 focus:border-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-800/20"
+              className="block min-h-12 w-full rounded border border-border bg-surface px-3 py-3 text-base font-normal text-ink file:mr-3 file:rounded file:border-0 file:bg-surface-muted file:px-3 file:py-2 file:font-semibold file:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               id="report-photo"
               name="photo"
               ref={photoInput}
@@ -845,7 +877,7 @@ export function ReportForm({
           </p>
           <FieldError error={fieldErrors.photo} id="photo-error" />
           {photo ? (
-            <div className="mt-3 rounded-xl bg-slate-50 p-3">
+            <div className="mt-3 border border-border bg-surface-muted p-3">
               {previewUrl ? (
                 // The preview is a local object URL, never a public upload.
                 // eslint-disable-next-line @next/next/no-img-element
@@ -895,13 +927,22 @@ export function ReportForm({
         </div>
 
         <MapLocationPicker
+          latitude={latitude}
+          longitude={longitude}
+          onSelect={handleMapSelect}
+          disabled={
+            busy ||
+            !draftReady ||
+            !draftRouteReady ||
+            (isDraft && accountStatus !== "ready")
+          }
           description={t(
             "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private report.",
           )}
           title={t("Observation location")}
         >
           <button
-            className="rounded-xl border border-teal-800 px-4 py-3 font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-60"
+            className="min-h-12 rounded border border-border px-4 py-3 font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             disabled={locationBusy || busy}
             onClick={() => void handleUseCurrentLocation()}
             type="button"
@@ -1070,7 +1111,7 @@ export function ReportForm({
 
         {isDraft ? (
           <button
-            className="w-full rounded-xl border border-teal-800 px-5 py-3 font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-60"
+            className="min-h-12 w-full rounded border border-border px-5 py-3 font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             disabled={
               !canSaveLocalDraft({
                 busy,
@@ -1086,7 +1127,7 @@ export function ReportForm({
           </button>
         ) : null}
         <button
-          className="w-full rounded-xl bg-teal-800 px-5 py-4 text-base font-bold text-white shadow-sm hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"
+          className="min-h-12 w-full rounded bg-brand px-5 py-4 text-base font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-60"
           disabled={
             busy ||
             (isDraft &&
@@ -1197,7 +1238,7 @@ function emptyDraftFields(): ReportDraftFields {
 }
 
 const inputClassName =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-800 focus:ring-2 focus:ring-teal-800/20";
+  "min-h-12 w-full rounded border border-border bg-surface px-4 py-3 text-base text-ink tabular-nums placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function subscribeOnlineStatus(callback: () => void): () => void {
   window.addEventListener("online", callback);

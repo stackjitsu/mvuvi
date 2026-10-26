@@ -20,25 +20,10 @@ export function AuthPanel({
 
   return (
     <main className="min-h-screen bg-[var(--color-canvas)] px-4 py-6 text-[var(--color-ink)] sm:px-8 sm:py-10">
-      <div className="mx-auto grid min-h-[calc(100vh-3rem)] w-full max-w-5xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] sm:min-h-[calc(100vh-5rem)] sm:grid-cols-[minmax(15rem,0.8fr)_minmax(20rem,1fr)]">
-        <aside className="hidden bg-[var(--color-brand-strong)] p-10 text-white sm:flex sm:flex-col sm:justify-between">
-          <div>
-            <div className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-              <MvuviMark className="text-white" size={34} />
-              Mvuvi
-            </div>
-            <p className="mt-24 max-w-xs text-3xl font-medium leading-tight">
-              Keep the coast visible, one observation at a time.
-            </p>
-          </div>
-          <p className="max-w-xs text-sm leading-6 text-white/75">
-            Private reporting for communities working with changing
-            connectivity.
-          </p>
-        </aside>
+      <div className="mx-auto w-full max-w-lg border border-border bg-surface">
         <section className="flex min-w-0 flex-col p-6 sm:p-10">
           <div className="mb-8 flex justify-between gap-4">
-            <div className="flex items-center gap-2 text-base font-semibold tracking-tight sm:hidden">
+            <div className="flex items-center gap-2 text-base font-semibold tracking-tight">
               <MvuviMark className="text-[var(--color-brand)]" size={30} />
               Mvuvi
             </div>

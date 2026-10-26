@@ -137,7 +137,7 @@ export function ClassificationPanel({
   return (
     <section
       aria-labelledby="classification-suggestion-heading"
-      className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:p-6"
+      className="border border-border bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -214,7 +214,7 @@ export function ClassificationPanel({
               >
                 {labels.map((label, index) => (
                   <li
-                    className="rounded-xl bg-sky-50 p-4"
+                    className="rounded bg-surface-muted p-4"
                     key={`${label.label ?? "label"}-${index}`}
                   >
                     <p className="font-semibold text-slate-950">
@@ -339,7 +339,7 @@ export function ClassificationPanel({
       {retryAvailable ? (
         <div className="mt-4">
           <button
-            className="rounded-xl bg-teal-800 px-4 py-3 font-semibold text-white hover:bg-teal-900 focus:outline-2 focus:outline-offset-2 focus:outline-teal-800 disabled:cursor-wait disabled:opacity-60"
+            className="min-h-12 rounded bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-60"
             disabled={retrying}
             onClick={() => void retry()}
             type="button"
