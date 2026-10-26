@@ -86,6 +86,14 @@ To run the local beta model, follow [`ml-service/README.md`](ml-service/README.m
 
 The separate, local-only fish hackathon demo is at `/species-demo`. It requires the trusted classifier bundle in `ml-service/models/fish-species-demo/` and the added OpenCLIP/scikit-learn dependencies. It accepts one clear single-fish photo, returns up to three uncalibrated species suggestions, and does not save the photo or create a waste report. Its API is separate from the waste endpoint and does not support schools or mixed catches. See [`docs/contracts/species-classification-demo-v1.md`](docs/contracts/species-classification-demo-v1.md) and [`ml-service/README.md`](ml-service/README.md). This demo is not production-approved.
 
+### Current local demo status (2026-10-26)
+
+- The feature code is pushed to GitHub at `9d6e91a`. The local Next.js app has been restarted at `http://localhost:3000`; sign in as a reporter, then open `/species-demo` (anonymous requests redirect to `/sign-in`).
+- Both models are available in the same local ML service at `127.0.0.1:8000`: the waste detector loads `mvuvi-v3-waste-ft`, and the species endpoint loads the supplied 36-class BioCLIP classifier on its first request. The waste checkpoint is kept outside this repository under the local `MvuviNetWork` model directory; the species joblib bundle is in the Git-ignored `ml-service/models/fish-species-demo/` folder.
+- Local smoke checks returned a waste classification and a fish-species ranking from the same service. The fish warm-up used a training-dataset image; neither smoke check is an accuracy evaluation.
+- **Current ML-service runtime is Python 3.12 with CPU-only PyTorch.** The machine's system Python 3.14 has CUDA-enabled PyTorch 2.14.0+cu130 and detects the NVIDIA T500, but that GPU build is not the runtime serving these endpoints yet. No CUDA package was installed for the Python 3.12 environment.
+- For this loopback-only development run, the ML service has `ML_REQUIRE_AUTH=false` and binds only to `127.0.0.1`. Keep it local; restore bearer authentication before exposing the service beyond this machine. The demo is still not validated for schools, mixed catches, out-of-class fish, or production use.
+
 The browser stores only the English/Kiswahili preference as a non-secret local preference. The service worker may retain only the generic offline workspace shell and Next.js static build assets; private pages, API responses, photos, report data, and credentials are never cached. Submitted report history/details still require a connection. Offline drafts remain in the separate account-bound local workspace and are submitted only by an explicit online action.
 
 The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
