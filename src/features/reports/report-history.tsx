@@ -128,7 +128,7 @@ export function ReportHistory({ userId }: { userId: string }) {
           </Link>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] bg-[var(--color-surface)]">
           {reports.map((report, index) => {
             const id = reportIdOf(report);
             const key = id ?? `report-${index}`;
@@ -186,18 +186,18 @@ function ReportCard({ report }: { report: ReportRecord }) {
             })}
           </p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
+        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-strong)]">
           {t("Submission")}:{" "}
           {formatReportStatus(report.submission?.status, locale)}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">
+        <span className="rounded-full bg-[var(--color-surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-strong)]">
           {t("Classification")}:{" "}
           {formatReportStatus(report.classification?.status, locale)}
         </span>
         {report.correctionOf ? (
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+          <span className="rounded-full border border-[#f0d5be] bg-[#fdf2e9] px-2.5 py-1 text-xs font-semibold text-[var(--color-signal)]">
             {t("Correction")}
           </span>
         ) : null}
@@ -207,7 +207,7 @@ function ReportCard({ report }: { report: ReportRecord }) {
           {report.description}
         </p>
       ) : null}
-      <p className="mt-4 text-sm font-semibold text-teal-900">
+      <p className="mt-4 text-sm font-semibold text-[var(--color-brand)]">
         {t("View report →")}
       </p>
     </div>
