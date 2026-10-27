@@ -155,6 +155,12 @@ function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
     { href: "/dashboard", label: t("Reports"), icon: "reports" as const },
     { href: "/reports/new", label: t("New report"), icon: "plus" as const },
     {
+      href: "/observations",
+      label: t("Field observations"),
+      icon: "observation" as const,
+    },
+    { href: "/catches", label: t("Catch log"), icon: "catch" as const },
+    {
       href: "/offline",
       label: t("Offline workspace"),
       icon: "offline" as const,

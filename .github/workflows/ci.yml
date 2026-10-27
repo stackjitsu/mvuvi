@@ -169,10 +169,12 @@ jobs:
         env:
           RUN_POSTGRES_AUTH_INTEGRATION: "1"
           RUN_POSTGRES_REPORT_INTEGRATION: "1"
+          RUN_POSTGRES_FIELD_INPUTS_INTEGRATION: "1"
           RUN_POSTGRES_CLASSIFICATION_INTEGRATION: "1"
         run: |
           mkdir -p /tmp/opencode
           npx vitest run \
             tests/auth/reporter-authentication.integration.test.ts \
             tests/reports/report-persistence.integration.test.ts \
+            tests/reports/field-inputs.integration.test.ts \
             tests/reports/classification-recovery.integration.test.ts

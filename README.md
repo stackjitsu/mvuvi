@@ -13,6 +13,8 @@ Deliver a mobile-first, installable PWA for private waste-observation reporting.
 - Product source hierarchy is recorded in `docs/product-basis.md`.
 - MVUVI-01 establishes the Next.js reporter account scaffold and auth contract. Persistent auth flows require local PostgreSQL; MailDev provides local verification/reset email inspection.
 - MVUVI-02 adds private report submission, history, photo retrieval, corrections, and a durable queued classification job.
+- The separately approved field-input extension adds private environmental observations at `/observations` and voluntary catch/sales records at `/catches`; these are not waste reports and do not enqueue classification. Catch value is stored as integer cents (KES by default). Its UI currently uses a fishing-area text field; optional coordinates are API-supported but not exposed in that form.
+- The reviewer workspace is at `/reviewer`. Reviewer access is provisioned only for an existing verified account with `npm run reviewer:provision -- --email <account>`; public signup remains reporter-only. AI classification and human review remain separate.
 - The beta classification worker and ML adapter live in `src/workers/` and `src/server/ml-adapter/`. The optional FastAPI wrapper for the local beta checkpoints lives in `ml-service/`; model weights are not committed.
 - The harness manifest is active: its schema and all seven configured check commands have been verified. Production private object storage, hosted providers, device checks, and formal ML-team contract sign-off remain visible blockers in `.harness/blockers.md`.
 
@@ -99,7 +101,9 @@ The browser stores only the English/Kiswahili preference as a non-secret local p
 
 The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
 
-The location form supports manual WGS84 entry or an explicit one-time browser GPS request. GPS coordinates remain editable, show the browser's estimated accuracy, and still require the reporter's confirmation; the source and accuracy are saved privately with the report. Photo EXIF is not read, and online map pin correction is not implemented or configured. Simulated browser checks are not real-device GPS accuracy/permission acceptance. Hosted HTTPS, real email, production photo storage, target-device PWA installation, and live ML acceptance remain open gates.
+Waste-report and environmental-observation locations support manual WGS84 entry, an explicit one-time browser GPS request, and opt-in MapLibre/Stadia map correction. Coordinates remain editable and require confirmation; GPS source and estimated accuracy are saved privately. Photo EXIF is not read. Opening the map shares the user's IP address and viewed map area with Stadia Maps; no report/photo/account data is sent. Optional catch coordinates are accepted by the API but are not currently shown in the catch form. Simulated browser checks are not real-device GPS accuracy/permission acceptance. Hosted Stadia domain authorization, real email, production photo storage, target-device PWA installation, and live ML acceptance remain open gates.
+
+The field-input extension is intentionally limited to accepting private inputs: it does not add species-identification inference, GIS aggregation/public maps, weather alerts, rewards, or institutional response. See [`docs/gis-fisheries-data-readiness.md`](docs/gis-fisheries-data-readiness.md) for the separate data-readiness boundaries.
 
 ## Browser checks and synthetic screenshot evidence
 

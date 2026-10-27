@@ -11,6 +11,6 @@
 
 ## Product scope for this delivery
 
-The first two slices implement only waste-observation reporting, asynchronous AI suggestions, and human review. Weather and marine information, voluntary sales records, rewards, public hotspot maps, species identification, and institutional response remain later product work.
+The pinned first two slices implement waste-observation reporting, asynchronous AI suggestions, and human review. By explicit user approval on 2026-10-26, a separate additive extension now accepts private environmental observations (pollution, species sightings, hazards, and other observations) and voluntary private catch/sales records. This does not expand the waste-report/classification pipeline. Weather and marine information, GIS aggregation/public hotspot maps, report-linked species identification, rewards, and institutional response remain separate deferred work pending data, policy, and integration decisions.
 
 The concept is a sandbox pilot, not a commitment to a live institutional integration. Predictions must not be presented as confirmed findings. Rewards, if introduced later, must not incentivize higher catch volumes.

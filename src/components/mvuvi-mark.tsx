@@ -37,7 +37,14 @@ export function MvuviMark({
 }
 
 export type MvuviIconName =
-  "close" | "menu" | "reports" | "offline" | "plus" | "shield";
+  | "close"
+  | "menu"
+  | "reports"
+  | "offline"
+  | "plus"
+  | "shield"
+  | "observation"
+  | "catch";
 
 export function MvuviIcon({
   name,
@@ -53,6 +60,10 @@ export function MvuviIcon({
     plus: "M12 5v14M5 12h14",
     shield:
       "M12 3l7 3v5c0 4.5-2.9 7.5-7 9-4.1-1.5-7-4.5-7-9V6l7-3zM9 12l2 2 4-4",
+    observation:
+      "M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+    catch:
+      "M3 12c3-4.5 7-6.5 11-6.5 3.5 0 6 2 7 4.5-1 2.5-3.5 4.5-7 4.5-4 0-8-2-11-6.5zM16 9.5h.01M6 8l-2-2M6 16l-2 2",
   };
 
   return (

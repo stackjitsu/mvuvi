@@ -212,6 +212,69 @@ export function parseIdempotencyKey(value: string | null): string {
   return value.toLowerCase();
 }
 
+export type NormalizedReviewInput = {
+  decision: "verified" | "rejected";
+  humanClassification: string | null;
+  reason: string;
+};
+
+export function parseReviewJson(value: unknown): NormalizedReviewInput {
+  if (!isRecord(value)) {
+    failField("review", "The review must contain a JSON object.");
+  }
+  if (!hasOnlyKeys(value, ["decision", "humanClassification", "reason"])) {
+    failField("review", "The review contains an unsupported field.");
+  }
+  if (value.decision !== "verified" && value.decision !== "rejected") {
+    failField("decision", "Choose verified or rejected.");
+  }
+  let humanClassification: string | null = null;
+  if (
+    value.humanClassification !== undefined &&
+    value.humanClassification !== null
+  ) {
+    if (typeof value.humanClassification !== "string") {
+      failField("humanClassification", "Classification must be text.");
+    }
+    const trimmed = value.humanClassification.trim();
+    if ([...trimmed].length > 200) {
+      failField(
+        "humanClassification",
+        "Classification must be at most 200 characters.",
+      );
+    }
+    humanClassification = trimmed === "" ? null : trimmed;
+  }
+  if (typeof value.reason !== "string") {
+    failField("reason", "Provide a decision reason.");
+  }
+  const reason = value.reason.trim();
+  if ([...reason].length < 3) {
+    failField("reason", "Decision reason must be at least 3 characters.");
+  }
+  if ([...reason].length > 1_000) {
+    failField("reason", "Decision reason must be at most 1,000 characters.");
+  }
+  return { decision: value.decision, humanClassification, reason };
+}
+
+export function reviewRequestHash(
+  input: NormalizedReviewInput,
+  reportId: string,
+): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        reportId,
+        decision: input.decision,
+        humanClassification: input.humanClassification,
+        reason: input.reason,
+      }),
+      "utf8",
+    )
+    .digest("hex");
+}
+
 export async function parseMultipartSubmission(
   request: Request,
 ): Promise<Omit<ValidatedSubmission, "idempotencyKey">> {

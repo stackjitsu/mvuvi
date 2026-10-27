@@ -1,6 +1,6 @@
 # Application API Contract
 
-**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting API contract accepted for MVUVI-02 on 2026-10-17. The beta classification result/retry fields were added on 2026-10-20 and remain subject to ML-team contract sign-off; the extension is additive and coordinated for MVUVI-04. Private location source and GPS-accuracy fields were added additively on 2026-10-26; browser GPS is opt-in and reporter-confirmed. Production storage provider remains open.
+**Status:** Authentication routes and behavior accepted for MVUVI-01; reporting API contract accepted for MVUVI-02 on 2026-10-17. The beta classification result/retry fields were added on 2026-10-20 and remain subject to ML-team contract sign-off; the extension is additive and coordinated for MVUVI-04. Private location source and GPS-accuracy fields were added additively on 2026-10-26; browser GPS is opt-in and reporter-confirmed. Field observations, voluntary catch/sales records, reviewer queue, and human verification were added on 2026-10-27 as additive application boundaries. Production storage provider remains open.
 **Owner:** Backend agent; frontend agent is the consumer and contract collaborator. MVUVI-02 payload decisions and the beta classification result/retry additions were reviewed with the frontend consumer.
 
 ## Boundary
@@ -23,7 +23,7 @@ The backend mounts the maintained authentication library at `/api/auth/*`. The r
 | Complete password reset | `POST /api/auth/reset-password` | Set a new password using a single-use email token and revoke active sessions. | Password-reset token |
 | Read session | `GET /api/auth/get-session` | Return the current user and stable user ID for later ownership checks. | Authenticated session |
 
-Better Auth owns credential hashing, single-use verification/reset token lifecycle, and database-backed sessions. The `user.role` field is server-managed, defaults to `reporter`, and is not accepted as public signup input. There is no public reviewer/admin provisioning operation; reviewer access is provisioned administratively in a later ticket. The session user ID is the canonical reporter identity for future persistence ownership checks.
+Better Auth owns credential hashing, single-use verification/reset token lifecycle, and database-backed sessions. The `user.role` field is server-managed, defaults to `reporter`, and is not accepted as public signup input. There is no public reviewer/admin provisioning operation; reviewer access is provisioned with the administrative `reviewer:provision` command. The session user ID is the canonical reporter identity for persistence ownership checks.
 
 Session tokens are carried only in server-managed cookies with `HttpOnly` and `SameSite=Lax`; production HTTPS also sets `Secure`. Browser code must not persist authentication secrets in local storage. Session cookies are not cached in client-readable data; protected server pages and future API handlers must resolve the session on the server and authorize the stored role.
 
@@ -38,13 +38,31 @@ Registration requires a name, a valid email address, and an 8–128 character pa
 | `POST /api/v1/reports/{reportId}/corrections` | Create a new report linked to the immutable original. | Owning reporter |
 | `POST /api/v1/reports/{reportId}/classification/retry` | Requeue one failed classification job without creating another report. Returns `202 Accepted` with the report representation. | Owning reporter |
 
+### Field observations (additive)
+
+`POST /api/v1/observations` accepts one multipart `observation` JSON part and an optional `photo` part. The JSON object has `kind` (`pollution`, `species_sighting`, `hazard`, or `other`), `observedAt` (RFC 3339 with offset), required confirmed `location`, optional `description` (1,000 code points), optional `speciesName` for a species sighting (required for that kind, 120 characters), and optional `severity` (`low`, `medium`, or `high`) only for pollution or hazards. The photo, when supplied, follows the report photo rules: JPEG/PNG/WebP, 10 MiB maximum, signature checked, private storage. The reporter sends a UUIDv4 `Idempotency-Key`; same-key same-content replay returns `200 OK` with `Idempotent-Replay: true`, and changed content returns `409 IDEMPOTENCY_CONFLICT`.
+
+`GET /api/v1/observations` is owner-scoped, newest first, with `limit` (default 20, maximum 50) and opaque `cursor`. `GET /api/v1/observations/{observationId}/photo` is owner-scoped and private. Representations contain `kind`, `observedAt`, `submittedAt`, `description`, `speciesName`, `severity`, `location` (`latitude`, `longitude`, `confirmed`, `source`, `accuracyMeters`), nullable `photo.href`, and `submission.status: "submitted"`.
+
+### Voluntary catch and sales records (additive)
+
+`POST /api/v1/catches` accepts JSON with `occurredAt`, `speciesName` (120 characters), positive `quantity` (up to 3 decimals), `unit` (20 characters), optional non-negative integer `totalValueCents`, optional three-letter `currency` (default `KES`), optional `fishingArea` (120 characters), optional `notes` (1,000 code points), and optional confirmed `location`. It requires a UUIDv4 `Idempotency-Key` and follows the same replay/conflict rules as reports. `GET /api/v1/catches` is owner-scoped, ordered by `occurredAt` then ID, with `limit` and `cursor`. Catch records are voluntary economic inputs; they do not create a waste report or classification job.
+
+### Reviewer queue and human verification (additive)
+
+Reviewer access is provisioned administratively by `npm run reviewer:provision -- --email <account>`, which changes an existing verified account's role to `reviewer`. Public signup never grants this role. A reviewer session is required for every reviewer route.
+
+`GET /api/v1/reviewer/reports` returns a private queue with `filter=all|unreviewed|attention` (default `all`) plus `limit` and opaque `cursor`. `attention` means no human decision and a classification status of `needs_review` or `failed`. Queue items are report representations.
+
+`POST /api/v1/reviewer/reports/{reportId}/reviews` accepts JSON `{ "decision": "verified"|"rejected", "humanClassification"?: string, "reason": string }`. The reason is required, trimmed, and 3–1,000 characters; human classification is optional and at most 200 characters. The request requires a UUIDv4 `Idempotency-Key`; same-key same-content replay returns `200 OK`, changed content returns `409 IDEMPOTENCY_CONFLICT`. A successful new review returns `201 Created` with the updated report representation and `Location: /api/v1/reports/{reportId}`. Reviews are append-only; the latest review is current, and prior reviews remain in storage. Reviewers can read report detail and private photos through the existing report detail/photo routes because those routes authorize the reviewer role. Reporters continue to see only their own reports; their representation includes `review.status` (`not_reviewed`, `verified`, or `rejected`) and the current decision's rationale and timestamp. AI suggestions remain separate from human verification.
+
 ## Submission semantics
 
 - Create and correction requests use `multipart/form-data` with one `photo` part and one `report` part containing JSON. The JSON object has `observedAt` (RFC 3339 timestamp with an explicit offset), `location` (`latitude`, `longitude`, and `confirmed: true`, with optional `source` and `accuracyMeters`), and optional `description`. Coordinates are WGS84 decimal degrees; latitude is in `[-90, 90]` and longitude in `[-180, 180]`. Supported sources are `manual_entry` and `browser_geolocation`; omitted source is treated as `manual_entry` for older clients. GPS accuracy is nullable and, when present, is a non-negative distance in meters.
 - The photo must be a JPEG, PNG, or WebP, at most 10 MiB (10,485,760 bytes). The server checks the file signature and records the detected media type; this slice does not re-encode images. Description is optional and limited to 1,000 Unicode code points; blank text is normalized to `null`.
-- Observation time is normalized to UTC and stored separately from server-assigned `submittedAt`. Location is accepted only when the reporter explicitly confirms the coordinates. The PWA may request a one-time browser geolocation only after a reporter action; it displays the estimated accuracy, allows coordinate edits, and still requires explicit confirmation. The app does not extract EXIF location. Map pin correction is not implemented. Source and GPS accuracy are private report metadata, are returned inside `location`, and are never sent to the ML service.
+- Observation time is normalized to UTC and stored separately from server-assigned `submittedAt`. Location is accepted only when the reporter explicitly confirms the coordinates. The PWA may request a one-time browser geolocation only after a reporter action; it displays the estimated accuracy, allows coordinate edits, and still requires explicit confirmation. The app does not extract EXIF location. MapLibre/Stadia correction is opt-in; no provider request occurs before the user opens the map, and only the IP address and viewed map area are shared with Stadia. Source and GPS accuracy are private report metadata and are never sent to the ML service.
 - The client sends a UUIDv4 in the `Idempotency-Key` header. Keys are unique per reporter and retained with the report. A same-key, same-content replay returns the original report with `200 OK` and `Idempotent-Replay: true`; reuse with different normalized metadata or photo bytes returns `409 Conflict`. For compatibility with reports accepted before location provenance was added, the canonical request hash adds source/accuracy only for browser-geolocation submissions; omitted/manual provenance retains the legacy hash shape.
-- A newly accepted submission returns `201 Created` with `Location: /api/v1/reports/{reportId}` and a report representation containing its stable ID, observation/submission times, description, precise location including `source` and nullable `accuracyMeters`, private same-origin `photo.href`, `correctionOf` (null for an original), and `classification.status: "queued"`. Submission is represented as `submission.status: "submitted"`; classification status is an independent field. Slice 1 does not return or imply a human-review state.
+- A newly accepted submission returns `201 Created` with `Location: /api/v1/reports/{reportId}` and a report representation containing its stable ID, observation/submission times, description, precise location including `source` and nullable `accuracyMeters`, private same-origin `photo.href`, `correctionOf` (null for an original), and `classification.status: "queued"`. Submission is represented as `submission.status: "submitted"`; classification status is an independent field. The review object starts as `not_reviewed` and is updated only by an authorized human reviewer.
 - The `classification` object inside report representations follows the single adopted definition in the "Classification result and retry semantics (MVUVI-04)" section below; submission returns the initial `classification.status: "queued"` state and never blocks on a result.
 - A retry request for a failed job resets that job to `queued` with a fresh attempt budget, preserves all prior attempt rows, and returns `409 CLASSIFICATION_RETRY_UNAVAILABLE` when the job is not in `failed`.
 - `GET /api/v1/reports` accepts `limit` (default 20, maximum 50) and opaque `cursor`; ordering is newest first by `submittedAt`, then report ID. It returns `{ "items": [...], "nextCursor": string | null }` and no total count.
@@ -72,7 +90,7 @@ Submission is immutable after acceptance. Classification lifecycle is independen
 
 A retryable failure returns the job to `queued` with a future `nextAttemptAt` while preserving its attempt history. A permanent failure, or exhaustion of the attempt budget, sets `failed` and exposes the last error and manual retry availability.
 
-The Slice 1 API exposes classification attempts/results as AI suggestions. Slice 2 adds independent human review state (`not_reviewed`, `verified`, `rejected`) and any reviewer-entered classification.
+The API exposes classification attempts/results as AI suggestions. Human review state (`not_reviewed`, `verified`, `rejected`) and any reviewer-entered classification are independent and append-only.
 
 ## Privacy and ownership
 
@@ -85,6 +103,6 @@ The Slice 1 API exposes classification attempts/results as AI suggestions. Slice
 
 - Production object-storage provider and adapter configuration remain open; local development storage does not satisfy hosted acceptance.
 - ML request/response transport, labels, score calibration, uncertainty policy, retryability mapping, and authentication remain coordinated with the separate ML team in `docs/contracts/ml-classification-v1.md`. The beta transport, result shape, and error vocabulary are implemented provisionally. The MVUVI-04 application representation is additive and does not finalize that external contract.
-- Reviewer-specific response fields and authorization policy are Slice 2 decisions.
+- Reviewer response fields and authorization policy are defined above and are append-only.
 
 These implementation decisions do not weaken the approved product behavior or privacy rules. The backend owner coordinates client-visible API changes with the frontend owner through this contract.

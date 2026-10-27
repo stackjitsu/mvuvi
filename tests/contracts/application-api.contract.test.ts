@@ -89,6 +89,16 @@ describe("application auth contract and harness manifest", () => {
       "classification.retryAvailable",
       "POST /api/v1/reports/{reportId}/classification/retry",
       "202 Accepted",
+      "POST /api/v1/observations",
+      "GET /api/v1/observations/{observationId}/photo",
+      "POST /api/v1/catches",
+      "GET /api/v1/reviewer/reports",
+      "POST /api/v1/reviewer/reports/{reportId}/reviews",
+      "review.status",
+      "not_reviewed",
+      "verified",
+      "rejected",
+      "reviewer:provision",
     ]) {
       expect(apiContract).toContain(field);
     }

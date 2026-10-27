@@ -44,6 +44,16 @@ export type ReportRecord = {
     } | null;
     retryAvailable?: boolean;
   };
+  review?: {
+    status?: "not_reviewed" | "verified" | "rejected";
+    current?: {
+      id?: string;
+      decision?: "verified" | "rejected";
+      humanClassification?: string | null;
+      reason?: string;
+      createdAt?: string;
+    } | null;
+  };
 };
 
 export type ReportListResponse = {

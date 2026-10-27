@@ -584,7 +584,7 @@
     {
       "id": "MVUVI-07",
       "title": "Provide an authorized private reviewer queue",
-      "status": "pending",
+      "status": "blocked",
       "goal": "Allow an administrator-provisioned reviewer to inspect private reports and AI attempts, including failed or uncertain classifications.",
       "acceptanceCriteria": [
         "Reviewer access is provisioned and public signup remains reporter-only.",
@@ -601,7 +601,14 @@
         "src/app/api/**",
         "src/server/auth/**",
         "src/server/application/**",
-        "src/db/**"
+        "src/db/**",
+        "prisma/**",
+        "scripts/provision-reviewer.ts",
+        "package.json",
+        "README.md",
+        "docs/contracts/application-api.md",
+        "tests/**",
+        ".harness/**"
       ],
       "contractRefs": [
         ".scratch/reviewer-decisions/spec.md",
@@ -612,14 +619,20 @@
         "Report photos and exact locations remain private.",
         "Queue access does not depend on live ML availability."
       ],
-      "checks": [],
+      "checks": ["format", "lint", "static", "unit", "contract"],
       "dependencies": ["MVUVI-05"],
-      "evidence": []
+      "blocker": "The implementation and persistence/role checks pass, but the authenticated reviewer browser workflow has not been exercised. The browser launcher fails before startup under the available Node 24.16 Windows filesystem watcher; no disposable reviewer account was promoted for an end-to-end session.",
+      "nextAction": "Run the authenticated queue/detail/photo smoke under supported Node 22 or CI after an administrator provisions a verified disposable reviewer account; retain the account's original role after cleanup.",
+      "evidence": [
+        "Added reviewer-only queue API and private reviewer pages; report detail/photo access uses the existing reporter-or-reviewer gate.",
+        "Added verified-account-only reviewer:provision command; public signup remains reporter-only. Role boundary tests and reviewer-service unit tests pass.",
+        "Production build includes /reviewer and /reviewer/reports/[reportId]; unauthenticated local and public requests redirect to sign-in. Authenticated browser workflow remains blocked as stated above."
+      ]
     },
     {
       "id": "MVUVI-08",
       "title": "Record human classification and verification decisions",
-      "status": "pending",
+      "status": "blocked",
       "goal": "Let reviewers record manual classifications and auditable verified/rejected decisions visible to the owning reporter.",
       "acceptanceCriteria": [
         "Manual classification does not overwrite ML output.",
@@ -637,7 +650,11 @@
         "src/app/api/**",
         "src/server/application/**",
         "src/db/**",
-        "prisma/**"
+        "src/server/auth/**",
+        "prisma/**",
+        "docs/contracts/application-api.md",
+        "tests/**",
+        ".harness/**"
       ],
       "contractRefs": [
         ".scratch/reviewer-decisions/spec.md",
@@ -648,9 +665,15 @@
         "Review history is append-preserving.",
         "Verification is not incident resolution."
       ],
-      "checks": [],
+      "checks": ["format", "lint", "static", "unit", "contract"],
       "dependencies": ["MVUVI-07"],
-      "evidence": []
+      "blocker": "Append-only, idempotent decisions, current-state projection, API contract, and local PostgreSQL persistence are implemented and tested; authenticated reviewer/report-owner browser acceptance is blocked by the same Windows Node 24 test-server startup failure and unprovisioned disposable reviewer account.",
+      "nextAction": "Complete the authenticated browser smoke under supported Node 22 or CI, covering decision submission, current state, report ownership, and reviewer attribution; then close with evidence.",
+      "evidence": [
+        "Human decisions are stored separately from classification state with reviewer ID, timestamp, rationale, optional human classification, unique idempotency key, and append-only rows; latest decision is projected as current.",
+        "Unit tests cover required rationale, replay/conflict, target-report idempotency scope, append-only history, and unchanged AI status. Local PostgreSQL integration persists two decisions and verifies the later state without changing the classification job.",
+        "Reporter report representations include current review status and decision. Authenticated UI acceptance remains blocked as stated above."
+      ]
     },
     {
       "id": "MVUVI-09",
@@ -1437,6 +1460,63 @@
         "Final lint/static pass. Full Vitest with DOTENV_CONFIG_PATH=/dev/null RUN_POSTGRES_AUTH_INTEGRATION=0 and --maxWorkers=1: 36 passing files, 3 skipped; 214 passing tests, 3 skipped (39.75s). Initial concurrent runs timed out in unchanged extended role fuzz; isolated same test passed and no timeout/config changes were needed.",
         "Initial Playwright run interrupted with timeout/hydration failures; delegated follow-up fixed unsolicited map alerts on offline/reconnect and made new fixture readiness explicit. Fresh complete run passed all 16 English/Kiswahili desktop/mobile Chromium tests (7.7m, exit 0): auth fixtures, opt-in/offline/WebGL fallback, GPS provenance and draft persistence/retry/account isolation. API fixtures and synthetic identities are not authenticated hosted acceptance.",
         "Durable feature/authentication/privacy boundaries: docs/design/map-integration.md. Hosted domain setup, real-device GPS/WebGL/outdoor contrast/coverage and production bundler/offline-SW acceptance remain separate; no commit/push/deployment or paid subscription."
+      ]
+    },
+    {
+      "id": "MVUVI-FIELD-01",
+      "title": "Accept private environmental observations and voluntary catch records",
+      "status": "completed",
+      "goal": "Add separate reporter inputs for environmental observations and catch/sales data without changing the waste-report classification pipeline or adding GIS/AI integrations.",
+      "acceptanceCriteria": [
+        "Reporters can submit and list pollution, species-sighting, hazard, and other environmental observations with confirmed private coordinates and an optional photo.",
+        "Reporters can submit and list voluntary catch/sales records with species, quantity/unit, optional integer-cent value (KES default), area, and notes; the catch form does not require coordinates.",
+        "Both records are owner-scoped, idempotent, paginated, and kept separate from waste reports and classification jobs.",
+        "Reporter-facing input and navigation copy is available in English and Kiswahili.",
+        "No AI inference, public GIS, aggregation, weather, reward, institutional-response, or provider integration is introduced."
+      ],
+      "context": "reporter-pwa + application-backend",
+      "owner": "Orchestrator coordinating frontend and backend ownership boundaries",
+      "allowedPaths": [
+        "src/app/(reporter)/observations/**",
+        "src/app/(reporter)/catches/**",
+        "src/app/api/v1/observations/**",
+        "src/app/api/v1/catches/**",
+        "src/components/**",
+        "src/features/field-inputs/**",
+        "src/features/locale/messages.ts",
+        "src/server/application/field-inputs/**",
+        "prisma/**",
+        ".github/workflows/**",
+        "tests/**",
+        "docs/contracts/application-api.md",
+        "README.md",
+        "package.json",
+        "package-lock.json",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/gis-fisheries-data-readiness.md",
+        "docs/architecture/rules.md"
+      ],
+      "invariants": [
+        "A field observation or catch record is not a waste report and does not enqueue classification.",
+        "Exact locations and photos remain private to their reporter; no public GIS aggregation is added.",
+        "Catch/sales inputs are voluntary; money is stored as integer cents with KES default.",
+        "AI/ML and GIS integration remain deferred to their owners and separate approval."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User approval recorded 2026-10-26",
+        "MVUVI-01",
+        "MVUVI-02"
+      ],
+      "nextAction": "Keep hosted/device acceptance and the separately owned GIS/AI integration decisions open; do not add public aggregation or model workflows without approval.",
+      "evidence": [
+        "Added owner-scoped, paginated, idempotent observation and catch APIs plus bilingual reporter pages. Environmental observations support private optional photos and confirmed locations; catch records are voluntary, private, and do not enqueue waste classification.",
+        "Added PostgreSQL models and applied migrations 20261027100225_field_inputs_and_reviews and 20261027104338_catch_value_cents_bigint to the local database. Catch values use BigInt cents in storage and KES default; the form intentionally omits coordinates while the API accepts them.",
+        "The opt-in local PostgreSQL integration test passed for observation/catch persistence, ownership, replay/conflict, large integer-cent values, and two append-only reviews. Configured format/lint/static/unit (217 passed, 1 skipped)/contract (17)/fuzz-smoke (3)/fuzz-full (3) and production build passed.",
+        "Production server restarted on localhost:3000 with the existing temporary tunnel origin; local reporter/reviewer routes redirect unauthenticated requests to sign-in, and the public sign-in page remains reachable. The API-fixture browser suite could not start under Node 24.16 on Windows; no authenticated browser acceptance is claimed."
       ]
     }
   ]

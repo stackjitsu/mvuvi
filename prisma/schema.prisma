@@ -8,17 +8,20 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  role          String    @default("reporter")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  reports       Report[]
+  id                String             @id
+  name              String
+  email             String             @unique
+  emailVerified     Boolean            @default(false)
+  image             String?
+  role              String             @default("reporter")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  sessions          Session[]
+  accounts          Account[]
+  reports           Report[]
+  reportReviews     ReportReview[]     @relation("ReportReviews")
+  fieldObservations FieldObservation[]
+  catchRecords      CatchRecord[]
 
   @@map("user")
 }
@@ -98,11 +101,86 @@ model Report {
   idempotencyKey         String
   requestHash            String
   classificationJob      ClassificationJob?
+  reviews                ReportReview[]
 
   @@unique([reporterId, idempotencyKey])
   @@index([reporterId, submittedAt(sort: Desc), id(sort: Desc)])
   @@index([correctionOfId])
   @@map("report")
+}
+
+enum ReviewDecision {
+  verified
+  rejected
+}
+
+model ReportReview {
+  id                  String         @id @default(uuid())
+  reportId            String
+  report              Report         @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reviewerId          String
+  reviewer            User           @relation("ReportReviews", fields: [reviewerId], references: [id], onDelete: Restrict)
+  decision            ReviewDecision
+  humanClassification String?
+  reason              String
+  idempotencyKey      String
+  requestHash         String
+  createdAt           DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@unique([reviewerId, idempotencyKey])
+  @@index([reportId, createdAt(sort: Desc)])
+  @@index([reviewerId, createdAt(sort: Desc)])
+  @@map("report_review")
+}
+
+model FieldObservation {
+  id                     String   @id @default(uuid())
+  reporterId             String
+  reporter               User     @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  kind                   String
+  observedAt             DateTime @db.Timestamptz(3)
+  submittedAt            DateTime @default(now()) @db.Timestamptz(3)
+  description            String?
+  speciesName            String?
+  severity               String?
+  latitude               Float
+  longitude              Float
+  locationSource         String   @default("manual_entry")
+  locationAccuracyMeters Float?
+  photoStorageKey        String?  @unique
+  photoMediaType         String?
+  photoSha256            String?
+  idempotencyKey         String
+  requestHash            String
+
+  @@unique([reporterId, idempotencyKey])
+  @@index([reporterId, submittedAt(sort: Desc), id(sort: Desc)])
+  @@map("field_observation")
+}
+
+model CatchRecord {
+  id                     String   @id @default(uuid())
+  reporterId             String
+  reporter               User     @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  occurredAt             DateTime @db.Timestamptz(3)
+  submittedAt            DateTime @default(now()) @db.Timestamptz(3)
+  speciesName            String
+  quantity               Float
+  unit                   String
+  totalValueCents        BigInt?
+  currency               String   @default("KES")
+  fishingArea            String?
+  notes                  String?
+  latitude               Float?
+  longitude              Float?
+  locationSource         String?
+  locationAccuracyMeters Float?
+  idempotencyKey         String
+  requestHash            String
+
+  @@unique([reporterId, idempotencyKey])
+  @@index([reporterId, occurredAt(sort: Desc), id(sort: Desc)])
+  @@map("catch_record")
 }
 
 model ClassificationJob {

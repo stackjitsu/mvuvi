@@ -3,7 +3,11 @@ import type {
   PhotoStorage,
   StoredPhoto,
 } from "../../src/server/application/reports/photo-storage";
-import type { ReportRepository } from "../../src/server/application/reports/repository";
+import type {
+  ReportRepository,
+  ReviewQueueFilter,
+  NewReviewRecord,
+} from "../../src/server/application/reports/repository";
 import type {
   NewReportInput,
   NormalizedReportInput,
@@ -53,6 +57,7 @@ export function makeRecord(input: Partial<ReportRecord> = {}): ReportRecord {
     classificationAttempts: 0,
     classificationSuggestion: null,
     classificationError: null,
+    currentReview: null,
     ...input,
   };
 }
@@ -60,6 +65,14 @@ export function makeRecord(input: Partial<ReportRecord> = {}): ReportRecord {
 export class MemoryReportRepository implements ReportRepository {
   readonly records: ReportRecord[] = [];
   readonly events: string[] = [];
+  readonly reviewKeys = new Map<
+    string,
+    { reportId: string; requestHash: string }
+  >();
+  readonly reviewHistory = new Map<
+    string,
+    NonNullable<ReportRecord["currentReview"]>[]
+  >();
   createFailure?: unknown;
 
   async findByIdempotencyKey(
@@ -134,6 +147,72 @@ export class MemoryReportRepository implements ReportRepository {
 
   async findById(reportId: string): Promise<ReportRecord | null> {
     return this.records.find((record) => record.id === reportId) ?? null;
+  }
+
+  async listForReview(
+    limit: number,
+    cursor: ReportCursor | null,
+    filter: ReviewQueueFilter,
+  ): Promise<ReportRecord[]> {
+    return this.records
+      .filter((record) => {
+        if (filter === "unreviewed" || filter === "attention") {
+          if (record.currentReview) return false;
+        }
+        if (filter === "attention") {
+          return (
+            record.classificationStatus === "needs_review" ||
+            record.classificationStatus === "failed"
+          );
+        }
+        return true;
+      })
+      .filter(
+        (record) =>
+          !cursor ||
+          record.submittedAt < cursor.submittedAt ||
+          (record.submittedAt.getTime() === cursor.submittedAt.getTime() &&
+            record.id < cursor.id),
+      )
+      .sort(
+        (left, right) =>
+          right.submittedAt.getTime() - left.submittedAt.getTime() ||
+          right.id.localeCompare(left.id),
+      )
+      .slice(0, limit);
+  }
+
+  async findReviewByIdempotencyKey(
+    reviewerId: string,
+    idempotencyKey: string,
+  ): Promise<{ report: ReportRecord; requestHash: string } | null> {
+    const stored = this.reviewKeys.get(`${reviewerId}:${idempotencyKey}`);
+    if (!stored) return null;
+    const report = await this.findById(stored.reportId);
+    return report ? { report, requestHash: stored.requestHash } : null;
+  }
+
+  async createReview(input: NewReviewRecord): Promise<ReportRecord> {
+    const record = this.records.find((item) => item.id === input.reportId);
+    if (!record) throw new Error("Report not found.");
+    const review = {
+      id: randomUUID(),
+      reviewerId: input.reviewerId,
+      decision: input.decision,
+      humanClassification: input.humanClassification,
+      reason: input.reason,
+      createdAt: new Date(),
+    };
+    const history = this.reviewHistory.get(input.reportId) ?? [];
+    history.push(review);
+    this.reviewHistory.set(input.reportId, history);
+    record.currentReview = review;
+    this.reviewKeys.set(`${input.reviewerId}:${input.idempotencyKey}`, {
+      reportId: input.reportId,
+      requestHash: input.requestHash,
+    });
+    this.events.push("review-created");
+    return record;
   }
 }
 

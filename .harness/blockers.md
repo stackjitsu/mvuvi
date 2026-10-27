@@ -1,5 +1,11 @@
 # Blockers
 
+## MVUVI-07/08 reviewer browser acceptance and MVUVI-FIELD-01
+
+- The private observation/catch inputs and reviewer workflow are implemented locally. Format, lint, static, unit (217 passed/1 skipped), contract (17), fuzz-smoke (3), fuzz-full (3), production build, and the opt-in PostgreSQL field-input/review integration (1 passed) succeeded. Both additive migrations are applied to the local PostgreSQL database only.
+- **Reviewer UI acceptance remains blocked:** `npm run browser` could not start its Next webServer under Node 24.16 on Windows; Next's filesystem watcher asserted and cleanup returned `EBUSY` before any browser test began. No authenticated reviewer session or reviewer decision was browser-tested. Owner: validation/frontend owner. Next action: run the authenticated queue/detail/photo/decision flow under supported Node 22 or CI after an administrator provisions a verified disposable reviewer account; preserve its original role during cleanup.
+- The rebuilt local app is running at `http://localhost:3000`; the existing temporary Cloudflare tunnel serves the sign-in page and protected routes redirect to sign-in. The tunnel has no basic authentication; anyone holding its URL can reach sign-in/registration. No hosted deployment or production change was made.
+
 ## MVUVI-MAP-01 local implementation review
 
 - User explicitly authorized MapLibre + Stadia after evaluation signup. The online, opt-in location picker is implemented locally with manual/GPS fallback, source/accuracy/confirmation reset and existing draft persistence. An env-free Chromium smoke against real Stadia tiles passed synthetic map-click/draft-reopen checks at 390/768/1440px; screenshots and attribution were inspected. No credentials, backend/auth/email, service-worker caching, paid plan or deployment changed.
@@ -9,7 +15,7 @@
 ## MVUVI-16 offline browser follow-up
 
 - **Offline automation gap resolved locally:** Six real-worker production-browser tests and the original eight worker-blocked fixture tests pass; format/lint/static/unit161+1skip/contract9/fuzz-smoke3 pass. Orchestrator reviewed synthetic screenshots and independently passed five isolation/boundary regressions. No product/auth/email changes or new bounded implementation blocker. Owner: orchestrator/validation owner. Next action: after the user-authorized push, verify hosted Node22 execution; continue MVUVI-05 actual-device/install/provider/GPS-map/clean-setup decisions and coordinate the email owner. Synthetic remembered IDs, refused private documents and labeled API/photo fixtures do not establish backend/session authorization or real-credential handling. Browser-process restart and physical devices remain untested. Evidence: task MVUVI-16, README, `/tmp/mvuvi-16/result.md`.
-- **Current runtime supersedes older handoffs:** As of 2026-10-25 no local app/MailDev was started; isolated test servers and temporary apps are cleaned up. Older statements that localhost:3000/MailDev remain running refer to the prior session. The user has now authorized pushing the current local change set; no deployment is authorized.
+- **Historical runtime note (2026-10-25):** no local app/MailDev was started during that checkpoint; isolated test servers and temporary apps were cleaned up. The current local app/tunnel runtime is recorded under MVUVI-07/08 reviewer browser acceptance above.
 
 ## MVUVI-15 integration follow-up
 
