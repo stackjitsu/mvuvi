@@ -646,6 +646,51 @@ const englishMessages = {
   "Your observations": "Your observations",
   "Your session has ended. Sign in again to continue.":
     "Your session has ended. Sign in again to continue.",
+  "Reviewer issue map": "Reviewer issue map",
+  "Reviewer workspace": "Reviewer workspace",
+  "Reviewer aggregation map": "Reviewer aggregation map",
+  "Eligible aggregated cells": "Eligible aggregated cells",
+  "Explore coarse monthly aggregates of reviewed waste reports and reporter-submitted environmental observations. Unreviewed data is not verified.":
+    "Explore coarse monthly aggregates of reviewed waste reports and reporter-submitted environmental observations. Unreviewed data is not verified.",
+  "Map date range": "Map date range",
+  "From month": "From month",
+  "To month": "To month",
+  "Loading issue map…": "Loading issue map…",
+  "Load issues": "Load issues",
+  "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.":
+    "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.",
+  "No eligible issue cells in this period. Suppressed cells are omitted for privacy.":
+    "No eligible issue cells in this period. Suppressed cells are omitted for privacy.",
+  "No eligible cells for this month and issue layer.":
+    "No eligible cells for this month and issue layer.",
+  "Calendar month": "Calendar month",
+  "Issue layer": "Issue layer",
+  "All issue layers": "All issue layers",
+  "Could not load the reviewer issue map. Please try again.":
+    "Could not load the reviewer issue map. Please try again.",
+  "Opening the map sends your IP address and viewed map area to Stadia Maps. Only thresholded aggregate cells are displayed; no report payload is sent to the tile provider.":
+    "Opening the map sends your IP address and viewed map area to Stadia Maps. Only thresholded aggregate cells are displayed; no report payload is sent to the tile provider.",
+  "Map tiles are unavailable. Use the aggregated cell list below.":
+    "Map tiles are unavailable. Use the aggregated cell list below.",
+  "Aggregated issue cells": "Aggregated issue cells",
+  "Verified waste reports": "Verified waste reports",
+  "Waste reports awaiting review": "Waste reports awaiting review",
+  "Rejected waste reports": "Rejected waste reports",
+  "Reporter pollution observations": "Reporter pollution observations",
+  "Reporter hazard observations": "Reporter hazard observations",
+  "Reporter species sightings": "Reporter species sightings",
+  "Other reporter observations": "Other reporter observations",
+  reports: "reports",
+  reporters: "reporters",
+  Cell: "Cell",
+  "Selected issue cell": "Selected issue cell",
+  "Selected cell summary": "Selected cell summary",
+  "Distinct reporters": "Distinct reporters",
+  "Grid cell": "Grid cell",
+  "Choose an eligible cell to inspect its aggregate.":
+    "Choose an eligible cell to inspect its aggregate.",
+  "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.":
+    "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.",
   buckets: "buckets",
   crates: "crates",
   kg: "kg",
@@ -1310,6 +1355,51 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Your observations": "Maoni yako",
   "Your session has ended. Sign in again to continue.":
     "Kipindi chako kimeisha. Ingia tena ili kuendelea.",
+  "Reviewer issue map": "Ramani ya masuala kwa wakaguzi",
+  "Reviewer workspace": "Sehemu ya wakaguzi",
+  "Reviewer aggregation map": "Ramani ya muhtasari wa mkaguzi",
+  "Eligible aggregated cells": "Seli za muhtasari zinazostahili",
+  "Explore coarse monthly aggregates of reviewed waste reports and reporter-submitted environmental observations. Unreviewed data is not verified.":
+    "Chunguza muhtasari wa kila mwezi wa ripoti za taka zilizopitiwa na maoni ya mazingira yaliyowasilishwa na wavuvi. Taarifa ambazo hazijapitiwa hazijathibitishwa.",
+  "Map date range": "Kipindi cha tarehe za ramani",
+  "From month": "Kuanzia mwezi",
+  "To month": "Hadi mwezi",
+  "Loading issue map…": "Inapakia ramani ya masuala…",
+  "Load issues": "Pakia masuala",
+  "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.":
+    "Ni seli za kilomita 1 pekee zenye angalau watoa taarifa 5 tofauti kwa mwezi na aina ya suala zinazoonyeshwa. Makundi madogo yanafichwa. Viwianishi sahihi, utambulisho, picha na maelezo havitumwi kwenye ramani hii.",
+  "No eligible issue cells in this period. Suppressed cells are omitted for privacy.":
+    "Hakuna seli za masuala zinazostahili katika kipindi hiki. Seli zilizofichwa kwa faragha hazionyeshwi.",
+  "No eligible cells for this month and issue layer.":
+    "Hakuna seli zinazostahili kwa mwezi na aina hii ya suala.",
+  "Calendar month": "Mwezi wa kalenda",
+  "Issue layer": "Aina ya suala",
+  "All issue layers": "Aina zote za masuala",
+  "Could not load the reviewer issue map. Please try again.":
+    "Ramani ya masuala ya mkaguzi haikupakiwa. Tafadhali jaribu tena.",
+  "Opening the map sends your IP address and viewed map area to Stadia Maps. Only thresholded aggregate cells are displayed; no report payload is sent to the tile provider.":
+    "Kufungua ramani hutuma anwani yako ya IP na eneo unaloangalia kwa Stadia Maps. Seli za muhtasari zilizochujwa pekee ndizo zinazoonyeshwa; taarifa za ripoti hazitumwi kwa mtoa huduma wa ramani.",
+  "Map tiles are unavailable. Use the aggregated cell list below.":
+    "Vigae vya ramani havipatikani. Tumia orodha ya seli za muhtasari hapa chini.",
+  "Aggregated issue cells": "Seli za masuala zilizojumlishwa",
+  "Verified waste reports": "Ripoti za taka zilizothibitishwa",
+  "Waste reports awaiting review": "Ripoti za taka zinazosubiri ukaguzi",
+  "Rejected waste reports": "Ripoti za taka zilizokataliwa",
+  "Reporter pollution observations": "Maoni ya uchafuzi yaliyowasilishwa",
+  "Reporter hazard observations": "Maoni ya hatari yaliyowasilishwa",
+  "Reporter species sightings": "Maono ya spishi yaliyowasilishwa",
+  "Other reporter observations": "Maoni mengine yaliyowasilishwa",
+  reports: "ripoti",
+  reporters: "watoa taarifa",
+  Cell: "Seli",
+  "Selected issue cell": "Seli ya suala iliyochaguliwa",
+  "Selected cell summary": "Muhtasari wa seli iliyochaguliwa",
+  "Distinct reporters": "Watoa taarifa tofauti",
+  "Grid cell": "Seli ya gridi",
+  "Choose an eligible cell to inspect its aggregate.":
+    "Chagua seli inayostahili ili kuona muhtasari wake.",
+  "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.":
+    "Ripoti iliyothibitishwa ni uamuzi wa mkaguzi pekee. Haionyeshi kuwa usafi, utekelezaji wa sheria au utatuzi wa tukio umefanyika.",
   buckets: "ndoo",
   crates: "makreti",
   kg: "kg",

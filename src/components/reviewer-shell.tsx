@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
 import { MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
@@ -26,6 +27,20 @@ export function ReviewerShell({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-4">
+            <nav aria-label="Reviewer sections" className="flex gap-2 text-sm">
+              <Link
+                className="rounded px-3 py-2 font-semibold text-ink hover:bg-surface-muted"
+                href="/reviewer"
+              >
+                Queue
+              </Link>
+              <Link
+                className="rounded px-3 py-2 font-semibold text-ink hover:bg-surface-muted"
+                href="/reviewer/hotspots"
+              >
+                Issue map
+              </Link>
+            </nav>
             <p className="text-sm text-[var(--color-ink-muted)]">{email}</p>
             <LocaleSwitcher />
             <SignOutButton userId={userId} />

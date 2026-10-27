@@ -99,6 +99,16 @@ describe("application auth contract and harness manifest", () => {
       "verified",
       "rejected",
       "reviewer:provision",
+      "GET /api/v1/reviewer/issues/grid?fromMonth=YYYY-MM&toMonth=YYYY-MM",
+      "GET /api/v1/reviewer/issues/grid",
+      "fromMonth=YYYY-MM&toMonth=YYYY-MM",
+      "Africa/Nairobi",
+      "1 km Web Mercator cells",
+      "five distinct reporters",
+      "Catch/sales records and AI predictions are excluded.",
+      "waste_verified",
+      "observation_species_sighting",
+      "never includes report IDs, reporter IDs, descriptions, photos, or precise reporter coordinates",
     ]) {
       expect(apiContract).toContain(field);
     }

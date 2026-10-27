@@ -1561,6 +1561,59 @@
         "Auth route tests verify sign-in from an explicitly configured alternate origin; unit suite passes. Production build passes. Live local route smoke using the verified reporter account returned sign-in 200 and sign-out 200; session was revoked and account role/verification state was unchanged.",
         "The rebuilt local server runs with BETTER_AUTH_URL set to the current tunnel and BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000. No auth bypass, wildcard origin, automatic verification, or account-state change was added."
       ]
+    },
+    {
+      "id": "MVUVI-GIS-ISSUES-01",
+      "title": "Aggregate private reviewer issue hotspots by month",
+      "status": "blocked",
+      "goal": "Give authorized reviewers a date-filtered, coarse map of verified/pending/rejected waste reports and submitted environmental observations without exposing exact locations or individual records.",
+      "acceptanceCriteria": [
+        "Only authenticated reviewers can query and view the issue map.",
+        "Waste review states and observation kinds are separate layers; unreviewed observations are not labeled verified.",
+        "Results are grouped into 1 km cells and calendar months; a cell/layer/month is returned only with at least five distinct reporters.",
+        "The API returns aggregate-only data: no exact coordinates, reporter IDs, report IDs, photos, or descriptions; catch/sales is excluded.",
+        "Empty/suppressed states explain the threshold and no GEE/KMD/model integration is introduced."
+      ],
+      "context": "application-backend + reviewer frontend + GIS privacy",
+      "owner": "Orchestrator coordinating backend and reviewer PWA boundaries",
+      "allowedPaths": [
+        "src/app/api/v1/reviewer/**",
+        "src/app/(reviewer)/**",
+        "src/components/reviewer-shell.tsx",
+        "src/features/reviews/**",
+        "src/features/locale/messages.ts",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "docs/contracts/application-api.md",
+        "docs/gis-fisheries-data-readiness.md",
+        ".github/workflows/**",
+        "tests/**",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/gis-fisheries-data-readiness.md",
+        "docs/architecture/rules.md",
+        "docs/design/dashboard-wireframes.md"
+      ],
+      "invariants": [
+        "Exact reporter locations remain private and are never returned to the map client.",
+        "AI suggestions and unreviewed reports are not presented as verified findings.",
+        "Suppression is applied per layer/cell/month using distinct reporter count; no cross-layer combination may bypass the threshold.",
+        "The map is reviewer-only and does not imply cleanup, enforcement, or institutional response."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User approved reviewer-only map, monthly period, 1 km grid, and five-reporter threshold"
+      ],
+      "blocker": "The aggregate API, reviewer map, policy suppression, unit/contract tests, and PostgreSQL integration test are implemented. The user requested all local services be shut down, so the SQL integration test was not run against a database. Authenticated reviewer/browser acceptance is also unavailable under the current Node 24.16 Windows Playwright startup failure.",
+      "nextAction": "After the user authorizes startup of an isolated local PostgreSQL and reviewer session (or after pushing for CI), run the issue-grid PostgreSQL integration and authenticated browser check. Do not start services automatically.",
+      "evidence": [
+        "Added reviewer-only GET /api/v1/reviewer/issues/grid with 1 km Web Mercator cells, Africa/Nairobi calendar months (12-month maximum), and a five-distinct-reporter HAVING threshold applied independently per layer/cell/month.",
+        "Waste verified/pending/rejected and pollution/hazard/species-sighting/other observation layers are separate. Response returns coarse bounds and aggregate counts only; no reporter/report IDs, exact coordinates, photos, descriptions, catch/sales, or AI results.",
+        "Added reviewer /reviewer/hotspots map UI with explicit Stadia opt-in, date and layer selection, privacy disclosure, thresholded empty states, and a textual cell list. Unit date-boundary tests and API contract checks pass; production build includes the page and route.",
+        "The opt-in PostgreSQL threshold/ownership integration and authenticated reviewer UI tests are in the repo/CI but were not run locally because the user asked that all services remain shut down. No GEE/KMD feed or model integration was added."
+      ]
     }
   ]
 }

@@ -4,8 +4,8 @@
 
 ## Keep three evidence layers separate
 
-1. **Waste observations:** a reporter-submitted photo, observation time, confirmed WGS84 location, and a separate AI suggestion. The one-class `waste` output remains a suggestion. A future hotspot layer based on verified waste reports depends on a persisted, authorized human-review decision; the reviewer workflow is still pending. Until then, only provisional automated-signal clusters can be described, and they must not be labeled verified waste hotspots.
-2. **Fisher-entered catch and effort:** a voluntary fisher record of the species they confirm, amount and unit, date/time, fishing area, and effort (at minimum trips or hours). Model results may prefill a suggestion but cannot invent the final species, quantity, or effort. Catch/effort is evidence about reported fishing activity, not a direct fish-stock measurement.
+1. **Waste observations:** a reporter-submitted photo, observation time, confirmed WGS84 location, separate AI suggestion, and separate human review state. The one-class `waste` output remains a suggestion. Human review persistence and the reviewer workflow are implemented; authenticated reviewer browser acceptance remains blocked and is recorded in `.harness/blockers.md`.
+2. **Fisher-entered catch and effort:** voluntary private catch/sales records now store species name, amount/unit, date/time, optional value, fishing area text, notes, and optional API location. A trip/hour effort field and canonical fishing-area geometry have not been agreed or implemented. Model results may prefill a suggestion but cannot invent the final species, quantity, or effort. Catch/effort is evidence about reported fishing activity, not a direct fish-stock measurement.
 3. **Environmental context and forecast:** historical gridded observations/reanalysis from GEE may contextualize records. A current marine forecast is a separate feed. Neither is a waste report, catch observation, or verification decision.
 
 Use no public display of precise report/fishing coordinates. Analytics should be private and aggregated with a minimum distinct-reporter threshold, a time window, and coarse areas; the threshold and area geometry still need product approval. Reporting volume and effort must be visible when interpreting trends. Do not state that an environmental layer proves pollution or overfishing.
@@ -44,12 +44,19 @@ Kenya Meteorological Department (KMD) publishes a [Daily Marine Forecast](https:
 
 KMD is the strongest official source candidate found for local marine conditions. The pages reviewed did not establish a documented public machine-readable forecast API, reuse/license terms, update SLA, or stable structured schema. Do not scrape page internals or infer weather from GEE. Ask KMD for an API/data-sharing route and terms. Until then, a clearly attributed link to the official bulletin is safer than presenting copied values as an integrated live feed. If approved, ingest through a server-side adapter/cache and show source, issue/valid time, retrieval time, and stale/unavailable state.
 
-## Required application work before GIS claims
+## Approved initial reviewer issue grid (2026-10-27)
 
-- Persist Slice 2 human review/verification separately from the AI classification lifecycle before counting verified waste reports. Current `.harness` tasks MVUVI-07/08 are pending; model output must never set review state.
-- Agree catch record fields and units, fisher consent/use notice, withdrawal/correction behavior, fishing-area geometry, minimum distinct-fisher count, spatial/time aggregation, and who may view aggregates. No catch/sales records are in the current schema.
-- Keep any species suggestion linked to the same observation/report but independently attributable by model/version/time; allow one model to fail without changing the report or the other suggestion.
-- Decide on the GEE project and source variables after the GIS question is specified. Choose a forecast API only after source terms/schema are verified. Do not start training until a locally relevant, annotated, split-safe evaluation set exists.
+The user approved a first GIS surface: authorized reviewers can view date-filtered coarse aggregates of environmental issues. The selected privacy defaults are 1 km Web Mercator cells, calendar-month grouping in `Africa/Nairobi`, and a minimum of five distinct reporters per cell/month/layer. Waste review states (verified, pending, rejected) and each field-observation kind remain separate layers. Catch/sales and AI predictions are excluded. Pending reports and field observations must be labeled as unreviewed, never as verified. Counts describe submitted records, not deduplicated incidents or resolved events. See `docs/contracts/application-api.md` for the endpoint contract.
+
+The reviewer map is internal only. Exact coordinates, reporter IDs, record IDs, photos, and descriptions are not returned; cells below the reporter threshold are omitted independently per layer. The browser must not receive raw observations for aggregation. No public hotspot feed, cleanup/enforcement claim, GEE layer, weather feed, or model-driven inference is included.
+
+## Remaining requirements before broader GIS claims
+
+- The reviewer issue-grid API/map still needs implementation validation and an authenticated reviewer browser walkthrough. Do not call it hosted or operational until those pass.
+- For catch/effort analytics, agree and implement effort fields (trip/hours), units, consent/use notice, withdrawal/correction behavior, and fishing-area geometry. Existing catch/sales inputs alone do not establish fishing effort or stock status.
+- Keep any future report-linked species suggestion independently attributable by model/version/time; allow one model to fail without changing the report or another suggestion.
+- Decide on the GEE project, AOI, historical period, variables, units, masks, and missing-data rules after specifying the question. Choose a forecast API only after source access terms and schema are verified.
+- Do not start model training until the task, permitted data, annotation protocol, split strategy, and held-out evaluation criteria are agreed.
 
 ## Source notes
 

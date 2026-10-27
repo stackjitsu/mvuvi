@@ -11,6 +11,11 @@
 - **Reviewer UI acceptance remains blocked:** `npm run browser` could not start its Next webServer under Node 24.16 on Windows; Next's filesystem watcher asserted and cleanup returned `EBUSY` before any browser test began. No authenticated reviewer session or reviewer decision was browser-tested. Owner: validation/frontend owner. Next action: run the authenticated queue/detail/photo/decision flow under supported Node 22 or CI after an administrator provisions a verified disposable reviewer account; preserve its original role during cleanup.
 - The rebuilt local app is running at `http://localhost:3000`; the existing temporary Cloudflare tunnel serves the sign-in page and protected routes redirect to sign-in. The tunnel has no basic authentication; anyone holding its URL can reach sign-in/registration. No hosted deployment or production change was made.
 
+## MVUVI-GIS-ISSUES-01 runtime acceptance
+
+- The reviewer-only, thresholded issue-grid API and `/reviewer/hotspots` UI are implemented locally. Format, lint, static, unit, contract, and production build pass. The PostgreSQL integration test exercises separate review/observation layers and per-layer suppression at five distinct reporters and is wired into CI.
+- **Database/browser acceptance not run locally by user direction:** all local services are shut down. Do not restart PostgreSQL, MailDev, ML, app, or the tunnel without a request. Owner: validation/backend owner. Next action: run the opt-in GIS integration and authenticated reviewer browser smoke in CI after publishing or in an explicitly authorized isolated local environment. Keep hosted/device coverage separate.
+
 ## MVUVI-MAP-01 local implementation review
 
 - User explicitly authorized MapLibre + Stadia after evaluation signup. The online, opt-in location picker is implemented locally with manual/GPS fallback, source/accuracy/confirmation reset and existing draft persistence. An env-free Chromium smoke against real Stadia tiles passed synthetic map-click/draft-reopen checks at 390/768/1440px; screenshots and attribution were inspected. No credentials, backend/auth/email, service-worker caching, paid plan or deployment changed.
