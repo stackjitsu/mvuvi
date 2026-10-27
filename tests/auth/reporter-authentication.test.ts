@@ -233,6 +233,25 @@ describe("reporter account flows", () => {
     expect(await endedSession.json()).toBeNull();
   });
 
+  it("allows sign-in from an explicitly configured alternate browser origin", async () => {
+    const alternateOrigin = "http://localhost:3001";
+    const testAuth = createTestAuth(false, {
+      trustedOrigins: [alternateOrigin],
+    });
+    await registerAndVerify(testAuth);
+
+    const response = await sendJson(
+      testAuth.auth,
+      "/sign-in/email",
+      { email: account.email, password: account.password },
+      undefined,
+      alternateOrigin,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toMatch(/httponly/i);
+  });
+
   it("rejects invalid registration data and invalid credentials", async () => {
     const testAuth = createTestAuth();
 

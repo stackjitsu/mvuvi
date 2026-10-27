@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
+import { signInErrorMessage } from "./sign-in-error";
 import {
   validateAuthForm,
   type AuthValidationErrors,
@@ -259,11 +260,8 @@ export function SignInForm({
       });
 
       if (result.error) {
-        const isUnverified = result.error.status === 403;
         setStatus({
-          error: isUnverified
-            ? "Verify your email before signing in. Check your inbox for the verification link."
-            : "Email or password was not accepted. Check your details and try again.",
+          error: signInErrorMessage(result.error.code),
         });
         return;
       }

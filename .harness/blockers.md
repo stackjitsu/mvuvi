@@ -1,5 +1,10 @@
 # Blockers
 
+## Resolved: tunnel-backed localhost sign-in (2026-10-27)
+
+- The test reporter account was already verified. The false “verify your email” message came from `INVALID_ORIGIN`: the running app used the tunnel URL as `BETTER_AUTH_URL` but did not trust `http://localhost:3000`; the sign-in UI treated every 403 as a verification error.
+- Added explicit, validated `BETTER_AUTH_TRUSTED_ORIGINS` support and mapped verification/origin failures by Better Auth error code. The current process trusts only the tunnel base URL plus explicitly configured localhost. Local sign-in returned 200 and sign-out returned 200; the temporary session was revoked, and the account role/verification state were unchanged. No auth bypass or wildcard origin was added.
+
 ## MVUVI-07/08 reviewer browser acceptance and MVUVI-FIELD-01
 
 - The private observation/catch inputs and reviewer workflow are implemented locally. Format, lint, static, unit (217 passed/1 skipped), contract (17), fuzz-smoke (3), fuzz-full (3), production build, and the opt-in PostgreSQL field-input/review integration (1 passed) succeeded. Both additive migrations are applied to the local PostgreSQL database only.

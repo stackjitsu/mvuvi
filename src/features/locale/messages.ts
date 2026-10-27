@@ -64,6 +64,8 @@ const englishMessages = {
     "Sign in to continue to your private reporter space.",
   "Verify your email before signing in. Check your inbox for the verification link.":
     "Verify your email before signing in. Check your inbox for the verification link.",
+  "This sign-in request came from an untrusted app address. Open Mvuvi at the approved URL or contact the local administrator.":
+    "This sign-in request came from an untrusted app address. Open Mvuvi at the approved URL or contact the local administrator.",
   "Email or password was not accepted. Check your details and try again.":
     "Email or password was not accepted. Check your details and try again.",
   "We could not sign you in. Check your connection and try again.":
@@ -714,6 +716,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Ingia ili uendelee kwenye sehemu yako ya faragha ya mtoa taarifa.",
   "Verify your email before signing in. Check your inbox for the verification link.":
     "Thibitisha barua pepe yako kabla ya kuingia. Angalia kikasha chako upate kiungo cha uthibitisho.",
+  "This sign-in request came from an untrusted app address. Open Mvuvi at the approved URL or contact the local administrator.":
+    "Ombi hili la kuingia limetoka kwenye anwani ya programu isiyoaminika. Fungua Mvuvi kupitia URL iliyoidhinishwa au wasiliana na msimamizi wa eneo lako.",
   "Email or password was not accepted. Check your details and try again.":
     "Barua pepe au nenosiri halikukubaliwa. Kagua taarifa zako kisha ujaribu tena.",
   "We could not sign you in. Check your connection and try again.":

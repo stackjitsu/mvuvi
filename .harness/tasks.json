@@ -1518,6 +1518,49 @@
         "The opt-in local PostgreSQL integration test passed for observation/catch persistence, ownership, replay/conflict, large integer-cent values, and two append-only reviews. Configured format/lint/static/unit (217 passed, 1 skipped)/contract (17)/fuzz-smoke (3)/fuzz-full (3) and production build passed.",
         "Production server restarted on localhost:3000 with the existing temporary tunnel origin; local reporter/reviewer routes redirect unauthenticated requests to sign-in, and the public sign-in page remains reachable. The API-fixture browser suite could not start under Node 24.16 on Windows; no authenticated browser acceptance is claimed."
       ]
+    },
+    {
+      "id": "MVUVI-AUTH-ORIGIN-01",
+      "title": "Support trusted local sign-in alongside the review tunnel",
+      "status": "completed",
+      "goal": "Make local sign-in work when BETTER_AUTH_URL points at the public review tunnel, and report origin errors accurately instead of mislabeling them as unverified email.",
+      "acceptanceCriteria": [
+        "Additional trusted browser origins are explicitly configured, parsed, and merged with the canonical Better Auth base URL.",
+        "An explicitly configured local origin can sign in while the tunnel remains the canonical auth URL; no wildcard origin is introduced.",
+        "The sign-in UI shows the verification message only for the EMAIL_NOT_VERIFIED error code and gives a distinct safe message for origin rejection.",
+        "Auth route tests cover an alternate trusted origin and preserve reporter-only/verification behavior."
+      ],
+      "context": "application-backend + reporter-pwa",
+      "owner": "Orchestrator coordinating auth/backend and frontend ownership",
+      "allowedPaths": [
+        "src/server/auth/**",
+        "src/features/auth/**",
+        "src/features/locale/messages.ts",
+        "tests/auth/**",
+        "tests/helpers/create-test-auth.ts",
+        "README.md",
+        ".env.example",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/architecture/rules.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Email verification remains required for every account; no dev auth bypass or automatic verification is added.",
+        "Only explicitly configured HTTP(S) origins are trusted; no wildcard or production-only localhost default is added.",
+        "Authentication errors do not disclose account state beyond the existing verification flow."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["User-reported localhost sign-in failure after f450a87"],
+      "nextAction": "Keep BETTER_AUTH_TRUSTED_ORIGINS limited to explicitly approved origins when restarting a tunnel-backed local server; verification remains mandatory.",
+      "evidence": [
+        "Root cause confirmed: the server used the public tunnel as BETTER_AUTH_URL but did not trust http://localhost:3000. The sign-in UI misclassified every HTTP 403 as an unverified-email error even though the local test account is verified.",
+        "Better Auth now merges exact, validated HTTP(S) origins from BETTER_AUTH_TRUSTED_ORIGINS with the canonical base URL. Sign-in shows verification guidance only for EMAIL_NOT_VERIFIED and uses a separate localized message for origin rejection.",
+        "Auth route tests verify sign-in from an explicitly configured alternate origin; unit suite passes. Production build passes. Live local route smoke using the verified reporter account returned sign-in 200 and sign-out 200; session was revoked and account role/verification state was unchanged.",
+        "The rebuilt local server runs with BETTER_AUTH_URL set to the current tunnel and BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000. No auth bypass, wildcard origin, automatic verification, or account-state change was added."
+      ]
     }
   ]
 }

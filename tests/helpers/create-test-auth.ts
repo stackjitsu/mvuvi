@@ -13,6 +13,7 @@ export function createTestAuth(
   options: {
     sendEmail?: (message: AuthEmail) => Promise<void>;
     onEmailDeliveryFailure?: (kind: AuthEmailKind) => void;
+    trustedOrigins?: string[];
   } = {},
 ) {
   const database: MemoryDB = {
@@ -31,6 +32,7 @@ export function createTestAuth(
         emails.push(message);
       }),
     baseURL: testBaseUrl,
+    trustedOrigins: options.trustedOrigins,
     secret: "a-test-only-secret-with-at-least-32-characters",
     production,
     validateSchema: false,
@@ -45,14 +47,15 @@ export async function sendJson(
   path: string,
   body: Record<string, unknown>,
   cookie?: string,
+  origin = testBaseUrl,
 ) {
   return createAuthRouteHandlers(auth).POST(
     new Request(`${testBaseUrl}/api/auth${path}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: testBaseUrl,
-        referer: testBaseUrl,
+        origin,
+        referer: origin,
         ...(cookie ? { cookie } : {}),
       },
       body: JSON.stringify(body),

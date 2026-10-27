@@ -72,6 +72,8 @@ Requirements: Node.js 22+, npm 11.13.0 (see `packageManager`), Docker with Postg
 
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and optional `SMTP_USER`/`SMTP_PASSWORD` to use another SMTP-compatible development endpoint. No hosted email provider or credentials are configured by this scaffold.
 
+If `BETTER_AUTH_URL` points to a temporary public tunnel while you also sign in from `http://localhost:3000`, add that exact local origin to the process/environment variable `BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000`. The canonical URL stays the tunnel URL for verification links; only explicitly listed HTTP(S) origins are trusted. Do not use wildcard origins.
+
 ## Local classification worker
 
 The backend persists classification jobs but does not run inference in the request path. Start the worker separately after configuring the `ML_*` values from `.env.example` (step 7 shows how to load `.env`):

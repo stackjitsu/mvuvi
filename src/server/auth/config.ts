@@ -14,6 +14,7 @@ type CreateAuthDependencies = {
   database: AuthDatabase;
   sendEmail: (message: AuthEmail) => Promise<void>;
   baseURL: string;
+  trustedOrigins?: string[];
   secret?: string;
   production?: boolean;
   validateSchema?: boolean;
@@ -41,7 +42,9 @@ export function createAuth(dependencies: CreateAuthDependencies) {
   return betterAuth({
     appName: "Mvuvi",
     baseURL,
-    trustedOrigins: [baseURL],
+    trustedOrigins: [
+      ...new Set([baseURL, ...(dependencies.trustedOrigins ?? [])]),
+    ],
     ...(secret ? { secret } : {}),
     database,
     user: {
