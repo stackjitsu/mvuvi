@@ -1,12 +1,5 @@
-import { ReviewerShell } from "@/components/reviewer-shell";
-import { requireReviewer } from "@/features/reviews/require-reviewer";
-import { ReviewerIssueMap } from "@/features/reviews/reviewer-issue-map";
+import { redirect } from "next/navigation";
 
-export default async function ReviewerIssueMapPage() {
-  const identity = await requireReviewer();
-  return (
-    <ReviewerShell email={identity.email} userId={identity.userId}>
-      <ReviewerIssueMap />
-    </ReviewerShell>
-  );
+export default function LegacyReviewerIssueMapPage() {
+  redirect("/review/hotspots");
 }

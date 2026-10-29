@@ -1,6 +1,12 @@
+import {
+  reviewEnglish,
+  reviewSwahili,
+} from "@/features/reviews/review-messages";
+
 export type Locale = "en" | "sw";
 
 const englishMessages = {
+  ...reviewEnglish,
   "Open map": "Open map",
   "Close map": "Close map",
   "Loading map…": "Loading map…",
@@ -566,8 +572,6 @@ const englishMessages = {
   "GPS accuracy": "GPS accuracy",
   Hazard: "Hazard",
   High: "High",
-  "Human classification": "Human classification",
-  "Human decision": "Human decision",
   "Human verification": "Human verification",
   "Inspect private reports and record a human decision. AI suggestions remain separate from verification.":
     "Inspect private reports and record a human decision. AI suggestions remain separate from verification.",
@@ -589,7 +593,6 @@ const englishMessages = {
   "No human decision yet.": "No human decision yet.",
   "No model labels are available.": "No model labels are available.",
   "No photo": "No photo",
-  "No reports in this queue.": "No reports in this queue.",
   "Not reviewed": "Not reviewed",
   "Not specified": "Not specified",
   Notes: "Notes",
@@ -599,13 +602,11 @@ const englishMessages = {
   "Only you can view these records.": "Only you can view these records.",
   "Open report": "Open report",
   Other: "Other",
-  Outcome: "Outcome",
   "Photo attached to this private observation":
     "Photo attached to this private observation",
   Pollution: "Pollution",
   Quantity: "Quantity",
   "Queue filter": "Queue filter",
-  Reason: "Reason",
   "Record an environmental observation": "Record an environmental observation",
   "Record decision": "Record decision",
   "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.":
@@ -614,7 +615,6 @@ const englishMessages = {
     "Record what you caught and sold so the app can accept fisheries and economic data when reporting and analysis are connected. These records are private to you.",
   Rejected: "Rejected",
   "Report evidence": "Report evidence",
-  "Review queue": "Review queue",
   "Review waste report": "Review waste report",
   "Save catch record": "Save catch record",
   "Save observation": "Save observation",
@@ -698,6 +698,7 @@ const englishMessages = {
 } as const;
 
 const swahiliMessages: Record<keyof typeof englishMessages, string> = {
+  ...reviewSwahili,
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",
   "Loading map…": "Inapakia ramani…",
@@ -1274,8 +1275,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "GPS accuracy": "Usahihi wa GPS",
   Hazard: "Hatari",
   High: "Juu",
-  "Human classification": "Uainishaji wa mtu",
-  "Human decision": "Uamuzi wa mtu",
   "Human verification": "Uthibitisho wa mtu",
   "Inspect private reports and record a human decision. AI suggestions remain separate from verification.":
     "Kagua taarifa za faragha na uandike uamuzi wa mtu. Mapendekezo ya AI yanabaki tofauti na uthibitisho.",
@@ -1297,7 +1296,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "No human decision yet.": "Bado hakuna uamuzi wa mtu.",
   "No model labels are available.": "Hakuna lebo za muundo zinazopatikana.",
   "No photo": "Hakuna picha",
-  "No reports in this queue.": "Hakuna taarifa kwenye foleni hii.",
   "Not reviewed": "Haijakaguliwa",
   "Not specified": "Haijabainishwa",
   Notes: "Maelezo",
@@ -1308,13 +1306,11 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Ni wewe pekee unaweza kuona rekodi hizi.",
   "Open report": "Fungua taarifa",
   Other: "Nyingine",
-  Outcome: "Matokeo",
   "Photo attached to this private observation":
     "Picha iliyoambatishwa kwenye maoni haya ya faragha",
   Pollution: "Uchafuzi",
   Quantity: "Kiasi",
   "Queue filter": "Kichujio cha foleni",
-  Reason: "Sababu",
   "Record an environmental observation": "Rekodi maoni ya mazingira",
   "Record decision": "Rekodi uamuzi",
   "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.":
@@ -1323,7 +1319,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Rekodi ulichokamata na kuuza ili programu iweze kupokea data ya uvuvi na uchumi wakati ripoti na uchambuzi vitaunganishwa. Rekodi hizi ni za faragha kwako.",
   Rejected: "Imekataliwa",
   "Report evidence": "Ushahidi wa taarifa",
-  "Review queue": "Foleni ya ukaguzi",
   "Review waste report": "Kagua taarifa ya taka",
   "Save catch record": "Hifadhi rekodi ya mavuno",
   "Save observation": "Hifadhi maoni",

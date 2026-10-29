@@ -593,22 +593,22 @@
         "Reporter and reviewer access boundaries are verified."
       ],
       "context": "reporter-pwa + application-backend",
-      "owner": "Backend agent (coordinating) with frontend agent",
+      "owner": "Delegated reviewer backend owner with separate frontend owner; orchestrator coordination",
       "allowedPaths": [
+        "prisma/**",
+        "scripts/provision-reviewer.ts",
+        "playwright.reviewer.config.ts",
+        "tests/**",
+        "docs/contracts/reviewer-api.md",
+        "docs/contracts/application-api.md",
+        "docs/testing/reviewer-acceptance.md",
         "src/app/(reviewer)/**",
         "src/components/**",
         "src/features/**",
         "src/app/api/**",
         "src/server/auth/**",
         "src/server/application/**",
-        "src/db/**",
-        "prisma/**",
-        "scripts/provision-reviewer.ts",
-        "package.json",
-        "README.md",
-        "docs/contracts/application-api.md",
-        "tests/**",
-        ".harness/**"
+        "src/db/**"
       ],
       "contractRefs": [
         ".scratch/reviewer-decisions/spec.md",
@@ -619,14 +619,23 @@
         "Report photos and exact locations remain private.",
         "Queue access does not depend on live ML availability."
       ],
-      "checks": ["format", "lint", "static", "unit", "contract"],
-      "dependencies": ["MVUVI-05"],
-      "blocker": "The implementation and persistence/role checks pass, but the authenticated reviewer browser workflow has not been exercised. The browser launcher fails before startup under the available Node 24.16 Windows filesystem watcher; no disposable reviewer account was promoted for an end-to-end session.",
-      "nextAction": "Run the authenticated queue/detail/photo smoke under supported Node 22 or CI after an administrator provisions a verified disposable reviewer account; retain the account's original role after cleanup.",
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-05", "MVUVI-PROD-VALIDATION-01"],
+      "blocker": "Synthetic browser checks cannot establish PostgreSQL transaction/trigger behavior, authenticated persisted reviewer sessions, or actual staff provisioning. No disposable database or role change is authorized.",
+      "nextAction": "Obtain explicit approval for a named disposable PostgreSQL target and migration/test operations before running the six opt-in integration tests. Treat staff-only account selection as an audited operator policy, not a technical guarantee; do not grant a real role under this task.",
       "evidence": [
-        "Added reviewer-only queue API and private reviewer pages; report detail/photo access uses the existing reporter-or-reviewer gate.",
-        "Added verified-account-only reviewer:provision command; public signup remains reporter-only. Role boundary tests and reviewer-service unit tests pass.",
-        "Production build includes /reviewer and /reviewer/reports/[reportId]; unauthenticated local and public requests redirect to sign-in. Authenticated browser workflow remains blocked as stated above."
+        "Backend reviewer queue, private evidence, checked verified-reviewer identity and dry-run-default audited grant/revoke CLI; frontend protected /review queue and detail with typed bilingual strings. Contract and implementation handoffs: /tmp/mvuvi-review-backend-result.md and /tmp/mvuvi-review-frontend-result.md.",
+        "Independent security review found legacy report/photo access for unverified reviewers; targeted regression failed before fix and passes after verified-email gate was added while retaining verified reviewer and reporter-owner compatibility. The CLI cannot independently prove a dedicated-staff account and the contract now documents operator-enforced policy; /tmp/mvuvi-review-security-independent.md.",
+        "Isolated env-free reviewer browser rerun passed all nine tests after exact accessible-name label and locator corrections, including unauthorized redirects and fixture-backed English/Kiswahili keyboard/responsive states. Four screenshots were captured and the English mobile/Kiswahili desktop images visually inspected by orchestrator; fixture-backed tests do not prove authenticated reviewer access.",
+        "Combined local checks after security and browser fixes passed: Prettier, npm run lint, npm run static, npm run unit (249 passed, one skipped), npm run contract (21 passed), npm run fuzz-smoke (6 passed). A default fuzz-full run passed before the final frontend label change; during a concurrent post-change rerun one unchanged reporter-role fuzz test exceeded its 15-second timeout. Isolated npm run fuzz-full -- --testTimeout=60000 --maxWorkers=1 then passed all four tests; no test/config was weakened. Six opt-in PostgreSQL reviewer cases remain skipped. No migration, DB, actual reviewer role, push or deployment."
       ]
     },
     {
@@ -641,8 +650,12 @@
         "Human decision state is independent from ML lifecycle and does not imply institutional response."
       ],
       "context": "reporter-pwa + application-backend",
-      "owner": "Backend agent (coordinating) with frontend agent",
+      "owner": "Delegated reviewer backend owner with separate frontend owner; orchestrator coordination",
       "allowedPaths": [
+        "tests/**",
+        "docs/contracts/reviewer-api.md",
+        "docs/contracts/application-api.md",
+        "docs/testing/reviewer-acceptance.md",
         "src/app/(reviewer)/**",
         "src/app/(reporter)/**",
         "src/components/**",
@@ -650,11 +663,7 @@
         "src/app/api/**",
         "src/server/application/**",
         "src/db/**",
-        "src/server/auth/**",
-        "prisma/**",
-        "docs/contracts/application-api.md",
-        "tests/**",
-        ".harness/**"
+        "prisma/**"
       ],
       "contractRefs": [
         ".scratch/reviewer-decisions/spec.md",
@@ -665,14 +674,21 @@
         "Review history is append-preserving.",
         "Verification is not incident resolution."
       ],
-      "checks": ["format", "lint", "static", "unit", "contract"],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
       "dependencies": ["MVUVI-07"],
-      "blocker": "Append-only, idempotent decisions, current-state projection, API contract, and local PostgreSQL persistence are implemented and tested; authenticated reviewer/report-owner browser acceptance is blocked by the same Windows Node 24 test-server startup failure and unprovisioned disposable reviewer account.",
-      "nextAction": "Complete the authenticated browser smoke under supported Node 22 or CI, covering decision submission, current state, report ownership, and reviewer attribution; then close with evidence.",
+      "blocker": "Real PostgreSQL migration, locking, immutable-event triggers and persisted-session acceptance require a separately authorized disposable database; synthetic browser and physical/hosted acceptance remain separate.",
+      "nextAction": "Seek named disposable target approval for additive migration and six real PostgreSQL integration checks. Do not promote staff or imply production acceptance from fixture tests.",
       "evidence": [
-        "Human decisions are stored separately from classification state with reviewer ID, timestamp, rationale, optional human classification, unique idempotency key, and append-only rows; latest decision is projected as current.",
-        "Unit tests cover required rationale, replay/conflict, target-report idempotency scope, append-only history, and unchanged AI status. Local PostgreSQL integration persists two decisions and verifies the later state without changing the classification job.",
-        "Reporter report representations include current review status and decision. Authenticated UI acceptance remains blocked as stated above."
+        "Separate append-only human classification and verification events, revision/idempotency conflicts, decision reasons, classification-at-decision linkage, reporter-owned independent summary and synthetic frontend tests implemented. AI suggestions remain distinct from human decisions; no database migration applied.",
+        "Isolated env-free reviewer browser suite passed 9/9 after correcting accessible textarea labels and fixture locators; English mobile and Kiswahili desktop screenshots inspected. Combined local Prettier/lint/static/unit/contract/fuzz-smoke/fuzz-full checks passed after independent security follow-up; six opt-in PostgreSQL tests remain skipped. Backend and frontend handoffs: /tmp/mvuvi-review-backend-result.md and /tmp/mvuvi-review-frontend-result.md."
       ]
     },
     {
@@ -1463,19 +1479,296 @@
       ]
     },
     {
+      "id": "MVUVI-PROD-VALIDATION-01",
+      "title": "Validate production build and real offline service worker after map integration",
+      "status": "completed",
+      "goal": "Establish env-free production build and offline regression evidence at e52d4b6 before reviewer implementation.",
+      "acceptanceCriteria": [
+        "Fresh isolated production build succeeds with current MapLibre dependency.",
+        "All real-service-worker offline browser tests pass and test servers/temp copies are cleaned.",
+        "No checkout dotenv, real DB/email/ML/provider account, private data, service restart or runtime source edits."
+      ],
+      "context": "application-backend validation",
+      "owner": "Delegated production-validation worker",
+      "allowedPaths": ["docs/testing/production-offline-validation.md"],
+      "contractRefs": [
+        "docs/testing/testing-contract.md",
+        "tests/browser/offline-server.mjs",
+        "docs/design/map-integration.md"
+      ],
+      "invariants": [
+        "Synthetic fixtures and generic offline cache are not authenticated or physical-device acceptance.",
+        "Do not alter tests to force a pass; report failures to orchestrator."
+      ],
+      "checks": ["static", "unit"],
+      "dependencies": ["MVUVI-MAP-01"],
+      "nextAction": "Production/offline baseline gate passed. Proceed with bounded reviewer implementation; revalidate changed final tree before release and retain hosted/device/authenticated acceptance separately.",
+      "evidence": [
+        "At e52d4b6 fresh env-free npm ci and Next production build including MapLibre JS/CSS passed via existing offline launcher. All six real-service-worker desktop/mobile browser tests passed (422s, exit 0).",
+        "Eighteen isolation/boundary/service-worker unit tests passed across three files. Actual logs/exit files independently reviewed by orchestrator. Test-owned temporary app and ports3108/3109 cleaned; user app/inbox untouched.",
+        "Durable exact commands, limitations and evidence: docs/testing/production-offline-validation.md. No source/test/config weakening, credentials, real DB/email/ML/provider calls, migrations, role changes, commit/push/deployment. This is not hosted/authenticated/Safari/physical-device acceptance."
+      ]
+    },
+    {
+      "id": "MVUVI-REWARDS-PILOT-01",
+      "title": "Prototype isolated rewards rules",
+      "status": "completed",
+      "goal": "Explore separate lifetime participation points and redeemable credits without implying a funded rewards programme.",
+      "acceptanceCriteria": [
+        "Only trusted human verification is eligible for a simulated award; AI suggestions alone cannot earn rewards.",
+        "Pure transitions cover replay, safe balances, variant availability, reversal, and exactly-once failed-redemption refunds.",
+        "Document unapproved policy, inventory, funding, security, and durable-persistence decisions without enabling real payouts."
+      ],
+      "context": "application-backend domain prototype",
+      "owner": "Delegated rewards domain worker; orchestrator review",
+      "allowedPaths": [
+        "docs/design/rewards-pilot.md",
+        "src/server/application/rewards/**",
+        "tests/unit/rewards/**",
+        "tests/fuzz-smoke/rewards/**",
+        ".harness/observations/rewards-pilot-worker.md"
+      ],
+      "contractRefs": [
+        "docs/design/concept-note-rewards-addendum.md",
+        "docs/design/rewards-pilot.md"
+      ],
+      "invariants": [
+        "This is a pure simulation, not a production wallet, authorization layer, or persistent ledger.",
+        "Real earning, redemption, payment, stock, funding, and partner commitments are not approved."
+      ],
+      "checks": ["format", "lint", "static", "unit", "fuzz-smoke"],
+      "dependencies": [
+        "Human-review policy and backend integration must be approved separately"
+      ],
+      "nextAction": "Obtain approved policy/funding and design an authorized transactional ledger before any integration with real reviews or providers.",
+      "evidence": [
+        "Bounded pure-domain simulation and policy in docs/design/rewards-pilot.md; no schema, routes, providers, real rewards or persistence.",
+        "Scoped Prettier, ESLint, TypeScript and 20 focused unit/property tests passed; repository static, lint, unit, contract and fuzz-smoke checks also passed after combined local changes. Handoff: /tmp/mvuvi-rewards-domain-result.md."
+      ]
+    },
+    {
+      "id": "MVUVI-REWARDS-SANDBOX-01",
+      "title": "Provide a clearly labelled reporter rewards demo",
+      "status": "completed",
+      "goal": "Let authenticated reporters inspect a synthetic, bilingual rewards sandbox without creating real awards or payout promises.",
+      "acceptanceCriteria": [
+        "Reporter-only page distinguishes demo participation points, credits, badges, and synthetic transactions.",
+        "Demo merchandise variants support confirmation, insufficient-credit and stock messages, simulated collection, and a one-time cancellation refund.",
+        "No real report awards, persistent wallet data, external providers, or live payouts are used."
+      ],
+      "context": "reporter-pwa frontend prototype",
+      "owner": "Delegated rewards UI worker; orchestrator review",
+      "allowedPaths": [
+        "src/app/(reporter)/rewards/**",
+        "src/features/rewards/**",
+        "src/components/reporter-navigation.tsx",
+        "tests/unit/rewards-ui-sandbox.test.ts",
+        ".harness/observations/rewards-ui-worker.md"
+      ],
+      "contractRefs": ["docs/design/rewards-pilot.md"],
+      "invariants": [
+        "The demo explicitly states that no real rewards or payouts exist; synthetic state resets on leaving or refreshing.",
+        "Do not infer real awards from reports or store a private wallet in localStorage."
+      ],
+      "checks": ["format", "lint", "static", "unit"],
+      "dependencies": ["MVUVI-REWARDS-PILOT-01"],
+      "nextAction": "Perform isolated authenticated mobile/desktop/keyboard browser acceptance when available; real rewards require separate policy, funding, persistence, security and provider approvals.",
+      "evidence": [
+        "Bilingual authenticated /rewards sandbox with synthetic per-mount state, demonstration variants and reset; no backend wallet or provider calls.",
+        "Five focused UI tests, scoped formatting/lint and repository static, lint and unit checks passed; authenticated browser acceptance not run. Handoff: /tmp/mvuvi-rewards-ui-result.md."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEW-UI-REDESIGN-01",
+      "title": "Adapt Stitch reviewer workbench to Mvuvi's actual review flow",
+      "status": "completed",
+      "goal": "Improve reviewer queue and detail usability on mobile and desktop using the Stitch ZIP as a layout reference while retaining Mvuvi's existing theme and approved domain behavior.",
+      "acceptanceCriteria": [
+        "Queue, private evidence, AI attempts, human review form, and history have a clear responsive hierarchy at 390, 768, and 1440 pixels in English and Kiswahili.",
+        "Only existing reviewer API actions and fields are shown; no dispatch, hazardous tiers, weight, trust scores, fake live sync, auto-approval, or staff analytics are added.",
+        "Current warm canvas/sea-green semantic tokens and Mvuvi brand remain consistent with the reporter app; keyboard and touch interaction states remain usable.",
+        "Existing reviewer browser and unit coverage remains passing; screenshots are visually inspected and findings recorded."
+      ],
+      "context": "reporter and reviewer PWA frontend",
+      "owner": "Delegated reviewer frontend design worker; orchestrator review",
+      "allowedPaths": [
+        "src/app/(reviewer)/**",
+        "src/components/reviewer-shell.tsx",
+        "src/features/reviews/**",
+        "tests/browser/reviewer.spec.ts",
+        "tests/unit/reviewer-presentation.test.ts",
+        "docs/design/reviewer-ui-redesign.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/reviewer-api.md",
+        "docs/design/DESIGN.md",
+        "docs/architecture/context-map.md"
+      ],
+      "invariants": [
+        "No backend, schema, authorization, reporter, global token, or rewards changes; never import Stitch HTML, CDN dependencies, or unverified stock assets into the app.",
+        "Precise locations and photos remain private; model suggestions never become human decisions.",
+        "Temporary fixture screenshots and synthetic content are not authenticated production acceptance."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-07", "MVUVI-08"],
+      "nextAction": "Use the redesigned isolated reviewer preview for product feedback; keep real PostgreSQL, persisted reviewer-session and hosted/device acceptance separately blocked under MVUVI-07/08.",
+      "evidence": [
+        "2026-10-27: User approved adapting the reviewed Stitch ZIP's information hierarchy, not its navy theme or invented operational behavior. The generated screen.png files contain image-fetch errors; desktop/mobile HTML and DESIGN.md were read as design references only.",
+        "Reviewer-only shell, queue, evidence, AI attempts, human state/form and history now follow a progressive evidence → AI context → human action sequence at 390, 768 and 1440px with EN/SW labels; final desktop follow-up moved AI context before the form. No backend/schema/reporter/global token/rewards edits. Durable design decisions: docs/design/reviewer-ui-redesign.md.",
+        "Delegated worker passed isolated reviewer browser 9/9 with conditional-reason/attempt-disclosure/focus/ordering/no-overflow assertions; 15 focused tests, scoped TypeScript, ESLint and Prettier passed. Orchestrator inspected illustrated synthetic English mobile/desktop and Kiswahili tablet screenshots at /tmp/opencode/mvuvi-review-layout-final; full repository static, lint, unit 249 passed/one skipped, contract 21 passed, Prettier and diff whitespace passed. Handoff: /tmp/mvuvi-review-ui-redesign-result.md. Synthetic fixture evidence is not PostgreSQL or authenticated-reviewer acceptance."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEW-NAV-01",
+      "title": "Simplify reviewer navigation and panel chrome",
+      "status": "completed",
+      "goal": "Give the reviewer workflow room by replacing a one-item permanent sidebar and duplicate queue links with compact, predictable navigation.",
+      "acceptanceCriteria": [
+        "Queue and detail remain reachable with one clear persistent queue route and an understandable return path, without a desktop sidebar for one destination.",
+        "Evidence, AI context, human decision and history remain visibly distinct; detailed AI attempts stay available on demand.",
+        "English/Kiswahili and keyboard/mobile behavior are preserved at 390, 768 and 1440 pixels with no horizontal overflow.",
+        "Existing reviewer browser tests and applicable repository checks pass; before/after screenshots are inspected."
+      ],
+      "context": "reporter and reviewer PWA frontend",
+      "owner": "Delegated reviewer frontend worker; orchestrator review",
+      "allowedPaths": [
+        "src/components/reviewer-shell.tsx",
+        "src/features/reviews/reviewer-detail.tsx",
+        "src/features/reviews/reviewer-queue.tsx",
+        "tests/browser/reviewer.spec.ts",
+        "docs/design/reviewer-ui-redesign.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/reviewer-api.md",
+        "docs/design/reviewer-ui-redesign.md"
+      ],
+      "invariants": [
+        "No backend/schema/auth/reporter/global-theme/rewards changes; no new reviewer operation or hidden evidence.",
+        "Fixture preview remains synthetic and isolated; real /review authorization is unchanged."
+      ],
+      "checks": ["format", "lint", "static", "unit"],
+      "dependencies": ["MVUVI-REVIEW-UI-REDESIGN-01"],
+      "nextAction": "Collect product feedback in the refreshed isolated preview. Real PostgreSQL, persisted reviewer-session and hosted acceptance remain gated under MVUVI-07/08.",
+      "evidence": [
+        "User approved simplifying the one-destination sidebar and repeated queue navigation while preserving safe review stages.",
+        "ReviewerShell now has one queue link in the header at all widths; desktop one-item sidebar and duplicate detail-page queue link removed. Existing evidence, AI failure/attempt disclosure, human decision, and history remain visible and separate.",
+        "Delegated isolated reviewer browser 9/9 pass at 390/768/1440 in EN/SW, including keyboard focus and no overflow. Scoped TypeScript, lint and formatting passed; orchestrator visually inspected English desktop/mobile and Kiswahili tablet screenshots from /tmp/opencode/mvuvi-review-nav-tests; repository static, lint and unit 249 passed/one skipped plus diff whitespace passed. Handoff: /tmp/mvuvi-review-nav-result.md. Synthetic fixture is not persisted-session or database acceptance."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEW-RESUME-01",
+      "title": "Recover reviewer validation after rate-limit interruption",
+      "status": "completed",
+      "goal": "Revalidate the saved reviewer tree without losing concurrent rewards work or merging a competing upstream implementation.",
+      "acceptanceCriteria": [
+        "Rerun env-free lint/static/full automated tests and isolated reviewer browser fixtures with exact evidence.",
+        "Revalidate production build and real offline worker on the current saved tree if local checks pass.",
+        "Record upstream overlap and retain true PostgreSQL/provisioning acceptance as blocked pending an authorized disposable target."
+      ],
+      "context": "application-backend and reviewer-pwa validation",
+      "owner": "Orchestrator validation/review; implementation corrections delegated if needed",
+      "allowedPaths": ["docs/testing/reviewer-acceptance.md", ".harness/**"],
+      "contractRefs": [
+        "docs/contracts/reviewer-api.md",
+        "docs/testing/production-offline-validation.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Do not touch rewards work, auth/email implementation, secrets or configured real databases.",
+        "No migrations, actual staff grants, merge, commit, push, deployment or provider/CUDA changes.",
+        "Synthetic UI and in-memory auth evidence do not establish real PostgreSQL or hosted acceptance."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-07", "MVUVI-08"],
+      "nextAction": "Propose a separately bounded isolated integration to reconcile competing upstream reviewer schema/API/provisioning while preserving field inputs, trusted-origin support and local rewards. Obtain explicit named disposable PostgreSQL authorization before migration/test/provisioning connections; MVUVI-07/08 remain blocked.",
+      "evidence": [
+        "2026-10-28 minimal-env lint/static and complete Vitest at configured timeouts passed: 280 passed, nine skipped, 45 passing/four skipped files; no actual DB or secret reads. Prettier and git diff --check passed.",
+        "Isolated reviewer browser passed 9/9 in 1.7 minutes; EN mobile detail, SW desktop detail and SW tablet queue screenshots inspected. Fresh official-registry isolated install/Next production build and real-service-worker offline suite passed 6/6 in 2.9 minutes. Test listeners on 3108/3109/3110 cleaned; no source or assertion changes.",
+        "Tracked origin/main is two commits ahead with an incompatible second report_review schema, overlapping reviewer routes/UI and a different CLI safety contract. No merge or migration attempted. Durable evidence, exact limitations and integration blocker: docs/testing/reviewer-acceptance.md. No rewards edits, actual grants, commits, push or deployment."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEW-RECONCILE-01",
+      "title": "Reconcile competing reviewer implementations with upstream field inputs",
+      "status": "completed",
+      "goal": "Keep the best-fit audited independent reviewer workflow and approved UI while preserving upstream private field inputs, exact auth-origin support and local rewards work.",
+      "acceptanceCriteria": [
+        "One canonical reviewer contract and UI remains; role/privacy/revision/replay/audit safeguards are not weakened.",
+        "Committed upstream migration history and any legacy decisions are preserved by an explicit additive compatibility design, not silently dropped or rewritten.",
+        "Upstream field input and trusted-origin behavior is retained; local rewards remains byte-for-byte unchanged except separately coordinated shared navigation/locale composition.",
+        "Independent review, env-free static/lint/full tests and browser/production checks pass before safe propagation to the original working tree."
+      ],
+      "context": "application backend + reporter/reviewer PWA integration",
+      "owner": "Delegated isolated integration owner; independent reviewer; orchestrator coordination",
+      "allowedPaths": [
+        "src/**",
+        "prisma/**",
+        "scripts/**",
+        "tests/**",
+        "docs/contracts/**",
+        "docs/testing/**",
+        "docs/design/reviewer-integration.md",
+        "package.json",
+        "package-lock.json",
+        ".github/workflows/ci.yml",
+        ".env.example",
+        "README.md",
+        "playwright.reviewer.config.ts",
+        "next-env.d.ts",
+        "tsconfig.json",
+        "docs/product-basis.md",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/reviewer-api.md",
+        "docs/contracts/application-api.md",
+        "docs/testing/reviewer-acceptance.md",
+        "docs/adr/0002-separate-ml-ownership-and-two-slice-review.md"
+      ],
+      "invariants": [
+        "Work in isolated copies; protect local source with an immutable snapshot and drift checks before propagation.",
+        "No real database connections, migrations, account/role changes, dotenv secrets, provider/CUDA changes, commits, pushes or deployment.",
+        "Preserve committed upstream migration SQL; never silently destroy legacy human decisions or substitute the unsafe immediate-grant CLI.",
+        "Rewards-owned code and documentation remain untouched; unrelated ML code remains upstream-identical."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-REVIEW-RESUME-01"],
+      "nextAction": "Reconciled source through latest upstream d96fb85 is transferred to original working tree with exact hash/drift checks; Git history/index remains unchanged and no commit/push is authorized. Obtain named disposable PostgreSQL approval for actual migration/review/grid acceptance; MVUVI-07/08 remain blocked. Preserve maintenance/legacy adoption ambiguity gates.",
+      "evidence": [
+        "2026-10-29 persistent candidate combines approved canonical append-only review/workbench with upstream private fields, exact auth origins and latest issue grid. Committed migrations and all ten rewards paths preserved; legacy history retained with additive guarded adoption, provenance and native-vs-legacy retry isolation.",
+        "Fresh full Vitest397 passed/12 skipped; reviewer10, reporter16, production/offline6 and grid screenshot/privacy fallback1 passed. Parent reran final static/lint/format and inspected EN mobile/SW desktop screenshots. Independent final review found no runtime/security blockers; two stale application-contract descriptions corrected with ten passing contract tests. No actual PostgreSQL/provider/session acceptance claimed.",
+        "76 reviewed source files copied with immutable snapshot drift checks and exact post-copy hashes; source generated Prisma and npm run static pass in original after transfer. Git refs/index untouched. Detailed durable decisions: docs/design/reviewer-integration.md; evidence .mvuvi-reconcile/latest-compose-result.md, final-delta-review.md, contract-fix-result.md, propagation-applied.json. No real migrations, role changes, commits, pushes or deployment."
+      ]
+    },
+    {
       "id": "MVUVI-FIELD-01",
       "title": "Accept private environmental observations and voluntary catch records",
       "status": "completed",
-      "goal": "Add separate reporter inputs for environmental observations and catch/sales data without changing the waste-report classification pipeline or adding GIS/AI integrations.",
+      "goal": "Preserve the upstream separately authorized private observation/catch inputs without coupling them to waste classification, human verification or rewards.",
       "acceptanceCriteria": [
-        "Reporters can submit and list pollution, species-sighting, hazard, and other environmental observations with confirmed private coordinates and an optional photo.",
-        "Reporters can submit and list voluntary catch/sales records with species, quantity/unit, optional integer-cent value (KES default), area, and notes; the catch form does not require coordinates.",
-        "Both records are owner-scoped, idempotent, paginated, and kept separate from waste reports and classification jobs.",
-        "Reporter-facing input and navigation copy is available in English and Kiswahili.",
-        "No AI inference, public GIS, aggregation, weather, reward, institutional-response, or provider integration is introduced."
+        "Private owner-scoped pollution/species-sighting/hazard/other observations support confirmed coordinates and optional photos.",
+        "Voluntary catch records support species, quantity/unit, integer-cent value with KES default, area and notes without requiring coordinates.",
+        "Records are idempotent and paginated; bilingual forms/navigation remain separate from waste reports and classification jobs.",
+        "No public GIS, aggregation, inference, reward earning, weather, institutional response or provider integration is added."
       ],
       "context": "reporter-pwa + application-backend",
-      "owner": "Orchestrator coordinating frontend and backend ownership boundaries",
+      "owner": "Upstream frontend/backend owners; preservation coordinated by reconciliation owner",
       "allowedPaths": [
         "src/app/(reporter)/observations/**",
         "src/app/(reporter)/catches/**",
@@ -1500,10 +1793,9 @@
         "docs/architecture/rules.md"
       ],
       "invariants": [
-        "A field observation or catch record is not a waste report and does not enqueue classification.",
-        "Exact locations and photos remain private to their reporter; no public GIS aggregation is added.",
-        "Catch/sales inputs are voluntary; money is stored as integer cents with KES default.",
-        "AI/ML and GIS integration remain deferred to their owners and separate approval."
+        "Field observations/catches are not waste reports and do not enqueue classification.",
+        "Precise locations/photos remain reporter-private; catch input is voluntary and monetary storage uses BigInt integer cents.",
+        "Retain separately owned GIS/AI/provider/hosted/device acceptance gates."
       ],
       "checks": ["format", "lint", "static", "unit", "contract"],
       "dependencies": [
@@ -1511,27 +1803,26 @@
         "MVUVI-01",
         "MVUVI-02"
       ],
-      "nextAction": "Keep hosted/device acceptance and the separately owned GIS/AI integration decisions open; do not add public aggregation or model workflows without approval.",
+      "nextAction": "Preserve upstream feature behavior under MVUVI-REVIEW-RECONCILE-01; keep actual hosted/device and database acceptance separate. No DB operations are authorized by importing this historical task.",
       "evidence": [
-        "Added owner-scoped, paginated, idempotent observation and catch APIs plus bilingual reporter pages. Environmental observations support private optional photos and confirmed locations; catch records are voluntary, private, and do not enqueue waste classification.",
-        "Added PostgreSQL models and applied migrations 20261027100225_field_inputs_and_reviews and 20261027104338_catch_value_cents_bigint to the local database. Catch values use BigInt cents in storage and KES default; the form intentionally omits coordinates while the API accepts them.",
-        "The opt-in local PostgreSQL integration test passed for observation/catch persistence, ownership, replay/conflict, large integer-cent values, and two append-only reviews. Configured format/lint/static/unit (217 passed, 1 skipped)/contract (17)/fuzz-smoke (3)/fuzz-full (3) and production build passed.",
-        "Production server restarted on localhost:3000 with the existing temporary tunnel origin; local reporter/reviewer routes redirect unauthenticated requests to sign-in, and the public sign-in page remains reachable. The API-fixture browser suite could not start under Node 24.16 on Windows; no authenticated browser acceptance is claimed."
+        "Imported historical task from upstream f450a87, not a new local execution claim: owner-scoped bilingual observation/catch APIs, optional private photos, voluntary catch values and independent persistence were implemented.",
+        "Upstream records report its own local PostgreSQL migration and integration success on 2026-10-27, including catch BigInt widening. Those reports apply to that historical upstream environment and legacy reviewer model, not this reconciled canonical schema or any current database.",
+        "Reconciliation preserves both committed upstream migration files byte-identically. Initial independent preservation audit found all 22 protected upstream source/config/migration files unchanged and all 10 rewards-owned artifacts unchanged in the isolated candidate. Final validation belongs to MVUVI-REVIEW-RECONCILE-01."
       ]
     },
     {
       "id": "MVUVI-AUTH-ORIGIN-01",
       "title": "Support trusted local sign-in alongside the review tunnel",
       "status": "completed",
-      "goal": "Make local sign-in work when BETTER_AUTH_URL points at the public review tunnel, and report origin errors accurately instead of mislabeling them as unverified email.",
+      "goal": "Preserve explicit trusted-origin support and code-specific auth errors without weakening verification or reviewer mutation origin policy.",
       "acceptanceCriteria": [
-        "Additional trusted browser origins are explicitly configured, parsed, and merged with the canonical Better Auth base URL.",
-        "An explicitly configured local origin can sign in while the tunnel remains the canonical auth URL; no wildcard origin is introduced.",
-        "The sign-in UI shows the verification message only for the EMAIL_NOT_VERIFIED error code and gives a distinct safe message for origin rejection.",
-        "Auth route tests cover an alternate trusted origin and preserve reporter-only/verification behavior."
+        "Additional browser origins are explicitly configured and validated as exact HTTP(S) origins without credentials, paths or wildcards.",
+        "Sign-in identifies EMAIL_NOT_VERIFIED distinctly from INVALID_ORIGIN instead of treating every 403 as verification failure.",
+        "Reporter-only signup and verification remain enforced; alternate trusted-origin auth tests remain.",
+        "Successful verified reviewer login routes to the canonical /review workbench; extra auth origins do not implicitly relax reviewer CSRF checks."
       ],
       "context": "application-backend + reporter-pwa",
-      "owner": "Orchestrator coordinating auth/backend and frontend ownership",
+      "owner": "Upstream auth/frontend owners; composition coordinated by reconciliation owner",
       "allowedPaths": [
         "src/server/auth/**",
         "src/features/auth/**",
@@ -1548,71 +1839,111 @@
         "docs/testing/testing-contract.md"
       ],
       "invariants": [
-        "Email verification remains required for every account; no dev auth bypass or automatic verification is added.",
-        "Only explicitly configured HTTP(S) origins are trusted; no wildcard or production-only localhost default is added.",
-        "Authentication errors do not disclose account state beyond the existing verification flow."
+        "No automatic verification, public role grant or dev auth bypass.",
+        "Only explicitly approved exact origins are trusted; do not inherit arbitrary forwarded Host headers or add wildcard/default localhost trust.",
+        "Historical upstream service/session smoke is not a current running-service or real-account claim."
       ],
       "checks": ["format", "lint", "static", "unit", "contract"],
       "dependencies": ["User-reported localhost sign-in failure after f450a87"],
-      "nextAction": "Keep BETTER_AUTH_TRUSTED_ORIGINS limited to explicitly approved origins when restarting a tunnel-backed local server; verification remains mandatory.",
+      "nextAction": "Keep trusted-origin configuration explicit. Validate the composed redirect/error UI under the isolated reconciliation checks; any real account/session or tunnel operations need separate authorization.",
       "evidence": [
-        "Root cause confirmed: the server used the public tunnel as BETTER_AUTH_URL but did not trust http://localhost:3000. The sign-in UI misclassified every HTTP 403 as an unverified-email error even though the local test account is verified.",
-        "Better Auth now merges exact, validated HTTP(S) origins from BETTER_AUTH_TRUSTED_ORIGINS with the canonical base URL. Sign-in shows verification guidance only for EMAIL_NOT_VERIFIED and uses a separate localized message for origin rejection.",
-        "Auth route tests verify sign-in from an explicitly configured alternate origin; unit suite passes. Production build passes. Live local route smoke using the verified reporter account returned sign-in 200 and sign-out 200; session was revoked and account role/verification state was unchanged.",
-        "The rebuilt local server runs with BETTER_AUTH_URL set to the current tunnel and BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000. No auth bypass, wildcard origin, automatic verification, or account-state change was added."
+        "Imported historical task from upstream f587684: tunnel-backed auth rejected localhost as INVALID_ORIGIN while the UI mislabeled all 403 responses as email verification failures. Exact configured origins and localized code-specific errors correct those distinct issues.",
+        "Upstream records its own route smoke and session revocation without account-role/verification changes. No such real-account operations were rerun here. Its auth configuration, sign-in-error helper and CI files are preserved byte-identically in the initial isolated preservation audit."
       ]
     },
     {
-      "id": "MVUVI-GIS-ISSUES-01",
-      "title": "Aggregate private reviewer issue hotspots by month",
-      "status": "blocked",
-      "goal": "Give authorized reviewers a date-filtered, coarse map of verified/pending/rejected waste reports and submitted environmental observations without exposing exact locations or individual records.",
+      "id": "MVUVI-ISSUE-GRID-RECONCILE-01",
+      "title": "Account for latest upstream private issue grid and failing SQL",
+      "status": "completed",
+      "goal": "Preserve upstream d96fb85's private reviewer grid while reconciling its review-state query and fixing the SQL failure observed in GitHub CI.",
       "acceptanceCriteria": [
-        "Only authenticated reviewers can query and view the issue map.",
-        "Waste review states and observation kinds are separate layers; unreviewed observations are not labeled verified.",
-        "Results are grouped into 1 km cells and calendar months; a cell/layer/month is returned only with at least five distinct reporters.",
-        "The API returns aggregate-only data: no exact coordinates, reporter IDs, report IDs, photos, or descriptions; catch/sales is excluded.",
-        "Empty/suppressed states explain the threshold and no GEE/KMD/model integration is introduced."
+        "Capture current GitHub branch/PR/CI evidence; do not rely on the old cached upstream ref.",
+        "Reproduce the grid query grammar failure without a real database, then add a targeted regression and fix at the actual generated-query seam.",
+        "Grid waste layers use canonical current review state rather than the frozen legacy archive; keep 1km/month/layer aggregation and five-distinct-reporter suppression unchanged.",
+        "Preserve verified reviewer auth, private/no-store output, explicit map privacy and no public exact coordinates; retain latest upstream grid UI and checks through coordinated shared-file composition.",
+        "Do not propagate the f587684-only candidate as a latest-upstream reconciliation."
       ],
-      "context": "application-backend + reviewer frontend + GIS privacy",
-      "owner": "Orchestrator coordinating backend and reviewer PWA boundaries",
+      "context": "application backend + reviewer PWA upstream integration",
+      "owner": "Delegated issue-grid owner; main reconciliation owner coordinates shared UI/contracts/CI after disjoint implementation handoffs",
       "allowedPaths": [
-        "src/app/api/v1/reviewer/**",
+        "src/server/application/reviewer-issues/**",
+        "src/app/api/v1/reviewer/issues/**",
+        "src/features/reviews/issue-grid-api.ts",
+        "src/features/reviews/issue-grid-renderer.tsx",
+        "src/features/reviews/reviewer-issue-map.tsx",
         "src/app/(reviewer)/**",
         "src/components/reviewer-shell.tsx",
-        "src/features/reviews/**",
         "src/features/locale/messages.ts",
-        "src/server/application/**",
-        "src/server/auth/**",
+        "tests/**",
+        ".github/workflows/ci.yml",
         "docs/contracts/application-api.md",
         "docs/gis-fisheries-data-readiness.md",
-        ".github/workflows/**",
-        "tests/**",
+        "docs/design/reviewer-integration.md",
         ".harness/**"
       ],
       "contractRefs": [
+        "docs/contracts/reviewer-api.md",
         "docs/contracts/application-api.md",
-        "docs/gis-fisheries-data-readiness.md",
-        "docs/architecture/rules.md",
-        "docs/design/dashboard-wireframes.md"
+        "docs/gis-fisheries-data-readiness.md"
       ],
       "invariants": [
-        "Exact reporter locations remain private and are never returned to the map client.",
-        "AI suggestions and unreviewed reports are not presented as verified findings.",
-        "Suppression is applied per layer/cell/month using distinct reporter count; no cross-layer combination may bypass the threshold.",
-        "The map is reviewer-only and does not imply cleanup, enforcement, or institutional response."
+        "No DB connections, migrations, real accounts/roles, dotenv secrets, provider operations, commits/push/deploy or CI reruns authorized.",
+        "Do not weaken aggregation thresholds, mix ML suggestions with human verification or read frozen legacy state as current.",
+        "Separate worktree first; no concurrent edits to main reconciliation workers' shared source; preserve rewards and field inputs."
       ],
       "checks": ["format", "lint", "static", "unit", "contract"],
-      "dependencies": [
-        "User approved reviewer-only map, monthly period, 1 km grid, and five-reporter threshold"
-      ],
-      "blocker": "The aggregate API, reviewer map, policy suppression, unit/contract tests, and PostgreSQL integration test are implemented. The user requested all local services be shut down, so the SQL integration test was not run against a database. Authenticated reviewer/browser acceptance is also unavailable under the current Node 24.16 Windows Playwright startup failure.",
-      "nextAction": "After the user authorizes startup of an isolated local PostgreSQL and reviewer session (or after pushing for CI), run the issue-grid PostgreSQL integration and authenticated browser check. Do not start services automatically.",
+      "dependencies": ["MVUVI-REVIEW-RECONCILE-01"],
+      "nextAction": "Grid syntax correction and canonical current-state adaptation are in the original reviewed working tree. Remote CI remains the pre-fix failed run until separately authorized publishing/rerun. Obtain acknowledged disposable PostgreSQL approval to confirm actual query/migration behavior; do not equate static grammar/mock tests with engine acceptance.",
       "evidence": [
-        "Added reviewer-only GET /api/v1/reviewer/issues/grid with 1 km Web Mercator cells, Africa/Nairobi calendar months (12-month maximum), and a five-distinct-reporter HAVING threshold applied independently per layer/cell/month.",
-        "Waste verified/pending/rejected and pollution/hazard/species-sighting/other observation layers are separate. Response returns coarse bounds and aggregate counts only; no reporter/report IDs, exact coordinates, photos, descriptions, catch/sales, or AI results.",
-        "Added reviewer /reviewer/hotspots map UI with explicit Stadia opt-in, date and layer selection, privacy disclosure, thresholded empty states, and a textual cell list. Unit date-boundary tests and API contract checks pass; production build includes the page and route.",
-        "The opt-in PostgreSQL threshold/ownership integration and authenticated reviewer UI tests are in the repo/CI but were not run locally because the user asked that all services remain shut down. No GEE/KMD feed or model integration was added."
+        "2026-10-29 live fetch updated tracked origin/main f587684 -> d96fb85. ls-remote confirms only main; local HEAD e52d4b6 is 0 ahead/3 behind. GitHub API reports no open PRs.",
+        "Latest CI run 40588575807 failed only PostgreSQL integration: issue-grid query Prisma P2010/PostgreSQL 42601 syntax error near AS. Routine and synthetic browser/offline jobs passed. Logs persisted outside /tmp in .mvuvi-reconcile/upstream-ci-failure.log; no workflow rerun requested.",
+        "Captured actual Prisma tagged SQL reproduces hosted near-AS error in pglast7.21; isolated missing-parenthesis correction parses green, and final canonical query parses green. Committed no-DB regression fails on original malformed expression. Grid now reads report_review_state, preserves independent human/ML layers and five-distinct-reporter/month/layer/1km suppression, verified/private access and opt-in provider fallback.",
+        "Latest shared nav/locales/contracts/routes/CI composed without discarding canonical workbench or rewards. Scoped grid and full suites pass; independent final delta review86 focused tests pass, parent final static/lint/format pass and original post-transfer static pass. No real DB or remote CI rerun. Source-through-d96 reconciliation completed, not a Git merge or hosted fix claim."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEW-PR-01",
+      "title": "Publish reconciled reviewer changes on an upstream-based integration branch",
+      "status": "claimed",
+      "goal": "Safely share reviewed reconciliation with the other contributor through a PR without overwriting their main history.",
+      "acceptanceCriteria": [
+        "Create an isolated feature branch from freshly fetched origin/main, preserving original dirty checkout and all contributor commits.",
+        "Copy only reviewed source/doc changes, inspect/stage explicit paths, exclude credentials/generated/runtime evidence and preserve unchanged upstream migration SQL.",
+        "Run final format/lint/static/full automated checks on publishing tree and confirm prior browser source hashes match.",
+        "Commit and push the feature branch normally, open a draft PR with test evidence and explicit migration/compatibility risks; do not merge or force-push."
+      ],
+      "context": "repository integration and publication",
+      "owner": "Delegated publication owner; orchestrator review and coordination",
+      "allowedPaths": [
+        "Reviewed source/test/config/docs paths from MVUVI-REVIEW-RECONCILE-01 and MVUVI-ISSUE-GRID-RECONCILE-01",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/design/reviewer-integration.md",
+        "docs/contracts/reviewer-api.md",
+        "docs/testing/github-status.md"
+      ],
+      "invariants": [
+        "Never force-push or update main; preserve original dirty working tree and upstream contributor commits.",
+        "No real DB/provisioning, secrets, provider operations, migration execution or deployment.",
+        "Publish only upstream-relative reviewed changes; do not reintroduce removed legacy reviewer writers or drop unrelated upstream files."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": [
+        "MVUVI-REVIEW-RECONCILE-01",
+        "MVUVI-ISSUE-GRID-RECONCILE-01"
+      ],
+      "nextAction": "Capture publish snapshot and upstream-relative manifest; delegate safe branch/check/commit/push/draft-PR flow with no main update. Verify final remote head/PR/CI status independently.",
+      "evidence": [
+        "User explicitly said proceed after proposed feature-branch/PR workflow. Fresh fetch confirms origin/main remains d96fb85; original main e52d4b6 with uncommitted reconciled source is preserved."
       ]
     }
   ]

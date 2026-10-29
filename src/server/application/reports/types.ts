@@ -38,28 +38,6 @@ export type ClassificationError = {
   retryable: boolean;
 };
 
-export type ReviewDecision = "verified" | "rejected";
-
-export type ReportReviewRecord = {
-  id: string;
-  reviewerId: string;
-  decision: ReviewDecision;
-  humanClassification: string | null;
-  reason: string;
-  createdAt: Date;
-};
-
-export type ReportReviewRepresentation = {
-  status: "not_reviewed" | ReviewDecision;
-  current: {
-    id: string;
-    decision: ReviewDecision;
-    humanClassification: string | null;
-    reason: string;
-    createdAt: string;
-  } | null;
-};
-
 export type NewReportInput = {
   reporterId: string;
   idempotencyKey: string;
@@ -97,7 +75,6 @@ export type ReportRecord = {
   classificationAttempts?: number;
   classificationSuggestion?: ClassificationSuggestion | null;
   classificationError?: ClassificationError | null;
-  currentReview?: ReportReviewRecord | null;
 };
 
 export type ReportRepresentation = {
@@ -122,7 +99,6 @@ export type ReportRepresentation = {
     lastError: ClassificationError | null;
     retryAvailable: boolean;
   };
-  review: ReportReviewRepresentation;
 };
 
 export type ReportCursor = {
@@ -159,18 +135,6 @@ export function toReportRepresentation(
       suggestion: report.classificationSuggestion ?? null,
       lastError: report.classificationError ?? null,
       retryAvailable: report.classificationStatus === "failed",
-    },
-    review: {
-      status: report.currentReview?.decision ?? "not_reviewed",
-      current: report.currentReview
-        ? {
-            id: report.currentReview.id,
-            decision: report.currentReview.decision,
-            humanClassification: report.currentReview.humanClassification,
-            reason: report.currentReview.reason,
-            createdAt: report.currentReview.createdAt.toISOString(),
-          }
-        : null,
     },
   };
 }

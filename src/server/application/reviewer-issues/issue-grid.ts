@@ -112,23 +112,19 @@ export class PrismaIssueGridRepository implements IssueGridRepository {
   async aggregate(range: IssueGridMonthRange): Promise<IssueGridCell[]> {
     const prisma = await this.clientProvider();
     const rows = await prisma.$queryRaw<IssueGridDatabaseRow[]>`
-      WITH latest_reviews AS (
-        SELECT DISTINCT ON ("reportId") "reportId", decision
-        FROM report_review
-        ORDER BY "reportId", "createdAt" DESC, id DESC
-      ), issue_records AS (
+      WITH issue_records AS (
         SELECT
           r."reporterId",
           r."observedAt" AS observed_at,
           r.latitude,
           r.longitude,
           CASE
-            WHEN lr.decision = 'verified'::"ReviewDecision" THEN 'waste_verified'
-            WHEN lr.decision = 'rejected'::"ReviewDecision" THEN 'waste_rejected'
+            WHEN rs.state = 'verified' THEN 'waste_verified'
+            WHEN rs.state = 'rejected' THEN 'waste_rejected'
             ELSE 'waste_pending'
           END AS layer
         FROM report r
-        LEFT JOIN latest_reviews lr ON lr."reportId" = r.id
+        LEFT JOIN report_review_state rs ON rs."reportId" = r.id
         WHERE r."observedAt" >= ${range.from}
           AND r."observedAt" < ${range.until}
 
@@ -154,7 +150,7 @@ export class PrismaIssueGridRepository implements IssueGridRepository {
           floor((6378137 * radians(longitude)) / 1000)::integer AS cell_x,
           floor((6378137 * ln(tan(
             pi() / 4 + radians(least(85.05112878, greatest(-85.05112878, latitude))) / 2
-          )) / 1000)::integer AS cell_y
+          ))) / 1000)::integer AS cell_y
         FROM issue_records
       ), grouped AS (
         SELECT

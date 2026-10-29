@@ -149,7 +149,7 @@ export function ReporterNavigation({
 }
 
 function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useReporterLocale();
+  const { t, locale } = useReporterLocale();
   const pathname = usePathname();
   const links = [
     { href: "/dashboard", label: t("Reports"), icon: "reports" as const },
@@ -160,6 +160,11 @@ function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
       icon: "observation" as const,
     },
     { href: "/catches", label: t("Catch log"), icon: "catch" as const },
+    {
+      href: "/rewards",
+      label: locale === "sw" ? "Majaribio ya zawadi" : "Rewards demo",
+      icon: "shield" as const,
+    },
     {
       href: "/offline",
       label: t("Offline workspace"),

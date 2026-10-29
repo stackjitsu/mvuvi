@@ -10,12 +10,15 @@ export type ReportViewerIdentity = {
 };
 
 export function toReportViewerIdentity(
-  user: AuthenticatedUser | null,
+  user: (AuthenticatedUser & { emailVerified?: boolean }) | null,
 ): ReportViewerIdentity {
   if (!user) {
     throw new ReporterAuthorizationError(401, "Authentication is required.");
   }
-  if (user.role !== "reporter" && user.role !== "reviewer") {
+  if (
+    (user.role !== "reporter" && user.role !== "reviewer") ||
+    (user.role === "reviewer" && user.emailVerified !== true)
+  ) {
     throw new ApplicationApiError(
       403,
       "REPORT_ACCESS_REQUIRED",

@@ -4,7 +4,7 @@
 
 ## Keep three evidence layers separate
 
-1. **Waste observations:** a reporter-submitted photo, observation time, confirmed WGS84 location, separate AI suggestion, and separate human review state. The one-class `waste` output remains a suggestion. Human review persistence and the reviewer workflow are implemented; authenticated reviewer browser acceptance remains blocked and is recorded in `.harness/blockers.md`.
+1. **Waste observations:** a reporter-submitted photo, observation time, confirmed WGS84 location, separate AI suggestion, and separate human review state. The one-class `waste` output remains a suggestion. Human review persistence and the reviewer workflow are implemented; authenticated reviewer browser acceptance remains blocked and is recorded in `.harness/blockers.md`. Only the current append-only review projection may supply verified/pending/rejected layers; model output must never set review state.
 2. **Fisher-entered catch and effort:** voluntary private catch/sales records now store species name, amount/unit, date/time, optional value, fishing area text, notes, and optional API location. A trip/hour effort field and canonical fishing-area geometry have not been agreed or implemented. Model results may prefill a suggestion but cannot invent the final species, quantity, or effort. Catch/effort is evidence about reported fishing activity, not a direct fish-stock measurement.
 3. **Environmental context and forecast:** historical gridded observations/reanalysis from GEE may contextualize records. A current marine forecast is a separate feed. Neither is a waste report, catch observation, or verification decision.
 
@@ -52,7 +52,7 @@ The reviewer map is internal only. Exact coordinates, reporter IDs, record IDs, 
 
 ## Remaining requirements before broader GIS claims
 
-- The reviewer issue-grid API/map still needs implementation validation and an authenticated reviewer browser walkthrough. Do not call it hosted or operational until those pass.
+- The reviewer issue-grid API/map has local source and SQL-structure checks plus synthetic browser-presentation coverage. It still needs an authenticated reviewer browser walkthrough and authorized PostgreSQL execution against the reconciled migration before it can be called hosted or operational.
 - For catch/effort analytics, agree and implement effort fields (trip/hours), units, consent/use notice, withdrawal/correction behavior, and fishing-area geometry. Existing catch/sales inputs alone do not establish fishing effort or stock status.
 - Keep any future report-linked species suggestion independently attributable by model/version/time; allow one model to fail without changing the report or another suggestion.
 - Decide on the GEE project, AOI, historical period, variables, units, masks, and missing-data rules after specifying the question. Choose a forecast API only after source access terms and schema are verified.

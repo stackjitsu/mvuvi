@@ -1,0 +1,13 @@
+import { ReviewerShell } from "@/components/reviewer-shell";
+import { requireReviewer } from "@/features/reviews/require-reviewer";
+import { ReviewerQueue } from "@/features/reviews/reviewer-queue";
+import { ReviewerForbidden } from "@/features/reviews/review-feedback";
+export default async function ReviewPage() {
+  const identity = await requireReviewer();
+  if (!identity) return <ReviewerForbidden />;
+  return (
+    <ReviewerShell userId={identity.userId}>
+      <ReviewerQueue />
+    </ReviewerShell>
+  );
+}

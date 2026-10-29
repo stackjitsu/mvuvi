@@ -24,4 +24,4 @@ Deliver the Mvuvi waste-reporting MVP through AI-assisted, specification-driven 
 
 ## Next decision
 
-Approve the proposed vertical-ticket breakdown before publishing implementation tickets.
+Complete the user-authorized best-fit reviewer reconciliation under MVUVI-REVIEW-RECONCILE-01, preserving upstream field inputs/auth fixes and local rewards work. Then obtain explicit approval for a named disposable PostgreSQL target and migration/test operations before real reviewer persistence acceptance. No real role provisioning, commit/push or deployment is currently authorized.

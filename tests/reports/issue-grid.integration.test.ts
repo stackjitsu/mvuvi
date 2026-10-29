@@ -12,231 +12,215 @@ import {
 const runPostgresIntegration =
   process.env.RUN_POSTGRES_ISSUE_GRID_INTEGRATION === "1";
 
-describe.skipIf(!runPostgresIntegration)(
-  "private issue grid on PostgreSQL",
-  () => {
-    it("keeps review layers separate and suppresses cells below the reporter threshold", async () => {
-      const connectionString = process.env.DATABASE_URL_UNPOOLED;
-      if (!connectionString) {
-        throw new Error(
-          "DATABASE_URL_UNPOOLED is required for the PostgreSQL issue-grid integration test.",
-        );
-      }
+// Projection-only adapter acceptance, NOT canonical command/event acceptance.
+// Requires the reconciled canonical migration. Never writes frozen legacy
+// history, creates immutable events, or deletes them for fixture cleanup.
+// All fixture writes roll back together; no cleanup deletes or disabled guards.
+function disposableGridTarget() {
+  const value = process.env.REVIEW_TEST_DATABASE_URL;
+  if (!value)
+    throw new Error(
+      "REVIEW_TEST_DATABASE_URL is required; no application URL fallback.",
+    );
+  const url = new URL(value);
+  const database = decodeURIComponent(url.pathname.slice(1));
+  if (
+    !["postgres:", "postgresql:"].includes(url.protocol) ||
+    !/^mvuvi_review_disposable_[a-z0-9_]+$/.test(database) ||
+    url.searchParams.has("options") ||
+    process.env.REVIEW_TEST_DISPOSABLE_ACK !==
+      `authorized-disposable:${database}`
+  ) {
+    throw new Error(
+      "Grid integration requires an explicitly acknowledged disposable review database.",
+    );
+  }
+  return value;
+}
 
+describe.skipIf(!runPostgresIntegration)(
+  "private issue-grid canonical projection on PostgreSQL",
+  () => {
+    it("separates layers/months, counts distinct reporters, and reflects projection updates", async () => {
       const prisma = new PrismaClient({
         transactionOptions: prismaTransactionOptions,
         adapter: new PrismaPg({
-          connectionString,
+          connectionString: disposableGridTarget(),
           connectionTimeoutMillis: 5_000,
           max: 1,
         }),
       });
-      const runId = randomUUID();
-      const reporters = Array.from({ length: 5 }, (_, index) => ({
-        id: randomUUID(),
-        email: `mvuvi-issue-grid-${runId}-${index}@example.test`,
-        name: `Mvuvi issue-grid reporter ${runId}-${index}`,
-        role: "reporter",
-      }));
-      const reviewer = {
-        id: randomUUID(),
-        email: `mvuvi-issue-grid-reviewer-${runId}@example.test`,
-        name: `Mvuvi issue-grid reviewer ${runId}`,
-        role: "reviewer",
-      };
-      const observations = [
-        ...reporters.map((reporter) => ({
-          id: randomUUID(),
-          reporterId: reporter.id,
-          kind: "pollution",
-          observedAt: new Date("2026-10-15T10:00:00.000Z"),
-          description: runId,
-          speciesName: null,
-          severity: "medium",
-          latitude: -4.0435,
-          longitude: 39.6682,
-          locationSource: "manual_entry",
-          locationAccuracyMeters: null,
-          idempotencyKey: randomUUID(),
-          requestHash: runId,
-        })),
-        ...reporters.slice(0, 4).map((reporter) => ({
-          id: randomUUID(),
-          reporterId: reporter.id,
-          kind: "hazard",
-          observedAt: new Date("2026-10-15T10:00:00.000Z"),
-          description: runId,
-          speciesName: null,
-          severity: "high",
-          latitude: -4.0435,
-          longitude: 39.6682,
-          locationSource: "manual_entry",
-          locationAccuracyMeters: null,
-          idempotencyKey: randomUUID(),
-          requestHash: runId,
-        })),
-      ];
-      const verifiedReports = reporters.map((reporter) => ({
-        id: randomUUID(),
-        reporterId: reporter.id,
-        observedAt: new Date("2026-10-15T10:00:00.000Z"),
-        description: runId,
-        latitude: -4.0435,
-        longitude: 39.7,
-        locationSource: "manual_entry",
-        locationAccuracyMeters: null,
-        photoStorageKey: randomUUID(),
-        photoMediaType: "image/jpeg",
-        photoSha256: runId,
-        idempotencyKey: randomUUID(),
-        requestHash: runId,
-      }));
-      const pendingReports = reporters.slice(0, 4).map((reporter) => ({
-        id: randomUUID(),
-        reporterId: reporter.id,
-        observedAt: new Date("2026-10-15T10:00:00.000Z"),
-        description: runId,
-        latitude: -4.0435,
-        longitude: 39.735,
-        locationSource: "manual_entry",
-        locationAccuracyMeters: null,
-        photoStorageKey: randomUUID(),
-        photoMediaType: "image/jpeg",
-        photoSha256: runId,
-        idempotencyKey: randomUUID(),
-        requestHash: runId,
-      }));
-      const allReports = [...verifiedReports, ...pendingReports];
-
+      const rollback = new Error("ROLLBACK_GRID_PROJECTION_FIXTURE");
       try {
-        const collisions = await prisma.user.findMany({
-          where: {
-            OR: [...reporters, reviewer].flatMap(({ id, email }) => [
-              { id },
-              { email },
-            ]),
-          },
-          select: { id: true },
-        });
-        if (collisions.length > 0) {
-          throw new Error(
-            "Generated PostgreSQL issue-grid identity already exists; refusing to modify it.",
-          );
-        }
-        await prisma.user.createMany({ data: [...reporters, reviewer] });
-        await prisma.fieldObservation.createMany({ data: observations });
-        await prisma.report.createMany({ data: allReports });
-        await prisma.reportReview.createMany({
-          data: verifiedReports.map((report) => ({
-            reportId: report.id,
-            reviewerId: reviewer.id,
-            decision: "verified",
-            humanClassification: "waste",
-            reason: `Issue-grid integration review ${runId}`,
+        await prisma.$transaction(async (tx) => {
+          const runId = randomUUID();
+          const reporters = Array.from({ length: 5 }, (_, index) => ({
+            id: randomUUID(),
+            email: `mvuvi-grid-${runId}-${index}@example.test`,
+            name: `Grid reporter ${index}`,
+            role: "reporter",
+          }));
+          // UUID collisions fail createMany; never upsert or overwrite existing rows.
+          await tx.user.createMany({ data: reporters });
+          const report = (
+            reporterId: string,
+            longitude = 39.7,
+            observedAt = new Date("2026-10-15T10:00:00Z"),
+          ) => ({
+            id: randomUUID(),
+            reporterId,
+            observedAt,
+            description: runId,
+            latitude: -4.0435,
+            longitude,
+            locationSource: "manual_entry",
+            locationAccuracyMeters: null,
+            photoStorageKey: randomUUID(),
+            photoMediaType: "image/jpeg",
+            photoSha256: runId,
             idempotencyKey: randomUUID(),
             requestHash: runId,
-          })),
+          });
+          const verified = reporters.map(({ id }) => report(id));
+          // Four reporters cannot escape suppression through repeated submissions.
+          const pending = reporters
+            .slice(0, 4)
+            .flatMap(({ id }) => [report(id, 39.735), report(id, 39.735)]);
+          // Nor can four reporters in one month borrow the fifth from another.
+          const splitMonths = reporters.map(({ id }, index) =>
+            report(
+              id,
+              39.77,
+              new Date(
+                index === 4 ? "2026-11-01T00:00:00Z" : "2026-10-31T21:00:00Z",
+              ),
+            ),
+          );
+          // Use four in October (Nairobi), one in November.
+          splitMonths.slice(0, 4).forEach((row) => {
+            row.observedAt = new Date("2026-10-31T20:59:59Z");
+          });
+          await tx.report.createMany({
+            data: [...verified, ...pending, ...splitMonths],
+          });
+          for (const row of verified) {
+            await tx.$executeRaw`
+            INSERT INTO report_review_state ("reportId", revision, state, summary)
+            VALUES (${row.id}, 1, 'verified', '{}'::jsonb)
+          `;
+          }
+          const observations = reporters.flatMap(({ id }, index) => [
+            {
+              id: randomUUID(),
+              reporterId: id,
+              kind: "pollution",
+              observedAt: new Date("2026-10-15T10:00:00Z"),
+              description: runId,
+              speciesName: null,
+              severity: "medium",
+              latitude: -4.0435,
+              longitude: 39.6682,
+              locationSource: "manual_entry",
+              locationAccuracyMeters: null,
+              idempotencyKey: randomUUID(),
+              requestHash: runId,
+            },
+            ...(index < 4
+              ? [
+                  {
+                    id: randomUUID(),
+                    reporterId: id,
+                    kind: "hazard",
+                    observedAt: new Date("2026-10-15T10:00:00Z"),
+                    description: runId,
+                    speciesName: null,
+                    severity: "high",
+                    latitude: -4.0435,
+                    longitude: 39.6682,
+                    locationSource: "manual_entry",
+                    locationAccuracyMeters: null,
+                    idempotencyKey: randomUUID(),
+                    requestHash: runId,
+                  },
+                ]
+              : []),
+          ]);
+          await tx.fieldObservation.createMany({ data: observations });
+          const repository = new PrismaIssueGridRepository(
+            async () => tx as unknown as PrismaIssueGridClient,
+          );
+          const range = parseIssueGridMonthRange("2026-10", "2026-11");
+          const cells = await repository.aggregate(range);
+          expect(cells).toHaveLength(2);
+          const verifiedCell = cells.find(
+            (cell) => cell.layer === "waste_verified",
+          );
+          const pollutionCell = cells.find(
+            (cell) => cell.layer === "observation_pollution",
+          );
+          expect(verifiedCell).toMatchObject({
+            month: "2026-10",
+            reportCount: 5,
+            distinctReporterCount: 5,
+          });
+          expect(pollutionCell).toMatchObject({
+            month: "2026-10",
+            reportCount: 5,
+            distinctReporterCount: 5,
+          });
+          expect(verifiedCell?.cellId).not.toBe(pollutionCell?.cellId);
+          expect(
+            cells.some((cell) => cell.layer === "observation_hazard"),
+          ).toBe(false);
+          expect(cells.some((cell) => cell.layer === "waste_pending")).toBe(
+            false,
+          );
+          expect(cells.every((cell) => cell.distinctReporterCount >= 5)).toBe(
+            true,
+          );
+          expect(
+            cells.every(
+              (cell) =>
+                ![
+                  "reporterId",
+                  "reportId",
+                  "latitude",
+                  "longitude",
+                  "photo",
+                  "description",
+                ].some((key) => key in cell),
+            ),
+          ).toBe(true);
+          // Simulate the projection after classification-only commands. This is
+          // intentionally not a test of the command engine's event/summary logic.
+          for (const row of verified) {
+            await tx.$executeRaw`UPDATE report_review_state SET revision = 2, summary = '{"classification":"changed"}'::jsonb WHERE "reportId" = ${row.id}`;
+          }
+          expect(await repository.aggregate(range)).toEqual(cells);
+          await tx.$executeRaw`UPDATE report_review_state SET revision = 3, state = 'rejected' WHERE "reportId" = ${verified[0].id}`;
+          const partlyReversed = await repository.aggregate(range);
+          // Four verified + one rejected may not pool to reveal either layer.
+          expect(partlyReversed).toEqual([pollutionCell]);
+          for (const row of verified.slice(1)) {
+            await tx.$executeRaw`UPDATE report_review_state SET revision = 3, state = 'rejected' WHERE "reportId" = ${row.id}`;
+          }
+          const reversed = await repository.aggregate(range);
+          expect(reversed.some((cell) => cell.layer === "waste_verified")).toBe(
+            false,
+          );
+          expect(
+            reversed.find((cell) => cell.layer === "waste_rejected"),
+          ).toMatchObject({ reportCount: 5, distinctReporterCount: 5 });
+          expect(
+            reversed.find((cell) => cell.layer === "observation_pollution"),
+          ).toEqual(pollutionCell);
+          throw rollback;
         });
-
-        const range = parseIssueGridMonthRange("2026-10", "2026-10");
-        const repository = new PrismaIssueGridRepository(
-          async () => prisma as unknown as PrismaIssueGridClient,
-        );
-        const cells = await repository.aggregate(range);
-        const verifiedCell = cells.find(
-          (cell) => cell.layer === "waste_verified",
-        );
-        const pollutionCell = cells.find(
-          (cell) => cell.layer === "observation_pollution",
-        );
-
-        expect(verifiedCell).toMatchObject({
-          month: "2026-10",
-          reportCount: 5,
-          distinctReporterCount: 5,
-        });
-        expect(pollutionCell).toMatchObject({
-          month: "2026-10",
-          reportCount: 5,
-          distinctReporterCount: 5,
-        });
-        expect(cells.some((cell) => cell.layer === "observation_hazard")).toBe(
-          false,
-        );
-        expect(cells.some((cell) => cell.layer === "waste_pending")).toBe(
-          false,
-        );
-        expect(cells.every((cell) => cell.distinctReporterCount >= 5)).toBe(
-          true,
-        );
-        expect(
-          cells.every(
-            (cell) =>
-              !("reporterId" in cell) &&
-              !("reportId" in cell) &&
-              !("latitude" in cell) &&
-              !("longitude" in cell),
-          ),
-        ).toBe(true);
-        expect(new Set(cells.map((cell) => cell.cellId)).size).toBeGreaterThan(
-          0,
-        );
-        expect(verifiedCell?.cellId).not.toBe(pollutionCell?.cellId);
+        throw new Error("Projection fixture unexpectedly committed.");
+      } catch (error) {
+        if (error !== rollback) throw error;
       } finally {
-        try {
-          const userIds = [...reporters.map(({ id }) => id), reviewer.id];
-          const foundUsers = await prisma.user.findMany({
-            where: { id: { in: userIds } },
-            select: { id: true, email: true, name: true },
-          });
-          if (
-            foundUsers.some((user) => {
-              const expected = [...reporters, reviewer].find(
-                (candidate) => candidate.id === user.id,
-              );
-              return (
-                !expected ||
-                expected.email !== user.email ||
-                expected.name !== user.name
-              );
-            })
-          ) {
-            throw new Error(
-              "Refusing to clean up an issue-grid integration user with a mismatched identity.",
-            );
-          }
-          const obs = await prisma.fieldObservation.findMany({
-            where: { reporterId: { in: userIds } },
-            select: { id: true, reporterId: true, description: true },
-          });
-          if (obs.some((row) => row.description !== runId)) {
-            throw new Error(
-              "Refusing to clean up issue-grid observations outside the generated run.",
-            );
-          }
-          await prisma.fieldObservation.deleteMany({
-            where: { id: { in: obs.map(({ id }) => id) } },
-          });
-          const rows = await prisma.report.findMany({
-            where: { reporterId: { in: userIds } },
-            select: { id: true, reporterId: true, description: true },
-          });
-          if (rows.some((row) => row.description !== runId)) {
-            throw new Error(
-              "Refusing to clean up issue-grid reports outside the generated run.",
-            );
-          }
-          await prisma.report.deleteMany({
-            where: { id: { in: rows.map(({ id }) => id) } },
-          });
-          for (const user of foundUsers) {
-            await prisma.user.deleteMany({
-              where: { id: user.id, email: user.email, name: user.name },
-            });
-          }
-        } finally {
-          await prisma.$disconnect();
-        }
+        await prisma.$disconnect();
       }
     }, 60_000);
   },

@@ -4,20 +4,7 @@ import type {
   NewReportInput,
   ReportCursor,
   ReportRecord,
-  ReviewDecision,
 } from "./types";
-
-export type ReviewQueueFilter = "all" | "unreviewed" | "attention";
-
-export type NewReviewRecord = {
-  reportId: string;
-  reviewerId: string;
-  decision: ReviewDecision;
-  humanClassification: string | null;
-  reason: string;
-  idempotencyKey: string;
-  requestHash: string;
-};
 
 export interface ReportRepository {
   findByIdempotencyKey(
@@ -32,16 +19,6 @@ export interface ReportRepository {
   ): Promise<ReportRecord[]>;
   findOwned(reporterId: string, reportId: string): Promise<ReportRecord | null>;
   findById(reportId: string): Promise<ReportRecord | null>;
-  listForReview(
-    limit: number,
-    cursor: ReportCursor | null,
-    filter: ReviewQueueFilter,
-  ): Promise<ReportRecord[]>;
-  findReviewByIdempotencyKey(
-    reviewerId: string,
-    idempotencyKey: string,
-  ): Promise<{ report: ReportRecord; requestHash: string } | null>;
-  createReview(input: NewReviewRecord): Promise<ReportRecord>;
 }
 
 type PrismaDelegate = {
@@ -57,7 +34,6 @@ type PrismaTransaction = {
 };
 
 export type PrismaReportsClient = PrismaTransaction & {
-  reportReview: PrismaDelegate;
   $transaction<T>(
     callback: (transaction: PrismaTransaction) => Promise<T>,
   ): Promise<T>;
@@ -87,16 +63,6 @@ type DatabaseReport = {
     lastErrorMessage: string | null;
     lastErrorRetryable: boolean | null;
   } | null;
-  reviews?: DatabaseReview[];
-};
-
-type DatabaseReview = {
-  id: string;
-  reviewerId: string;
-  decision: ReviewDecision;
-  humanClassification: string | null;
-  reason: string;
-  createdAt: Date | string;
 };
 
 const CLASSIFICATION_JOB_SELECT = {
@@ -106,15 +72,6 @@ const CLASSIFICATION_JOB_SELECT = {
   lastErrorCode: true,
   lastErrorMessage: true,
   lastErrorRetryable: true,
-} as const;
-
-const REVIEW_SELECT = {
-  id: true,
-  reviewerId: true,
-  decision: true,
-  humanClassification: true,
-  reason: true,
-  createdAt: true,
 } as const;
 
 function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
@@ -150,25 +107,12 @@ function toReportRecord(value: unknown, queuedIfMissing = false): ReportRecord {
     classificationAttempts: job?.attempts ?? 0,
     classificationSuggestion: parseSuggestion(job?.result),
     classificationError: parseError(job),
-    currentReview: parseReview(row.reviews?.[0]),
   };
 }
 
-function parseReview(
-  value: DatabaseReview | undefined,
-): ReportRecord["currentReview"] {
-  if (!value) return null;
-  return {
-    id: value.id,
-    reviewerId: value.reviewerId,
-    decision: value.decision,
-    humanClassification: value.humanClassification,
-    reason: value.reason,
-    createdAt: new Date(value.createdAt),
-  };
-}
-
-function parseSuggestion(value: unknown): ClassificationSuggestion | null {
+export function parseSuggestion(
+  value: unknown,
+): ClassificationSuggestion | null {
   if (!isRecord(value)) return null;
   if (
     value.contractVersion !== "1" ||
@@ -255,14 +199,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: {
         reporterId_idempotencyKey: { reporterId, idempotencyKey },
       },
-      include: {
-        classificationJob: { select: CLASSIFICATION_JOB_SELECT },
-        reviews: {
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 1,
-          select: REVIEW_SELECT,
-        },
-      },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -313,14 +250,7 @@ export class PrismaReportRepository implements ReportRepository {
       where: { reporterId, ...cursorFilter },
       orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
       take: limit,
-      include: {
-        classificationJob: { select: CLASSIFICATION_JOB_SELECT },
-        reviews: {
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 1,
-          select: REVIEW_SELECT,
-        },
-      },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return rows.map((row) => toReportRecord(row));
   }
@@ -332,14 +262,7 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findFirst({
       where: { id: reportId, reporterId },
-      include: {
-        classificationJob: { select: CLASSIFICATION_JOB_SELECT },
-        reviews: {
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 1,
-          select: REVIEW_SELECT,
-        },
-      },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
   }
@@ -348,80 +271,9 @@ export class PrismaReportRepository implements ReportRepository {
     const database = await this.database();
     const row = await database.report.findUnique({
       where: { id: reportId },
-      include: {
-        classificationJob: { select: CLASSIFICATION_JOB_SELECT },
-        reviews: {
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 1,
-          select: REVIEW_SELECT,
-        },
-      },
+      include: { classificationJob: { select: CLASSIFICATION_JOB_SELECT } },
     });
     return row ? toReportRecord(row) : null;
-  }
-
-  async listForReview(
-    limit: number,
-    cursor: ReportCursor | null,
-    filter: ReviewQueueFilter,
-  ): Promise<ReportRecord[]> {
-    const database = await this.database();
-    const cursorFilter = cursor
-      ? {
-          OR: [
-            { submittedAt: { lt: cursor.submittedAt } },
-            { submittedAt: cursor.submittedAt, id: { lt: cursor.id } },
-          ],
-        }
-      : {};
-    const statusFilter =
-      filter === "unreviewed"
-        ? { reviews: { none: {} } }
-        : filter === "attention"
-          ? {
-              reviews: { none: {} },
-              classificationJob: {
-                is: { status: { in: ["needs_review", "failed"] } },
-              },
-            }
-          : {};
-    const rows = await database.report.findMany({
-      where: { ...statusFilter, ...cursorFilter },
-      orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
-      take: limit,
-      include: {
-        classificationJob: { select: CLASSIFICATION_JOB_SELECT },
-        reviews: {
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 1,
-          select: REVIEW_SELECT,
-        },
-      },
-    });
-    return rows.map((row) => toReportRecord(row));
-  }
-
-  async findReviewByIdempotencyKey(
-    reviewerId: string,
-    idempotencyKey: string,
-  ): Promise<{ report: ReportRecord; requestHash: string } | null> {
-    const database = await this.database();
-    const review = await database.reportReview.findUnique({
-      where: { reviewerId_idempotencyKey: { reviewerId, idempotencyKey } },
-      select: { reportId: true, requestHash: true },
-    });
-    if (!review) return null;
-    const row = review as { reportId: string; requestHash: string };
-    const report = await this.findById(row.reportId);
-    return report ? { report, requestHash: row.requestHash } : null;
-  }
-
-  async createReview(input: NewReviewRecord): Promise<ReportRecord> {
-    const database = await this.database();
-    await database.reportReview.create({ data: input });
-    const report = await this.findById(input.reportId);
-    if (!report) throw new Error("Reviewed report could not be reloaded.");
-    return report;
   }
 }
 

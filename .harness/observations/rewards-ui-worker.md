@@ -1,0 +1,19 @@
+# Rewards UI worker — bounded claim
+
+Owner: frontend rewards sandbox worker. Scope: new `src/features/rewards/**`, `src/app/(reporter)/rewards/**`, `tests/unit/rewards-ui*`, minimal additive navigation link, this observation. No shared locale, backend, schema, package, harness plan or production reward integration.
+
+Acceptance: authenticated `/rewards` in reporter shell; bilingual, keyboard/mobile usable, conspicuous demo/no-payout disclosure; independent synthetic points, credits and badges; transaction history; variant-level T-shirt/wristband catalogue; confirmation, insufficient credit/stock, simulated collection, cancellation and replay-safe refunds; in-memory reset. Never derive awards from reports or persist a private wallet locally.
+
+References: `docs/design/rewards-pilot.md`, `docs/design/concept-note-rewards-addendum.md`, `docs/architecture/context-map.md`, `docs/testing/testing-contract.md`, ADR 0001. Invariants: redemption never changes points; credits/stock nonnegative; only reserved requests can transition to collected or refunded; terminal states never refund twice; demo data cannot be spent or fulfilled in reality.
+
+Checks planned: focused Vitest, Prettier, ESLint, TypeScript, design lint; browser check only if isolated browser available without touching shared preview/providers. Backend integration, inventory concurrency, funding, real policy and authenticated wallet API are explicitly out of scope.
+
+## Delivery evidence — 2026-10-27
+
+- Implemented protected reporter `/rewards` route using `requireReporter`, existing `ReporterShell` and a minimal bilingual sidebar link. Page strings live in feature-owned English/Kiswahili dictionary; no shared messages edited.
+- Synthetic per-mount balance (120 nonspendable points; 85 separate credits), two illustrative badges, two T-shirt size and two wristband style/colour stock buckets. The header and catalogue state no real rewards/payout; the history explains the synthetic opening entry and reset on refresh/navigation. No wallet storage, report lookups, server rewards imports, network requests or provider calls.
+- Native modal confirmation; request list permits simulated collection or cancellation of reserved items; reducer snapshots price, debits/reserves once and refunds original credit/stock only while reserved. Reset recreates synthetic state.
+- `npx vitest run tests/unit/rewards-ui-sandbox.test.ts`: 5 passed. `npx eslint` limited to owned files/navigation: pass. `npx prettier --check` limited to owned files/navigation: pass. `node .../design-taste-frontend/scripts/lint.mjs --app src/features/rewards/rewards-sandbox.tsx`: 0 FAIL, 1 WARN (shadow on actual modal overlay, allowed by app screen guidance).
+- `npx tsc --noEmit`: blocked by concurrent reviewer work at `tests/reviews/postgres.integration.test.ts:32` (`ProcessEnv` incompatible with optional review-test env fields); no error reported in rewards files. Owner: reviewer worker; next action: reviewer owner resolves their type error and reruns static.
+- Browser visual/mobile/keyboard inspection not performed: authenticated sandbox requires session and shared preview/test users are explicitly out of scope; owner: orchestrator / browser-validation worker, next action: run isolated authenticated viewport/keyboard checks (375, 390, 768, 1440px) without mutating shared preview state.
+- Design direction: achromatic ledger (draw seed 725642641), adapted to existing Mvuvi sage canvas/system font and reporter shell instead of replacing navigation; the product-specific face is separate participation and spendable-credit figures beside a real variant stock catalogue. No extra font, icon set or new chrome introduced. UI-Pro-Max search confirmed visible focus in the native dialog; `--design-system` palette was rejected because its violet palette conflicts with the established Mvuvi brand.

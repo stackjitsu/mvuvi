@@ -9,6 +9,7 @@ import {
   type ReportRecord,
 } from "./report-api";
 import { ClassificationPanel } from "./classification-panel";
+import { OwnHumanReview } from "@/features/reviews/human-review-panel";
 import {
   formatCoordinate,
   formatReportDate,
@@ -188,6 +189,8 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           <DetailField label={t("Report ID")} value={id} />
         </dl>
       </section>
+
+      <OwnHumanReview key={id} reportId={id} />
 
       <Link
         className="inline-flex rounded-lg px-1 py-2 font-semibold text-teal-900 hover:underline"

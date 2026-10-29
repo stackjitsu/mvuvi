@@ -1,37 +1,26 @@
-import type { AuthenticatedUser } from "./reporter-identity";
-
-export type ReviewerIdentity = {
-  userId: string;
-  email: string;
-  role: "reviewer";
-};
-
+export type ReviewerIdentity = { userId: string; role: "reviewer" };
 export class ReviewerAuthorizationError extends Error {
-  constructor(
-    readonly status: 401 | 403,
-    message: string,
-  ) {
-    super(message);
-    this.name = "ReviewerAuthorizationError";
+  constructor(readonly status: 401 | 403) {
+    super(
+      status === 401
+        ? "Authentication is required."
+        : "Reviewer access is required.",
+    );
   }
 }
-
 export function toReviewerIdentity(
-  user: AuthenticatedUser | null,
+  user: { id: string; role?: string | null; emailVerified?: boolean } | null,
 ): ReviewerIdentity {
-  if (!user) {
-    throw new ReviewerAuthorizationError(401, "Authentication is required.");
-  }
-  if (user.role !== "reviewer") {
-    throw new ReviewerAuthorizationError(403, "Reviewer access is required.");
-  }
-  return { userId: user.id, email: user.email, role: "reviewer" };
+  if (!user) throw new ReviewerAuthorizationError(401);
+  if (user.role !== "reviewer" || user.emailVerified !== true)
+    throw new ReviewerAuthorizationError(403);
+  return { userId: user.id, role: "reviewer" };
 }
-
 export async function getReviewerIdentity(
   headers: Headers,
 ): Promise<ReviewerIdentity> {
   const { auth } = await import("./index");
-  const session = await auth.api.getSession({ headers });
-  return toReviewerIdentity(session?.user ?? null);
+  return toReviewerIdentity(
+    (await auth.api.getSession({ headers }))?.user ?? null,
+  );
 }

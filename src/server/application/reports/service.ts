@@ -4,7 +4,7 @@ import {
   type ClassificationJobStore,
 } from "./classification-jobs";
 import type { PhotoStorage, StoredPhoto } from "./photo-storage";
-import type { ReportRepository, ReviewQueueFilter } from "./repository";
+import type { ReportRepository } from "./repository";
 import type {
   NormalizedReportInput,
   PhotoInput,
@@ -13,13 +13,7 @@ import type {
   ReportRecord,
 } from "./types";
 import { toReportRepresentation } from "./types";
-import {
-  canonicalRequestHash,
-  isUuid,
-  photoSha256,
-  reviewRequestHash,
-  type NormalizedReviewInput,
-} from "./validation";
+import { canonicalRequestHash, isUuid, photoSha256 } from "./validation";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
@@ -31,20 +25,6 @@ export type ReportSubmissionInput = {
 };
 
 export type ReportSubmissionResult = {
-  report: ReturnType<typeof toReportRepresentation>;
-  idempotentReplay: boolean;
-};
-
-export type ReviewQueuePage = {
-  reports: ReportRecord[];
-  nextCursor: string | null;
-};
-
-export type ReviewSubmission = NormalizedReviewInput & {
-  idempotencyKey: string;
-};
-
-export type ReviewSubmissionResult = {
   report: ReturnType<typeof toReportRepresentation>;
   idempotentReplay: boolean;
 };
@@ -145,67 +125,6 @@ export class ReportService {
     return report;
   }
 
-  async reviewerQueue(
-    limitValue: string | null,
-    cursorValue: string | null,
-    filterValue: string | null,
-  ): Promise<ReviewQueuePage> {
-    const limit = parseLimit(limitValue);
-    const cursor = decodeCursor(cursorValue);
-    const filter = parseReviewFilter(filterValue);
-    const rows = await this.repository.listForReview(limit + 1, cursor, filter);
-    const hasMore = rows.length > limit;
-    const currentRows = hasMore ? rows.slice(0, limit) : rows;
-    const last = currentRows.at(-1);
-    return {
-      reports: currentRows,
-      nextCursor: hasMore && last ? encodeCursor(last) : null,
-    };
-  }
-
-  async recordReview(
-    reviewerId: string,
-    reportId: string,
-    input: ReviewSubmission,
-  ): Promise<ReviewSubmissionResult> {
-    const requestHash = reviewRequestHash(input, reportId);
-    const existing = await this.repository.findReviewByIdempotencyKey(
-      reviewerId,
-      input.idempotencyKey,
-    );
-    if (existing) {
-      return this.resolveReviewReplay(existing, requestHash);
-    }
-
-    const report = await this.repository.findById(reportId);
-    if (!report) throw reportNotFound();
-
-    try {
-      const reviewed = await this.repository.createReview({
-        reportId,
-        reviewerId,
-        decision: input.decision,
-        humanClassification: input.humanClassification,
-        reason: input.reason,
-        idempotencyKey: input.idempotencyKey,
-        requestHash,
-      });
-      return {
-        report: toReportRepresentation(reviewed),
-        idempotentReplay: false,
-      };
-    } catch (error) {
-      if (isUniqueConstraintViolation(error)) {
-        const winner = await this.repository.findReviewByIdempotencyKey(
-          reviewerId,
-          input.idempotencyKey,
-        );
-        if (winner) return this.resolveReviewReplay(winner, requestHash);
-      }
-      throw error;
-    }
-  }
-
   async correction(
     reporterId: string,
     reportId: string,
@@ -281,23 +200,6 @@ export class ReportService {
     };
   }
 
-  private resolveReviewReplay(
-    existing: { report: ReportRecord; requestHash: string },
-    requestHash: string,
-  ): ReviewSubmissionResult {
-    if (existing.requestHash !== requestHash) {
-      throw new ApplicationApiError(
-        409,
-        "IDEMPOTENCY_CONFLICT",
-        "This idempotency key was already used for a different review.",
-      );
-    }
-    return {
-      report: toReportRepresentation(existing.report),
-      idempotentReplay: true,
-    };
-  }
-
   private async cleanupPhoto(storageKey: string): Promise<void> {
     try {
       await this.photoStorage.delete(storageKey);
@@ -334,14 +236,6 @@ function parseLimit(value: string | null): number {
     });
   }
   return limit;
-}
-
-function parseReviewFilter(value: string | null): ReviewQueueFilter {
-  if (value === null || value === "all") return "all";
-  if (value === "unreviewed" || value === "attention") return value;
-  throw validationError({
-    filter: ["Filter must be all, unreviewed, or attention."],
-  });
 }
 
 function encodeCursor(record: ReportRecord): string {

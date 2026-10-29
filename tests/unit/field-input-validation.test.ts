@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseReviewJson } from "../../src/server/application/reports/validation";
+import { command } from "../../src/server/application/reviews/validation";
 import {
   catchRequestHash,
   observationRequestHash,
@@ -193,30 +193,40 @@ describe("voluntary catch validation", () => {
 
 describe("reviewer decision validation", () => {
   it("normalizes a verified decision", () => {
-    const parsed = parseReviewJson({
-      decision: "verified",
+    const parsed = command({
+      expectedRevision: 0,
       humanClassification: "  waste  ",
-      reason: "  Photo matches the submitted location.  ",
+      decision: {
+        outcome: "verified",
+        reason: "  Photo matches the submitted location.  ",
+      },
     });
 
     expect(parsed).toEqual({
-      decision: "verified",
+      expectedRevision: 0,
       humanClassification: "waste",
-      reason: "Photo matches the submitted location.",
+      decision: {
+        outcome: "verified",
+        reason: "Photo matches the submitted location.",
+      },
     });
   });
 
   it("requires a rationale", () => {
-    expectFieldError(
-      () => parseReviewJson({ decision: "rejected", reason: "no" }),
-      "reason",
-    );
+    expect(() =>
+      command({
+        expectedRevision: 0,
+        decision: { outcome: "rejected", reason: " " },
+      }),
+    ).toThrow();
   });
 
   it("rejects unsupported decisions", () => {
-    expectFieldError(
-      () => parseReviewJson({ decision: "approved", reason: "Good evidence" }),
-      "decision",
-    );
+    expect(() =>
+      command({
+        expectedRevision: 0,
+        decision: { outcome: "approved", reason: "Good evidence" },
+      }),
+    ).toThrow();
   });
 });

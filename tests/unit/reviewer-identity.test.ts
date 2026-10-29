@@ -17,6 +17,7 @@ const reviewer = {
   id: "reviewer-a",
   email: "reviewer@example.org",
   role: "reviewer",
+  emailVerified: true,
 };
 
 describe("reporter and reviewer access boundaries", () => {
@@ -35,6 +36,24 @@ describe("reporter and reviewer access boundaries", () => {
   it("rejects unauthenticated reviewer access", () => {
     expect(() => toReviewerIdentity(null)).toThrow(ReviewerAuthorizationError);
   });
+
+  it.each([undefined, false])(
+    "rejects a reviewer without verified email (%s)",
+    (emailVerified) => {
+      expect(() => toReviewerIdentity({ ...reviewer, emailVerified })).toThrow(
+        ReviewerAuthorizationError,
+      );
+    },
+  );
+
+  it.each(["admin", "reviewer,reporter", "Reviewer", "reporter"])(
+    "requires the exact reviewer role (%s)",
+    (role) => {
+      expect(() => toReviewerIdentity({ ...reviewer, role })).toThrow(
+        ReviewerAuthorizationError,
+      );
+    },
+  );
 
   it("accepts the matching roles", () => {
     expect(toReporterIdentity(reporter).userId).toBe("reporter-a");

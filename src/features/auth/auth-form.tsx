@@ -266,7 +266,13 @@ export function SignInForm({
         return;
       }
 
-      router.replace("/dashboard");
+      const session = await authClient.getSession();
+      const user = session.data?.user;
+      const reviewer =
+        user?.emailVerified === true &&
+        "role" in user &&
+        user.role === "reviewer";
+      router.replace(reviewer ? "/review" : "/dashboard");
       router.refresh();
     } catch {
       setStatus({

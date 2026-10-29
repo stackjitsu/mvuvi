@@ -1,10 +1,9 @@
-import { reviewerApi } from "@/server/application/reports/runtime";
+import { reviewApi } from "@/server/application/reviews/runtime";
 
 export const runtime = "nodejs";
 
-type RouteContext = { params: Promise<{ reportId: string }> };
-
-export async function POST(request: Request, context: RouteContext) {
-  const { reportId } = await context.params;
-  return reviewerApi.recordReview(request, reportId);
+// Do not resolve params, parse the body, or probe persistence on this retired API.
+// The shared handler authenticates an exact verified reviewer before returning 410.
+export async function POST(request: Request) {
+  return reviewApi.retired(request);
 }

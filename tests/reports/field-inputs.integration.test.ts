@@ -19,9 +19,9 @@ const runPostgresIntegration =
   process.env.RUN_POSTGRES_FIELD_INPUTS_INTEGRATION === "1";
 
 describe.skipIf(!runPostgresIntegration)(
-  "field input and review persistence on PostgreSQL",
+  "field input and report persistence on PostgreSQL",
   () => {
-    it("persists private inputs, cent values, idempotency, ownership, and review history", async () => {
+    it("persists private inputs, cent values, idempotency, ownership, and report jobs", async () => {
       const connectionString = process.env.DATABASE_URL_UNPOOLED;
       if (!connectionString) {
         throw new Error(
@@ -40,7 +40,6 @@ describe.skipIf(!runPostgresIntegration)(
       const runId = randomUUID();
       const reporterId = randomUUID();
       const otherReporterId = randomUUID();
-      const reviewerId = randomUUID();
       const identities = [
         {
           id: reporterId,
@@ -54,18 +53,10 @@ describe.skipIf(!runPostgresIntegration)(
           email: `mvuvi-field-input-other-${runId}@example.test`,
           role: "reporter",
         },
-        {
-          id: reviewerId,
-          name: `Mvuvi reviewer test ${runId}`,
-          email: `mvuvi-reviewer-${runId}@example.test`,
-          role: "reviewer",
-        },
       ];
       const observationKey = randomUUID();
       const catchKey = randomUUID();
       const reportKey = randomUUID();
-      const firstReviewKey = randomUUID();
-      const secondReviewKey = randomUUID();
       const observationIdempotencyKeys = new Set<string>([observationKey]);
       const catchIdempotencyKeys = new Set<string>([catchKey]);
       const fieldInputs = new FieldInputService(
@@ -182,43 +173,9 @@ describe.skipIf(!runPostgresIntegration)(
           },
           idempotencyKey: reportKey,
         });
-        const firstReview = await reports.recordReview(
-          reviewerId,
-          report.report.id,
-          {
-            decision: "verified",
-            humanClassification: "waste",
-            reason: "Confirmed against the submitted evidence.",
-            idempotencyKey: firstReviewKey,
-          },
-        );
-        const secondReview = await reports.recordReview(
-          reviewerId,
-          report.report.id,
-          {
-            decision: "rejected",
-            humanClassification: null,
-            reason: "A subsequent review found the evidence insufficient.",
-            idempotencyKey: secondReviewKey,
-          },
-        );
-        expect(firstReview.report.classification.status).toBe("queued");
-        expect(secondReview.report.review.status).toBe("rejected");
-        const reviewRows = await prisma.reportReview.findMany({
-          where: { reportId: report.report.id },
-          select: { reviewerId: true, decision: true, createdAt: true },
-        });
-        expect(reviewRows).toHaveLength(2);
-        expect(reviewRows.map(({ reviewerId }) => reviewerId)).toEqual([
-          reviewerId,
-          reviewerId,
-        ]);
-        expect(reviewRows.map(({ decision }) => decision)).toEqual(
-          expect.arrayContaining(["verified", "rejected"]),
-        );
-        expect(
-          reviewRows.every(({ createdAt }) => createdAt instanceof Date),
-        ).toBe(true);
+        // Immutable review persistence belongs to the separately guarded disposable
+        // reviewer suite, never this destructive-cleanup field-input suite.
+        expect(report.report.classification.status).toBe("queued");
         expect(
           await prisma.classificationJob.count({
             where: { reportId: report.report.id },

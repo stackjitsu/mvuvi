@@ -1,55 +1,58 @@
-import type { ReactNode } from "react";
+"use client";
 import Link from "next/link";
-import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
+import type { ReactNode } from "react";
 import { MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
-
+import { useReporterLocale } from "@/features/locale/locale-provider";
 export function ReviewerShell({
   children,
-  email,
   userId,
 }: {
   children: ReactNode;
-  email: string;
   userId: string;
 }) {
+  const { t } = useReporterLocale();
   return (
-    <main className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink)]">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <MvuviMark size={28} />
-            <div>
-              <p className="font-semibold">Mvuvi</p>
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-ink-muted)]">
-                Reviewer console
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <nav aria-label="Reviewer sections" className="flex gap-2 text-sm">
-              <Link
-                className="rounded px-3 py-2 font-semibold text-ink hover:bg-surface-muted"
-                href="/reviewer"
-              >
-                Queue
-              </Link>
-              <Link
-                className="rounded px-3 py-2 font-semibold text-ink hover:bg-surface-muted"
-                href="/reviewer/hotspots"
-              >
-                Issue map
-              </Link>
-            </nav>
-            <p className="text-sm text-[var(--color-ink-muted)]">{email}</p>
-            <LocaleSwitcher />
-            <SignOutButton userId={userId} />
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-border bg-surface-muted">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
+          <Link
+            href="/review"
+            className="flex min-h-11 items-center gap-2 font-semibold focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <MvuviMark size={28} /> Mvuvi
+          </Link>
+          <nav
+            aria-label={t("Mvuvi reviewer")}
+            className="order-last flex w-full items-center gap-1 border-t border-border pt-2 sm:order-none sm:ml-auto sm:w-auto sm:border-0 sm:pt-0"
+          >
+            <Link
+              className="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              href="/review"
+            >
+              {t("Review queue")}
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              href="/review/hotspots"
+            >
+              {t("Issue map")}
+            </Link>
+          </nav>
+          <span
+            className="hidden max-w-40 truncate text-xs text-ink-muted lg:block"
+            title={userId}
+          >
+            {userId}
+          </span>
+          <div className="ml-auto shrink-0 sm:ml-0">
+            <LocaleSwitcher compact />
           </div>
         </div>
       </header>
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-        {children}
-      </div>
-    </main>
+      <main className="mx-auto min-w-0 max-w-7xl bg-surface px-4 py-6 sm:px-6 lg:mt-2 lg:rounded-2xl lg:border lg:border-border lg:px-8 lg:py-8">
+        <div className="mx-auto max-w-6xl space-y-5">{children}</div>
+      </main>
+    </div>
   );
 }
