@@ -163,20 +163,20 @@ SELECT o.*, jsonb_build_object(
 ) AS event FROM ordered o;
 
 INSERT INTO review_event (id,"reportId","actorUserId",revision,"recordedAt","humanClassification","decisionOutcome","decisionReason","supersedesDecisionEventId","assessedClassificationEventId","assessedClassificationRevision",source,"legacyReviewId","idempotencyKey","requestHash",event)
-SELECT id,"reportId","reviewerId",revision::integer,"createdAt","humanClassification",decision::text,reason,supersedes,
-  CASE WHEN "humanClassification" IS NULL THEN NULL ELSE id END,
-  CASE WHEN "humanClassification" IS NULL THEN NULL ELSE revision::integer END,
-  'legacy',id,NULL,NULL,event
-FROM review_import_expected ORDER BY "reportId",revision;
+SELECT i.id,i."reportId",i."reviewerId",i.revision::integer AS revision,i."createdAt",i."humanClassification",i.decision::text AS "decisionOutcome",i.reason,i.supersedes,
+  CASE WHEN i."humanClassification" IS NULL THEN NULL ELSE i.id END AS "assessedClassificationEventId",
+  CASE WHEN i."humanClassification" IS NULL THEN NULL ELSE i.revision::integer END AS "assessedClassificationRevision",
+  'legacy',i.id,NULL,NULL,i.event
+FROM review_import_expected i ORDER BY i."reportId",i.revision;
 
 CREATE TEMP TABLE review_projection_expected AS
-SELECT DISTINCT ON ("reportId") "reportId",revision::integer,decision::text AS state,
-  CASE WHEN "humanClassification" IS NULL THEN NULL ELSE id END AS "currentClassificationEventId",id AS "currentDecisionEventId",
-  jsonb_build_object('revision',revision,'state',decision::text,
-    'humanClassification',CASE WHEN "humanClassification" IS NULL THEN NULL ELSE event->'humanClassification' || jsonb_build_object('eventId',id,'revision',revision,'actor',event->'actor','recordedAt',event->'recordedAt') END,
-    'decision',event->'decision' || jsonb_build_object('eventId',id,'revision',revision,'actor',event->'actor','recordedAt',event->'recordedAt'),
+SELECT DISTINCT ON (i."reportId") i."reportId",i.revision::integer AS revision,i.decision::text AS state,
+  CASE WHEN i."humanClassification" IS NULL THEN NULL ELSE i.id END AS "currentClassificationEventId",i.id AS "currentDecisionEventId",
+  jsonb_build_object('revision',i.revision,'state',i.decision::text,
+    'humanClassification',CASE WHEN i."humanClassification" IS NULL THEN NULL ELSE i.event->'humanClassification' || jsonb_build_object('eventId',i.id,'revision',i.revision,'actor',i.event->'actor','recordedAt',i.event->'recordedAt') END,
+    'decision',i.event->'decision' || jsonb_build_object('eventId',i.id,'revision',i.revision,'actor',i.event->'actor','recordedAt',i.event->'recordedAt'),
     'classificationChangedAfterDecision',false) AS summary
-FROM review_import_expected ORDER BY "reportId",revision DESC;
+FROM review_import_expected i ORDER BY i."reportId",i.revision DESC;
 INSERT INTO report_review_state SELECT * FROM review_projection_expected;
 
 DO $$

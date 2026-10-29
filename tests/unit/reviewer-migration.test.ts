@@ -146,6 +146,36 @@ describe("review migration structural checks — no PostgreSQL execution", () =>
           .digest("hex"),
       ).toBe(hash);
   });
+  it("names computed import outputs and source-qualifies import/projection ordering", () => {
+    // Inspect the shipped statements, not parallel SQL. PostgreSQL can infer a
+    // CASE output name from its ELSE cast, duplicating the direct revision cast.
+    // This naming invariant is structural evidence, not PostgreSQL execution.
+    const insert = executable.match(
+      /INSERT INTO review_event\s*\([\s\S]*?\)\s*(SELECT[\s\S]*?);/,
+    )?.[1];
+    expect(insert).toBeDefined();
+    expect(insert).toMatch(
+      /CASE WHEN i\."humanClassification" IS NULL THEN NULL ELSE i\.revision::integer END AS "assessedClassificationRevision"/,
+    );
+    expect(insert).toMatch(/i\.revision::integer AS revision/);
+    expect(insert).toMatch(
+      /CASE WHEN i\."humanClassification" IS NULL THEN NULL ELSE i\.id END AS "assessedClassificationEventId"/,
+    );
+    expect(insert).toMatch(/i\.decision::text AS "decisionOutcome"/);
+    expect(insert).toMatch(
+      /FROM review_import_expected i ORDER BY i\."reportId",i\.revision$/,
+    );
+    const projection = executable.match(
+      /CREATE TEMP TABLE review_projection_expected AS\s*([\s\S]*?);/,
+    )?.[1];
+    expect(projection).toBeDefined();
+    expect(projection).toMatch(/DISTINCT ON \(i\."reportId"\)/);
+    expect(projection).toMatch(/i\.revision::integer AS revision/);
+    expect(projection).toMatch(/i\.decision::text AS state/);
+    expect(projection).toMatch(
+      /FROM review_import_expected i ORDER BY i\."reportId",i\.revision DESC$/,
+    );
+  });
   it("atomically locks before reading, preflights before import, asserts and freezes before commit", () => {
     expect(executable.trim()).toMatch(/^BEGIN;/);
     expect(executable.trim()).toMatch(/COMMIT;$/);
