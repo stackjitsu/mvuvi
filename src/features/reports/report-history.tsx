@@ -11,6 +11,7 @@ import {
 import { formatReportDate, formatReportStatus } from "./report-presentation";
 import { ReportDraftList } from "./report-draft-list";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { Button, buttonClassName } from "@/components/ui/button";
 
 export function ReportHistory({ userId }: { userId: string }) {
   const { t } = useReporterLocale();
@@ -77,24 +78,27 @@ export function ReportHistory({ userId }: { userId: string }) {
   }
 
   return (
-    <section aria-labelledby="report-history-heading">
+    <section
+      aria-labelledby="report-history-heading"
+      className="border-t border-border pt-8"
+    >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
           <p className="text-sm font-medium text-[var(--color-ink-muted)]">
             {t("Your reports")}
           </p>
-          <h1
+          <h2
             className="mt-2 text-2xl font-semibold tracking-tight text-ink"
             id="report-history-heading"
           >
             {t("Report history")}
-          </h1>
+          </h2>
           <p className="mt-3 max-w-xl leading-7 text-[var(--color-ink-muted)]">
             {t("Only you can view your reports and their private photos.")}
           </p>
         </div>
         <Link
-          className="rounded-md bg-[var(--color-brand)] px-5 py-3 text-center font-semibold text-white hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)]"
+          className={buttonClassName("primary", "regular")}
           href="/reports/new"
         >
           {t("Submit a report")}
@@ -105,30 +109,30 @@ export function ReportHistory({ userId }: { userId: string }) {
 
       {loading ? (
         <p
-          className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-[var(--color-ink-muted)]"
+          className="rounded-xl border border-border bg-surface px-5 py-4 text-ink-muted"
           role="status"
         >
           {t("Loading your reports…")}
         </p>
       ) : reports.length === 0 && !error ? (
-        <div className="border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold text-slate-900">
+        <div className="rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
+          <h2 className="text-lg font-semibold text-ink">
             {t("No reports yet")}
           </h2>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-ink-muted">
             {t(
               "Share a photo and the details of a waste observation to get started.",
             )}
           </p>
           <Link
-            className="mt-5 inline-flex rounded-md bg-[var(--color-brand)] px-5 py-3 font-semibold text-white hover:bg-[var(--color-brand-strong)]"
+            className={buttonClassName("primary", "regular", "mt-5")}
             href="/reports/new"
           >
             {t("Create your first report")}
           </Link>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] bg-[var(--color-surface)]">
+        <ul className="grid gap-3">
           {reports.map((report, index) => {
             const id = reportIdOf(report);
             const key = id ?? `report-${index}`;
@@ -137,13 +141,13 @@ export function ReportHistory({ userId }: { userId: string }) {
               <li key={key}>
                 {id ? (
                   <Link
-                    className="block border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-brand)] hover:bg-[var(--color-surface-muted)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)] sm:p-6"
+                    className="block rounded-2xl border border-border bg-surface p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-[background-color,border-color] hover:border-brand hover:bg-surface-muted sm:p-6"
                     href={`/reports/${encodeURIComponent(id)}`}
                   >
                     <ReportCard report={report} />
                   </Link>
                 ) : (
-                  <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
+                  <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
                     <ReportCard report={report} />
                   </div>
                 )}
@@ -155,14 +159,15 @@ export function ReportHistory({ userId }: { userId: string }) {
 
       {nextCursor ? (
         <div className="mt-5 text-center">
-          <button
-            className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+          <Button
+            variant="secondary"
+            size="compact"
             disabled={loadingMore}
             onClick={loadMore}
             type="button"
           >
             {loadingMore ? t("Loading…") : t("Load more reports")}
-          </button>
+          </Button>
         </div>
       ) : null}
       <ReportDraftList userId={userId} />
@@ -177,33 +182,31 @@ function ReportCard({ report }: { report: ReportRecord }) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-slate-950">
-            {t("Waste observation")}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="font-semibold text-ink">{t("Waste observation")}</h2>
+          <p className="mt-1 text-sm text-ink-muted">
             {t("Submitted {date}", {
               date: formatReportDate(report.submittedAt, locale),
             })}
           </p>
         </div>
-        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-strong)]">
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-sm font-semibold text-brand-strong">
           {t("Submission")}:{" "}
           {formatReportStatus(report.submission?.status, locale)}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="rounded-full bg-[var(--color-surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-strong)]">
+        <span className="rounded-full bg-surface-muted px-2.5 py-1 text-sm font-semibold text-brand-strong">
           {t("Classification")}:{" "}
           {formatReportStatus(report.classification?.status, locale)}
         </span>
         {report.correctionOf ? (
-          <span className="rounded-full border border-[#f0d5be] bg-[#fdf2e9] px-2.5 py-1 text-xs font-semibold text-[var(--color-signal)]">
+          <span className="rounded-full border border-signal/30 bg-sand px-2.5 py-1 text-sm font-semibold text-signal">
             {t("Correction")}
           </span>
         ) : null}
       </div>
       {report.description ? (
-        <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-700">
+        <p className="mt-4 line-clamp-2 text-sm leading-6 text-ink-muted">
           {report.description}
         </p>
       ) : null}
@@ -226,7 +229,7 @@ function RequestError({
 
   return (
     <div
-      className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
+      className="mb-4 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-sm leading-6 text-danger"
       role="alert"
     >
       {needsSignIn ? (
@@ -243,13 +246,14 @@ function RequestError({
           {t(
             "Your reports are unchanged; check your connection and try again.",
           )}{" "}
-          <button
-            className="font-semibold underline"
+          <Button
+            className="ml-2 align-middle"
             onClick={onRetry}
-            type="button"
+            size="compact"
+            variant="quiet"
           >
             {t("Retry")}
-          </button>
+          </Button>
         </div>
       )}
     </div>

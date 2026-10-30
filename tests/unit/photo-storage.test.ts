@@ -75,6 +75,7 @@ describe("private filesystem photo storage", () => {
 
   it("fails closed in production and rejects a development path under public/", () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE", "");
     expect(() => getRuntimePhotoStorage()).toThrow(
       /production private photo-storage adapter/,
     );
@@ -88,6 +89,41 @@ describe("private filesystem photo storage", () => {
     expect(() => getRuntimePhotoStorage()).toThrow(
       /cannot be stored under public/,
     );
+    vi.unstubAllEnvs();
+  });
+
+  it("allows production-mode filesystem photos only with explicit loopback review settings", async () => {
+    const root = await mkdtemp(join(tmpdir(), "mvuvi-local-review-photos-"));
+    try {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE", "true");
+      vi.stubEnv("MVUVI_PRIVATE_PHOTO_DIR", root);
+      vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
+
+      const storage = getRuntimePhotoStorage();
+      const key = await storage.write(validPhoto);
+      const stored = await storage.read(key);
+      expect(stored?.mediaType).toBe("image/jpeg");
+      expect(Array.from(stored?.bytes ?? [])).toEqual(Array.from(JPEG_BYTES));
+      await storage.delete(key);
+    } finally {
+      vi.unstubAllEnvs();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects the local filesystem opt-in when auth is not loopback", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE", "true");
+    vi.stubEnv(
+      "MVUVI_PRIVATE_PHOTO_DIR",
+      join(tmpdir(), "mvuvi-private-photos"),
+    );
+    vi.stubEnv(
+      "BETTER_AUTH_URL",
+      "https://occurring-province-screw-reliable.trycloudflare.com",
+    );
+    expect(() => getRuntimePhotoStorage()).toThrow(/loopback BETTER_AUTH_URL/);
     vi.unstubAllEnvs();
   });
 });

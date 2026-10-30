@@ -177,7 +177,7 @@ describe("reviewer frontend composition", () => {
       "getOwnReview",
     );
     expect(source("src/components/reviewer-shell.tsx")).toContain(
-      "<MvuviMark size={28} />",
+      '<MvuviMark className="text-seafoam" size={28} />',
     );
   });
 });

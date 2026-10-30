@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import {
@@ -189,6 +190,17 @@ export function FishSpeciesDemo() {
             {t(
               "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
             )}
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            {t(
+              "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.",
+            )}{" "}
+            <Link
+              className="font-semibold text-teal-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              href="/observations"
+            >
+              {t("Open field observations")}
+            </Link>
           </p>
         </section>
       ) : null}

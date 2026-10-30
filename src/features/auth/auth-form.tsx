@@ -17,6 +17,7 @@ import {
   type AuthValidationField,
 } from "./auth-validation";
 import { authClient } from "./auth-client";
+import { Button } from "@/components/ui/button";
 
 type FormStatus = {
   error?: MessageKey;
@@ -86,13 +87,13 @@ function AuthFormFrame({
         </p>
       ) : null}
 
-      <button
-        className="min-h-12 w-full bg-[var(--color-brand)] px-4 py-3 font-semibold text-white transition-colors hover:bg-[var(--color-brand-strong)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-focus)] disabled:cursor-wait disabled:opacity-60"
+      <Button
+        className="w-full disabled:cursor-wait"
         disabled={busy}
         type="submit"
       >
         {busy ? t("Please wait…") : t(submitLabel)}
-      </button>
+      </Button>
     </form>
   );
 }

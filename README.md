@@ -18,6 +18,17 @@ Deliver a mobile-first, installable PWA for private waste-observation reporting.
 - The beta classification worker and ML adapter live in `src/workers/` and `src/server/ml-adapter/`. The optional FastAPI wrapper for the local beta checkpoints lives in `ml-service/`; model weights are not committed.
 - The harness manifest is active: its schema and all seven configured check commands have been verified. Production private object storage, hosted providers, device checks, and formal ML-team contract sign-off remain visible blockers in `.harness/blockers.md`.
 
+## Dataset sources and acknowledgements
+
+We gratefully acknowledge the open-data and model communities whose work supports the demos:
+
+- **Fish-demo images:** 300 iNaturalist Research Grade observation photos, selected under their individual CC0 or CC BY licenses (53 CC0; 247 CC BY). iNaturalist observers and photographers retain their respective rights; CC BY attribution must accompany each image where required. The image-level attribution/license manifest is currently in the separately supplied `fish-species-demo-data/manifest.ndjson` and is not yet included in this repository. See [iNaturalist](https://www.inaturalist.org/) and its [observations API](https://api.inaturalist.org/v1/observations).
+- **Fish-demo reference names and facts:** English common names from the [iNaturalist Taxa API](https://api.inaturalist.org/v1/taxa); Kiswahili names and biological facts from [FishBase](https://www.fishbase.se/). Per-species source records are linked in the catalog and demo.
+- **Fish-demo pretrained encoder:** [BioCLIP](https://huggingface.co/imageomics/bioclip), from the Imageomics team; the 36-class classifier bundle was supplied separately and is not committed here.
+- **Waste detector:** the beta checkpoint is fine-tuned from the Mvuvi v3 T4 full run, with the original dataset classes remapped to `waste`. The separate ML team owns that dataset and model. The specific upstream dataset sources, licenses, and individual contributor credits are not recorded in this repository yet, so complete waste-dataset attribution remains pending confirmation from the dataset owner.
+
+The fish-image source manifest should be published with the project before redistributing or presenting those images; this README is not a substitute for per-image CC BY attribution. We will add named dataset contributors only when the source records support accurate credit—no contributors or licenses are inferred.
+
 ## Project layout
 
 - `.harness/`: pinned goal, active plan, task ledger, blockers, observations.
@@ -104,6 +115,8 @@ The browser stores only the English/Kiswahili preference as a non-secret local p
 The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
 
 Waste-report and environmental-observation locations support manual WGS84 entry, an explicit one-time browser GPS request, and opt-in MapLibre/Stadia map correction. Coordinates remain editable and require confirmation; GPS source and estimated accuracy are saved privately. Photo EXIF is not read. Opening the map shares the user's IP address and viewed map area with Stadia Maps; no report/photo/account data is sent. Optional catch coordinates are accepted by the API but are not currently shown in the catch form. Simulated browser checks are not real-device GPS accuracy/permission acceptance. Hosted Stadia domain authorization, real email, production photo storage, target-device PWA installation, and live ML acceptance remain open gates.
+
+The production build normally fails closed for private photo routes because no hosted object-storage adapter is selected. For **localhost-only visual review** with the local private filesystem, set `MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE=true`, retain an explicit `MVUVI_PRIVATE_PHOTO_DIR` outside `public/`, and set `BETTER_AUTH_URL=http://localhost:3000`. Bind Next to localhost. This opt-in is not suitable for a hosted deployment; do not enable it outside local review.
 
 The field-input extension is intentionally limited to accepting private inputs: it does not add species-identification inference, GIS aggregation/public maps, weather alerts, rewards, or institutional response. See [`docs/gis-fisheries-data-readiness.md`](docs/gis-fisheries-data-readiness.md) for the separate data-readiness boundaries.
 

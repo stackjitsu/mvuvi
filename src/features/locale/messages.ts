@@ -103,12 +103,26 @@ const englishMessages = {
   "Your private reports": "Your private reports",
   "Private reports for": "Private reports for",
   "Reporter navigation": "Reporter navigation",
+  "Primary navigation": "Primary navigation",
+  More: "More",
+  Report: "Report",
+  Observe: "Observe",
+  Catch: "Catch",
   "Close navigation": "Close navigation",
   "Open navigation": "Open navigation",
   Reports: "Reports",
+  Home: "Home",
+  "View your report history": "View your report history",
   "Offline workspace": "Offline workspace",
   "Fish species demo": "Fish species demo",
   "Two-model demo": "Two-model demo",
+  "Prototype demos": "Prototype demos",
+  "Open waste report form": "Open waste report form",
+  "The photo and model results are not carried over; select the photo again and submit it separately.":
+    "The photo and model results are not carried over; select the photo again and submit it separately.",
+  "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.":
+    "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.",
+  "Open field observations": "Open field observations",
   "Local model demo": "Local model demo",
   "Two-model photo demo": "Two-model photo demo",
   "Send one selected photo to the waste and fish models independently.":
@@ -119,6 +133,8 @@ const englishMessages = {
     "Waste output is an AI suggestion, not a verified finding. The fish model classifies the whole image; it does not locate individual fish and is not validated for schools or mixed catches.",
   "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.":
     "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.",
+  "This demo does not create a report or save the photo or results.":
+    "This demo does not create a report or save the photo or results.",
   "Selected photo preview": "Selected photo preview",
   "Running both models…": "Running both models…",
   "Run both model suggestions": "Run both model suggestions",
@@ -191,8 +207,377 @@ const englishMessages = {
     "You have {count} unsent draft(s) on this device. Cancel keeps your session and drafts. Confirmed discard deletes only this account’s drafts before signing out.",
   Cancel: "Cancel",
   "Discard drafts and sign out": "Discard drafts and sign out",
+  "Concept preview": "Concept preview",
+  "Blue Economy sandbox": "Blue Economy sandbox",
+  "Explore the Blue Economy sandbox": "Explore the Blue Economy sandbox",
+  "See what the prototype supports today and what needs an approved future integration.":
+    "See what the prototype supports today and what needs an approved future integration.",
+  "Sandbox boundary": "Sandbox boundary",
+  "This preview shows capability status only. It contains no live forecast, simulated incident, community metric, or partner dispatch. Do not use it for safety or response decisions.":
+    "This preview shows capability status only. It contains no live forecast, simulated incident, community metric, or partner dispatch. Do not use it for safety or response decisions.",
+  "Connected prototype workflows": "Connected prototype workflows",
+  "These links open the existing authenticated app workflows. Available in the prototype does not mean hosted or production accepted.":
+    "These links open the existing authenticated app workflows. Available in the prototype does not mean hosted or production accepted.",
+  "Future integration points": "Future integration points",
+  "These are reserved product capabilities, not active feeds or services.":
+    "These are reserved product capabilities, not active feeds or services.",
+  "Concept workflow": "Concept workflow",
+  "Available in prototype": "Available in prototype",
+  "Beta suggestion": "Beta suggestion",
+  "Demo only": "Demo only",
+  "Reviewer-only": "Reviewer-only",
+  "Not connected": "Not connected",
+  "Waste reporting": "Waste reporting",
+  "Submit a private waste photo report and follow its AI suggestion separately from human review.":
+    "Submit a private waste photo report and follow its AI suggestion separately from human review.",
+  "Environmental observations": "Environmental observations",
+  "Privately record pollution, a species sighting, a hazard, or another observation.":
+    "Privately record pollution, a species sighting, a hazard, or another observation.",
+  "Catch and sales records": "Catch and sales records",
+  "Keep optional personal records. Analysis and market-price feeds are not connected.":
+    "Keep optional personal records. Analysis and market-price feeds are not connected.",
+  "Try a separate whole-image demo. It is not validated for schools or mixed catches.":
+    "Try a separate whole-image demo. It is not validated for schools or mixed catches.",
+  "Same-photo model demo": "Same-photo model demo",
+  "Compare separate waste and fish suggestions. The photo and results are not saved.":
+    "Compare separate waste and fish suggestions. The photo and results are not saved.",
+  "Illustrative only: rewards are not earned, funded, or redeemable.":
+    "Illustrative only: rewards are not earned, funded, or redeemable.",
+  "Illustrative only: rewards are not earned, funded, redeemable, or linked to fishing volume.":
+    "Illustrative only: rewards are not earned, funded, redeemable, or linked to fishing volume.",
+  "Open observations": "Open observations",
+  "Open catch log": "Open catch log",
+  "Open species demo": "Open species demo",
+  "Open two-model demo": "Open two-model demo",
+  "Open rewards demo": "Open rewards demo",
+  "Weather and marine safety": "Weather and marine safety",
+  "No live marine forecast or safety alert is connected. Check official local guidance before going out.":
+    "No live marine forecast or safety alert is connected. Check official local guidance before going out.",
+  "Environmental GIS and hotspots": "Environmental GIS and hotspots",
+  "An authorized-reviewer issue map is separate; reporter-facing environmental trends and hotspots are not available.":
+    "An authorized-reviewer issue map is separate; reporter-facing environmental trends and hotspots are not available.",
+  "Fisheries trends and resource signals":
+    "Fisheries trends and resource signals",
+  "Catch records are not yet effort-normalized or aggregated. The prototype makes no overfishing determination.":
+    "Catch records are not yet effort-normalized or aggregated. The prototype makes no overfishing determination.",
+  "Institutional partner response": "Institutional partner response",
+  "No partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.":
+    "No partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.",
+  "No county/agency/NGO partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.":
+    "No county/agency/NGO partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.",
+  "Satellite and IoT context": "Satellite and IoT context",
+  "No satellite, Earth Engine, weather API, or IoT feed is connected to this prototype.":
+    "No satellite, Earth Engine, weather API, or IoT feed is connected to this prototype.",
+  "Synthetic workflow walkthrough": "Synthetic workflow walkthrough",
+  "This is a local UI simulation only. It sends no requests, creates no records, uses no real location or weather data, and does not contact a partner.":
+    "This is a local UI simulation only. It sends no requests, creates no records, uses no real location or weather data, and does not contact a partner.",
+  "Step {current} of {total}": "Step {current} of {total}",
+  "Previous stage": "Previous stage",
+  "Next stage": "Next stage",
+  "Reset walkthrough": "Reset walkthrough",
+  "Concept workflow stages": "Concept workflow stages",
+  "Report an observation": "Report an observation",
+  "Private reporter routes accept waste reports and field observations.":
+    "Private reporter routes accept waste reports and field observations.",
+  "AI classification suggestion": "AI classification suggestion",
+  "Waste inference is asynchronous; the separate fish photo tools are demos.":
+    "Waste inference is asynchronous; the separate fish photo tools are demos.",
+  "Location and pattern assessment": "Location and pattern assessment",
+  "No reporter-facing GIS correlation or public hotspot is available.":
+    "No reporter-facing GIS correlation or public hotspot is available.",
+  "Authorized reviewers make separate auditable decisions; verification is not resolution.":
+    "Authorized reviewers make separate auditable decisions; verification is not resolution.",
+  "Potential partner response": "Potential partner response",
+  "Future partner handoff needs approved organizations, permissions, and response states.":
+    "Future partner handoff needs approved organizations, permissions, and response states.",
+  "Location analysis": "Location analysis",
+  "Private aggregation and environmental correlation rules are not connected.":
+    "Private aggregation and environmental correlation rules are not connected.",
+  "Severity and trend assessment": "Severity and trend assessment",
+  "No automated severity assessment or effort-normalized trend analysis is available.":
+    "No automated severity assessment or effort-normalized trend analysis is available.",
+  "Hotspot detection": "Hotspot detection",
+  "Only a separate authorized-reviewer issue map exists; it is not a public hotspot feed.":
+    "Only a separate authorized-reviewer issue map exists; it is not a public hotspot feed.",
+  "Your coastal workspace": "Your coast. Your records.",
+  "Your reports stay private, with official marine guidance one step away.":
+    "Your reports stay private, with official marine guidance one step away.",
+  "Your reports stay private, with a coast-area forecast and official KMD guidance at hand.":
+    "Your reports stay private, with a coast-area forecast and official KMD guidance at hand.",
+  "Official marine information": "Official marine information",
+  "Coastal outlook": "Coastal outlook",
+  "A short model forecast for a broad coast area you choose.":
+    "A short model forecast for a broad coast area you choose.",
+  "Loading forecast…": "Loading forecast…",
+  "Forecast unavailable": "Forecast unavailable",
+  "Model forecast · not a measurement": "Model forecast · not a measurement",
+  "No GPS used; area is selected manually.":
+    "No GPS used; area is selected manually.",
+  "Next forecast hour": "Next forecast hour",
+  "Significant wave height": "Significant wave height",
+  "ECMWF WAM waves": "ECMWF WAM waves",
+  "Wave period": "Wave period",
+  "Wave direction": "Wave direction",
+  "Wave direction (from)": "Wave direction (from)",
+  "Wind direction (from)": "Wind direction (from)",
+  seconds: "seconds",
+  "Wave model data is unavailable for this area right now.":
+    "Wave model data is unavailable for this area right now.",
+  "Weather model data is unavailable for this area right now.":
+    "Weather model data is unavailable for this area right now.",
+  "Air temperature": "Air temperature",
+  "Wind gusts": "Wind gusts",
+  Rainfall: "Rainfall",
+  "ECMWF IFS": "ECMWF IFS",
+  "ECMWF IFS · 2 m temperature": "ECMWF IFS · 2 m temperature",
+  "ECMWF IFS · 10 m wind": "ECMWF IFS · 10 m wind",
+  "Per forecast hour": "Per forecast hour",
+  "Previous forecast hour total": "Previous forecast hour total",
+  "Coming hours": "Coming hours",
+  "Hourly model values · East Africa Time":
+    "Hourly model values · East Africa Time",
+  "Brief checked at {time}": "Brief checked at {time}",
+  "We could not load the coastal forecast.":
+    "We could not load the coastal forecast.",
+  "Check your connection, or use the official KMD forecast below.":
+    "Check your connection, or use the official KMD forecast below.",
+  "Refresh forecast": "Refresh forecast",
+  "Refreshing forecast…": "Refreshing forecast…",
+  "Use official safety guidance": "Use official safety guidance",
+  "Forecast data may be cached for up to 30 minutes.":
+    "Forecast data may be cached for up to 30 minutes.",
+  "This is model guidance for a representative coastal grid area, not a measurement or a KMD forecast. It is not for navigation or safety decisions; check the official KMD marine bulletin.":
+    "This is model guidance for a representative coastal grid area, not a measurement or a KMD forecast. It is not for navigation or safety decisions; check the official KMD marine bulletin.",
+  "KMD daily marine forecast": "KMD daily marine forecast",
+  "KMD seven-day outlook": "KMD seven-day outlook",
+  "Wave model: ECMWF WAM · weather model: ECMWF IFS.":
+    "Wave model: ECMWF WAM · weather model: ECMWF IFS.",
+  "Data served by Open-Meteo": "Data served by Open-Meteo",
+  "ECMWF WAM source": "ECMWF WAM model source",
+  "ECMWF IFS source": "ECMWF IFS model source",
+  "CC BY 4.0 license": "CC BY 4.0 license",
+  "Model provider: ECMWF": "Model provider: ECMWF",
+  "Data terms and attribution": "Data terms and attribution",
+  Waves: "Waves",
+  Wind: "Wind",
+  "Get the latest nearshore marine guidance for Kenya’s coast directly from the Kenya Meteorological Department.":
+    "Get the latest nearshore marine guidance for Kenya’s coast directly from the Kenya Meteorological Department.",
+  "Kenya Meteorological Department": "Kenya Meteorological Department",
+  "Seven-day outlook": "Seven-day outlook",
+  "Marine forecast": "Marine forecast",
+  "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.":
+    "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.",
+  "Your personal records": "Your personal records",
+  "Field logbook": "Field logbook",
+  "Keep your own observations and catch notes together.":
+    "Keep your own observations and catch notes together.",
+  "Waste, hazards, and species sightings":
+    "Waste, hazards, and species sightings",
+  "Optional records, private to your account":
+    "Optional records, private to your account",
+  "Resume saved drafts on this device": "Resume saved drafts on this device",
+  "Your submitted reports and exact locations stay private to you and authorized reviewers.":
+    "Your submitted reports and exact locations stay private to you and authorized reviewers.",
+  "Use this space to share what you observe and keep voluntary records.":
+    "Use this space to share what you observe and keep voluntary records.",
+  "Quick actions": "Quick actions",
+  "Report marine waste": "Report marine waste",
+  "Share a field observation": "Share a field observation",
+  "Record an observation": "Record an observation",
+  "Field observations are voluntary and private to your account.":
+    "Field observations are voluntary and private to your account.",
+  "Log a catch or sale": "Log a catch or sale",
+  "Catch and sales entries are optional records for your own reference.":
+    "Catch and sales entries are optional records for your own reference.",
+  "AI results are suggestions, not verified findings.":
+    "AI results are suggestions, not verified findings.",
+  "Rewards sandbox": "Rewards sandbox",
+  "Demo only — there are no real rewards or payouts.":
+    "Demo only — there are no real rewards or payouts.",
+  "Concept simulation": "Concept simulation",
+  "More ways to take part": "More ways to take part",
+  "Try a feature-phone menu and a small fisheries monitoring station. Both are local demonstrations only; nothing is sent, measured, saved, or used to train a model.":
+    "Try a feature-phone menu and a small fisheries monitoring station. Both are local demonstrations only; nothing is sent, measured, saved, or used to train a model.",
+  "Feature-phone access": "Feature-phone access",
+  "USSD journey": "USSD journey",
+  SIMULATION: "SIMULATION",
+  "Mvuvi coastal service": "Mvuvi coastal service",
+  "USSD menu simulation": "USSD menu simulation",
+  "Choose a service": "Choose a service",
+  "Report pollution": "Report pollution",
+  "Report a hazard": "Report a hazard",
+  "Check demo points": "Check demo points",
+  "A short menu designed for a basic phone.":
+    "A short menu designed for a basic phone.",
+  "Example balance · demo only": "Example balance · demo only",
+  "demo points": "demo points",
+  "Fictional balance. No points are earned, stored, or redeemable.":
+    "Fictional balance. No points are earned, stored, or redeemable.",
+  "Back to menu": "Back to menu",
+  "Choose a broad coast area": "Choose a broad coast area",
+  "No exact GPS location is requested in this mock.":
+    "No exact GPS location is requested in this mock.",
+  "Coast area": "Coast area",
+  "Mombasa coast": "Mombasa coast",
+  "Kilifi coast": "Kilifi coast",
+  "Kwale coast": "Kwale coast",
+  "Lamu coast": "Lamu coast",
+  Continue: "Continue",
+  "Review demo signal": "Review demo signal",
+  "Finish simulation": "Finish simulation",
+  "Demo complete": "Demo complete",
+  "Nothing was transmitted or saved. No Mvuvi report or reward was created.":
+    "Nothing was transmitted or saved. No Mvuvi report or reward was created.",
+  "Start again": "Start again",
+  "illustrative menu only": "illustrative menu only",
+  "Not connected to a mobile network": "Not connected to a mobile network",
+  "This is a local menu mock. It does not send a USSD request, submit a report, or award points.":
+    "This is a local menu mock. It does not send a USSD request, submit a report, or award points.",
+  "Important reporting boundary": "Important reporting boundary",
+  "The current waste-report flow requires a photo. A photo-free USSD signal would need a separate product and evidence policy; this demo does not change that requirement.":
+    "The current waste-report flow requires a photo. A photo-free USSD signal would need a separate product and evidence policy; this demo does not change that requirement.",
+  "Open the separate rewards demo": "Open the separate rewards demo",
+  "Reset simulation": "Reset simulation",
+  "Fisheries concept": "Fisheries concept",
+  "Water and species station": "Water and species station",
+  "Synthetic sample · not a measurement":
+    "Synthetic sample · not a measurement",
+  "These illustrative values come from a UI fixture. No sensor or water-quality API is connected; do not use them to judge water safety.":
+    "These illustrative values come from a UI fixture. No sensor or water-quality API is connected; do not use them to judge water safety.",
+  "Water temperature": "Water temperature",
+  pH: "pH",
+  "Dissolved oxygen": "Dissolved oxygen",
+  Salinity: "Salinity",
+  "Clear local sample": "Clear local sample",
+  "Record sample in simulation": "Record sample in simulation",
+  "Demo state only. This sample was not stored or sent.":
+    "Demo state only. This sample was not stored or sent.",
+  "Species note · local demo only": "Species note · local demo only",
+  "Try a locally used name. This note stays in this page and is not saved, sent to a model, or used for training.":
+    "Try a locally used name. This note stays in this page and is not saved, sent to a model, or used for training.",
+  "Enter a local species name": "Enter a local species name",
+  "Try note": "Try note",
+  "Local demo note added; it will clear when you leave or reload.":
+    "Local demo note added; it will clear when you leave or reload.",
+  "What a real monitoring flow would need":
+    "What a real monitoring flow would need",
+  "A selected, permitted data source; calibrated measurements; collection time and broad area; and consent before any species record could be considered for model research.":
+    "A selected, permitted data source; calibrated measurements; collection time and broad area; and consent before any species record could be considered for model research.",
+  "No safety threshold, live API, sensor, or model training is connected.":
+    "No safety threshold, live API, sensor, or model training is connected.",
+  "Open real field observations": "Open real field observations",
+  "Open personal catch log": "Open personal catch log",
+  "Fictional points balance — simulation only":
+    "Fictional points balance — simulation only",
+  "Synthetic UI fixture — no sensor/API connected":
+    "Synthetic UI fixture — no sensor/API connected",
+  "Feature-phone reporting": "Feature-phone reporting",
+  "The interactive menu below is a demonstration only; no mobile network, real report, or points are connected.":
+    "The interactive menu below is a demonstration only; no mobile network, real report, or points are connected.",
+  "Try USSD simulation": "Try USSD simulation",
+  "Fisheries and water observations": "Fisheries and water observations",
+  "A local simulation for species notes and illustrative water readings. No sensor or quality API is connected.":
+    "A local simulation for species notes and illustrative water readings. No sensor or quality API is connected.",
+  "Open station simulation": "Open station simulation",
+  "Weather and sea conditions": "Weather and sea conditions",
+  "Not connected yet": "Not connected yet",
+  "Community trends and hotspots": "Community trends and hotspots",
+  "Community-wide trends and hotspot summaries are not available in this prototype. Report details and exact locations remain private.":
+    "Community-wide trends and hotspot summaries are not available in this prototype. Report details and exact locations remain private.",
+  "SIMULATION ONLY — NOT A FORECAST": "SIMULATION ONLY — NOT A FORECAST",
+  "Live marine forecasts and safety alerts are not available in this prototype. The values below are invented for a partner-contract demo, not sailing guidance. Check official local guidance before going out.":
+    "Live marine forecasts and safety alerts are not available in this prototype. The values below are invented for a partner-contract demo, not sailing guidance. Check official local guidance before going out.",
+  "Wind speed": "Wind speed",
+  "Wave height": "Wave height",
+  "Illustrative validity window": "Illustrative validity window",
+  "{value} kn (sample)": "{value} kn (sample)",
+  "{value} m (sample)": "{value} m (sample)",
+  "06:00–12:00 EAT (illustrative test window)":
+    "06:00–12:00 EAT (illustrative test window)",
+  "Generated UI fixture — no weather provider connected":
+    "Generated UI fixture — no weather provider connected",
+  "Synthetic preview": "Synthetic preview",
+  "A synthetic trends and hotspot scenario is available in the sandbox. It uses no real accounts, reports, or locations; real community summaries remain unavailable.":
+    "A synthetic trends and hotspot scenario is available in the sandbox. It uses no real accounts, reports, or locations; real community summaries remain unavailable.",
+  "Review data-exchange draft": "Review data-exchange draft",
+  "Open official KMD daily marine forecast (external site)":
+    "Open official KMD daily marine forecast (external site)",
+  "Open official KMD 7-day marine forecast (external site)":
+    "Open official KMD 7-day marine forecast (external site)",
+  "The KMD link opens its external official page; Mvuvi does not ingest its content or imply a partnership.":
+    "The KMD link opens its external official page; Mvuvi does not ingest its content or imply a partnership.",
+  "View synthetic community preview": "View synthetic community preview",
+  "A synthetic example is shown below for contract discussion. No live forecast or safety alert is connected; check official local guidance.":
+    "A synthetic example is shown below for contract discussion. No live forecast or safety alert is connected; check official local guidance.",
+  "The reporter-facing preview below uses only synthetic fixtures. The real aggregate issue map remains a separate reviewer-only feature.":
+    "The reporter-facing preview below uses only synthetic fixtures. The real aggregate issue map remains a separate reviewer-only feature.",
+  "A reviewer-only local simulator uses an invented case. There is no real agency account, case routing, notification, cleanup, or partner agreement.":
+    "A reviewer-only local simulator uses an invented case. There is no real agency account, case routing, notification, cleanup, or partner agreement.",
+  "A synthetic preview demonstrates aggregation and suppression; the real issue map is reviewer-only and is not a public hotspot feed.":
+    "A synthetic preview demonstrates aggregation and suppression; the real issue map is reviewer-only and is not a public hotspot feed.",
+  "The reviewer workspace has a local-only agency/partner simulation; real handoff needs approved organizations, permissions, and response states.":
+    "The reviewer workspace has a local-only agency/partner simulation; real handoff needs approved organizations, permissions, and response states.",
+  "Weather, community, USSD, points, and fisheries examples here are simulations only. They make no network requests, use no real user data, create no real records or rewards, and provide no safety guidance.":
+    "Weather, community, USSD, points, and fisheries examples here are simulations only. They make no network requests, use no real user data, create no real records or rewards, and provide no safety guidance.",
+  "Demo-only previews are labeled below; they do not mean that an external provider, partner, or live data feed is connected.":
+    "Demo-only previews are labeled below; they do not mean that an external provider, partner, or live data feed is connected.",
+  "These invented values only demonstrate fields for a future partner feed. They are not current, historical, or official conditions and must never be used to decide whether it is safe to go to sea.":
+    "These invented values only demonstrate fields for a future partner feed. They are not current, historical, or official conditions and must never be used to decide whether it is safe to go to sea.",
+  "Forecast area": "Forecast area",
+  "Synthetic test zone (no real geography)":
+    "Synthetic test zone (no real geography)",
+  "12 kn (sample)": "12 kn (sample)",
+  "0.8 m (sample)": "0.8 m (sample)",
+  "Discussion draft — not an agreement": "Discussion draft — not an agreement",
+  "Two-way partner data exchange": "Two-way partner data exchange",
+  "The intended idea is that Mvuvi shares agreed, privacy-screened information and a partner returns useful information or an explicit response status. No partner or exchange is approved yet.":
+    "The intended idea is that Mvuvi shares agreed, privacy-screened information and a partner returns useful information or an explicit response status. No partner or exchange is approved yet.",
+  "What Mvuvi could provide (only if approved)":
+    "What Mvuvi could provide (only if approved)",
+  "Privacy-screened aggregate report trends":
+    "Privacy-screened aggregate report trends",
+  "Human review state kept separate from AI suggestions":
+    "Human review state kept separate from AI suggestions",
+  "Voluntary fisher records only under agreed consent and use rules":
+    "Voluntary fisher records only under agreed consent and use rules",
+  "What a partner could return (only if agreed)":
+    "What a partner could return (only if agreed)",
+  "Attributed marine forecast with issue and validity times":
+    "Attributed marine forecast with issue and validity times",
+  "Source, units, coverage, update cadence, and stale status":
+    "Source, units, coverage, update cadence, and stale status",
+  "Acknowledgement or response status with a defined meaning":
+    "Acknowledgement or response status with a defined meaning",
+  "Open decisions: partner identity, permitted data fields and use, privacy/consent, delivery method, attribution, update schedule, and response expectations. No exact fisher locations or identities are included by default.":
+    "Open decisions: partner identity, permitted data fields and use, privacy/consent, delivery method, attribution, update schedule, and response expectations. No exact fisher locations or identities are included by default.",
+  "SYNTHETIC COMMUNITY DATA — NOT REAL REPORTS":
+    "SYNTHETIC COMMUNITY DATA — NOT REAL REPORTS",
+  "Community trends and hotspot simulation":
+    "Community trends and hotspot simulation",
+  "This local-only fixture illustrates submission-volume trends and privacy suppression. It uses no real reports, accounts, locations, or database; real multi-account testing still needs an approved test environment.":
+    "This local-only fixture illustrates submission-volume trends and privacy suppression. It uses no real reports, accounts, locations, or database; real multi-account testing still needs an approved test environment.",
+  "Sample period A": "Sample period A",
+  "Sample period B": "Sample period B",
+  "Sample period C": "Sample period C",
+  "Waste report submissions": "Waste report submissions",
+  "Counts represent submitted records in this fixture, not pollution prevalence, cleanup outcomes, fishing effort, fish stocks, or causation.":
+    "Counts represent submitted records in this fixture, not pollution prevalence, cleanup outcomes, fishing effort, fish stocks, or causation.",
+  "Synthetic hotspot cells": "Synthetic hotspot cells",
+  "Fictional 1 km grid A": "Fictional 1 km grid A",
+  "Fictional 1 km grid B": "Fictional 1 km grid B",
+  "5+ synthetic test accounts": "5+ synthetic test accounts",
+  "Suppressed — below the minimum-contributor threshold":
+    "Suppressed — below the minimum-contributor threshold",
+  "{count} synthetic submissions": "{count} synthetic submissions",
+
   "Your reports": "Your reports",
   "Private community waste reporting": "Private community waste reporting",
+  "Share what you observe. Keep your reports private.":
+    "Share what you observe. Keep your reports private.",
+  "A simple way to record what you see along the coast and manage your own reports.":
+    "A simple way to record what you see along the coast and manage your own reports.",
+  "For people and communities living and working by the ocean.":
+    "For people and communities living and working by the ocean.",
   "Start a report": "Start a report",
   "You can save a draft when offline.": "You can save a draft when offline.",
   "Report history": "Report history",
@@ -568,6 +953,12 @@ const englishMessages = {
   "Enter the observed species.": "Enter the observed species.",
   "Enter the species or catch name.": "Enter the species or catch name.",
   "Field observations": "Field observations",
+  "Common/local name": "Common or local name",
+  "Use the name people use in your area. A scientific name is not needed.":
+    "Use the name people use in your area. A scientific name is not needed.",
+  "Enter the common/local name used in your area.":
+    "Enter the common or local name used in your area.",
+  "Local/common name:": "Local/common name:",
   "Fishing area": "Fishing area",
   "GPS accuracy": "GPS accuracy",
   Hazard: "Hazard",
@@ -608,6 +999,9 @@ const englishMessages = {
   Quantity: "Quantity",
   "Queue filter": "Queue filter",
   "Record an environmental observation": "Record an environmental observation",
+  "What did you notice?": "What did you notice?",
+  "Choose what you observed, add when and where, and save a private record.":
+    "Choose what you observed, add when and where, and save a private record.",
   "Record decision": "Record decision",
   "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.":
     "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.",
@@ -647,6 +1041,41 @@ const englishMessages = {
   "Your session has ended. Sign in again to continue.":
     "Your session has ended. Sign in again to continue.",
   "Reviewer issue map": "Reviewer issue map",
+  "Issue data refreshes every 5 minutes while this map is visible.":
+    "Issue data refreshes every 5 minutes while this map is visible.",
+  "Last checked at {time} EAT": "Last checked at {time} EAT",
+  "Issue data has not been checked yet.":
+    "Issue data has not been checked yet.",
+  "A new hotspot cell now meets the reporting threshold.":
+    "A new hotspot cell now meets the reporting threshold.",
+  "New hotspot cells now meet the reporting threshold ({count}).":
+    "New hotspot cells now meet the reporting threshold ({count}).",
+  "This notice is in-app only and is not a safety alert.":
+    "This notice is in-app only and is not a safety alert.",
+  "It marks submitted reports or observations, not a confirmed incident.":
+    "It marks submitted reports or observations, not a confirmed incident.",
+  "Environmental context": "Environmental context",
+  "Latest coastal forecast by broad area":
+    "Latest coastal forecast by broad area",
+  "Map markers are approximate broad-area anchors, not landing sites or sensor locations.":
+    "Map markers are approximate broad-area anchors, not landing sites or sensor locations.",
+  "Wave forecasts use ECMWF WAM and weather forecasts use ECMWF IFS via Open-Meteo. These short-range model values are context only, not measurements, climate trends, or safety guidance.":
+    "Wave forecasts use ECMWF WAM and weather forecasts use ECMWF IFS via Open-Meteo. These short-range model values are context only, not measurements, climate trends, or safety guidance.",
+  waves: "waves",
+  wind: "wind",
+  "Valid at {time} EAT": "Valid at {time} EAT",
+  "Forecast checked at {time} EAT": "Forecast checked at {time} EAT",
+  "Refresh failed; the displayed forecast may be stale.":
+    "Refresh failed; the displayed forecast may be stale.",
+  "Forecast refreshes every 30 minutes while this map is visible.":
+    "Forecast refreshes every 30 minutes while this map is visible.",
+  "ECMWF WAM wave model": "ECMWF WAM wave model",
+  "ECMWF IFS weather model": "ECMWF IFS weather model",
+  "Official KMD marine guidance": "Official KMD marine guidance",
+  "Satellite imagery and climate datasets are not connected. No imagery is shown until an approved Google Earth Engine project and source are available.":
+    "Satellite imagery and climate datasets are not connected. No imagery is shown until an approved Google Earth Engine project and source are available.",
+  "The map loads Stadia basemap tiles; the provider receives your IP address and viewed area. Only thresholded aggregate cells are placed on the map; no report payload is sent to the tile provider.":
+    "The map loads Stadia basemap tiles; the provider receives your IP address and viewed area. Only thresholded aggregate cells are placed on the map; no report payload is sent to the tile provider.",
   "Reviewer workspace": "Reviewer workspace",
   "Reviewer aggregation map": "Reviewer aggregation map",
   "Eligible aggregated cells": "Eligible aggregated cells",
@@ -657,6 +1086,8 @@ const englishMessages = {
   "To month": "To month",
   "Loading issue map…": "Loading issue map…",
   "Load issues": "Load issues",
+  "Refresh issue data": "Refresh issue data",
+  "All available months": "All available months",
   "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.":
     "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.",
   "No eligible issue cells in this period. Suppressed cells are omitted for privacy.":
@@ -691,6 +1122,123 @@ const englishMessages = {
     "Choose an eligible cell to inspect its aggregate.",
   "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.":
     "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.",
+  "Open interactive demo": "Open interactive demo",
+  "Try the interactive judge demo": "Try the interactive judge demo",
+  "Mvuvi field-to-response demo": "Mvuvi field-to-response demo",
+  "Choose a station and try the workflow yourself. Every case, reading, menu response, and map layer here is a local fictional demo; nothing is submitted or sent to a service.":
+    "Choose a station and try the workflow yourself. Every case, reading, menu response, and map layer here is a local fictional demo; nothing is submitted or sent to a service.",
+  "Prototype boundary: this page does not contact mobile networks, sensors, government offices, satellite providers, or the Mvuvi database. The satellite layer is not connected; no imagery is simulated as real.":
+    "Prototype boundary: this page does not contact mobile networks, sensors, government offices, satellite providers, or the Mvuvi database. The satellite layer is not connected; no imagery is simulated as real.",
+  "Choose a demo station": "Choose a demo station",
+  "Feature-phone USSD": "Feature-phone USSD",
+  "Fisheries station": "Fisheries station",
+  "Agency workload": "Agency workload",
+  "GIS layer explorer": "GIS layer explorer",
+  "NO SIGN-IN": "NO SIGN-IN",
+  "LOCAL ONLY": "LOCAL ONLY",
+  "RESET ANYTIME": "RESET ANYTIME",
+  "Interactive demo station": "Interactive demo station",
+  "All cases and readings are fictional and stay in this browser page. Nothing is submitted, sent, or saved.":
+    "All cases and readings are fictional and stay in this browser page. Nothing is submitted, sent, or saved.",
+  "Choose a GIS layer": "Choose a GIS layer",
+  "Layer overview": "Layer overview",
+  "Report cells (demo)": "Report cells (demo)",
+  "Forecast context (demo)": "Forecast context (demo)",
+  "Satellite access": "Satellite access",
+  "Illustrative layer explorer": "Illustrative layer explorer",
+  "GIS layers, kept separate": "GIS layers, kept separate",
+  "Switch between schematic layers to see the intended workflow. Demo cells and labels are invented; this is not a live map, satellite image, forecast, or report feed.":
+    "Switch between schematic layers to see the intended workflow. Demo cells and labels are invented; this is not a live map, satellite image, forecast, or report feed.",
+  "Actual satellite scenes need an approved Google Earth Engine project and collection, or a separately approved imagery provider and terms. No scene is drawn here.":
+    "Actual satellite scenes need an approved Google Earth Engine project and collection, or a separately approved imagery provider and terms. No scene is drawn here.",
+  "Schematic coastal map demo": "Schematic coastal map demo",
+  "SCHEMATIC · FICTIONAL DEMO ZONE": "SCHEMATIC · FICTIONAL DEMO ZONE",
+  "Not satellite imagery": "Not satellite imagery",
+  "Illustrative coastline · no real coordinates":
+    "Illustrative coastline · no real coordinates",
+  "Satellite layer not connected": "Satellite layer not connected",
+  "This control explains the missing integration; it does not show cached, mocked, or substituted imagery. Provide an approved GEE project/source or approve an alternative provider before connecting scenes.":
+    "This control explains the missing integration; it does not show cached, mocked, or substituted imagery. Provide an approved GEE project/source or approve an alternative provider before connecting scenes.",
+  "One evidence layer at a time": "One evidence layer at a time",
+  "Report cells would come only from privacy-thresholded submissions. Forecasts are environmental context. Neither layer proves pollution or changes the other layer's counts.":
+    "Report cells would come only from privacy-thresholded submissions. Forecasts are environmental context. Neither layer proves pollution or changes the other layer's counts.",
+  "Demo cell A": "Demo cell A",
+  "Demo cell B": "Demo cell B",
+  "Demo cell C": "Demo cell C",
+  "synthetic only": "synthetic only",
+  "Environmental context · demo": "Environmental context · demo",
+  "Forecasts describe conditions, not waste reports.":
+    "Forecasts describe conditions, not waste reports.",
+  "Satellite access check": "Satellite access check",
+  "No imagery request is made from this demo.":
+    "No imagery request is made from this demo.",
+  "Layer separation": "Layer separation",
+  "Report evidence, forecast context, and imagery are separate layers.":
+    "Report evidence, forecast context, and imagery are separate layers.",
+  "Agency and government workload": "Agency and government workload",
+  "Try a local queue, triage a fictional case, and walk it through acknowledgement, action, and closure. This is not connected to a government office or partner.":
+    "Try a local queue, triage a fictional case, and walk it through acknowledgement, action, and closure. This is not connected to a government office or partner.",
+  "All three cases and queue counts are invented and live only in this page's memory. Nothing is read from reports or sent to an organization, notification service, or database. Reset or reload to clear the demo.":
+    "All three cases and queue counts are invented and live only in this page's memory. Nothing is read from reports or sent to an organization, notification service, or database. Reset or reload to clear the demo.",
+  "Simulated workload summary": "Simulated workload summary",
+  "Awaiting triage": "Awaiting triage",
+  "Active simulations": "Active simulations",
+  "Completed in this demo": "Completed in this demo",
+  "Agency work queue · simulation": "Agency work queue · simulation",
+  "DEMO DATA": "DEMO DATA",
+  "Select a fictional case to review its local status.":
+    "Select a fictional case to review its local status.",
+  "Shoreline debris assessment": "Shoreline debris assessment",
+  "Fictional coast sector A": "Fictional coast sector A",
+  "Waste observation (synthetic)": "Waste observation (synthetic)",
+  "Illustrative report summary. No real photo, report, coordinates, or person is attached.":
+    "Illustrative report summary. No real photo, report, coordinates, or person is attached.",
+  "Human review is simulated for this case only.":
+    "Human review is simulated for this case only.",
+  "Drainage outlet follow-up": "Drainage outlet follow-up",
+  "Fictional coast sector B": "Fictional coast sector B",
+  "Environmental observation (synthetic)":
+    "Environmental observation (synthetic)",
+  "Invented follow-up example for testing a referral workflow. No agency has received it.":
+    "Invented follow-up example for testing a referral workflow. No agency has received it.",
+  "No environmental incident has been verified.":
+    "No environmental incident has been verified.",
+  "Fishing-gear collection check": "Fishing-gear collection check",
+  "Fictional coast sector C": "Fictional coast sector C",
+  "Community observation (synthetic)": "Community observation (synthetic)",
+  "Fictional scenario for demonstrating a monitor-and-follow-up action.":
+    "Fictional scenario for demonstrating a monitor-and-follow-up action.",
+  "No catch or species data is included.":
+    "No catch or species data is included.",
+  "FICTIONAL CASE": "FICTIONAL CASE",
+  "Area · fictional": "Area · fictional",
+  "Case type": "Case type",
+  "AI suggestion · simulated": "AI suggestion · simulated",
+  "Example only; not a model result.": "Example only; not a model result.",
+  "Human review · simulated": "Human review · simulated",
+  "Route to (simulation only)": "Route to (simulation only)",
+  "Proposed next action": "Proposed next action",
+  "Activity for this demo case": "Activity for this demo case",
+  "Reset all demo cases": "Reset all demo cases",
+  "County environment desk (simulation)":
+    "County environment desk (simulation)",
+  "Public agency desk (simulation)": "Public agency desk (simulation)",
+  "Demo acknowledgement recorded for {organization}.":
+    "Demo acknowledgement recorded for {organization}.",
+  "Map layers": "Map layers",
+  "Generate next synthetic reading": "Generate next synthetic reading",
+  "Demo cycle {count}": "Demo cycle {count}",
+  "Synthetic scenario A — no sensor/API connected":
+    "Synthetic scenario A — no sensor/API connected",
+  "Synthetic scenario B — no sensor/API connected":
+    "Synthetic scenario B — no sensor/API connected",
+  "Synthetic scenario C — no sensor/API connected":
+    "Synthetic scenario C — no sensor/API connected",
+  "Privacy-thresholded report cells": "Privacy-thresholded report cells",
+  "Broad-area forecast markers": "Broad-area forecast markers",
+  "Satellite imagery — not connected": "Satellite imagery — not connected",
+  "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.":
+    "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.",
   buckets: "buckets",
   crates: "crates",
   kg: "kg",
@@ -795,12 +1343,26 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Your private reports": "Taarifa zako za faragha",
   "Private reports for": "Taarifa za faragha za",
   "Reporter navigation": "Urambazaji wa mtoa taarifa",
+  "Primary navigation": "Urambazaji mkuu",
+  More: "Zaidi",
+  Report: "Ripoti",
+  Observe: "Angalia",
+  Catch: "Samaki",
   "Close navigation": "Funga urambazaji",
   "Open navigation": "Fungua urambazaji",
   Reports: "Taarifa",
+  Home: "Nyumbani",
+  "View your report history": "Tazama historia ya taarifa zako",
   "Offline workspace": "Sehemu ya kazi bila mtandao",
   "Fish species demo": "Onyesho la utambuzi wa samaki",
   "Two-model demo": "Onyesho la miundo miwili",
+  "Prototype demos": "Maonyesho ya majaribio",
+  "Open waste report form": "Fungua fomu ya taarifa za taka",
+  "The photo and model results are not carried over; select the photo again and submit it separately.":
+    "Picha na matokeo ya muundo havihamishwi; chagua picha tena na uiwasilishe kivyake.",
+  "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.":
+    "Ukithibitisha mwenyewe ulichokiona, unaweza kukirekodi kama uchunguzi wa faragha. Onyesho hili halihamishi pendekezo lake.",
+  "Open field observations": "Fungua uchunguzi wa eneo",
   "Local model demo": "Onyesho la miundo ya ndani",
   "Two-model photo demo": "Onyesho la picha la miundo miwili",
   "Send one selected photo to the waste and fish models independently.":
@@ -811,6 +1373,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Matokeo ya taka ni pendekezo la AI, si uthibitisho. Muundo wa samaki huainisha picha nzima; hautambui mahali pa kila samaki na haujathibitishwa kwa makundi au samaki mchanganyiko.",
   "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.":
     "Onyesho hili haliundi taarifa wala kuhifadhi picha au matokeo. Tumia utaratibu wa kuripoti taka kutuma uchunguzi kwa ukaguzi wa mtu.",
+  "This demo does not create a report or save the photo or results.":
+    "Onyesho hili haliundi taarifa wala kuhifadhi picha au matokeo.",
   "Selected photo preview": "Onyesho la awali la picha iliyochaguliwa",
   "Running both models…": "Inaendesha miundo yote miwili…",
   "Run both model suggestions": "Pata mapendekezo ya miundo yote miwili",
@@ -887,8 +1451,384 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Una rasimu {count} ambazo hazijatumwa kwenye kifaa hiki. Ukighairi, utaendelea kutumia akaunti yako na rasimu zitabaki. Ukithibitisha kuzitupa, rasimu za akaunti hii pekee zitafutwa kabla ya kutoka.",
   Cancel: "Ghairi",
   "Discard drafts and sign out": "Tupa rasimu na utoke",
+  "Concept preview": "Muhtasari wa dhana",
+  "Blue Economy sandbox": "Mazingira ya majaribio ya Uchumi wa Bahari",
+  "Explore the Blue Economy sandbox":
+    "Gundua mazingira ya majaribio ya Uchumi wa Bahari",
+  "See what the prototype supports today and what needs an approved future integration.":
+    "Angalia huduma zinazopatikana kwenye mfano huu na zinazohitaji muunganisho wa baadaye ulioidhinishwa.",
+  "Sandbox boundary": "Mipaka ya mazingira ya majaribio",
+  "This preview shows capability status only. It contains no live forecast, simulated incident, community metric, or partner dispatch. Do not use it for safety or response decisions.":
+    "Muhtasari huu unaonyesha hali ya uwezo pekee. Hauna utabiri wa moja kwa moja, tukio la majaribio, takwimu za jamii, wala kutuma taarifa kwa mshirika. Usiutumie kufanya maamuzi ya usalama au mwitikio.",
+  "Connected prototype workflows":
+    "Mtiririko wa kazi uliounganishwa kwenye mfano",
+  "These links open the existing authenticated app workflows. Available in the prototype does not mean hosted or production accepted.":
+    "Viungo hivi hufungua mitiririko iliyopo inayohitaji kuingia. Upatikanaji kwenye mfano huu haumaanishi kuwa umekubaliwa kwa uzalishaji au huduma iliyowekwa mtandaoni.",
+  "Future integration points": "Sehemu za miunganisho ya baadaye",
+  "These are reserved product capabilities, not active feeds or services.":
+    "Hizi ni huduma zilizopangwa, si vyanzo au huduma zinazofanya kazi sasa.",
+  "Concept workflow": "Mtiririko wa dhana",
+  "Available in prototype": "Inapatikana katika mfano",
+  "Beta suggestion": "Pendekezo la beta",
+  "Demo only": "Onyesho pekee",
+  "Reviewer-only": "Kwa wakaguzi pekee",
+  "Not connected": "Haijaunganishwa",
+  "Waste reporting": "Kuripoti taka",
+  "Submit a private waste photo report and follow its AI suggestion separately from human review.":
+    "Wasilisha taarifa ya faragha yenye picha ya taka na ufuatilie pendekezo la AI tofauti na ukaguzi wa mtu.",
+  "Environmental observations": "Uchunguzi wa mazingira",
+  "Privately record pollution, a species sighting, a hazard, or another observation.":
+    "Rekodi kwa faragha uchafuzi, kuonekana kwa aina ya samaki, hatari, au uchunguzi mwingine.",
+  "Catch and sales records": "Rekodi za samaki waliovuliwa na mauzo",
+  "Keep optional personal records. Analysis and market-price feeds are not connected.":
+    "Hifadhi rekodi za hiari za matumizi yako. Uchambuzi na taarifa za bei za soko hazijaunganishwa.",
+  "Try a separate whole-image demo. It is not validated for schools or mixed catches.":
+    "Jaribu onyesho tofauti linalochambua picha nzima. Halijathibitishwa kwa makundi ya samaki au samaki mchanganyiko.",
+  "Same-photo model demo": "Onyesho la miundo miwili kwa picha moja",
+  "Compare separate waste and fish suggestions. The photo and results are not saved.":
+    "Linganisha mapendekezo tofauti ya taka na samaki. Picha na matokeo hazihifadhiwi.",
+  "Illustrative only: rewards are not earned, funded, or redeemable.":
+    "Ni mfano tu: zawadi hazijapatikana, hazijafadhiliwa, wala haziwezi kukombolewa.",
+  "Illustrative only: rewards are not earned, funded, redeemable, or linked to fishing volume.":
+    "Ni mfano tu: zawadi hazipatikani, hazijafadhiliwa, haziwezi kukombolewa, wala hazihusiani na wingi wa samaki waliovuliwa.",
+  "Open observations": "Fungua uchunguzi",
+  "Open catch log": "Fungua rekodi ya samaki waliovuliwa",
+  "Open species demo": "Fungua onyesho la aina za samaki",
+  "Open two-model demo": "Fungua onyesho la miundo miwili",
+  "Open rewards demo": "Fungua onyesho la zawadi",
+  "Weather and marine safety": "Hali ya hewa na usalama baharini",
+  "No live marine forecast or safety alert is connected. Check official local guidance before going out.":
+    "Hakuna utabiri wa bahari au tahadhari ya usalama ya moja kwa moja iliyounganishwa. Angalia mwongozo rasmi wa eneo lako kabla ya kwenda baharini.",
+  "Environmental GIS and hotspots":
+    "GIS ya mazingira na maeneo yenye mikusanyiko",
+  "An authorized-reviewer issue map is separate; reporter-facing environmental trends and hotspots are not available.":
+    "Ramani tofauti ya matukio ipo kwa wakaguzi walioidhinishwa pekee; mwelekeo wa mazingira na maeneo yenye mikusanyiko haupatikani kwa watoa taarifa.",
+  "Fisheries trends and resource signals":
+    "Mwelekeo wa uvuvi na ishara za hali ya rasilimali",
+  "Catch records are not yet effort-normalized or aggregated. The prototype makes no overfishing determination.":
+    "Rekodi za samaki waliovuliwa bado hazijahusishwa na juhudi za uvuvi wala kujumlishwa. Mfano huu hautoi hitimisho la uvuvi kupita kiasi.",
+  "Institutional partner response": "Mwitikio wa washirika wa taasisi",
+  "No partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.":
+    "Hakuna utaratibu uliounganishwa wa kuelekeza matukio kwa washirika, kuyagawa, kutuma arifa, kufanya usafi, au kuyatatua.",
+  "No county/agency/NGO partner routing, assignment, notification, cleanup, or incident-resolution workflow is connected.":
+    "Hakuna utaratibu wa kuwaelekeza washirika wa kaunti/taasisi/NGO matukio, kuyagawa, kutuma arifa, kufanya usafi au kuyatatua uliounganishwa.",
+  "Satellite and IoT context": "Muktadha wa setilaiti na IoT",
+  "No satellite, Earth Engine, weather API, or IoT feed is connected to this prototype.":
+    "Hakuna chanzo cha setilaiti, Earth Engine, API ya hali ya hewa, au IoT kilichounganishwa na mfano huu.",
+  "Synthetic workflow walkthrough": "Mtiririko wa kazi wa majaribio",
+  "This is a local UI simulation only. It sends no requests, creates no records, uses no real location or weather data, and does not contact a partner.":
+    "Huu ni uigaji wa kiolesura pekee unaofanyika kwenye kifaa hiki. Hautumi ombi, hautengenezi rekodi, hautumii data halisi ya eneo au hali ya hewa, wala hauwasiliani na mshirika.",
+  "Step {current} of {total}": "Hatua {current} kati ya {total}",
+  "Previous stage": "Hatua iliyotangulia",
+  "Next stage": "Hatua inayofuata",
+  "Reset walkthrough": "Anza upya maonyesho",
+  "Concept workflow stages": "Hatua za mtiririko wa dhana",
+  "Report an observation": "Wasilisha uchunguzi",
+  "Private reporter routes accept waste reports and field observations.":
+    "Kurasa za faragha zinakubali taarifa za taka na uchunguzi wa mazingira.",
+  "AI classification suggestion": "Pendekezo la uainishaji wa AI",
+  "Waste inference is asynchronous; the separate fish photo tools are demos.":
+    "Uchakataji wa taka hufanyika baadaye; zana za picha za samaki ni maonyesho tofauti.",
+  "Location and pattern assessment": "Tathmini ya eneo na mwelekeo",
+  "No reporter-facing GIS correlation or public hotspot is available.":
+    "Hakuna uchanganuzi wa GIS au maeneo yenye mikusanyiko ya umma yanayopatikana kwa watoa taarifa.",
+  "Authorized reviewers make separate auditable decisions; verification is not resolution.":
+    "Wakaguzi walioidhinishwa hufanya maamuzi tofauti yanayoweza kukaguliwa; uthibitishaji haumaanishi kuwa tukio limetatuliwa.",
+  "Potential partner response": "Mwitikio unaowezekana wa mshirika",
+  "Future partner handoff needs approved organizations, permissions, and response states.":
+    "Kukabidhi kwa mshirika baadaye kunahitaji mashirika, ruhusa na hali za mwitikio zilizoidhinishwa.",
+  "Location analysis": "Uchambuzi wa eneo",
+  "Private aggregation and environmental correlation rules are not connected.":
+    "Sheria za ujumlishaji wa faragha na uhusiano wa mazingira hazijaunganishwa.",
+  "Severity and trend assessment": "Tathmini ya ukubwa wa tatizo na mwelekeo",
+  "No automated severity assessment or effort-normalized trend analysis is available.":
+    "Hakuna tathmini ya kiotomatiki ya ukubwa wa tatizo au uchambuzi wa mwelekeo unaozingatia juhudi za uvuvi.",
+  "Hotspot detection": "Utambuzi wa maeneo yenye mikusanyiko",
+  "Only a separate authorized-reviewer issue map exists; it is not a public hotspot feed.":
+    "Ramani tofauti ya matukio ipo kwa wakaguzi walioidhinishwa pekee; si chanzo cha umma cha maeneo yenye mikusanyiko.",
+  "Your coastal workspace": "Pwani yako. Kumbukumbu zako.",
+  "Your reports stay private, with official marine guidance one step away.":
+    "Taarifa zako hubaki za faragha; mwongozo rasmi wa bahari uko karibu kwa hatua moja.",
+  "Your reports stay private, with a coast-area forecast and official KMD guidance at hand.":
+    "Taarifa zako hubaki za faragha; utabiri wa eneo la pwani na mwongozo rasmi wa KMD uko karibu.",
+  "Official marine information": "Taarifa rasmi za bahari",
+  "Coastal outlook": "Muhtasari wa pwani",
+  "A short model forecast for a broad coast area you choose.":
+    "Utabiri mfupi wa modeli kwa eneo pana la pwani unalochagua.",
+  "Loading forecast…": "Inapakia utabiri…",
+  "Forecast unavailable": "Utabiri haupatikani",
+  "Model forecast · not a measurement": "Utabiri wa modeli · si kipimo halisi",
+  "No GPS used; area is selected manually.":
+    "GPS haijatumika; eneo umechagua wewe mwenyewe.",
+  "Next forecast hour": "Saa inayofuata ya utabiri",
+  "Significant wave height": "Urefu wa mawimbi makubwa",
+  "ECMWF WAM waves": "Mawimbi ya ECMWF WAM",
+  "Wave period": "Muda wa wimbi",
+  "Wave direction": "Mwelekeo wa mawimbi",
+  "Wave direction (from)": "Mwelekeo mawimbi yanakotoka",
+  "Wind direction (from)": "Mwelekeo upepo unatoka",
+  seconds: "sekunde",
+  "Wave model data is unavailable for this area right now.":
+    "Taarifa za modeli ya mawimbi hazipatikani kwa eneo hili kwa sasa.",
+  "Weather model data is unavailable for this area right now.":
+    "Taarifa za modeli ya hali ya hewa hazipatikani kwa eneo hili kwa sasa.",
+  "Air temperature": "Joto la hewa",
+  "Wind gusts": "Mivumo ya upepo",
+  Rainfall: "Mvua",
+  "ECMWF IFS": "ECMWF IFS",
+  "ECMWF IFS · 2 m temperature": "ECMWF IFS · joto la mita 2",
+  "ECMWF IFS · 10 m wind": "ECMWF IFS · upepo wa mita 10",
+  "Per forecast hour": "Kwa kila saa ya utabiri",
+  "Previous forecast hour total": "Jumla ya saa ya utabiri iliyotangulia",
+  "Coming hours": "Saa zijazo",
+  "Hourly model values · East Africa Time":
+    "Thamani za modeli kwa saa · Saa za Afrika Mashariki",
+  "Brief checked at {time}": "Muhtasari ulikaguliwa saa {time}",
+  "We could not load the coastal forecast.":
+    "Hatukuweza kupakia utabiri wa pwani.",
+  "Check your connection, or use the official KMD forecast below.":
+    "Angalia muunganisho wako, au tumia utabiri rasmi wa KMD hapa chini.",
+  "Refresh forecast": "Onyesha utabiri upya",
+  "Refreshing forecast…": "Inasasisha utabiri…",
+  "Use official safety guidance": "Tumia mwongozo rasmi wa usalama",
+  "Forecast data may be cached for up to 30 minutes.":
+    "Taarifa za utabiri zinaweza kuhifadhiwa kwa muda wa hadi dakika 30.",
+  "This is model guidance for a representative coastal grid area, not a measurement or a KMD forecast. It is not for navigation or safety decisions; check the official KMD marine bulletin.":
+    "Huu ni mwongozo wa modeli kwa eneo wakilishi la pwani, si kipimo halisi wala utabiri wa KMD. Usitumie kwa urambazaji au maamuzi ya usalama; angalia taarifa rasmi ya bahari ya KMD.",
+  "KMD daily marine forecast": "Utabiri wa bahari wa kila siku wa KMD",
+  "KMD seven-day outlook": "Muhtasari wa siku saba wa KMD",
+  "Wave model: ECMWF WAM · weather model: ECMWF IFS.":
+    "Modeli ya mawimbi: ECMWF WAM · modeli ya hali ya hewa: ECMWF IFS.",
+  "Data served by Open-Meteo": "Taarifa zimetolewa kupitia Open-Meteo",
+  "ECMWF WAM source": "Chanzo cha modeli ya ECMWF WAM",
+  "ECMWF IFS source": "Chanzo cha modeli ya ECMWF IFS",
+  "CC BY 4.0 license": "Leseni ya CC BY 4.0",
+  "Model provider: ECMWF": "Mtoa modeli: ECMWF",
+  "Data terms and attribution": "Masharti na chanzo cha taarifa",
+  Waves: "Mawimbi",
+  Wind: "Upepo",
+  "Get the latest nearshore marine guidance for Kenya’s coast directly from the Kenya Meteorological Department.":
+    "Pata mwongozo wa hivi karibuni wa hali ya bahari karibu na pwani ya Kenya moja kwa moja kutoka Idara ya Hali ya Hewa ya Kenya.",
+  "Kenya Meteorological Department": "Idara ya Hali ya Hewa ya Kenya",
+  "Seven-day outlook": "Muhtasari wa siku saba",
+  "Marine forecast": "Utabiri wa bahari",
+  "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.":
+    "Utabiri hufunguka kwenye KMD. Angalia muda uliotolewa na mwongozo wa eneo lako; Mvuvi haitoi tahadhari za usalama.",
+  "Your personal records": "Kumbukumbu zako binafsi",
+  "Field logbook": "Daftari la pwani",
+  "Keep your own observations and catch notes together.":
+    "Hifadhi pamoja uchunguzi wako na kumbukumbu za samaki uliovua.",
+  "Waste, hazards, and species sightings":
+    "Taka, hatari na kuonekana kwa viumbe vya baharini",
+  "Optional records, private to your account":
+    "Kumbukumbu za hiari, za faragha kwenye akaunti yako",
+  "Resume saved drafts on this device":
+    "Endelea na rasimu zilizohifadhiwa kwenye kifaa hiki",
+  "Your submitted reports and exact locations stay private to you and authorized reviewers.":
+    "Taarifa ulizowasilisha na maeneo halisi hubaki kuwa ya faragha kwako na kwa wakaguzi walioidhinishwa.",
+  "Use this space to share what you observe and keep voluntary records.":
+    "Tumia sehemu hii kushiriki unachokiona na kuweka kumbukumbu za hiari.",
+  "Quick actions": "Hatua za haraka",
+  "Report marine waste": "Ripoti taka za baharini",
+  "Share a field observation": "Shiriki uchunguzi wa eneo",
+  "Record an observation": "Rekodi uchunguzi",
+  "Field observations are voluntary and private to your account.":
+    "Uchunguzi wa eneo ni wa hiari na ni wa faragha kwenye akaunti yako.",
+  "Log a catch or sale": "Rekodi samaki waliovuliwa au mauzo",
+  "Catch and sales entries are optional records for your own reference.":
+    "Rekodi za samaki waliovuliwa na mauzo ni za hiari na kwa rejea yako binafsi.",
+  "AI results are suggestions, not verified findings.":
+    "Matokeo ya AI ni mapendekezo, si taarifa zilizothibitishwa.",
+  "Rewards sandbox": "Majaribio ya zawadi",
+  "Demo only — there are no real rewards or payouts.":
+    "Onyesho pekee — hakuna zawadi au malipo halisi.",
+  "Concept simulation": "Uigaji wa dhana",
+  "More ways to take part": "Njia zaidi za kushiriki",
+  "Try a feature-phone menu and a small fisheries monitoring station. Both are local demonstrations only; nothing is sent, measured, saved, or used to train a model.":
+    "Jaribu menyu ya simu ya kawaida na kituo kidogo cha ufuatiliaji wa uvuvi. Haya ni maonyesho ya ndani pekee; hakuna kinachotumwa, kupimwa, kuhifadhiwa, au kutumika kufundisha modeli.",
+  "Feature-phone access": "Ufikiaji kwa simu ya kawaida",
+  "USSD journey": "Safari ya USSD",
+  SIMULATION: "UIGAJI",
+  "Mvuvi coastal service": "Huduma ya pwani ya Mvuvi",
+  "USSD menu simulation": "Uigaji wa menyu ya USSD",
+  "Choose a service": "Chagua huduma",
+  "Report pollution": "Ripoti uchafuzi",
+  "Report a hazard": "Ripoti hatari",
+  "Check demo points": "Angalia pointi za majaribio",
+  "A short menu designed for a basic phone.":
+    "Menyu fupi iliyoundwa kwa simu ya kawaida.",
+  "Example balance · demo only": "Salio la mfano · uigaji pekee",
+  "demo points": "pointi za majaribio",
+  "Fictional balance. No points are earned, stored, or redeemable.":
+    "Salio la kubuni. Hakuna pointi zinazopatikana, kuhifadhiwa, au kukombolewa.",
+  "Back to menu": "Rudi kwenye menyu",
+  "Choose a broad coast area": "Chagua eneo pana la pwani",
+  "No exact GPS location is requested in this mock.":
+    "Uigaji huu hauombi eneo halisi la GPS.",
+  "Coast area": "Eneo la pwani",
+  "Mombasa coast": "Pwani ya Mombasa",
+  "Kilifi coast": "Pwani ya Kilifi",
+  "Kwale coast": "Pwani ya Kwale",
+  "Lamu coast": "Pwani ya Lamu",
+  Continue: "Endelea",
+  "Review demo signal": "Kagua ishara ya majaribio",
+  "Finish simulation": "Maliza uigaji",
+  "Demo complete": "Uigaji umekamilika",
+  "Nothing was transmitted or saved. No Mvuvi report or reward was created.":
+    "Hakuna kilichotumwa au kuhifadhiwa. Hakuna taarifa ya Mvuvi wala zawadi iliyoundwa.",
+  "Start again": "Anza tena",
+  "illustrative menu only": "menyu ya mfano pekee",
+  "Not connected to a mobile network": "Haijaunganishwa na mtandao wa simu",
+  "This is a local menu mock. It does not send a USSD request, submit a report, or award points.":
+    "Huu ni mfano wa menyu ya ndani. Hautumi ombi la USSD, kuwasilisha taarifa, wala kutoa pointi.",
+  "Important reporting boundary": "Mpaka muhimu wa utoaji wa taarifa",
+  "The current waste-report flow requires a photo. A photo-free USSD signal would need a separate product and evidence policy; this demo does not change that requirement.":
+    "Mtiririko wa sasa wa kuripoti taka unahitaji picha. Ishara ya USSD bila picha itahitaji sera tofauti ya bidhaa na ushahidi; uigaji huu haubadilishi sharti hilo.",
+  "Open the separate rewards demo": "Fungua uigaji tofauti wa zawadi",
+  "Reset simulation": "Anza upya uigaji",
+  "Fisheries concept": "Dhana ya uvuvi",
+  "Water and species station": "Kituo cha maji na viumbe",
+  "Synthetic sample · not a measurement": "Sampuli ya uigaji · si kipimo",
+  "These illustrative values come from a UI fixture. No sensor or water-quality API is connected; do not use them to judge water safety.":
+    "Thamani hizi za mfano zinatoka kwenye data ya uigaji wa kiolesura. Hakuna kihisi wala API ya ubora wa maji iliyounganishwa; usizitumie kutathmini usalama wa maji.",
+  "Water temperature": "Joto la maji",
+  pH: "pH",
+  "Dissolved oxygen": "Oksijeni iliyoyeyuka",
+  Salinity: "Chumvi kwenye maji",
+  "Clear local sample": "Futa sampuli ya ndani",
+  "Record sample in simulation": "Rekodi sampuli kwenye uigaji",
+  "Demo state only. This sample was not stored or sent.":
+    "Hali ya uigaji pekee. Sampuli hii haikuhifadhiwa wala kutumwa.",
+  "Species note · local demo only": "Dokezo la spishi · uigaji wa ndani pekee",
+  "Try a locally used name. This note stays in this page and is not saved, sent to a model, or used for training.":
+    "Jaribu jina linalotumika eneo lako. Dokezo hili hubaki kwenye ukurasa huu; halihifadhiwi, kutumwa kwa modeli, wala kutumika kufundishia.",
+  "Enter a local species name": "Weka jina la spishi la eneo lako",
+  "Try note": "Jaribu dokezo",
+  "Local demo note added; it will clear when you leave or reload.":
+    "Dokezo la uigaji limeongezwa; litafutika ukiondoka au kupakia upya.",
+  "What a real monitoring flow would need":
+    "Mtiririko halisi wa ufuatiliaji ungehitaji nini",
+  "A selected, permitted data source; calibrated measurements; collection time and broad area; and consent before any species record could be considered for model research.":
+    "Chanzo cha data kilichochaguliwa na kuruhusiwa; vipimo vilivyosawazishwa; muda na eneo pana la ukusanyaji; na ridhaa kabla ya rekodi yoyote ya spishi kuzingatiwa kwa utafiti wa modeli.",
+  "No safety threshold, live API, sensor, or model training is connected.":
+    "Hakuna kiwango cha usalama, API ya moja kwa moja, kihisi, au mafunzo ya modeli yaliyounganishwa.",
+  "Open real field observations": "Fungua uchunguzi halisi wa eneo",
+  "Open personal catch log": "Fungua daftari binafsi la samaki waliovuliwa",
+  "Fictional points balance — simulation only":
+    "Salio la pointi za kubuni — uigaji pekee",
+  "Synthetic UI fixture — no sensor/API connected":
+    "Data ya uigaji wa kiolesura — hakuna kihisi/API kilichounganishwa",
+  "Feature-phone reporting": "Kuripoti kwa simu ya kawaida",
+  "The interactive menu below is a demonstration only; no mobile network, real report, or points are connected.":
+    "Menyu shirikishi hapa chini ni onyesho pekee; hakuna mtandao wa simu, taarifa halisi, au pointi zilizounganishwa.",
+  "Try USSD simulation": "Jaribu uigaji wa USSD",
+  "Fisheries and water observations": "Uvuvi na uchunguzi wa maji",
+  "A local simulation for species notes and illustrative water readings. No sensor or quality API is connected.":
+    "Uigaji wa ndani wa madokezo ya spishi na vipimo vya maji vya mfano. Hakuna kihisi wala API ya ubora wa maji iliyounganishwa.",
+  "Open station simulation": "Fungua uigaji wa kituo",
+  "Weather and sea conditions": "Hali ya hewa na bahari",
+  "Not connected yet": "Bado haijaunganishwa",
+  "Community trends and hotspots":
+    "Mwelekeo wa jamii na maeneo yenye mikusanyiko",
+  "Community-wide trends and hotspot summaries are not available in this prototype. Report details and exact locations remain private.":
+    "Muhtasari wa mwenendo wa jamii na maeneo yenye mikusanyiko haupatikani kwenye toleo hili la mfano. Maelezo ya taarifa na maeneo halisi yanabaki kuwa ya faragha.",
+  "SIMULATION ONLY — NOT A FORECAST": "UIGAJI PEKEE — SI UTABIRI",
+  "Live marine forecasts and safety alerts are not available in this prototype. The values below are invented for a partner-contract demo, not sailing guidance. Check official local guidance before going out.":
+    "Utabiri wa bahari na tahadhari za usalama za moja kwa moja hazipatikani. Thamani zilizo hapa chini zimebuniwa kwa ajili ya onyesho la makubaliano na mshirika; si mwongozo wa kusafiri baharini. Angalia mwongozo rasmi wa eneo lako kabla ya kutoka.",
+  "Wind speed": "Kasi ya upepo",
+  "Wave height": "Urefu wa mawimbi",
+  "Illustrative validity window": "Muda wa mfano unaohusika",
+  "{value} kn (sample)": "{value} kn (mfano)",
+  "{value} m (sample)": "{value} m (mfano)",
+  "06:00–12:00 EAT (illustrative test window)":
+    "06:00–12:00 EAT (muda wa mfano wa majaribio)",
+  "Generated UI fixture — no weather provider connected":
+    "Data ya mfano iliyotengenezwa kwa kiolesura — hakuna chanzo cha hali ya hewa kilichounganishwa",
+  "Synthetic preview": "Muhtasari wa uigaji",
+  "A synthetic trends and hotspot scenario is available in the sandbox. It uses no real accounts, reports, or locations; real community summaries remain unavailable.":
+    "Mfano wa uigaji wa mienendo na maeneo yenye mikusanyiko unapatikana kwenye sandbox. Hautumii akaunti, taarifa, au maeneo halisi; muhtasari halisi wa jamii bado haupatikani.",
+  "Review data-exchange draft": "Kagua rasimu ya ubadilishanaji wa data",
+  "Open official KMD daily marine forecast (external site)":
+    "Fungua utabiri rasmi wa kila siku wa bahari wa KMD (tovuti ya nje)",
+  "Open official KMD 7-day marine forecast (external site)":
+    "Fungua utabiri rasmi wa siku 7 wa bahari wa KMD (tovuti ya nje)",
+  "The KMD link opens its external official page; Mvuvi does not ingest its content or imply a partnership.":
+    "Kiungo cha KMD hufungua ukurasa wao rasmi wa nje; Mvuvi haipakui maudhui hayo wala kudokeza kuwa kuna ushirikiano.",
+  "View synthetic community preview": "Tazama muhtasari wa jamii wa uigaji",
+  "A synthetic example is shown below for contract discussion. No live forecast or safety alert is connected; check official local guidance.":
+    "Mfano wa uigaji hapa chini ni kwa majadiliano ya makubaliano. Hakuna utabiri wa moja kwa moja au tahadhari ya usalama iliyounganishwa; angalia mwongozo rasmi wa eneo lako.",
+  "The reporter-facing preview below uses only synthetic fixtures. The real aggregate issue map remains a separate reviewer-only feature.":
+    "Muhtasari hapa chini kwa watoa taarifa hutumia data ya uigaji pekee. Ramani halisi ya matukio yaliyojumlishwa ni huduma tofauti kwa wakaguzi pekee.",
+  "A reviewer-only local simulator uses an invented case. There is no real agency account, case routing, notification, cleanup, or partner agreement.":
+    "Uigaji wa ndani kwa wakaguzi pekee hutumia tukio la kubuni. Hakuna akaunti halisi ya taasisi, kuelekeza tukio, arifa, usafi, au makubaliano na mshirika.",
+  "A synthetic preview demonstrates aggregation and suppression; the real issue map is reviewer-only and is not a public hotspot feed.":
+    "Muhtasari wa uigaji unaonyesha ujumlishaji na kuficha data ndogo; ramani halisi ya matukio ni ya wakaguzi pekee na si chanzo cha umma cha maeneo yenye mikusanyiko.",
+  "The reviewer workspace has a local-only agency/partner simulation; real handoff needs approved organizations, permissions, and response states.":
+    "Sehemu ya wakaguzi ina uigaji wa ndani wa taasisi/mshirika pekee; makabidhiano halisi yanahitaji mashirika, ruhusa na hali za mwitikio zilizoidhinishwa.",
+  "Weather, community, USSD, points, and fisheries examples here are simulations only. They make no network requests, use no real user data, create no real records or rewards, and provide no safety guidance.":
+    "Mifano ya hali ya hewa, jamii, USSD, pointi na uvuvi hapa ni uigaji pekee. Haitumi maombi ya mtandao, haitumii data halisi ya mtumiaji, haitengenezi rekodi au zawadi halisi, na haitoi mwongozo wa usalama.",
+  "Demo-only previews are labeled below; they do not mean that an external provider, partner, or live data feed is connected.":
+    "Muhtasari wa maonyesho pekee umewekewa alama hapa chini; haimaanishi kuwa mtoa huduma, mshirika, au chanzo cha data ya moja kwa moja kimeunganishwa.",
+  "These invented values only demonstrate fields for a future partner feed. They are not current, historical, or official conditions and must never be used to decide whether it is safe to go to sea.":
+    "Thamani hizi zilizobuniwa zinaonyesha sehemu za data zinazoweza kutumiwa na mshirika baadaye pekee. Si hali za sasa, za kihistoria, au rasmi; kamwe usizitumie kuamua kama ni salama kwenda baharini.",
+  "Forecast area": "Eneo la utabiri",
+  "Synthetic test zone (no real geography)":
+    "Eneo la majaribio la uigaji (si eneo halisi)",
+  "12 kn (sample)": "12 kn (mfano)",
+  "0.8 m (sample)": "0.8 m (mfano)",
+  "Discussion draft — not an agreement":
+    "Rasimu ya majadiliano — si makubaliano",
+  "Two-way partner data exchange":
+    "Ubadilishanaji wa data wa pande mbili na mshirika",
+  "The intended idea is that Mvuvi shares agreed, privacy-screened information and a partner returns useful information or an explicit response status. No partner or exchange is approved yet.":
+    "Wazo ni Mvuvi kushiriki taarifa zilizoidhinishwa na kuchujwa kwa faragha, kisha mshirika arudishe taarifa muhimu au hali ya mwitikio iliyo wazi. Hakuna mshirika au ubadilishanaji ulioidhinishwa bado.",
+  "What Mvuvi could provide (only if approved)":
+    "Taarifa ambazo Mvuvi inaweza kutoa (kwa idhini pekee)",
+  "Privacy-screened aggregate report trends":
+    "Mienendo ya taarifa zilizojumlishwa na kuchujwa kwa faragha",
+  "Human review state kept separate from AI suggestions":
+    "Hali ya uhakiki wa binadamu ibaki tofauti na mapendekezo ya AI",
+  "Voluntary fisher records only under agreed consent and use rules":
+    "Rekodi za hiari za wavuvi kwa ridhaa na masharti ya matumizi yaliyokubaliwa pekee",
+  "What a partner could return (only if agreed)":
+    "Taarifa ambazo mshirika anaweza kurudisha (kwa makubaliano pekee)",
+  "Attributed marine forecast with issue and validity times":
+    "Utabiri wa bahari wenye chanzo kilichotajwa, muda wa kutolewa na muda unaohusika",
+  "Source, units, coverage, update cadence, and stale status":
+    "Chanzo, vipimo, eneo linalofunikwa, ratiba ya masasisho, na hali ya data iliyopitwa na wakati",
+  "Acknowledgement or response status with a defined meaning":
+    "Uthibitisho wa kupokea au hali ya mwitikio yenye maana iliyofafanuliwa",
+  "Open decisions: partner identity, permitted data fields and use, privacy/consent, delivery method, attribution, update schedule, and response expectations. No exact fisher locations or identities are included by default.":
+    "Maamuzi yanayosubiri: utambulisho wa mshirika, sehemu na matumizi ya data yanayoruhusiwa, faragha/ridhaa, njia ya uwasilishaji, kutaja chanzo, ratiba ya masasisho, na matarajio ya mwitikio. Maeneo halisi au utambulisho wa mvuvi haujumuishwi kwa chaguo-msingi.",
+  "SYNTHETIC COMMUNITY DATA — NOT REAL REPORTS":
+    "DATA YA UIGAJI WA JAMII — SI TAARIFA HALISI",
+  "Community trends and hotspot simulation":
+    "Uigaji wa mienendo ya jamii na maeneo yenye mikusanyiko",
+  "This local-only fixture illustrates submission-volume trends and privacy suppression. It uses no real reports, accounts, locations, or database; real multi-account testing still needs an approved test environment.":
+    "Data hii ya mfano inayoonekana hapa pekee inaonyesha mwelekeo wa idadi ya uwasilishaji na kuficha data kwa faragha. Haitumii taarifa, akaunti, maeneo, au hifadhidata halisi; majaribio halisi ya akaunti nyingi bado yanahitaji mazingira yaliyoidhinishwa.",
+  "Sample period A": "Kipindi cha mfano A",
+  "Sample period B": "Kipindi cha mfano B",
+  "Sample period C": "Kipindi cha mfano C",
+  "Waste report submissions": "Taarifa za taka zilizowasilishwa",
+  "Counts represent submitted records in this fixture, not pollution prevalence, cleanup outcomes, fishing effort, fish stocks, or causation.":
+    "Idadi hizi ni rekodi zilizowasilishwa kwenye mfano huu; hazionyeshi kiwango cha uchafuzi, matokeo ya usafi, juhudi za uvuvi, wingi wa samaki, au sababu ya tukio.",
+  "Synthetic hotspot cells": "Sehemu za ramani za uigaji zenye mikusanyiko",
+  "Fictional 1 km grid A": "Gridi ya kubuni ya kilomita 1 A",
+  "Fictional 1 km grid B": "Gridi ya kubuni ya kilomita 1 B",
+  "5+ synthetic test accounts":
+    "Akaunti 5 au zaidi za majaribio zilizotengenezwa",
+  "Suppressed — below the minimum-contributor threshold":
+    "Imefichwa — iko chini ya kiwango cha chini cha wachangiaji",
+  "{count} synthetic submissions": "Mawasilisho {count} ya uigaji",
+
   "Your reports": "Taarifa zako",
   "Private community waste reporting": "Taarifa za kibinafsi za taka za jamii",
+  "Share what you observe. Keep your reports private.":
+    "Shiriki unachokiona. Hifadhi taarifa zako kwa faragha.",
+  "A simple way to record what you see along the coast and manage your own reports.":
+    "Njia rahisi ya kurekodi unachokiona ufukweni na kusimamia taarifa zako binafsi.",
+  "For people and communities living and working by the ocean.":
+    "Kwa watu na jamii zinazoishi na kufanya kazi karibu na bahari.",
   "Start a report": "Anza taarifa",
   "You can save a draft when offline.":
     "Unaweza kuhifadhi rasimu ukiwa nje ya mtandao.",
@@ -1271,6 +2211,12 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Enter the observed species.": "Ingiza spishi uliyoiona.",
   "Enter the species or catch name.": "Ingiza spishi au jina la mavuno.",
   "Field observations": "Maoni ya uwandani",
+  "Common/local name": "Jina la kawaida au la eneo lako",
+  "Use the name people use in your area. A scientific name is not needed.":
+    "Tumia jina linalotumiwa na watu wa eneo lako; jina la kisayansi halihitajiki.",
+  "Enter the common/local name used in your area.":
+    "Ingiza jina la kawaida linalotumiwa katika eneo lako.",
+  "Local/common name:": "Jina la kawaida/eneo:",
   "Fishing area": "Eneo la uvuvi",
   "GPS accuracy": "Usahihi wa GPS",
   Hazard: "Hatari",
@@ -1312,6 +2258,9 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Quantity: "Kiasi",
   "Queue filter": "Kichujio cha foleni",
   "Record an environmental observation": "Rekodi maoni ya mazingira",
+  "What did you notice?": "Umeona nini?",
+  "Choose what you observed, add when and where, and save a private record.":
+    "Chagua ulichokiona, ongeza muda na mahali, kisha uhifadhi rekodi ya faragha.",
   "Record decision": "Rekodi uamuzi",
   "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.":
     "Rekodi uchafuzi, maono ya spishi, hatari na maoni mengine ya mazingira wakati wa kazi yako ya kawaida. Rekodi hizi ni za faragha kwako.",
@@ -1351,6 +2300,40 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Your session has ended. Sign in again to continue.":
     "Kipindi chako kimeisha. Ingia tena ili kuendelea.",
   "Reviewer issue map": "Ramani ya masuala kwa wakaguzi",
+  "Issue data refreshes every 5 minutes while this map is visible.":
+    "Data ya masuala huonyeshwa upya kila dakika 5 ramani hii inapoonekana.",
+  "Last checked at {time} EAT": "Ilipoangaliwa mwisho: saa {time} EAT",
+  "Issue data has not been checked yet.": "Data ya masuala bado haijaangaliwa.",
+  "A new hotspot cell now meets the reporting threshold.":
+    "Seli mpya ya hotspot inafikia kiwango cha taarifa.",
+  "New hotspot cells now meet the reporting threshold ({count}).":
+    "Seli mpya za hotspot zinafikia kiwango cha taarifa ({count}).",
+  "This notice is in-app only and is not a safety alert.":
+    "Taarifa hii inaonekana ndani ya programu pekee; si tahadhari ya usalama.",
+  "It marks submitted reports or observations, not a confirmed incident.":
+    "Inaashiria ripoti au maoni yaliyowasilishwa, si tukio lililothibitishwa.",
+  "Environmental context": "Muktadha wa mazingira",
+  "Latest coastal forecast by broad area":
+    "Utabiri wa hivi karibuni kwa maeneo makubwa ya pwani",
+  "Map markers are approximate broad-area anchors, not landing sites or sensor locations.":
+    "Alama za ramani zinaonyesha maeneo mapana kwa makadirio; si sehemu za kutua wala maeneo ya vitambuzi.",
+  "Wave forecasts use ECMWF WAM and weather forecasts use ECMWF IFS via Open-Meteo. These short-range model values are context only, not measurements, climate trends, or safety guidance.":
+    "Utabiri wa mawimbi hutumia ECMWF WAM na utabiri wa hali ya hewa ECMWF IFS kupitia Open-Meteo. Thamani hizi za muda mfupi ni muktadha tu, si vipimo, mwenendo wa hali ya hewa, wala mwongozo wa usalama.",
+  waves: "mawimbi",
+  wind: "upepo",
+  "Valid at {time} EAT": "Utabiri unahusu saa {time} EAT",
+  "Forecast checked at {time} EAT": "Utabiri uliangaliwa saa {time} EAT",
+  "Refresh failed; the displayed forecast may be stale.":
+    "Usasishaji umeshindwa; utabiri unaoonyeshwa unaweza kuwa wa zamani.",
+  "Forecast refreshes every 30 minutes while this map is visible.":
+    "Utabiri huonyeshwa upya kila dakika 30 ramani hii inapoonekana.",
+  "ECMWF WAM wave model": "Mfumo wa mawimbi wa ECMWF WAM",
+  "ECMWF IFS weather model": "Mfumo wa hali ya hewa wa ECMWF IFS",
+  "Official KMD marine guidance": "Mwongozo rasmi wa bahari wa KMD",
+  "Satellite imagery and climate datasets are not connected. No imagery is shown until an approved Google Earth Engine project and source are available.":
+    "Picha za satelaiti na seti za data za hali ya hewa hazijaunganishwa. Hakuna picha itakayoonyeshwa hadi mradi na chanzo cha Google Earth Engine viidhinishwe.",
+  "The map loads Stadia basemap tiles; the provider receives your IP address and viewed area. Only thresholded aggregate cells are placed on the map; no report payload is sent to the tile provider.":
+    "Ramani hupakia vigae vya msingi kutoka Stadia; mtoa huduma hupokea anwani yako ya IP na eneo unaloangalia. Seli za muhtasari zilizochujwa pekee ndizo zinazoonyeshwa; taarifa za ripoti hazitumwi kwa mtoa huduma wa vigae.",
   "Reviewer workspace": "Sehemu ya wakaguzi",
   "Reviewer aggregation map": "Ramani ya muhtasari wa mkaguzi",
   "Eligible aggregated cells": "Seli za muhtasari zinazostahili",
@@ -1361,6 +2344,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "To month": "Hadi mwezi",
   "Loading issue map…": "Inapakia ramani ya masuala…",
   "Load issues": "Pakia masuala",
+  "Refresh issue data": "Onyesha upya data ya masuala",
+  "All available months": "Miezi yote inayopatikana",
   "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.":
     "Ni seli za kilomita 1 pekee zenye angalau watoa taarifa 5 tofauti kwa mwezi na aina ya suala zinazoonyeshwa. Makundi madogo yanafichwa. Viwianishi sahihi, utambulisho, picha na maelezo havitumwi kwenye ramani hii.",
   "No eligible issue cells in this period. Suppressed cells are omitted for privacy.":
@@ -1395,6 +2380,123 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Chagua seli inayostahili ili kuona muhtasari wake.",
   "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.":
     "Ripoti iliyothibitishwa ni uamuzi wa mkaguzi pekee. Haionyeshi kuwa usafi, utekelezaji wa sheria au utatuzi wa tukio umefanyika.",
+  "Open interactive demo": "Fungua onyesho shirikishi",
+  "Try the interactive judge demo": "Jaribu onyesho shirikishi la majaji",
+  "Mvuvi field-to-response demo":
+    "Onyesho la Mvuvi kutoka taarifa hadi mwitikio",
+  "Choose a station and try the workflow yourself. Every case, reading, menu response, and map layer here is a local fictional demo; nothing is submitted or sent to a service.":
+    "Chagua kituo na ujaribu mtiririko mwenyewe. Kesi, vipimo, majibu ya menyu na tabaka zote ni mifano ya kubuni iliyo kwenye ukurasa huu; hakuna kinachowasilishwa au kutumwa kwa huduma.",
+  "Prototype boundary: this page does not contact mobile networks, sensors, government offices, satellite providers, or the Mvuvi database. The satellite layer is not connected; no imagery is simulated as real.":
+    "Kikomo cha mfano: ukurasa huu hauwasiliani na mitandao ya simu, vitambuzi, ofisi za serikali, watoa picha za satelaiti wala hifadhidata ya Mvuvi. Tabaka la satelaiti halijaunganishwa; hakuna picha ya kuigiza inayowasilishwa kama halisi.",
+  "Choose a demo station": "Chagua sehemu ya kujaribu",
+  "Feature-phone USSD": "USSD ya simu ya kawaida",
+  "Fisheries station": "Kituo cha uvuvi",
+  "Agency workload": "Kazi za taasisi",
+  "GIS layer explorer": "Chunguza tabaka za GIS",
+  "NO SIGN-IN": "HAIhitaji kuingia",
+  "LOCAL ONLY": "NDANI YA UKURASA PEKEE",
+  "RESET ANYTIME": "WEKA UPYA WAKATI WOWOTE",
+  "Interactive demo station": "Kituo cha onyesho shirikishi",
+  "All cases and readings are fictional and stay in this browser page. Nothing is submitted, sent, or saved.":
+    "Kesi na vipimo vyote ni vya kubuni na hubaki kwenye ukurasa huu. Hakuna kinachowasilishwa, kutumwa au kuhifadhiwa.",
+  "Choose a GIS layer": "Chagua tabaka la GIS",
+  "Layer overview": "Muhtasari wa tabaka",
+  "Report cells (demo)": "Seli za ripoti (onyesho)",
+  "Forecast context (demo)": "Muktadha wa utabiri (onyesho)",
+  "Satellite access": "Upatikanaji wa satelaiti",
+  "Illustrative layer explorer": "Kichunguzi cha tabaka za mfano",
+  "GIS layers, kept separate": "Tabaka za GIS zimetenganishwa",
+  "Switch between schematic layers to see the intended workflow. Demo cells and labels are invented; this is not a live map, satellite image, forecast, or report feed.":
+    "Badilisha tabaka za mchoro ili kuona mtiririko unaokusudiwa. Seli na majina ni ya kubuni; hii si ramani ya moja kwa moja, picha ya satelaiti, utabiri au taarifa za ripoti.",
+  "Actual satellite scenes need an approved Google Earth Engine project and collection, or a separately approved imagery provider and terms. No scene is drawn here.":
+    "Picha halisi za satelaiti zinahitaji mradi na mkusanyiko wa Google Earth Engine ulioidhinishwa, au mtoa picha na masharti yaliyoidhinishwa kando. Hakuna picha inayoonyeshwa hapa.",
+  "Schematic coastal map demo": "Mchoro wa eneo la pwani kwa onyesho",
+  "SCHEMATIC · FICTIONAL DEMO ZONE": "MCHORO · ENEO LA ONYESHO LA KUBUNI",
+  "Not satellite imagery": "Si picha ya satelaiti",
+  "Illustrative coastline · no real coordinates":
+    "Mchoro wa pwani · hakuna viwianishi halisi",
+  "Satellite layer not connected": "Tabaka la satelaiti halijaunganishwa",
+  "This control explains the missing integration; it does not show cached, mocked, or substituted imagery. Provide an approved GEE project/source or approve an alternative provider before connecting scenes.":
+    "Kidhibiti hiki kinaeleza muunganisho unaokosekana; hakionyeshi picha zilizohifadhiwa, za kubuni au zilizobadilishwa. Toa mradi/chanzo cha GEE kilichoidhinishwa au uidhinishe mtoa huduma mbadala kabla ya kuunganisha picha.",
+  "One evidence layer at a time": "Tabaka moja la ushahidi kwa wakati",
+  "Report cells would come only from privacy-thresholded submissions. Forecasts are environmental context. Neither layer proves pollution or changes the other layer's counts.":
+    "Seli za ripoti zitatokana na taarifa zilizochujwa kwa faragha pekee. Utabiri ni muktadha wa mazingira. Hakuna tabaka linalothibitisha uchafuzi au kubadilisha hesabu za jingine.",
+  "Demo cell A": "Seli ya onyesho A",
+  "Demo cell B": "Seli ya onyesho B",
+  "Demo cell C": "Seli ya onyesho C",
+  "synthetic only": "ya kubuni pekee",
+  "Environmental context · demo": "Muktadha wa mazingira · onyesho",
+  "Forecasts describe conditions, not waste reports.":
+    "Utabiri unaeleza hali, si ripoti za taka.",
+  "Satellite access check": "Ukaguzi wa upatikanaji wa satelaiti",
+  "No imagery request is made from this demo.":
+    "Onyesho hili haliombi picha yoyote.",
+  "Layer separation": "Utenganishaji wa tabaka",
+  "Report evidence, forecast context, and imagery are separate layers.":
+    "Ushahidi wa ripoti, muktadha wa utabiri na picha ni tabaka tofauti.",
+  "Agency and government workload": "Kazi za taasisi na serikali",
+  "Try a local queue, triage a fictional case, and walk it through acknowledgement, action, and closure. This is not connected to a government office or partner.":
+    "Jaribu foleni ya ndani, panga kesi ya kubuni, kisha ifikishe kwenye uthibitisho, hatua na kufungwa. Hii haijaunganishwa na ofisi ya serikali au mshirika.",
+  "All three cases and queue counts are invented and live only in this page's memory. Nothing is read from reports or sent to an organization, notification service, or database. Reset or reload to clear the demo.":
+    "Kesi zote tatu na hesabu za foleni ni za kubuni na hukaa kwenye kumbukumbu ya ukurasa huu pekee. Hakuna ripoti inayosomwa wala taarifa inayotumwa kwa taasisi, huduma ya arifa au hifadhidata. Weka upya au pakia ukurasa upya kufuta onyesho.",
+  "Simulated workload summary": "Muhtasari wa kazi za majaribio",
+  "Awaiting triage": "Zinasubiri kupangwa",
+  "Active simulations": "Majaribio yanayoendelea",
+  "Completed in this demo": "Yaliyokamilika kwenye onyesho",
+  "Agency work queue · simulation": "Foleni ya kazi za taasisi · jaribio",
+  "DEMO DATA": "TAARIFA ZA ONYESHO",
+  "Select a fictional case to review its local status.":
+    "Chagua kesi ya kubuni ili kuona hali yake ya ndani.",
+  "Shoreline debris assessment": "Tathmini ya vifusi ufukweni",
+  "Fictional coast sector A": "Eneo la kubuni la pwani A",
+  "Waste observation (synthetic)": "Uchunguzi wa taka (wa kubuni)",
+  "Illustrative report summary. No real photo, report, coordinates, or person is attached.":
+    "Muhtasari wa mfano. Hakuna picha, ripoti, viwianishi au mtu halisi aliyehusishwa.",
+  "Human review is simulated for this case only.":
+    "Uhakiki wa binadamu ni wa kuigiza kwa kesi hii pekee.",
+  "Drainage outlet follow-up": "Ufuatiliaji wa sehemu ya kutolea maji",
+  "Fictional coast sector B": "Eneo la kubuni la pwani B",
+  "Environmental observation (synthetic)": "Uchunguzi wa mazingira (wa kubuni)",
+  "Invented follow-up example for testing a referral workflow. No agency has received it.":
+    "Mfano wa kubuni wa kujaribu rufaa. Hakuna taasisi iliyoupokea.",
+  "No environmental incident has been verified.":
+    "Hakuna tukio la mazingira lililothibitishwa.",
+  "Fishing-gear collection check": "Ukaguzi wa ukusanyaji wa zana za uvuvi",
+  "Fictional coast sector C": "Eneo la kubuni la pwani C",
+  "Community observation (synthetic)": "Uchunguzi wa jamii (wa kubuni)",
+  "Fictional scenario for demonstrating a monitor-and-follow-up action.":
+    "Tukio la kubuni la kuonyesha ufuatiliaji na hatua ya baadaye.",
+  "No catch or species data is included.":
+    "Hakuna taarifa ya mavuno au spishi iliyojumuishwa.",
+  "FICTIONAL CASE": "KESI YA KUBUNI",
+  "Area · fictional": "Eneo · la kubuni",
+  "Case type": "Aina ya kesi",
+  "AI suggestion · simulated": "Pendekezo la AI · la kuigiza",
+  "Example only; not a model result.": "Mfano pekee; si matokeo ya modeli.",
+  "Human review · simulated": "Uhakiki wa binadamu · wa kuigiza",
+  "Route to (simulation only)": "Elekeza kwa (jaribio pekee)",
+  "Proposed next action": "Hatua inayopendekezwa",
+  "Activity for this demo case": "Shughuli za kesi hii ya onyesho",
+  "Reset all demo cases": "Weka upya kesi zote za onyesho",
+  "County environment desk (simulation)":
+    "Dawati la mazingira la kaunti (jaribio)",
+  "Public agency desk (simulation)": "Dawati la taasisi ya umma (jaribio)",
+  "Demo acknowledgement recorded for {organization}.":
+    "Uthibitisho wa jaribio umerekodiwa kwa {organization}.",
+  "Map layers": "Tabaka za ramani",
+  "Generate next synthetic reading": "Tengeneza kipimo kingine cha kubuni",
+  "Demo cycle {count}": "Mzunguko wa onyesho {count}",
+  "Synthetic scenario A — no sensor/API connected":
+    "Tukio la kubuni A — hakuna kihisi/API iliyounganishwa",
+  "Synthetic scenario B — no sensor/API connected":
+    "Tukio la kubuni B — hakuna kihisi/API iliyounganishwa",
+  "Synthetic scenario C — no sensor/API connected":
+    "Tukio la kubuni C — hakuna kihisi/API iliyounganishwa",
+  "Privacy-thresholded report cells": "Seli za ripoti zilizochujwa kwa faragha",
+  "Broad-area forecast markers": "Alama za utabiri wa maeneo mapana",
+  "Satellite imagery — not connected": "Picha za satelaiti — hazijaunganishwa",
+  "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.":
+    "Picha za satelaiti zinahitaji mradi/chanzo cha Google Earth Engine kilichoidhinishwa, au mtoa picha aliyeidhinishwa kando. Hakuna picha ya satelaiti inayoonyeshwa au kubadilishwa hapa.",
   buckets: "ndoo",
   crates: "makreti",
   kg: "kg",

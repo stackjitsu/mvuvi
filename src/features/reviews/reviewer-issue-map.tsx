@@ -1,8 +1,25 @@
 "use client";
 
-import { useMemo, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
+import { Button } from "@/components/ui/button";
+import {
+  COASTAL_AREA_IDS,
+  type CoastalAreaId,
+  type ReviewerCoastalMapResponse,
+} from "@/contracts/coastal-brief";
+import {
+  getReviewerCoastalMap,
+  ReviewerCoastalMapApiError,
+} from "./reviewer-coastal-map-api";
 import {
   getReviewerIssueGrid,
   IssueGridApiError,
@@ -10,9 +27,11 @@ import {
   type IssueLayer,
   type IssueGridResponse,
 } from "./issue-grid-api";
+import type { CoastalMapMarker } from "./issue-grid-renderer";
 
 type MapRendererProps = {
   cells: IssueGridCell[];
+  coastalAreas: CoastalMapMarker[];
   selectedCellId: string | null;
   onSelect: (cellId: string) => void;
   onError: () => void;
@@ -31,23 +50,54 @@ const LAYERS: IssueLayer[] = [
 
 const inputClassName =
   "min-h-11 rounded border border-border bg-surface px-3 py-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const ISSUE_REFRESH_MS = 5 * 60 * 1_000;
+const FORECAST_REFRESH_MS = 30 * 60 * 1_000;
+const AREA_MAP_ANCHORS: Record<CoastalAreaId, [number, number]> = {
+  mombasa: [39.7, -4.1],
+  kilifi: [39.9, -3.7],
+  kwale: [39.6, -4.3],
+  lamu: [40.8, -2.3],
+};
+const areaLabels: Record<CoastalAreaId, MessageKey> = {
+  mombasa: "Mombasa coast",
+  kilifi: "Kilifi coast",
+  kwale: "Kwale coast",
+  lamu: "Lamu coast",
+};
 
 export function ReviewerIssueMap() {
   const { t, locale } = useReporterLocale();
   const currentMonth = useMemo(() => currentNairobiMonth(), []);
-  const [fromMonth, setFromMonth] = useState(currentMonth);
+  const [fromMonth, setFromMonth] = useState(() =>
+    shiftMonth(currentMonth, -11),
+  );
   const [toMonth, setToMonth] = useState(currentMonth);
   const [response, setResponse] = useState<IssueGridResponse | null>(null);
+  const [coastalMap, setCoastalMap] =
+    useState<ReviewerCoastalMapResponse | null>(null);
+  const [coastalLoading, setCoastalLoading] = useState(true);
+  const [coastalError, setCoastalError] = useState(false);
+  const [coastalCheckedAt, setCoastalCheckedAt] = useState<string | null>(null);
+  const [issueCheckedAt, setIssueCheckedAt] = useState<string | null>(null);
+  const [hotspotNoticeCount, setHotspotNoticeCount] = useState(0);
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedLayer, setSelectedLayer] = useState<IssueLayer | "all">("all");
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [showIssueCells, setShowIssueCells] = useState(true);
+  const [showForecastMarkers, setShowForecastMarkers] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
-  const [mapLoading, setMapLoading] = useState(false);
+  const [mapLoading, setMapLoading] = useState(true);
   const [mapError, setMapError] = useState(false);
   const [MapRenderer, setMapRenderer] =
     useState<ComponentType<MapRendererProps> | null>(null);
+  const loadVersion = useRef(0);
+  const coastalRequestActive = useRef(false);
+  const translateRef = useRef(t);
+  useEffect(() => {
+    translateRef.current = t;
+  }, [t]);
+  const knownEligibleCells = useRef<Set<string> | null>(null);
 
   const months = useMemo(
     () => [...new Set(response?.cells.map((cell) => cell.month) ?? [])].sort(),
@@ -66,43 +116,137 @@ export function ReviewerIssueMap() {
     ? visibleCells.filter((cell) => cell.cellId === selectedCellId)
     : [];
   const selectedCell = selectedRows[0] ?? visibleCells[0] ?? null;
+  const localeTag = locale === "sw" ? "sw-KE" : "en-KE";
+  const coastalMarkers = useMemo<CoastalMapMarker[]>(
+    () =>
+      COASTAL_AREA_IDS.map((area) => {
+        const entry = coastalMap?.areas.find((item) => item.area === area);
+        const brief = entry?.status === "available" ? entry.brief : null;
+        const latest = brief?.hours[0];
+        const metrics = [
+          latest?.marine?.waveHeightM == null
+            ? null
+            : `${formatMapNumber(latest.marine.waveHeightM, localeTag)} m`,
+          latest?.weather?.windSpeedKph == null
+            ? null
+            : `${formatMapNumber(latest.weather.windSpeedKph, localeTag)} km/h`,
+        ].filter((value): value is string => value !== null);
+        return {
+          area,
+          label: t(areaLabels[area]),
+          details:
+            metrics.length > 0
+              ? metrics.join(" · ")
+              : t("Forecast unavailable"),
+          status: entry?.status === "available" ? "available" : "unavailable",
+          coordinates: AREA_MAP_ANCHORS[area],
+        };
+      }),
+    [coastalMap, localeTag, t],
+  );
 
-  async function loadIssueGrid() {
-    setLoading(true);
-    setError(null);
-    setMapOpen(false);
-    setMapError(false);
+  const refreshIssueGrid = useCallback(
+    async (announceNewCells: boolean) => {
+      const version = ++loadVersion.current;
+      try {
+        const result = await getReviewerIssueGrid(fromMonth, toMonth);
+        if (version !== loadVersion.current) return;
+        const currentCells = result.cells.filter(
+          (cell) => cell.month === currentMonth,
+        );
+        const nextKeys = new Set(currentCells.map(issueCellKey));
+        const known = knownEligibleCells.current;
+        if (announceNewCells && known) {
+          const newCount = [...nextKeys].filter(
+            (key) => !known.has(key),
+          ).length;
+          if (newCount > 0) setHotspotNoticeCount((count) => count + newCount);
+        }
+        knownEligibleCells.current = new Set([...(known ?? []), ...nextKeys]);
+        setResponse(result);
+        setIssueCheckedAt(new Date().toISOString());
+        setError(null);
+      } catch (requestError) {
+        if (version !== loadVersion.current) return;
+        setError(
+          requestError instanceof IssueGridApiError
+            ? requestError.message
+            : translateRef.current(
+                "Could not load the reviewer issue map. Please try again.",
+              ),
+        );
+      } finally {
+        if (version === loadVersion.current) setLoading(false);
+      }
+    },
+    [currentMonth, fromMonth, toMonth],
+  );
+
+  const refreshCoastalMap = useCallback(async () => {
+    if (coastalRequestActive.current) return;
+    coastalRequestActive.current = true;
+    setCoastalLoading(true);
     try {
-      const result = await getReviewerIssueGrid(fromMonth, toMonth);
-      setResponse(result);
-      setSelectedMonth(result.cells.at(-1)?.month ?? null);
-      setSelectedCellId(null);
+      const result = await getReviewerCoastalMap();
+      setCoastalMap(result);
+      setCoastalCheckedAt(result.checkedAt);
+      setCoastalError(false);
     } catch (requestError) {
-      setResponse(null);
-      setError(
-        requestError instanceof IssueGridApiError
-          ? requestError.message
-          : t("Could not load the reviewer issue map. Please try again."),
-      );
+      setCoastalError(true);
+      if (requestError instanceof ReviewerCoastalMapApiError) {
+        setCoastalLoading(false);
+      }
     } finally {
-      setLoading(false);
+      setCoastalLoading(false);
+      coastalRequestActive.current = false;
     }
-  }
+  }, []);
 
-  async function openMap() {
-    if (mapLoading) return;
-    setMapError(false);
-    setMapLoading(true);
-    try {
-      const rendererModule = await import("./issue-grid-renderer");
-      setMapRenderer(() => rendererModule.IssueGridRenderer);
-      setMapOpen(true);
-    } catch {
-      setMapError(true);
-    } finally {
-      setMapLoading(false);
-    }
-  }
+  useEffect(() => {
+    knownEligibleCells.current = null;
+    void refreshIssueGrid(false);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void refreshIssueGrid(true);
+    };
+    const interval = window.setInterval(refresh, ISSUE_REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+      loadVersion.current += 1;
+    };
+  }, [refreshIssueGrid]);
+
+  useEffect(() => {
+    const initialRefresh = window.setTimeout(() => void refreshCoastalMap(), 0);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void refreshCoastalMap();
+    };
+    const interval = window.setInterval(refresh, FORECAST_REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(initialRefresh);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [refreshCoastalMap]);
+
+  useEffect(() => {
+    let active = true;
+    void import("./issue-grid-renderer")
+      .then((rendererModule) => {
+        if (active) setMapRenderer(() => rendererModule.IssueGridRenderer);
+      })
+      .catch(() => {
+        if (active) setMapError(true);
+      })
+      .finally(() => {
+        if (active) setMapLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const sortedCells = [...visibleCells].sort(
     (left, right) => right.reportCount - left.reportCount,
@@ -133,7 +277,16 @@ export function ReviewerIssueMap() {
           <input
             className={inputClassName}
             max={toMonth}
-            onChange={(event) => setFromMonth(event.currentTarget.value)}
+            onChange={(event) => {
+              knownEligibleCells.current = null;
+              setHotspotNoticeCount(0);
+              setLoading(true);
+              setError(null);
+              setResponse(null);
+              setSelectedMonth(null);
+              setSelectedCellId(null);
+              setFromMonth(event.currentTarget.value);
+            }}
             type="month"
             value={fromMonth}
           />
@@ -143,26 +296,283 @@ export function ReviewerIssueMap() {
           <input
             className={inputClassName}
             min={fromMonth}
-            onChange={(event) => setToMonth(event.currentTarget.value)}
+            onChange={(event) => {
+              knownEligibleCells.current = null;
+              setHotspotNoticeCount(0);
+              setLoading(true);
+              setError(null);
+              setResponse(null);
+              setSelectedMonth(null);
+              setSelectedCellId(null);
+              setToMonth(event.currentTarget.value);
+            }}
             type="month"
             value={toMonth}
           />
         </label>
-        <button
-          className="min-h-11 rounded bg-[var(--color-brand)] px-4 py-2 font-semibold text-white hover:bg-[var(--color-brand-strong)] disabled:opacity-60"
+        <Button
+          size="compact"
           disabled={loading || !fromMonth || !toMonth}
-          onClick={() => void loadIssueGrid()}
+          onClick={() => void refreshIssueGrid(true)}
           type="button"
         >
-          {loading ? t("Loading issue map…") : t("Load issues")}
-        </button>
+          {loading
+            ? t("Loading issue map…")
+            : response
+              ? t("Refresh issue data")
+              : t("Load issues")}
+        </Button>
       </section>
+      <p className="text-xs text-ink-muted">
+        {t("Issue data refreshes every 5 minutes while this map is visible.")}{" "}
+        {issueCheckedAt
+          ? t("Last checked at {time} EAT", {
+              time: formatMapDateTime(issueCheckedAt, localeTag),
+            })
+          : t("Issue data has not been checked yet.")}
+      </p>
 
       <p className="border-l-4 border-[var(--color-signal)] bg-[#fff7e8] px-4 py-3 text-sm leading-6 text-[#6f481d]">
         {t(
           "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.",
         )}
       </p>
+
+      {hotspotNoticeCount > 0 ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950"
+          role="status"
+        >
+          <p>
+            {hotspotNoticeCount === 1
+              ? t("A new hotspot cell now meets the reporting threshold.")
+              : t(
+                  "New hotspot cells now meet the reporting threshold ({count}).",
+                  {
+                    count: hotspotNoticeCount,
+                  },
+                )}{" "}
+            {t("This notice is in-app only and is not a safety alert.")}{" "}
+            {t(
+              "It marks submitted reports or observations, not a confirmed incident.",
+            )}
+          </p>
+          <Button
+            onClick={() => setHotspotNoticeCount(0)}
+            size="compact"
+            variant="secondary"
+          >
+            {t("Cancel")}
+          </Button>
+        </div>
+      ) : null}
+
+      <section
+        aria-labelledby="coastal-context-heading"
+        className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-6"
+      >
+        <div>
+          <p className="text-sm font-semibold text-brand-strong">
+            {t("Environmental context")}
+          </p>
+          <h2
+            className="mt-1 text-xl font-semibold tracking-tight text-ocean-deep"
+            id="coastal-context-heading"
+          >
+            {t("Latest coastal forecast by broad area")}
+          </h2>
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-ink-muted">
+            {t(
+              "Wave forecasts use ECMWF WAM and weather forecasts use ECMWF IFS via Open-Meteo. These short-range model values are context only, not measurements, climate trends, or safety guidance.",
+            )}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-ink-muted">
+            {t(
+              "Map markers are approximate broad-area anchors, not landing sites or sensor locations.",
+            )}
+          </p>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {coastalMarkers.map((marker) => {
+            const entry = coastalMap?.areas.find(
+              (item) => item.area === marker.area,
+            );
+            const brief = entry?.status === "available" ? entry.brief : null;
+            const hour = brief?.hours[0];
+            return (
+              <li
+                className="rounded-xl border border-border bg-canvas p-4"
+                key={marker.area}
+              >
+                <h3 className="font-semibold text-ocean-deep">
+                  {marker.label}
+                </h3>
+                {brief && hour ? (
+                  <>
+                    <p className="mt-2 text-lg font-semibold text-ink">
+                      {hour.marine?.waveHeightM == null
+                        ? "—"
+                        : `${formatMapNumber(hour.marine.waveHeightM, localeTag)} m`}
+                      <span className="px-2 text-sm font-normal text-ink-muted">
+                        {t("waves")}
+                      </span>
+                    </p>
+                    <p className="text-sm text-ink-muted">
+                      {hour.weather?.windSpeedKph == null
+                        ? "—"
+                        : `${formatMapNumber(hour.weather.windSpeedKph, localeTag)} km/h`}{" "}
+                      {t("wind")}
+                    </p>
+                    <p className="mt-2 text-xs text-ink-muted">
+                      {t("Valid at {time} EAT", {
+                        time: formatMapDateTime(hour.validAt, localeTag),
+                      })}
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-3 text-sm text-amber-900">
+                    {coastalLoading
+                      ? t("Loading forecast…")
+                      : t("Forecast unavailable")}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-xs leading-5 text-ink-muted">
+          {coastalCheckedAt
+            ? t("Forecast checked at {time} EAT", {
+                time: formatMapDateTime(coastalCheckedAt, localeTag),
+              })
+            : coastalLoading
+              ? t("Loading forecast…")
+              : t("Forecast unavailable")}
+          {coastalError
+            ? ` · ${t("Refresh failed; the displayed forecast may be stale.")}`
+            : ` · ${t("Forecast refreshes every 30 minutes while this map is visible.")}`}
+        </p>
+        <p className="rounded-lg border border-dashed border-border bg-canvas px-3 py-2 text-sm text-ink-muted">
+          {t(
+            "Satellite imagery and climate datasets are not connected. No imagery is shown until an approved Google Earth Engine project and source are available.",
+          )}
+        </p>
+        <Button
+          disabled={coastalLoading}
+          onClick={() => void refreshCoastalMap()}
+          size="compact"
+          variant="secondary"
+        >
+          {coastalLoading ? t("Refreshing forecast…") : t("Refresh forecast")}
+        </Button>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+          <a
+            className="text-brand-strong underline underline-offset-2"
+            href="https://open-meteo.com/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("Data served by Open-Meteo")}
+          </a>
+          <a
+            className="text-brand-strong underline underline-offset-2"
+            href="https://www.ecmwf.int/en/forecasts/dataset/ecmwf-real-time-forecasts-wam"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("ECMWF WAM wave model")}
+          </a>
+          <a
+            className="text-brand-strong underline underline-offset-2"
+            href="https://www.ecmwf.int/en/forecasts/dataset/ecmwf-real-time-forecasts-ifs"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("ECMWF IFS weather model")}
+          </a>
+          <a
+            className="text-brand-strong underline underline-offset-2"
+            href="https://meteo.go.ke/our-products/daily-marine-forecast/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("Official KMD marine guidance")}
+          </a>
+        </div>
+        <p className="text-xs leading-5 text-ink-muted">
+          {t(
+            "The map loads Stadia basemap tiles; the provider receives your IP address and viewed area. Only thresholded aggregate cells are placed on the map; no report payload is sent to the tile provider.",
+          )}
+        </p>
+        {mapLoading ? (
+          <p className="text-sm text-ink-muted" role="status">
+            {t("Loading map…")}
+          </p>
+        ) : null}
+        {mapError ? (
+          <p className="text-sm font-medium text-amber-900" role="alert">
+            {t(
+              "Map tiles are unavailable. Use the aggregated cell list below.",
+            )}
+          </p>
+        ) : null}
+        <fieldset className="rounded-xl border border-border bg-canvas p-4">
+          <legend className="px-1 text-sm font-semibold text-ink">
+            {t("Map layers")}
+          </legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
+              <input
+                checked={showIssueCells}
+                className="size-5 accent-[var(--color-brand)]"
+                onChange={(event) =>
+                  setShowIssueCells(event.currentTarget.checked)
+                }
+                type="checkbox"
+              />
+              {t("Privacy-thresholded report cells")}
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
+              <input
+                checked={showForecastMarkers}
+                className="size-5 accent-[var(--color-brand)]"
+                onChange={(event) =>
+                  setShowForecastMarkers(event.currentTarget.checked)
+                }
+                type="checkbox"
+              />
+              {t("Broad-area forecast markers")}
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink-muted">
+              <input
+                checked={false}
+                className="size-5"
+                disabled
+                readOnly
+                type="checkbox"
+              />
+              {t("Satellite imagery — not connected")}
+            </label>
+          </div>
+          <p className="mt-3 border-l-4 border-signal bg-sand/60 px-3 py-2 text-sm leading-6 text-ink">
+            {t(
+              "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.",
+            )}
+          </p>
+        </fieldset>
+        {MapRenderer ? (
+          <div className="overflow-hidden rounded-xl border border-border bg-canvas p-2">
+            <MapRenderer
+              cells={showIssueCells ? visibleCells : []}
+              coastalAreas={showForecastMarkers ? coastalMarkers : []}
+              label={t("Reviewer aggregation map")}
+              onError={() => setMapError(true)}
+              onSelect={setSelectedCellId}
+              selectedCellId={selectedCell?.cellId ?? null}
+            />
+          </div>
+        ) : null}
+      </section>
 
       {error ? (
         <p className="text-sm font-medium text-red-800" role="alert">
@@ -191,6 +601,7 @@ export function ReviewerIssueMap() {
                   }
                   value={selectedMonth ?? ""}
                 >
+                  <option value="">{t("All available months")}</option>
                   {months.map((month) => (
                     <option key={month} value={month}>
                       {formatMonth(month, locale)}
@@ -228,50 +639,6 @@ export function ReviewerIssueMap() {
               {t("No eligible cells for this month and issue layer.")}
             </p>
           ) : null}
-
-          <section aria-label={t("Aggregated issue cells")}>
-            <p className="mb-3 text-sm leading-6 text-[var(--color-ink-muted)]">
-              {t(
-                "Opening the map sends your IP address and viewed map area to Stadia Maps. Only thresholded aggregate cells are displayed; no report payload is sent to the tile provider.",
-              )}
-            </p>
-            <button
-              className="min-h-11 rounded border border-border bg-surface px-4 py-2 font-semibold text-ink hover:bg-surface-muted"
-              disabled={mapLoading || visibleCells.length === 0}
-              onClick={() => {
-                if (mapOpen) setMapOpen(false);
-                else void openMap();
-              }}
-              type="button"
-            >
-              {mapLoading
-                ? t("Loading map…")
-                : mapOpen
-                  ? t("Close map")
-                  : t("Open map")}
-            </button>
-            {mapError ? (
-              <p
-                className="mt-3 text-sm font-medium text-amber-900"
-                role="alert"
-              >
-                {t(
-                  "Map tiles are unavailable. Use the aggregated cell list below.",
-                )}
-              </p>
-            ) : null}
-            {mapOpen && MapRenderer && visibleCells.length > 0 ? (
-              <div className="mt-3 border border-border bg-surface p-2">
-                <MapRenderer
-                  cells={visibleCells}
-                  label={t("Reviewer aggregation map")}
-                  onError={() => setMapError(true)}
-                  onSelect={setSelectedCellId}
-                  selectedCellId={selectedCell?.cellId ?? null}
-                />
-              </div>
-            ) : null}
-          </section>
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section aria-labelledby="eligible-cells-heading">
@@ -393,6 +760,31 @@ function formatMonth(value: string, locale: string): string {
     year: "numeric",
     timeZone: "Africa/Nairobi",
   }).format(new Date(Date.UTC(year!, month! - 1, 15)));
+}
+
+function issueCellKey(cell: IssueGridCell): string {
+  return `${cell.month}:${cell.cellId}:${cell.layer}`;
+}
+
+function formatMapNumber(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+function formatMapDateTime(value: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "Africa/Nairobi",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
+function shiftMonth(value: string, offset: number): string {
+  const [year, month] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1 + offset, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function currentNairobiMonth(): string {

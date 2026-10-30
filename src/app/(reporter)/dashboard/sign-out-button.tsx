@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/features/auth/auth-client";
 import { useReporterLocale } from "@/features/locale/locale-provider";
@@ -108,52 +109,56 @@ export function SignOutButton({ userId }: { userId: string }) {
           )}
         </p>
       ) : null}
-      <button
-        className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+      <Button
+        className="w-full sm:w-auto"
+        size="compact"
+        variant="secondary"
         disabled={busy}
         onClick={beginSignOut}
         type="button"
       >
         {busy ? t("Signing out…") : t("Sign out")}
-      </button>
+      </Button>
 
       {confirmDiscard ? (
         <div
           aria-labelledby="discard-drafts-heading"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 text-left"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ocean-deep/60 p-4 text-left backdrop-blur-sm"
           role="dialog"
         >
-          <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <section className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
             <h2
-              className="text-xl font-bold text-slate-950"
+              className="text-xl font-bold text-ink"
               id="discard-drafts-heading"
             >
               {t("Unsent local drafts")}
             </h2>
-            <p className="mt-3 leading-6 text-slate-700">
+            <p className="mt-3 leading-6 text-ink-muted">
               {t(
                 "You have {count} unsent draft(s) on this device. Cancel keeps your session and drafts. Confirmed discard deletes only this account’s drafts before signing out.",
                 { count: draftCount },
               )}
             </p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button
-                className="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+              <Button
+                className="w-full sm:w-auto"
+                variant="secondary"
                 disabled={busy}
                 onClick={() => setConfirmDiscard(false)}
                 type="button"
               >
                 {t("Cancel")}
-              </button>
-              <button
-                className="rounded-xl bg-red-800 px-4 py-3 font-semibold text-white hover:bg-red-900 disabled:opacity-60"
+              </Button>
+              <Button
+                className="w-full sm:w-auto"
+                variant="danger"
                 disabled={busy}
                 onClick={() => void finishSignOut(true, true)}
                 type="button"
               >
                 {busy ? t("Signing out…") : t("Discard drafts and sign out")}
-              </button>
+              </Button>
             </div>
           </section>
         </div>

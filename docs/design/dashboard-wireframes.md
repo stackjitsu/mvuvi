@@ -1,7 +1,7 @@
 # Mvuvi dashboard wireframes
 
-Status: proposed wireframe; no dashboard behavior or backend contract changes.
-Date: 2026-10-25
+Status: visual refinement in progress after review of a 1920px reporter-home screenshot. The first pass was too narrow, over-decorated, and sparse; the dashboard is being rebuilt around real personal records, clear actions, and direct official marine guidance. No synthetic values are presented as live data.
+Updated: 2026-10-29
 
 These wireframes define the information hierarchy before visual implementation. They deliberately
 use real product concepts and honest empty states. No invented counts, charts, hotspots, response
@@ -34,9 +34,17 @@ separate applications.
 On mobile the sidebar becomes a labelled menu or bottom navigation with no more than five top-level
 items. The active module is indicated by text and a restrained surface change, not a neon pill.
 
+## Current reviewer landing — first pass
+
+`/review` is a reviewer-protected landing page. It combines a preview of actual oldest-first reports from the private queue with current-month counts returned by the existing privacy-thresholded issue-grid API. The queue preview is not a total count; aggregate values are not unique-person counts or confirmation of incidents. Below-threshold cells are suppressed, and an empty result is not presented as proof of no activity. Work-area links lead to the full queue, aggregate map, and explicitly local response simulation.
+
+The marine-weather panel contains official KMD links only. KMD machine access and reuse terms are not established, so Mvuvi displays no copied forecast values or safety alerts. The issue-map route loads available aggregate layers over a bounded 12-month range; species-sighting observations remain visibly separate from verified waste reports.
+
 ## 1. Reporter dashboard
 
-**Question:** What happened to my reports?
+**Question:** What can I do now, and where can I find official coastal guidance?
+
+The signed-in home should make the waste-report action unmistakable, place official marine-forecast links within one step, and make personal observation/catch logs and saved drafts easy to resume. Report history remains real, private user data. Until a forecast data source and use terms are approved, the screen links directly to KMD rather than inventing weather values or presenting a non-official model as an official alert.
 
 ```text
 ┌──────────────────────────────────────┐
@@ -186,7 +194,7 @@ contracts exist.
 
 ## Deliberately deferred
 
-- Human-review queue and verification dashboard.
-- Public hotspot map.
-- Weather, fisheries, rewards and institutional integrations.
-- Real chart data until corresponding APIs and privacy rules exist.
+- Public hotspot map; the existing map is reviewer-only and thresholded.
+- Live/place-specific weather ingestion, safety alerts, and fisheries/institutional integrations.
+- Real reward payouts; the existing rewards view is a demo.
+- Any additional chart whose source API and privacy rules are not defined.

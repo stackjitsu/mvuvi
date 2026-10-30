@@ -2,6 +2,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
+import { Button } from "@/components/ui/button";
 import { appendReview, ReviewApiError, type ReviewCommand } from "./review-api";
 import {
   reviewControl,
@@ -169,15 +170,11 @@ export function ReviewForm({
           ) : null}
         </fieldset>
         {!preview ? (
-          <button
-            type="submit"
-            className="min-h-11 rounded bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-70"
-            disabled={locked}
-          >
+          <Button type="submit" size="compact" disabled={locked}>
             {t("Preview review")}
-          </button>
+          </Button>
         ) : (
-          <div className="space-y-3 bg-surface-muted p-4">
+          <div className="space-y-3 rounded-xl border border-border bg-surface-muted p-4">
             <h3 className="font-semibold">{t("Preview review")}</h3>
             <p>
               {t(
@@ -205,17 +202,18 @@ export function ReviewForm({
               )}
             </p>
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
                 type="button"
+                size="compact"
                 onClick={confirm}
                 disabled={locked}
-                className="min-h-11 bg-brand px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-70"
               >
                 {t(busy ? "Please wait…" : "Confirm review")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={reviewControl}
+                variant="secondary"
+                size="compact"
                 disabled={locked}
                 onClick={() => {
                   setPreview(null);
@@ -223,7 +221,7 @@ export function ReviewForm({
                 }}
               >
                 {t("Edit review")}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -233,14 +231,15 @@ export function ReviewForm({
       </div>
       {saved ? <p role="status">{t("Review saved.")}</p> : null}
       {conflict || blocked ? (
-        <button
+        <Button
           type="button"
-          className={reviewControl}
+          variant="secondary"
+          size="compact"
           onClick={reload}
           disabled={busy}
         >
           {t("Reload and discard unsent text")}
-        </button>
+        </Button>
       ) : null}
     </section>
   );

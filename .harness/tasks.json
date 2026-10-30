@@ -1945,6 +1945,548 @@
       "evidence": [
         "User explicitly said proceed after proposed feature-branch/PR workflow. Fresh fetch confirms origin/main remains d96fb85; original main e52d4b6 with uncommitted reconciled source is preserved."
       ]
+    },
+    {
+      "id": "MVUVI-PHOTO-LOCAL-01",
+      "title": "Enable private filesystem photos for loopback local review",
+      "status": "completed",
+      "goal": "Make existing local report photos readable in the production-built localhost preview without selecting a hosted storage provider or weakening the production fail-closed default.",
+      "acceptanceCriteria": [
+        "Production photo routes remain fail-closed unless an explicit local-review flag is enabled.",
+        "The local-review filesystem option requires a loopback Better Auth URL and an explicit private-photo directory outside public/.",
+        "The configured local report photo can be read and integrity-checked by the localhost app; no photo bytes or auth cookie are exposed in logs.",
+        "Unit/static/lint/build checks pass and no production storage provider is configured."
+      ],
+      "context": "application-backend + reporter PWA",
+      "owner": "Orchestrator coordinating backend/frontend acceptance",
+      "allowedPaths": [
+        "src/server/application/reports/photo-storage.ts",
+        "tests/unit/photo-storage.test.ts",
+        "README.md",
+        ".env.example",
+        ".harness/**"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/architecture/rules.md",
+        "docs/testing/testing-contract.md"
+      ],
+      "invariants": [
+        "Hosted/production photo storage remains unconfigured and fails closed by default.",
+        "Local filesystem photos stay outside public/ and require the explicit local-only flag plus loopback auth origin.",
+        "Never reveal photo storage keys, bytes, session cookies or reporter identity in user-visible errors or logs."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User-reported local report-photo HTTP 500 after reviewer merge"
+      ],
+      "nextAction": "Keep the loopback-only preview process local. Hosted photo storage, authenticated reviewer UI/browser acceptance, and physical-device acceptance remain separate gates; do not push or deploy without authorization.",
+      "evidence": [
+        "Confirmed the supplied report row and 319722-byte private file exist. Root cause was the production-mode filesystem adapter guard.",
+        "Added explicit MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE=true opt-in; production still fails closed by default, and opt-in requires explicit private directory plus loopback BETTER_AUTH_URL. Regression coverage accepts loopback and rejects non-loopback settings.",
+        "npm run format, lint, static, unit and contract passed; production npm run build passed. Unit suite includes the local-preview guard tests.",
+        "Restarted production Next bound to localhost only with the opt-in. Fresh dedicated reviewer account was registered through public reporter signup, verified from MailDev, then granted reviewer role using the audited provisioning CLI. New session fetched the supplied photo successfully (HTTP 200, image/jpeg, 319722 bytes), and was signed out. No exposed cookie reused or logged.",
+        "The grant is recorded in reviewer_provision_audit. Account is local-only; credentials are held outside the repository at %LOCALAPPDATA%\\Temp\\opencode\\mvuvi-reviewer-demo-20261029.json. No hosted storage, push, or deployment was selected."
+      ]
+    },
+    {
+      "id": "MVUVI-CONCEPT-UX-01",
+      "title": "Connect concept-note workflows and demo partner exchanges safely",
+      "status": "claimed",
+      "goal": "Make existing reporter/model-demo workflows discoverable, provide explicitly synthetic weather/trend previews and a reviewer-only local agency-response simulation, and draft the two-way partner data-exchange contract without implying live integrations.",
+      "acceptanceCriteria": [
+        "The product scope matrix records concept-note objectives, current implementation, truthful UI treatment and separately deferred work.",
+        "Reporter home/navigation links to waste reporting, field observations, catch/sales records, rewards sandbox, clearly labeled model demos and the authenticated concept sandbox; report history and offline drafts remain reachable.",
+        "Demo-to-product handoffs are explicit and manual: no model photo/result is copied into a report or observation, and a species suggestion can only lead to an observation after independent fisher confirmation.",
+        "The concept sandbox maps every workflow stage and integration readiness state; its workflow stepper remains local-only and does not create records.",
+        "Weather conditions and community trends/hotspots may appear only as clearly marked synthetic UI fixtures, with no real location, forecast, report, account or provider data; the weather sample is never safety guidance and hotspot examples preserve suppression semantics.",
+        "A reviewer-protected agency/government response simulator uses only an invented case and local component state; organization selection does not add roles, grant access, contact partners or modify real review records. Isolated browser coverage verifies EN/SW, mobile/tablet/desktop, local action/reset behavior, and no API/external calls.",
+        "A two-way partner data-exchange discussion draft describes privacy boundaries and open obligations without asserting a partner, source, legal agreement, response SLA or live feed.",
+        "New copy is bilingual, keyboard accessible and responsive without overflow at mobile/tablet/desktop widths.",
+        "No backend/API/schema, model, real GIS aggregation, weather-provider, institutional routing or rewards-policy behavior changes are introduced."
+      ],
+      "context": "reporter PWA frontend",
+      "owner": "Orchestrator; reporter frontend context",
+      "allowedPaths": [
+        "src/app/(reporter)/dashboard/page.tsx",
+        "src/app/(reporter)/concept-sandbox/page.tsx",
+        "src/app/(reviewer)/review/response-sandbox/page.tsx",
+        "src/components/reporter-navigation.tsx",
+        "src/components/reviewer-shell.tsx",
+        "src/features/dashboard/**",
+        "src/features/reviews/agency-response-sandbox.tsx",
+        "tests/browser/reviewer.spec.ts",
+        "tests/browser/reviewer-server.mjs",
+        "src/features/reports/report-history.tsx",
+        "src/features/image-analysis/two-model-photo-demo.tsx",
+        "src/features/species/fish-species-demo.tsx",
+        "src/features/locale/messages.ts",
+        "docs/design/product-scope-matrix.md",
+        "docs/contracts/partner-data-exchange-v1-draft.md",
+        ".harness/plan.md",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/design/product-scope-matrix.md",
+        "docs/contracts/application-api.md",
+        "docs/contracts/partner-data-exchange-v1-draft.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Keep precise locations and all records private; do not imply a model suggestion is verified.",
+        "Synthetic fixtures may appear only in explicitly named sandbox previews and must never be mixed with real reports, accounts, forecasts, GIS cells, reviewer actions or partner operations.",
+        "Preserve the pinned waste-report MVP and all existing reporter history/draft behavior."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User-provided concept note and explicit request to work on UI/UX now",
+        "User explicitly requested synthetic weather/community previews and simulated agency/government workflow; live integrations and real test-account provisioning remain unapproved"
+      ],
+      "nextAction": "Complete authenticated visual walkthroughs of the reporter concept sandbox and reviewer response simulator at mobile/tablet/desktop widths. Obtain a named disposable test database and explicit account-provisioning scope before testing real multi-account aggregation or access boundaries.",
+      "evidence": [
+        "Added a concept-note comparison/gap table in docs/design/product-scope-matrix.md, separating current functionality, honest UI treatment and future dependencies.",
+        "Added a bilingual responsive reporter-home overview and a separate reporter-navigation group for the species, same-photo, and concept demos. The authenticated /concept-sandbox page maps connected routes, future integration points and all seven concept workflow stages; its stepper is local UI state only. A source-level route audit confirmed eleven reporter/reviewer destinations exist.",
+        "Connected the two-model demo to the waste-report form with an explicit photo reselect/no-results-transfer note. Connected fish suggestions to field observations only after independent user confirmation; there is no automatic suggestion transfer or record creation. docs/design/product-scope-matrix.md now traces the current waste, observation, catch, fish-demo, two-model-demo, rewards and reviewer flows and their boundaries.",
+        "User-authorized follow-up: reporter home now shows clearly synthetic wind/wave/window sample values, an official KMD Daily Marine Forecast external link, and a link to the non-binding partner data-exchange draft; no bulletin is embedded and no partnership is implied. The concept sandbox has a synthetic trend chart and fictional aggregate cells, including above-threshold versus suppressed examples, with no real accounts/reports/coordinates or database calls. Added reviewer-protected /review/response-sandbox with a fictional case, county/government and conservation-partner selectors, local-only acknowledgement/action/close/reset, and explicit simulation boundaries; no role was created and no review record or partner was contacted. Added docs/contracts/partner-data-exchange-v1-draft.md and updated the scope matrix.",
+        "Final validation: npm run static, npm run lint, npm run format, npx prettier --check for the added contract/scope docs, git diff --check, tasks.json JSON parse, npm run unit (367 passed, 1 skipped), and npm run contract (23 passed). Local route smoke returned 200 for / and the expected 307 sign-in redirect for unauthenticated /concept-sandbox, /dashboard, and /review/response-sandbox. Added an isolated reviewer Playwright test for EN/SW, 390/768/1440 widths, local state/reset and no API/external requests; it was not run because its explicit /tmp/mvuvi-review-browser-GO approval marker is absent. Authenticated visual acceptance/build and real multi-account test remain open; no database, account provisioning, backend/API/schema, model, live GIS/weather provider, external partner integration or deployment was performed."
+      ]
+    },
+    {
+      "id": "MVUVI-UI-OVERHAUL-01",
+      "title": "Refresh Mvuvi's ocean-inspired interface and navigation",
+      "status": "claimed",
+      "goal": "Deliver a coherent, mobile-first visual refresh across reporter and reviewer screens, with clearer navigation, reusable accessible controls, restrained motion, and a high-contrast coastal theme suited to field use.",
+      "acceptanceCriteria": [
+        "A semantic Tailwind v4 token system establishes an ocean/coastal palette with readable contrast in bright outdoor conditions and maintains the existing light, offline-friendly baseline.",
+        "Primary, secondary, quiet, and destructive button styles share consistent 44px+ touch targets, hover/pressed/focus/disabled states, and accessible keyboard focus; core reporter/reviewer actions adopt the shared styles.",
+        "Reporter navigation makes the key field tasks discoverable on mobile and desktop, keeps prototype/account links in a secondary area, exposes the active route, and respects safe areas and reduced motion.",
+        "Motion is limited to useful state/navigation feedback, respects prefers-reduced-motion, and does not delay access to forms or essential content.",
+        "Reporter landing makes the primary report/observation paths obvious and keeps the history and optional records secondary; field species observations ask for the locally used common name, not an inferred scientific name.",
+        "Reviewers receive a real landing dashboard with truthful at-a-glance data from the privacy-thresholded aggregate API, clear queue/map navigation, and no fabricated weather values. The reviewer map loads available aggregate layers and sightings by default without exposing exact coordinates.",
+        "Responsive English/Kiswahili layouts are checked at 390, 768, and 1440px with no horizontal overflow; existing routes, auth, report/draft behavior, privacy, and AI-vs-human semantics remain unchanged.",
+        "Three.js is added only if a concrete, non-decorative UX need and mobile/offline performance budget justify it; otherwise document why CSS/SVG is the better field-PWA choice. No third-party font/CDN is introduced.",
+        "USSD is scoped as a later feasibility study, not implemented as part of this visual task."
+      ],
+      "context": "reporter and reviewer PWA frontend",
+      "owner": "Orchestrator; frontend PWA context",
+      "allowedPaths": [
+        "src/app/globals.css",
+        "src/app/(reporter)/**",
+        "src/app/(reviewer)/**",
+        "src/components/**",
+        "src/features/**",
+        "src/features/locale/messages.ts",
+        "tests/browser/**",
+        "tests/unit/**",
+        "docs/design/**",
+        "docs/gis-fisheries-data-readiness.md",
+        ".harness/blockers.md",
+        ".harness/plan.md",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/mvuvi-ui-audit.md",
+        "docs/design/product-scope-matrix.md",
+        "docs/architecture/rules.md"
+      ],
+      "invariants": [
+        "Do not change API/auth/schema behavior or create test accounts as part of visual work.",
+        "Keep exact locations, photos, reports, and reviewer actions private; keep model suggestions distinct from human review.",
+        "Keep the app usable on low-bandwidth, low-end smartphones and offline; no blocking 3D payloads, remote fonts, or motion-only meaning.",
+        "All controls remain bilingual, keyboard accessible, and compatible with reduced-motion preferences."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User explicitly requested a visual/navigation overhaul and ocean/coastal theme; existing UI audit and responsive PWA constraints"
+      ],
+      "nextAction": "The reporter home/coastal component now has synthetic-fixture screenshots in EN/SW at 390/768/1440/1920px. Finish reviewer visual review and authenticated reporter route acceptance using an isolated synthetic session fixture (or explicit disposable-target approval); then conduct the queued USSD feasibility review followed by IoT feasibility.",
+      "evidence": [
+        "Added semantic ocean/sea-mist Tailwind v4 tokens, global focus/reduced-motion styles, a 44px+ shared Button with primary/secondary/quiet/danger variants, and lightweight local SVG/CSS horizon motion.",
+        "Refreshed the public coastal report-entry layout, auth panel, reporter dashboard hero, report history/detail, offline workspace, reviewer shell, reporter mobile Home/Report/Observe/Catch/More bottom navigation with safe-area padding, and collapsible desktop sidebar; applied shared buttons to auth, report capture/history/detail, catch/observation forms, reviewer form/map, and sign-out.",
+        "Simplified the reporter home to two primary tasks, secondary catch/offline links, and report history; removed synthetic weather and trend cards from the real reporter landing. Field species observation now requests the common/local name used in the fisher's area and says no scientific name is needed.",
+        "Added a reviewer landing page with a current-month summary sourced from the existing privacy-thresholded aggregate API, explicit suppression semantics, review/map/simulation work-area links, and official KMD external references. It does not fetch or invent live weather. Added a protected review-queue route; the issue map loads the available 12-month aggregate grid by default and includes species-sighting layers without sending exact locations to tile providers.",
+        "Updated bilingual navigation labels and docs/design/mvuvi-ui-audit.md with the approved direction and the rationale for CSS/SVG instead of Three.js on offline-critical routes. Added bilingual responsive public-entry and synthetic reviewer-dashboard browser coverage; authenticated reporter/reviewer walkthrough remains open.",
+        "Validation: npm run static and npm run lint passed; npm run unit passed (367 passed, 1 skipped); npm run contract passed (23 passed); git diff --check passed. Initial unit run caught and was followed by a fix to a reviewer-shell source assertion.",
+        "Browser validation attempt: npx playwright test tests/browser/reporter.spec.ts did not start; Node/Next on Windows hit an fs-event assertion while the isolated temporary app shut down. Added process-tree termination and retrying temp cleanup; the assertion persisted. The protected reviewer browser harness still requires its explicit /tmp/mvuvi-review-browser-GO marker, which is absent. No authenticated visual acceptance is claimed.",
+        "2026-10-29 retry: npm run format, npm run static, npm run lint, npm run unit (367 passed, 1 skipped), npm run contract (23 passed), and git diff --check passed; design docs pass targeted Prettier and tasks.json parses. Re-running npx playwright test tests/browser/reporter.spec.ts still aborts before server startup with the Windows Node fs-event assertion (exit 3221226505). Authenticated responsive visual walkthroughs remain unaccepted.",
+        "2026-10-29 user screenshot review: the supplied 1920px reporter home was visibly too narrow, wave-heavy, and sparse. Follow-up widens both shells, confines the motif to the lower hero, sizes panels by content, and adds a real private review-queue preview. The user later approved Open-Meteo for a non-commercial coarse-area prototype; its separate server-side ECMWF WAM/IFS integration and bilingual card are tracked in MVUVI-COASTAL-BRIEF-01. The authenticated visual pass remains blocked by the Windows Node fs-event assertion.",
+        "Screenshot-led second pass: reporter title/copy and official marine panel refined; unique coarse grid cells are counted correctly; reviewer home shows real oldest-first queue entries and thresholded aggregates; reporter/reviewer content canvases widened. Final full checks pass: unit 371 passed/1 skipped, contract 26 passed, static/lint/format/build and git diff --check passed. Coastal reporter-home screenshots were visually checked in EN/SW at responsive widths via synthetic API fixtures. The full reporter spec still lacks a synthetic authenticated session for protected report/GPS/draft routes; reviewer screenshot walkthrough remains gated."
+      ]
+    },
+    {
+      "id": "MVUVI-USSD-FEASIBILITY-01",
+      "title": "Assess USSD access for non-smartphone coastal users",
+      "status": "pending",
+      "goal": "After the visual refresh, assess whether a bilingual USSD channel can safely complement Mvuvi for feature-phone users and define a realistic next-step recommendation.",
+      "acceptanceCriteria": [
+        "A source-linked feasibility note compares Kenyan mobile-network/aggregator access, shortcode approval, commercial and operating requirements, and unknown costs without selecting a provider or claiming a partnership.",
+        "The note maps feasible bilingual menu journeys and their session/character/network constraints, including recovery and incomplete sessions.",
+        "The analysis explicitly addresses the current photo-required report flow, inability to submit images or GPS via ordinary USSD, location/privacy options, identity/consent, abuse/rate-limiting, auditability, and accessibility for shared phones.",
+        "The recommendation identifies application/API/security changes and an isolated pilot needed; no shortcode, gateway, account, or production integration is provisioned."
+      ],
+      "context": "product discovery and application integration",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "docs/research/ussd-feasibility.md",
+        ".harness/plan.md",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/product-scope-matrix.md"
+      ],
+      "invariants": [
+        "Do not claim telecom approval, provider availability, pricing, partnership, or user consent without authoritative evidence.",
+        "Do not weaken reporter authentication, report-photo requirements, location privacy, or data-minimization rules to fit USSD without an explicit product decision."
+      ],
+      "checks": ["format"],
+      "dependencies": [
+        "MVUVI-UI-OVERHAUL-01",
+        "User requested USSD feasibility exploration after the visual overhaul"
+      ],
+      "nextAction": "Begin only after the UI overhaul review; use current authoritative carrier/aggregator/regulator sources and document unresolved commercial/access requirements.",
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-IOT-FEASIBILITY-01",
+      "title": "Assess coastal IoT sensing feasibility",
+      "status": "pending",
+      "goal": "After the USSD feasibility discussion, determine whether a small, maintainable IoT pilot can provide useful coastal observations without undermining privacy, safety, or the Mvuvi reporting MVP.",
+      "acceptanceCriteria": [
+        "A source-linked discovery note identifies specific coastal use cases and compares realistic sensor classes, power/connectivity needs, deployment/maintenance, calibration, and data-quality limitations.",
+        "The note identifies data ownership, location/privacy, consent, security, retention, false alarms, operational responsibility, and integration boundaries for fisher/community-adjacent sensors.",
+        "Costs, hardware availability, permissions, and connectivity are presented only with current authoritative evidence or clearly marked unknowns; no partner or service is claimed.",
+        "A staged recommendation names a non-production pilot and stop/go criteria. No hardware is purchased, installed, connected, provisioned, or integrated by this study."
+      ],
+      "context": "product discovery and application integration",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "docs/research/iot-feasibility.md",
+        ".harness/plan.md",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/product-scope-matrix.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Do not deploy sensors or transmit real community/location data during feasibility work.",
+        "Do not imply institutional participation, ownership, consent, coverage, safety alerts, or data quality without authoritative evidence.",
+        "Do not broaden the pinned reporting MVP or change database/API/model behavior without a separate approved implementation task."
+      ],
+      "checks": ["format"],
+      "dependencies": [
+        "MVUVI-USSD-FEASIBILITY-01",
+        "User asked to consider IoT after the UI overhaul and USSD discussion"
+      ],
+      "nextAction": "Begin only after the USSD feasibility discussion; research specific coastal use cases, maintenance and connectivity constraints, and authoritative Kenyan sources without purchasing or connecting hardware.",
+      "evidence": []
+    },
+    {
+      "id": "MVUVI-CHANNELS-SIM-01",
+      "title": "Prototype feature-phone and fisheries monitoring concepts",
+      "status": "completed",
+      "goal": "Add a bilingual, interactive, local-only concept simulation for USSD pollution reporting, demo points, and fisheries/water observations without connecting telecom, sensor, model-training, weather, or water-quality services.",
+      "acceptanceCriteria": [
+        "The USSD demo presents a short English/Kiswahili menu flow for a coarse-area pollution or hazard signal and a separate synthetic points lookup; it clearly states that nothing is transmitted, saved, or awarded and that the existing photo-required waste-report flow is unchanged.",
+        "The fisheries station offers an illustrative species-note flow and synthetic water-sample values, prominently labeled as fictional and not measurements, API data, safety guidance, or training examples.",
+        "The UI identifies water-quality source/API selection, sensor calibration, consent, species annotation and model-use permissions as future requirements; it does not invent thresholds or call a value safe/unsafe.",
+        "All simulation state is ephemeral and isolated from actual reports, catches, rewards, GIS, provider endpoints and ML training; existing real observation/catch links remain separate and require deliberate navigation.",
+        "The concept is responsive, bilingual, keyboard accessible, and motion/accessibility preferences are respected; no USSD provider, account, sensor, API, database, model, or hardware is provisioned or contacted."
+      ],
+      "context": "reporter PWA concept sandbox",
+      "owner": "Orchestrator; frontend PWA context",
+      "allowedPaths": [
+        "src/features/dashboard/**",
+        "src/features/locale/messages.ts",
+        "src/app/(reporter)/concept-sandbox/**",
+        "tests/browser/**",
+        "tests/unit/**",
+        "docs/design/**",
+        "docs/gis-fisheries-data-readiness.md",
+        ".harness/blockers.md",
+        ".harness/plan.md",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/product-scope-matrix.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Never imply that the USSD flow submits a current Mvuvi waste report or creates genuine reward points.",
+        "Synthetic water/species values must remain visibly labeled and must not mix with real records, GIS, APIs, model inference or training.",
+        "No inferred catch quantity, species identification, water-quality threshold, safety decision, or partner response is authoritative."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User explicitly requested local-only USSD/points and fisheries/IoT water/species concept simulations",
+        "Existing authenticated concept sandbox, observation/catch paths and synthetic rewards boundaries"
+      ],
+      "nextAction": "Keep any live USSD or water-quality source feasibility separate from these completed local-only simulations; do not provision or connect services without approval.",
+      "evidence": [
+        "Added an authenticated concept-sandbox USSD menu simulation with pollution/hazard, broad-area selection, and a fictional points lookup. It explicitly does not send a USSD request, create a report, or award points; the existing photo-required report contract remains unchanged.",
+        "Added a separate fisheries station simulation with clearly synthetic water readings, ephemeral local species notes, an explicit no-sensor/no-water-API/no-training boundary, and deliberate links to existing real observation/catch workflows. No actual records or API requests are made from the simulation.",
+        "Added responsive EN/SW browser coverage in the isolated temporary-app fixture for the menu, points, selected area, no-send confirmation, local water/species interactions, reload reset, and horizontal overflow. Attempted the focused Playwright test; it fails before test startup with the existing Windows Node fs-event assertion (exit 3221226505), so browser presentation is not accepted.",
+        "Final focused browser review passed 4/4 USSD/fisheries simulation cases in EN/SW on desktop/mobile using the disposable production fixture; no network/API calls or horizontal overflow. Screenshots at 390px EN and 1440px SW were visually inspected; the full set includes 390/768/1440 widths. Full project checks pass under MVUVI-COASTAL-BRIEF-01. Any live source feasibility remains separate."
+      ]
+    },
+    {
+      "id": "MVUVI-COASTAL-BRIEF-01",
+      "title": "Deliver an attributed, coarse-area coastal forecast in the reporter home",
+      "status": "completed",
+      "goal": "Replace the reporter home's forecast-only external links with an in-app, bilingual marine and weather briefing using user-approved Open-Meteo data for manually selected coastal areas.",
+      "acceptanceCriteria": [
+        "The authenticated reporter can select a broad allowlisted coast area (default Mombasa) without GPS; the client never sends personal coordinates to the provider.",
+        "A same-origin authenticated API queries fixed representative area points, explicitly selected ECMWF WAM wave and ECMWF IFS weather models, and validates/normalizes units and hourly timestamps.",
+        "The responsive home briefing presents wave height/direction/period, air temperature, wind/gusts and a short forecast timeline, with per-source unavailable states, valid time and checked time.",
+        "English and Kiswahili copy clearly identifies model forecasts, Open-Meteo, ECMWF model providers, and official KMD bulletin links; it says this is not a measurement, KMD forecast, navigation aid, or safety alert.",
+        "External fetches are server-side, bounded to four allowlisted coarse areas, cached, time-limited and independent of reports/GPS/database; unexpected provider data and failures are handled safely.",
+        "Unit/contract tests cover allowlisting, model URLs/attribution metadata, timestamp alignment, null/partial values, upstream failures, and API validation; static, lint, format, unit and contract checks pass."
+      ],
+      "context": "reporter PWA + application backend",
+      "owner": "Orchestrator coordinating reporter frontend and application backend",
+      "allowedPaths": [
+        "src/contracts/**",
+        "src/features/dashboard/**",
+        "src/features/locale/messages.ts",
+        "src/app/(reporter)/dashboard/**",
+        "src/app/api/v1/coastal-brief/**",
+        "src/server/application/coastal-brief/**",
+        "tests/unit/**",
+        "tests/contracts/**",
+        "docs/contracts/application-api.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/design/**",
+        "docs/gis-fisheries-data-readiness.md",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/architecture/rules.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Never accept reporter-supplied coordinates or forward GPS, report, account or catch data to Open-Meteo.",
+        "Keep forecast context separate from verified reports, fisher-entered observations/catches and safety decisions.",
+        "Attribute both Open-Meteo and the explicitly selected ECMWF model providers; do not imply KMD endorsement or official warnings.",
+        "Keep the free API use within the user-confirmed non-commercial demo scope and document source/license links."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User approved Open-Meteo Marine for a manually selected coarse Mombasa-area demo and confirmed non-commercial eligibility on 2026-10-29.",
+        "Existing reporter home and bilingual locale provider"
+      ],
+      "nextAction": "Before any production/commercial use, recheck Open-Meteo eligibility, license/attribution, rate limits, source freshness, provider outage handling and official-safety escalation policy; authenticated hosted/device acceptance remains separate.",
+      "evidence": [
+        "Added authenticated GET /api/v1/coastal-brief and a server-only adapter that maps four allowlisted coast IDs to fixed representative points, requests ECMWF WAM and ECMWF IFS explicitly, normalizes six UTC hours, caches upstream responses for 30 minutes, times out requests, and keeps partial-source failures separate. No reporter coordinates or records are forwarded.",
+        "Reporter home now shows an English/Kiswahili area selector, wave and weather model values, a six-hour timeline, valid/checked times, unavailable/loading states, Open-Meteo and ECMWF attribution, official KMD links, and non-measurement/non-safety/cache disclosures.",
+        "Added Coastal Brief v1 and updated application API, GIS readiness, product scope, UI audit, plan, blockers and task-ledger records. The forecast is approved for the non-commercial prototype only; water-quality and safety feeds remain unconnected.",
+        "Live source preflight queried explicitly selected ECMWF WAM marine and ECMWF IFS weather models for all four fixed demo areas; all returned hourly series. No user/device coordinates or personal records were used.",
+        "Final focused checks: full unit suite 371 passed/1 skipped, full contract suite 26 passed, npm run static/lint/format/build passed, targeted docs Prettier and git diff --check passed. The task ledger has 47 unique IDs and parses as JSON.",
+        "Coastal reporter-home fixture browser tests passed 4/4 (English/Kiswahili on desktop/mobile) and captured no-horizontal-overflow screenshots at 390/768/1440/1920px; English desktop 390/1920 and Kiswahili desktop 1920 were visually reviewed. Separate USSD/fisheries fixture tests also passed 4/4 after the isolated fixture gained a locale switcher. These are synthetic API/browser fixtures, not authenticated hosted acceptance."
+      ]
+    },
+    {
+      "id": "MVUVI-REVIEWER-LIVE-MAP-01",
+      "title": "Add forecast context and in-app eligible-hotspot notices to the reviewer map",
+      "status": "completed",
+      "goal": "Give authorized reviewers an always-visible, periodically refreshed map of coarse-area coastal forecasts and privacy-thresholded real issue hotspots, with an in-app-only notice when a new cell becomes eligible; do not fabricate or derive waste hotspots from environmental forecasts.",
+      "acceptanceCriteria": [
+        "The reviewer map automatically displays a map and the latest forecast context for all four approved broad coast areas, with source/model attribution, forecast-valid and last-checked times, partial/unavailable/stale states, and scheduled refresh. Forecast use remains within the approved non-commercial prototype scope.",
+        "A reviewer-only read API exposes only fixed coarse-area forecast responses; it accepts no reporter GPS, report, catch, or account data and never returns reporter/report coordinates.",
+        "Issue hotspots continue to come only from the existing reviewer issue-grid aggregate: 1 km cells, calendar month and issue layer, minimum five distinct reporters. Forecasts and imagery never create or alter report counts or hotspot eligibility.",
+        "When an issue-grid cell first becomes eligible during an active map session, show a deduplicated in-app reviewer notice; no SMS/USSD, partner dispatch, sound alert, persisted notification history, or database write is added.",
+        "Satellite imagery is not fabricated or fetched from an unapproved provider. Until a GEE project/source is approved, the map states that the satellite layer is not connected and preserves the approved issue/forecast layers.",
+        "Bilingual responsive browser coverage exercises mocked issue/forecast data, threshold-notice behavior, refresh/stale states, and no external/provider calls or real-database use."
+      ],
+      "context": "reviewer PWA + application backend (coordinated by Orchestrator)",
+      "owner": "Orchestrator coordinating reviewer frontend and application backend ownership",
+      "allowedPaths": [
+        "src/contracts/**",
+        "src/features/reviews/**",
+        "src/features/locale/messages.ts",
+        "src/app/api/v1/reviewer/coastal-brief/**",
+        "src/server/application/coastal-brief/**",
+        "src/app/(reviewer)/review/hotspots/**",
+        "tests/unit/**",
+        "tests/contracts/**",
+        "tests/browser/**",
+        "docs/contracts/application-api.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/gis-fisheries-data-readiness.md",
+        "docs/design/**",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/contracts/reviewer-api.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Reviewer access requires a verified reviewer role; do not broaden the reporter forecast route or weaken role guards.",
+        "Environmental forecast and future satellite imagery are contextual layers only and never affect waste/observation counts or review state.",
+        "Only aggregates returned after the existing five-distinct-reporter suppression are used for hotspot notices; no exact reporter coordinates or identities reach the browser or map tile provider.",
+        "No external notification, real USSD, water sensor/API, GEE account/project, real database, account, deployment, or unapproved provider is provisioned or contacted."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User approved Open-Meteo only for a non-commercial prototype.",
+        "User approved reviewer-only in-app hotspot notices; no SMS/USSD notification.",
+        "Existing 1 km/month/layer issue-grid contract with minimum five distinct reporters.",
+        "GEE project/source access is not available; satellite imagery remains explicitly disconnected."
+      ],
+      "nextAction": "Keep satellite/GEE imagery blocked until an approved project, source and use policy are supplied. Separately complete authorized authenticated-reviewer walkthrough/device acceptance and reassess Open-Meteo terms before production/commercial use; continue the planned simulation-tool research without provisioning services.",
+      "evidence": [
+        "Implemented a verified-reviewer-only coastal-context endpoint for four fixed broad areas, a separate auto-visible forecast/map context panel with source/model attribution, valid/checked times, 30-minute refresh plus manual refresh, and an explicit stale-data state. The client sends no personal/location data; forecast values do not enter issue-cell aggregation.",
+        "Preserved the existing monthly 1 km issue-layer cells and five-distinct-reporter suppression. Added a deduplicated page-session notice based on newly eligible current-month aggregate cells only; it is explicitly in-app, not a confirmed incident or safety alert, and writes no notification history.",
+        "Sentinel/GEE imagery and climate datasets remain disconnected with a visible notice because no approved project/source access exists. The displayed basemap is not described as satellite imagery.",
+        "Final checks passed: npm run static, lint, unit (374 passed/1 skipped), contract (29 passed), format, production build and git diff --check. Focused reviewer-map browser tests passed 4/4 (EN/SW desktop/mobile), covering separate forecast/hotspot layers, stale-on-refresh failure, in-app-only notice and responsive no-overflow at 390/768/1440px. API and basemap fixtures were stubbed; no external provider call, real database, or authenticated hosted reviewer session was used.",
+        "Task ledger JSON validation passed with 48 unique task IDs."
+      ]
+    },
+    {
+      "id": "MVUVI-HACKATHON-DEMO-UX-01",
+      "title": "Make judge-facing simulations and agency/GIS workflows visibly interactive",
+      "status": "completed",
+      "goal": "Provide a public, bilingual, zero-backend interactive demo hub for judges; make USSD, sensor-station, and government/agency workflow simulations feel complete; improve reviewer GIS layer controls while keeping unapproved satellite imagery disconnected and clearly explained.",
+      "acceptanceCriteria": [
+        "A public /demo route, linked prominently from the public landing page, lets a judge interact without creating an account; the page uses only local synthetic fixtures and sends no API/provider requests.",
+        "The demo presents focused bilingual responsive activities for USSD, fisheries station, and agency/government workload with clear labels, guided actions, visible outcomes, and reset; all state is local and ephemeral.",
+        "The agency workload demonstrates multiple invented cases, queue/status counts, selecting a case and simulated government/partner handoff, action tracking and completion/reset; it never reads or changes real reviewer records, roles, or external partners. The existing reviewer-only route remains protected.",
+        "The reviewer issue map exposes separate interactive report-cell and forecast-context layer controls plus an explicit disabled satellite layer with an actionable access explanation. Layer toggles do not change report aggregation or privacy suppression.",
+        "The public demo's GIS explainer is visibly a schematic simulation; it must not depict invented pixels, forecasts, or hotspot counts as Sentinel imagery or real reports.",
+        "English/Kiswahili browser tests verify local interaction, reset, responsive layout, no API/external calls, and map-layer distinctions with synthetic fixtures. No account, sensor, telecom service, satellite API, GEE project, database or deployment is provisioned."
+      ],
+      "context": "reporter/reviewer PWA frontend (orchestrator coordinated)",
+      "owner": "Orchestrator; frontend PWA context",
+      "allowedPaths": [
+        "src/app/demo/**",
+        "src/features/demo/**",
+        "src/features/dashboard/community-channel-simulations.tsx",
+        "src/features/dashboard/sandbox-fixtures.ts",
+        "src/features/landing/report-entry.tsx",
+        "src/features/reviews/agency-response-sandbox.tsx",
+        "src/features/reviews/reviewer-issue-map.tsx",
+        "src/features/reviews/issue-grid-renderer.tsx",
+        "src/features/locale/messages.ts",
+        "tests/browser/**",
+        "tests/unit/**",
+        "docs/design/**",
+        "docs/gis-fisheries-data-readiness.md",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/application-api.md",
+        "docs/design/product-scope-matrix.md",
+        "docs/gis-fisheries-data-readiness.md"
+      ],
+      "invariants": [
+        "Keep synthetic inputs visibly distinct from real reports, environmental measurements, satellite imagery, reviewer actions and partner operations.",
+        "Do not weaken authentication on existing reporter/reviewer routes or expose real records through the public demo.",
+        "Do not connect external map/satellite tiles, GEE, USSD gateways, sensors, accounts, databases or partner services without explicit source/access approval.",
+        "Preserve exact-location privacy, the five-distinct-reporter hotspot threshold, and separation between forecast context and report hotspots."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User asked for a judge-interactive simulation demo and stronger agency/government workload UX.",
+        "No approved GEE project or satellite-provider selection is currently available."
+      ],
+      "nextAction": "For actual Sentinel/GEE imagery, obtain an approved Earth Engine Cloud project, credential/access path, collection/AOI and usage decision, or explicitly approve an alternative provider after its terms are reviewed. The local judge demo and visible layer UX are complete; no external service or account was provisioned.",
+      "evidence": [
+        "Added public `/demo`, linked from the public landing page, with four keyboard-accessible bilingual stations and no sign-in: feature-phone USSD flow, fisheries station, agency workload, and GIS layer explorer. Browser fixtures verify no application API/external-provider request.",
+        "USSD flow guides a judge through a synthetic pollution/hazard message and explicitly confirms no report/points/network request. Fisheries station cycles three deterministic synthetic sample profiles on demand; local species notes and sample actions remain ephemeral and are never called measurements or saved records.",
+        "Expanded the agency/government simulation to a three-case fictional workload with derived queue counters, selectable cases, synthetic routing, acknowledge/action/close state machine, per-case activity, and reset. The real reviewer route remains protected; no report/identity/API/partner contact is used.",
+        "Added a schematic, explicitly non-geographic GIS layer explainer in the public demo. Reviewer map now has independent report-cell and forecast-marker toggles and a disabled satellite toggle with clear access prerequisites. No fabricated satellite pixels or alternate provider is shown.",
+        "Final validation passed: static, lint, unit (374 passed/1 skipped), contract (29 passed), format and production build. Focused Playwright tests passed 8/8 EN/SW desktop/mobile for public demo and reviewer map, including the landing-to-demo link, interactive flows, reset, layer toggles, no API/external calls, and no overflow at 390/768/1440px. `git diff --check` passed.",
+        "Screenshots captured under `test-results/`, including `synthetic-en-judge-agency-workload.png` and `synthetic-en-judge-demo-390.png`; all values/actions shown are synthetic UI fixtures, not live sensor/USSD/agency or satellite service data."
+      ]
+    },
+    {
+      "id": "MVUVI-HACKATHON-DECK-01",
+      "title": "Prepare an evidence-based hackathon presentation deck",
+      "status": "completed",
+      "goal": "Create a polished editable PowerPoint that communicates Mvuvi's concept, implemented prototype, judge-interactive demo, validation gates and honest data/integration limits without unsupported metrics or live-service claims.",
+      "acceptanceCriteria": [
+        "Deck has a clear problem→solution→demo→boundaries→next steps story and is readable as a 16:9 presentation.",
+        "Screenshots are real UI captures from the prototype and are explicitly labeled as synthetic test fixtures where their data is mocked.",
+        "Claims distinguish current prototype behavior, local-only simulations, future proposals and unconnected services; no user/impact metrics, partner commitments, safety claims, GEE imagery or live sensor/USSD behavior are invented.",
+        "Sources and attribution identify the concept-note basis, Open-Meteo/ECMWF prototype context, official KMD bulletin links, and model/data limitations.",
+        "Deliver a valid PPTX plus reproducible source/assets and a concise presenter note; validate package integrity, python-pptx parsing, slide geometry, inspect screenshot crops, and ensure no embedded personal/secret data. Record if native Office rendering is unavailable."
+      ],
+      "context": "project presentation and prototype communication",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "docs/presentations/**",
+        "scripts/build_hackathon_deck.py",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md"
+      ],
+      "contractRefs": [
+        "docs/design/product-scope-matrix.md",
+        "docs/gis-fisheries-data-readiness.md",
+        "docs/contracts/coastal-brief-v1.md"
+      ],
+      "invariants": [
+        "Do not invent impact numbers, pilot results, agency partners, production readiness, safety guidance, satellite imagery, or live sensor/telecom integration.",
+        "Keep synthetic screenshots labeled and distinct from real application capabilities.",
+        "Do not include credentials, personal data, or private reports in the presentation."
+      ],
+      "checks": ["format", "static", "unit", "contract"],
+      "dependencies": [
+        "User requested a hackathon-ready PowerPoint using the project materials and latest prototype.",
+        "Prototype screenshots are synthetic browser/API fixtures; GEE satellite and sensor/USSD/agency integrations remain unconnected."
+      ],
+      "nextAction": "Share the deck and presenter notes; keep the temporary demo link separate because it may expire. Update the deck only when product scope, integrations, or source approvals change.",
+      "evidence": [
+        "Created a 12-slide editable 16:9 PowerPoint at docs/presentations/Mvuvi-Hackathon-Presentation.pptx, covering the concept, current reporter/reviewer flows, forecast context, judge demo, agency simulation, privacy-preserving GIS, model limits, readiness states, validation gates, and collaboration ask.",
+        "Included captured reporter, public-demo, agency-workload, and reviewer-map browser screenshots; the slides and Presenter-Notes.md explicitly mark fixture data/cases/counts as synthetic. No personal data, credentials, fabricated impact metrics, partner commitments, or live integration claims are included.",
+        "Added reproducible builder scripts/build_hackathon_deck.py, retained original screenshots and slide crops under docs/presentations/assets/, and documented project/provider/model references plus Open-Meteo non-commercial-only and KMD safety boundaries in Presenter-Notes.md.",
+        "Validation: builder ran successfully; python-pptx reopened the PPTX with 12 slides at 13.333 x 7.5 inches; ZIP integrity passed; five embedded images; all slide-shape bounds are on-canvas and non-negative. Screenshot crops were visually inspected. Native PowerPoint/LibreOffice rendering was unavailable in this environment, so the assembled deck has not been rendered for a slide-by-slide view check. Full browser suite was not rerun because this is a presentation-only task; no deployment or provider access occurred."
+      ]
+    },
+    {
+      "id": "MVUVI-PUBLISH-01",
+      "title": "Publish the approved local Mvuvi changes to origin/main",
+      "status": "claimed",
+      "goal": "Audit and publish the user's current accumulated Mvuvi working tree, including the hackathon presentation and previously implemented prototype features, to origin/main without force-pushing or deploying.",
+      "acceptanceCriteria": [
+        "Fetch origin and confirm the current main branch is a fast-forward candidate; inspect all tracked and untracked changes and exclude generated runtime files/secrets.",
+        "Run applicable repository validation and whitespace checks; confirm the existing clean checks for the assembled feature set remain green.",
+        "Commit the intended accumulated changes with a clear message and push to origin/main without force; verify the remote commit afterward.",
+        "Do not deploy, provision services/accounts, run migrations, or perform authenticated production/hosted acceptance."
+      ],
+      "context": "repository release and collaboration",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        "all user-approved current working-tree changes"
+      ],
+      "contractRefs": ["AGENTS.md", "docs/testing/testing-contract.md"],
+      "invariants": [
+        "No force push, deployment, production database mutation, account provisioning, or credentials in commits.",
+        "Preserve all approved local features and keep synthetic data/integration limitations accurately documented.",
+        "Only push to origin/main after current remote divergence is verified and all applicable checks pass."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "User explicitly requested pushing the current changes."
+      ],
+      "nextAction": "Audit working tree, fetch/check origin, run validations, stage explicit intended changes, commit, and push to origin/main.",
+      "evidence": []
     }
   ]
 }

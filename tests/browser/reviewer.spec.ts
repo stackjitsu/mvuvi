@@ -180,6 +180,97 @@ async function fixtures(
   return commands;
 }
 const detailUrl = "/__review_fixture__?view=detail";
+test("agency response simulation stays local, reversible, bilingual and responsive", async ({
+  page,
+}) => {
+  const prohibitedRequests: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      url.origin !== "http://127.0.0.1:3110" ||
+      url.pathname.startsWith("/api/")
+    ) {
+      prohibitedRequests.push(
+        `${request.method()} ${url.origin}${url.pathname}`,
+      );
+    }
+  });
+
+  await page.goto("/__review_fixture__?view=response");
+  await expect(
+    page.getByRole("heading", { name: "Agency response sandbox" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("SIMULATION ONLY — NO REAL CASES OR PARTNER CONTACT", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("SIM-CASE-001", { exact: true })).toBeVisible();
+
+  await page
+    .getByLabel("Route to (simulation only)")
+    .selectOption("Conservation partner (simulation)");
+  await page.getByRole("button", { name: "Acknowledge demo case" }).click();
+  await expect(
+    page.getByText("Simulated acknowledgement received", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Proposed next action")
+    .selectOption("Refer to another partner");
+  await page.getByRole("button", { name: "Record simulated response" }).click();
+  await page.getByRole("button", { name: "Close demo case" }).click();
+  await expect(
+    page.getByText("Demo response marked complete (simulation).", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Reset all demo cases" }).click();
+  await expect(
+    page.getByText("No simulated actions yet.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Awaiting simulated acknowledgement", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  const localeSelect = page.locator("header select[aria-label]");
+  for (const locale of ["en", "sw"] as const) {
+    await localeSelect.selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(
+      page.getByRole("heading", {
+        name:
+          locale === "en"
+            ? "Agency response sandbox"
+            : "Majaribio ya mwitikio wa taasisi",
+      }),
+    ).toBeVisible();
+
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
+      const path = test
+        .info()
+        .outputPath(`agency-response-${locale}-${width}.png`);
+      await page.screenshot({ path, fullPage: true });
+      await test.info().attach(`agency-response-${locale}-${width}`, {
+        path,
+        contentType: "image/png",
+      });
+    }
+  }
+
+  expect(prohibitedRequests).toEqual([]);
+});
 test("synthetic queue rows, filter, explicit cursor and empty state", async ({
   page,
 }) => {
@@ -371,8 +462,11 @@ test("synthetic responsive en/sw presentation and keyboard screenshots", async (
   ).toBeVisible();
   const reviewerNav = page.getByRole("navigation", { name: "Mvuvi reviewer" });
   await expect(
-    reviewerNav.getByRole("link", { name: "Review queue" }),
+    reviewerNav.getByRole("link", { name: "Dashboard" }),
   ).toHaveAttribute("href", "/review");
+  await expect(
+    reviewerNav.getByRole("link", { name: "Review queue" }),
+  ).toHaveAttribute("href", "/review/queue");
   await expect(page.getByRole("link", { name: "Review queue" })).toHaveCount(1);
   await expect(page.locator("aside")).toHaveCount(0);
   await reviewerNav.getByRole("link", { name: "Review queue" }).focus();
@@ -462,7 +556,7 @@ test("synthetic responsive en/sw presentation and keyboard screenshots", async (
     page
       .getByRole("navigation", { name: "Mhakiki wa Mvuvi" })
       .getByRole("link", { name: "Foleni ya uhakiki" }),
-  ).toHaveAttribute("href", "/review");
+  ).toHaveAttribute("href", "/review/queue");
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect
@@ -497,6 +591,8 @@ test("real /review and detail unauthenticated pages redirect without a fixture a
   page,
 }) => {
   await page.goto("/review");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/review/queue");
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.goto(`/review/${id}`);
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -537,8 +633,90 @@ const gridResponse = {
       distinctReporterCount: 5,
       bounds: { west: 39.61, south: -4.1, east: 39.62, north: -4.09 },
     },
+    {
+      cellId: "4421:-451",
+      month: "2026-10",
+      layer: "observation_species_sighting",
+      reportCount: 7,
+      distinctReporterCount: 6,
+      bounds: { west: 39.62, south: -4.1, east: 39.63, north: -4.09 },
+    },
   ],
 };
+
+test("synthetic reviewer dashboard summarizes thresholded data and weather boundary", async ({
+  page,
+}, testInfo) => {
+  await page.route("**/api/v1/reviewer/issues/grid**", (route) =>
+    route.fulfill({
+      json: {
+        ...gridResponse,
+        fromMonth: "2026-10",
+        toMonth: "2026-10",
+        cells: gridResponse.cells.filter((cell) => cell.month === "2026-10"),
+      },
+    }),
+  );
+  await page.goto("/__review_fixture__?view=dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Reviewer dashboard" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("DEMO ONLY — synthetic presentation fixture"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Reports awaiting review" }),
+  ).toBeVisible();
+  await expect(page.getByText("Waste observation · 11111111")).toBeVisible();
+  await expect(page.getByText("3", { exact: true })).toBeVisible();
+  await expect(page.getByText("21", { exact: true })).toBeVisible();
+  await expect(page.getByText("7", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      "Mvuvi does not fetch live or place-specific weather. Open the official KMD forecast for current marine guidance; Mvuvi is not a safety-alert service.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "KMD daily forecast" }),
+  ).toHaveAttribute(
+    "href",
+    "https://meteo.go.ke/our-products/daily-marine-forecast/",
+  );
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      )
+      .toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`reviewer-dashboard-en-${width}.png`),
+      fullPage: true,
+    });
+  }
+  await page
+    .getByRole("combobox", { name: "Select language" })
+    .selectOption("sw");
+  await expect(
+    page.getByRole("heading", { name: "Dashibodi ya mhakiki" }),
+  ).toBeVisible();
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      )
+      .toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`reviewer-dashboard-sw-${width}.png`),
+      fullPage: true,
+    });
+  }
+});
 
 test("synthetic reviewer issue map stays aggregate-only and fails over without tiles", async ({
   page,
@@ -557,12 +735,14 @@ test("synthetic reviewer issue map stays aggregate-only and fails over without t
   ).toBeVisible();
   const reviewerNav = page.getByRole("navigation", { name: "Mvuvi reviewer" });
   await expect(
-    reviewerNav.getByRole("link", { name: "Review queue" }),
+    reviewerNav.getByRole("link", { name: "Dashboard" }),
   ).toHaveAttribute("href", "/review");
+  await expect(
+    reviewerNav.getByRole("link", { name: "Review queue" }),
+  ).toHaveAttribute("href", "/review/queue");
   await expect(
     reviewerNav.getByRole("link", { name: "Issue map" }),
   ).toHaveAttribute("href", "/review/hotspots");
-  await page.getByRole("button", { name: "Load issues" }).click();
   await expect(
     page.getByRole("heading", { name: "Eligible aggregated cells" }),
   ).toBeVisible();

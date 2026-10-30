@@ -15,7 +15,24 @@ const test = base.extend<{
     await context.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
-      if (url.origin !== "http://127.0.0.1:3107") {
+      if (
+        url.origin === "https://tiles.stadiamaps.com" &&
+        url.pathname === "/styles/osm_bright.json"
+      ) {
+        await route.fulfill({
+          json: {
+            version: 8,
+            sources: {},
+            layers: [
+              {
+                id: "fixture-background",
+                type: "background",
+                paint: { "background-color": "#e9f4f3" },
+              },
+            ],
+          },
+        });
+      } else if (url.origin !== "http://127.0.0.1:3107") {
         unexpected.push(`${request.method()} ${url.origin}${url.pathname}`);
         await route.abort();
       } else if (url.pathname.startsWith("/api/")) {
@@ -54,7 +71,11 @@ async function evidence(page: Page, name: string) {
 }
 
 async function language(page: Page, locale: Locale) {
-  await page.getByRole("combobox").selectOption(locale);
+  await page
+    .getByRole("combobox", {
+      name: translate("en", "Select language"),
+    })
+    .selectOption(locale);
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
 }
 
@@ -88,6 +109,176 @@ const syntheticPhoto = Buffer.from(
 
 for (const locale of ["en", "sw"] as const) {
   const t = (key: MessageKey) => translate(locale, key);
+  test(`${locale}: coastal forecast card stays attributed and responsive (API fixture)`, async ({
+    page,
+    api,
+  }) => {
+    const selectedAreas: string[] = [];
+    api.set("GET /api/v1/coastal-brief", async (route) => {
+      const url = new URL(route.request().url());
+      const area = url.searchParams.get("area") ?? "mombasa";
+      selectedAreas.push(area);
+      await route.fulfill({
+        json: {
+          area,
+          checkedAt: "2026-10-29T12:30:00.000Z",
+          models: {
+            marine: { status: "available", name: "ECMWF WAM" },
+            weather: { status: "available", name: "ECMWF IFS" },
+            distributor: { name: "Open-Meteo" },
+          },
+          hours: Array.from({ length: 6 }, (_, index) => ({
+            validAt: `2026-10-29T${String(13 + index).padStart(2, "0")}:00:00.000Z`,
+            marine: {
+              waveHeightM: 1.2 + index / 10,
+              waveDirectionDeg: 120,
+              wavePeriodSec: 7.5,
+            },
+            weather: {
+              airTemperatureC: 27,
+              windSpeedKph: 11 + index,
+              windDirectionDeg: 155,
+              windGustsKph: 16,
+              precipitationMm: 0.2,
+            },
+          })),
+        },
+      });
+    });
+
+    await page.goto("/coastal-fixture");
+    await language(page, locale);
+    await expect(
+      page.getByRole("heading", { name: t("Your coastal workspace") }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: t("Report marine waste") }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: t("Weather and sea conditions") }),
+    ).toBeVisible();
+    await expect(page.getByText(t("ECMWF WAM waves"))).toBeVisible();
+    await expect(page.getByText(t("Data served by Open-Meteo"))).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: t("KMD daily marine forecast") }),
+    ).toBeVisible();
+    await expect(page.locator("ol li")).toHaveCount(6);
+    await expect(
+      page.getByText(t("No GPS used; area is selected manually.")),
+    ).toBeVisible();
+
+    await page
+      .getByRole("combobox", { name: t("Choose a broad coast area") })
+      .selectOption("kilifi");
+    await expect.poll(() => selectedAreas.at(-1)).toBe("kilifi");
+
+    for (const width of [390, 768, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
+      await evidence(page, `${locale}-coastal-brief-${width}`);
+    }
+  });
+  test(`${locale}: USSD and fisheries concept simulations stay local and responsive`, async ({
+    page,
+    api,
+  }) => {
+    void api;
+    await page.goto("/__concept_fixture__");
+    await language(page, locale);
+    await expect(
+      page.getByRole("heading", { name: t("More ways to take part") }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: t("Check demo points") }).click();
+    await expect(page.getByText("120", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(t("demo points"), { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: new RegExp(t("Back to menu")) })
+      .click();
+    await page.getByRole("button", { name: t("Report pollution") }).click();
+    await page.locator("#ussd-coast-area").selectOption("kilifi");
+    await page.getByRole("button", { name: new RegExp(t("Continue")) }).click();
+    await expect(
+      page.getByText(t("Kilifi coast"), { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: new RegExp(t("Finish simulation")) })
+      .click();
+    await expect(
+      page.getByText(
+        t(
+          "Nothing was transmitted or saved. No Mvuvi report or reward was created.",
+        ),
+      ),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: t("Record sample in simulation") })
+      .click();
+    await expect(
+      page.getByText(t("Demo state only. This sample was not stored or sent.")),
+    ).toBeVisible();
+    await page
+      .locator("#simulated-species-name")
+      .fill("Synthetic local fish name");
+    await page.getByRole("button", { name: t("Try note") }).click();
+    await expect(
+      page.getByText(
+        t("Local demo note added; it will clear when you leave or reload."),
+      ),
+    ).toBeVisible();
+    await page.reload();
+    await expect(page.locator("#simulated-species-name")).toHaveValue("");
+    await expect(
+      page.getByText(
+        t("Local demo note added; it will clear when you leave or reload."),
+      ),
+    ).toHaveCount(0);
+
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
+      await evidence(page, `${locale}-community-sim-${width}`);
+    }
+  });
+
+  test(`${locale}: public coastal entry is responsive at phone, tablet and desktop widths`, async ({
+    page,
+    api,
+  }) => {
+    void api; // Keep the strict no-external-request fixture active.
+    await page.goto("/");
+    await language(page, locale);
+    await expect(
+      page.getByRole("heading", { name: t("Report a waste observation") }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: t("Start a report"), exact: true }),
+    ).toBeVisible();
+
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(
+        page.getByRole("heading", { name: t("Report a waste observation") }),
+      ).toBeVisible();
+      await evidence(page, `${locale}-public-entry-${width}`);
+    }
+  });
+
   test(`${locale}: account forms validate, register, reject sign-in and request recovery (API fixtures)`, async ({
     page,
     api,
@@ -521,5 +712,294 @@ for (const locale of ["en", "sw"] as const) {
     await expect(
       page.getByText(t("No unsent local drafts."), { exact: true }),
     ).toBeVisible();
+  });
+}
+
+for (const locale of ["en", "sw"] as const) {
+  const t = (key: MessageKey, values?: Record<string, string | number>) =>
+    translate(locale, key, values);
+  test(`${locale}: reviewer map keeps forecasts separate and notices newly eligible issue cells`, async ({
+    page,
+    api,
+  }) => {
+    await page.addInitScript((selectedLocale) => {
+      localStorage.setItem("mvuvi-locale", selectedLocale);
+    }, locale);
+
+    let issueRequests = 0;
+    api.set("GET /api/v1/reviewer/issues/grid", async (route) => {
+      issueRequests += 1;
+      const url = new URL(route.request().url());
+      const toMonth = url.searchParams.get("toMonth") ?? "2026-10";
+      await route.fulfill({
+        json: {
+          fromMonth: url.searchParams.get("fromMonth") ?? "2025-11",
+          toMonth,
+          timeZone: "Africa/Nairobi",
+          gridSizeMeters: 1_000,
+          minimumDistinctReporters: 5,
+          cells:
+            issueRequests < 2
+              ? []
+              : [
+                  {
+                    cellId: "synthetic-cell-01",
+                    month: toMonth,
+                    layer: "waste_pending",
+                    reportCount: 6,
+                    distinctReporterCount: 5,
+                    bounds: {
+                      west: 39.6,
+                      south: -4.2,
+                      east: 39.61,
+                      north: -4.19,
+                    },
+                  },
+                ],
+        },
+      });
+    });
+    let forecastRequests = 0;
+    api.set("GET /api/v1/reviewer/coastal-brief", async (route) => {
+      forecastRequests += 1;
+      if (forecastRequests > 1) {
+        await route.fulfill({ status: 503, json: { error: "UNAVAILABLE" } });
+        return;
+      }
+      await route.fulfill({
+        json: {
+          checkedAt: "2026-10-30T12:00:00.000Z",
+          refreshAfterSeconds: 1_800,
+          areas: ["mombasa", "kilifi", "kwale", "lamu"].map((area) => ({
+            area,
+            status: "available",
+            brief: {
+              area,
+              checkedAt: "2026-10-30T12:00:00.000Z",
+              models: {
+                marine: { status: "available", name: "ECMWF WAM" },
+                weather: { status: "available", name: "ECMWF IFS" },
+                distributor: { name: "Open-Meteo" },
+              },
+              hours: [
+                {
+                  validAt: "2026-10-30T13:00:00.000Z",
+                  marine: {
+                    waveHeightM: 1.2,
+                    waveDirectionDeg: 120,
+                    wavePeriodSec: 7.5,
+                  },
+                  weather: {
+                    airTemperatureC: 27,
+                    windSpeedKph: 11,
+                    windDirectionDeg: 155,
+                    windGustsKph: 16,
+                    precipitationMm: 0.2,
+                  },
+                },
+              ],
+            },
+          })),
+        },
+      });
+    });
+
+    await page.goto("/__reviewer_map_fixture__");
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(
+      page.getByRole("heading", {
+        name: t("Latest coastal forecast by broad area"),
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: t("Mombasa coast") }),
+    ).toBeVisible();
+    const mombasaForecast = page
+      .getByRole("heading", { name: t("Mombasa coast") })
+      .locator("..");
+    await expect(mombasaForecast).toContainText(/1[.,]2 m/);
+    await expect(mombasaForecast).toContainText(/11(?:[.,]0)? km\/h/);
+    await expect(
+      page.getByText(
+        t("Forecast refreshes every 30 minutes while this map is visible."),
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        t(
+          "Satellite imagery and climate datasets are not connected. No imagery is shown until an approved Google Earth Engine project and source are available.",
+        ),
+      ),
+    ).toBeVisible();
+    const noticeText = t(
+      "A new hotspot cell now meets the reporting threshold.",
+    );
+    const notice = page.getByRole("status").filter({ hasText: noticeText });
+    await expect(notice).toHaveCount(0);
+    await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+    const reportCellsLayer = page.getByLabel(
+      t("Privacy-thresholded report cells"),
+    );
+    const forecastMarkersLayer = page.getByLabel(
+      t("Broad-area forecast markers"),
+    );
+    const satelliteLayer = page.getByLabel(
+      t("Satellite imagery — not connected"),
+    );
+    await expect(reportCellsLayer).toBeChecked();
+    await expect(forecastMarkersLayer).toBeChecked();
+    await expect(satelliteLayer).toBeDisabled();
+    await forecastMarkersLayer.uncheck();
+    await expect(forecastMarkersLayer).not.toBeChecked();
+    await forecastMarkersLayer.check();
+
+    await page.getByRole("button", { name: t("Refresh issue data") }).click();
+    await expect(notice).toBeVisible();
+    await expect(
+      page.getByText(
+        t("This notice is in-app only and is not a safety alert."),
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        t(
+          "It marks submitted reports or observations, not a confirmed incident.",
+        ),
+      ),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: t("Refresh forecast") }).click();
+    await expect(
+      page.getByText(t("Refresh failed; the displayed forecast may be stale.")),
+    ).toBeVisible();
+    await expect(mombasaForecast).toContainText(/1[.,]2 m/);
+
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
+      await evidence(page, `${locale}-reviewer-live-map-${width}`);
+    }
+    expect(issueRequests).toBeGreaterThanOrEqual(2);
+  });
+}
+
+for (const locale of ["en", "sw"] as const) {
+  const t = (key: MessageKey, values?: Record<string, string | number>) =>
+    translate(locale, key, values);
+
+  test(`${locale}: public judge demo is local, interactive, and responsive`, async ({
+    page,
+  }) => {
+    const prohibitedRequests: string[] = [];
+    await page.addInitScript((selectedLocale) => {
+      localStorage.setItem("mvuvi-locale", selectedLocale);
+    }, locale);
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (
+        url.origin !== "http://127.0.0.1:3107" ||
+        url.pathname.startsWith("/api/")
+      ) {
+        prohibitedRequests.push(`${request.method()} ${url.href}`);
+      }
+    });
+
+    await page.goto("/");
+    await page
+      .getByRole("link", { name: t("Try the interactive judge demo") })
+      .click();
+    await expect(page).toHaveURL(/\/demo$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(
+      page.getByRole("heading", { name: t("Mvuvi field-to-response demo") }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(t("NO SIGN-IN"), { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("tab", { name: t("Feature-phone USSD") }).click();
+    await page.getByRole("button", { name: t("Report pollution") }).click();
+    await page.getByLabel(t("Coast area")).selectOption("kilifi");
+    await page.getByRole("button", { name: `1 · ${t("Continue")}` }).click();
+    await expect(page.getByText(t("Kilifi coast"))).toBeVisible();
+    await page
+      .getByRole("button", { name: `1 · ${t("Finish simulation")}` })
+      .click();
+    await expect(
+      page.getByText(
+        t(
+          "Nothing was transmitted or saved. No Mvuvi report or reward was created.",
+        ),
+      ),
+    ).toBeVisible();
+
+    await page.getByRole("tab", { name: t("Fisheries station") }).click();
+    await expect(page.getByText(/27\.4/)).toBeVisible();
+    await page
+      .getByRole("button", { name: t("Generate next synthetic reading") })
+      .click();
+    await expect(page.getByText(/26\.9/)).toBeVisible();
+    await page
+      .getByRole("button", { name: t("Record sample in simulation") })
+      .click();
+    await expect(
+      page.getByText(t("Demo state only. This sample was not stored or sent.")),
+    ).toBeVisible();
+    await page.getByLabel(t("Common/local name")).fill("Demo name");
+    await page.getByRole("button", { name: t("Try note") }).click();
+    await expect(
+      page.getByText(
+        t("Local demo note added; it will clear when you leave or reload."),
+      ),
+    ).toBeVisible();
+
+    await page.getByRole("tab", { name: t("Agency workload") }).click();
+    await page.getByRole("button", { name: /SIM-CASE-002/ }).click();
+    await page
+      .getByLabel(t("Route to (simulation only)"))
+      .selectOption("Public agency desk (simulation)");
+    await page
+      .getByRole("button", { name: t("Acknowledge demo case") })
+      .click();
+    await expect(
+      page.getByText(t("Simulated acknowledgement received")).first(),
+    ).toBeVisible();
+    await expect(page.getByText("2", { exact: true })).toBeVisible();
+    await page
+      .getByRole("button", { name: t("Record simulated response") })
+      .click();
+    await page.getByRole("button", { name: t("Close demo case") }).click();
+    await expect(page.getByText("1", { exact: true })).toBeVisible();
+    await evidence(page, `${locale}-judge-agency-workload`);
+    await page.getByRole("button", { name: t("Reset all demo cases") }).click();
+    await expect(page.getByText("3", { exact: true })).toBeVisible();
+
+    await page.getByRole("tab", { name: t("GIS layer explorer") }).click();
+    await page.getByRole("button", { name: t("Satellite access") }).click();
+    await expect(
+      page.getByRole("heading", { name: t("Satellite layer not connected") }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(t("No imagery request is made from this demo.")),
+    ).toBeVisible();
+
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
+      await evidence(page, `${locale}-judge-demo-${width}`);
+    }
+    expect(prohibitedRequests).toEqual([]);
   });
 }

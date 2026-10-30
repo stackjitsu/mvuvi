@@ -20,7 +20,7 @@ export function ReporterShell({
         <header className="hidden min-h-16 items-center justify-end border-b border-border bg-surface px-8 lg:flex">
           <LocaleSwitcher />
         </header>
-        <div className="w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+        <div className="motion-enter w-full max-w-[1536px] px-4 pb-28 pt-6 sm:px-8 sm:pt-8 lg:pb-8">
           {children}
         </div>
       </div>

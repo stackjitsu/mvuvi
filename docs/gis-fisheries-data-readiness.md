@@ -1,6 +1,6 @@
 # GIS, Fisheries, and Weather Data Readiness
 
-**Status:** Read-only source/data inventory for the user-approved next phase; not a production data contract or provider selection. **Reviewed:** 2026-10-26.
+**Status:** Source/data inventory plus a bounded, user-approved non-commercial prototype forecast integration; not a production data contract, water-quality feed, or commercial source approval. **Reviewed:** 2026-10-30.
 
 ## Keep three evidence layers separate
 
@@ -44,18 +44,30 @@ Kenya Meteorological Department (KMD) publishes a [Daily Marine Forecast](https:
 
 KMD is the strongest official source candidate found for local marine conditions. The pages reviewed did not establish a documented public machine-readable forecast API, reuse/license terms, update SLA, or stable structured schema. Do not scrape page internals or infer weather from GEE. Ask KMD for an API/data-sharing route and terms. Until then, a clearly attributed link to the official bulletin is safer than presenting copied values as an integrated live feed. If approved, ingest through a server-side adapter/cache and show source, issue/valid time, retrieval time, and stale/unavailable state.
 
+### Open-Meteo Marine and Forecast APIs — approved for non-commercial prototype use
+
+On 2026-10-29, the user approved a manually selected, coarse-area Open-Meteo forecast for the non-commercial prototype. The reporter home now uses the [Marine Weather API](https://open-meteo.com/en/docs/marine-weather-api) with the explicit ECMWF WAM model for waves and the [Forecast API](https://open-meteo.com/en/docs) with ECMWF IFS for 2 m air temperature and 10 m wind. The server maps four allowlisted area IDs to fixed representative offshore request points; no device GPS or report/fisher coordinates are accepted or sent. The UI names Open-Meteo and both ECMWF models, links source information and [terms](https://open-meteo.com/en/terms), displays forecast-valid/checked times, and directs users to official KMD marine bulletins. Values are model forecasts for coarse grid cells, not measurements or KMD output, and must not be used as navigation/safety decisions. Data is never joined to reports, catches, reviews, rewards, water-quality samples, or fish-model outputs.
+
+The free API is non-commercial only and carries attribution, CC BY 4.0, and rate-limit obligations. The approval is for the non-commercial prototype only—not a commercial license, partnership, SLA, or production approval. No account/key was created. Reassess terms and operational limits before commercial use, substantial traffic, redistribution, or deployment. The marine API does not supply water-quality measurements; the separate fictional water-station samples remain isolated UI fixtures.
+
+## Water-quality and fisheries concept boundary (2026-10-30)
+
+The `/concept-sandbox` fisheries station and public `/demo` station are local UI simulations only. The public demo cycles through three deterministic synthetic sample profiles on button press; the values have no site or timestamp, are not measurements, and must not be compared with health thresholds or presented as safe/unsafe. No sensor, water-quality API, database write or model training is connected.
+
+No approved water-quality API has been selected. A marine wave forecast is not a water-quality assessment; remotely sensed ocean color is not an in-situ measurement and needs independent validation. A real flow requires a source-specific access/reuse review, units and calibration, site/time provenance, missing/stale states, a user consent and location policy, and expert-approved interpretation thresholds. The species-note demo likewise does not train a classifier; actual model use needs separate informed consent, licensing, locally relevant annotation, data-quality review and held-out evaluation. The existing 36-class whole-image fish demo is not validated for schools or mixed catches.
+
 ## Approved initial reviewer issue grid (2026-10-27)
 
 The user approved a first GIS surface: authorized reviewers can view date-filtered coarse aggregates of environmental issues. The selected privacy defaults are 1 km Web Mercator cells, calendar-month grouping in `Africa/Nairobi`, and a minimum of five distinct reporters per cell/month/layer. Waste review states (verified, pending, rejected) and each field-observation kind remain separate layers. Catch/sales and AI predictions are excluded. Pending reports and field observations must be labeled as unreviewed, never as verified. Counts describe submitted records, not deduplicated incidents or resolved events. See `docs/contracts/application-api.md` for the endpoint contract.
 
-The reviewer map is internal only. Exact coordinates, reporter IDs, record IDs, photos, and descriptions are not returned; cells below the reporter threshold are omitted independently per layer. The browser must not receive raw observations for aggregation. No public hotspot feed, cleanup/enforcement claim, GEE layer, weather feed, or model-driven inference is included.
+The reviewer map is internal only. Exact coordinates, reporter IDs, record IDs, photos, and descriptions are not returned; cells below the reporter threshold are omitted independently per layer. The browser must not receive raw observations for aggregation. No public hotspot feed, cleanup/enforcement claim, or model-driven inference is included. A separate reviewer-only context layer now shows the four approved broad-area Open-Meteo forecasts; it never changes issue-grid counts or eligibility. The map now provides separate hotspot/forecast layer toggles and an explicitly disabled satellite control. The current basemap is Stadia/OpenStreetMap, not satellite imagery. Sentinel/GEE imagery and climate datasets remain disconnected because no approved Earth Engine project/credential, source collection/access path, or use policy has been supplied; no imagery provider may be substituted without an explicit source and terms decision. The public `/demo` contains a labeled flat schematic, not imagery or map data.
 
 ## Remaining requirements before broader GIS claims
 
-- The reviewer issue-grid API/map has local source and SQL-structure checks plus synthetic browser-presentation coverage. It still needs an authenticated reviewer browser walkthrough and authorized PostgreSQL execution against the reconciled migration before it can be called hosted or operational.
+- The reviewer issue-grid API/map has local source and SQL-structure checks plus synthetic browser-presentation coverage, including a forecast context layer and page-session-only in-app notice for newly eligible thresholded cells. It still needs an authenticated reviewer browser walkthrough and authorized PostgreSQL execution against the reconciled migration before it can be called hosted or operational. The current in-app notice is not a persistent notification and does not alert while the reviewer app is closed.
 - For catch/effort analytics, agree and implement effort fields (trip/hours), units, consent/use notice, withdrawal/correction behavior, and fishing-area geometry. Existing catch/sales inputs alone do not establish fishing effort or stock status.
 - Keep any future report-linked species suggestion independently attributable by model/version/time; allow one model to fail without changing the report or another suggestion.
-- Decide on the GEE project, AOI, historical period, variables, units, masks, and missing-data rules after specifying the question. Choose a forecast API only after source access terms and schema are verified.
+- Decide on the GEE project, AOI, historical period, variables, units, masks, and missing-data rules after specifying the question. Before deploying the prototype forecast beyond its approved non-commercial demo, recheck Open-Meteo use terms, attribution, rate limits, freshness, and fallback behavior; this does not resolve KMD machine access.
 - Do not start model training until the task, permitted data, annotation protocol, split strategy, and held-out evaluation criteria are agreed.
 
 ## Source notes

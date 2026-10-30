@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { getSpeciesProfile } from "@/features/species/species-catalog";
@@ -129,7 +130,16 @@ export function TwoModelPhotoDemo() {
           </p>
           <p className="mt-2">
             {t(
-              "This demo does not create a report or save the photo or results. Use the waste-report flow to submit an observation for human review.",
+              "This demo does not create a report or save the photo or results.",
+            )}{" "}
+            <Link
+              className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              href="/reports/new"
+            >
+              {t("Open waste report form")}
+            </Link>{" "}
+            {t(
+              "The photo and model results are not carried over; select the photo again and submit it separately.",
             )}
           </p>
         </div>

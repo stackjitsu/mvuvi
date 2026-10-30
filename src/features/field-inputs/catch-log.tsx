@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { newUuidV4 } from "@/features/reports/report-draft-storage";
 import { formatReportDate } from "@/features/reports/report-presentation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { Button } from "@/components/ui/button";
 import {
   FieldInputApiError,
   listCatches,
@@ -311,13 +312,9 @@ export function CatchLog() {
             </p>
           ) : null}
 
-          <button
-            className="min-h-12 rounded-md bg-[var(--color-brand)] px-5 py-3 font-semibold text-white hover:bg-[var(--color-brand-strong)] disabled:opacity-60"
-            disabled={submitting}
-            type="submit"
-          >
+          <Button disabled={submitting} type="submit">
             {submitting ? t("Saving catch record…") : t("Save catch record")}
-          </button>
+          </Button>
         </form>
       </section>
 

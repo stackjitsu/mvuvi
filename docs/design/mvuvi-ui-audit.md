@@ -1,13 +1,11 @@
 # Mvuvi UI audit and redesign direction
 
-Status: proposed direction; implementation has not started.
-Date: 2026-10-25
+Status: user-approved direction; implementation is in progress under `MVUVI-UI-OVERHAUL-01`.
+Updated: 2026-10-29
 
 ## Scope
 
-This audit covers the current reporter sign-in, offline workspace and staff/ops entry
-surfaces. It does not change authentication, report behavior, API contracts, service-worker
-policy, ML behavior or data access.
+This redesign covers the public report entry, authenticated reporter workspace, reviewer shell and primary form/action components. It does not change authentication, report behavior, API contracts, service-worker policy, ML behavior or data access.
 
 The application is a mobile-first community waste-reporting PWA. The user should understand
 three things quickly:
@@ -46,22 +44,29 @@ behavioral evidence; they are not visual-design approval.
 - **Mobile is structurally acceptable but not intentionally composed:** the sign-in form fits,
   but the hierarchy and language switcher need clearer grouping and stronger product identity.
 
+## 2026-10-29 screenshot review
+
+The user-provided 1920px reporter-home capture confirmed that the first pass still read as unfinished: the content column was too narrow for desktop, the ocean motif crossed the hero copy, a stretched two-column grid left a conspicuous blank area, and the home offered links rather than in-app coastal intelligence. Follow-up work widens both reporter and reviewer canvases, confines the wave motif to a restrained lower edge, aligns dashboard panels to their actual content, and places KMD marine forecast links beside personal field records. The screenshot is direct user feedback, not acceptance; further visual inspection is still required.
+
+The reporter home now includes a server-fetched coastal outlook for four manually selected broad areas, defaulting to Mombasa. It displays explicitly selected ECMWF WAM wave and ECMWF IFS weather model data distributed by Open-Meteo, forecast-valid/checked times, partial outage states, provider/model attribution, and official KMD daily/seven-day links. Fixed area points are server-side; no GPS/report coordinates are sent. This is coarse model guidance—not KMD output, measurement, navigation advice, or a safety alert. The non-commercial prototype use was approved by the user on 2026-10-29; Open-Meteo's non-commercial terms, attribution, CC BY 4.0, rate limits and production restrictions still apply. See `docs/contracts/coastal-brief-v1.md` and `docs/gis-fisheries-data-readiness.md`. The `ReporterHomeOverview` plus coastal card was visually checked using a synthetic API fixture in English/Kiswahili at 390/768/1440/1920px. This does not verify authenticated server/session behavior.
+
+Under `MVUVI-REVIEWER-LIVE-MAP-01`, the reviewer issue-map component now auto-displays four approximate forecast-area markers with the separate hourly wave/weather summaries, retains the real thresholded issue-cell layer, and shows a page-session in-app notice when a new current-month cell becomes eligible. It now exposes independent report-cell and forecast-marker toggles and a disabled satellite layer with its access requirements. The map tests use synthetic API responses and a locally stubbed basemap style; bilingual mobile/desktop screenshots at 390/768/1440px were checked. They do not prove authenticated reviewer access, live Stadia tile delivery, database execution, or satellite imagery. Sentinel/GEE imagery and climate datasets remain visibly disconnected pending approved project/source access.
+
+On 2026-10-30, `/demo` became a public, no-sign-in judge hub linked from the landing page. Its four keyboard-navigable stations cover a feature-phone USSD journey, deterministic cycling synthetic water readings, a three-case local agency workload, and a schematic GIS layer explainer. The agency workload has local triage/status counts and an acknowledgement→action→closure timeline. English/Kiswahili Chromium tests cover the landing link, all interactions, reset, no API/external requests, and responsive screenshots at 390/768/1440px. Visual review confirms the GIS drawing is clearly marked as a schematic and never represented as a satellite scene; these simulations do not claim live sensor, telecom, agency, map-provider, or database integration.
+
 ## Direction
 
 Use a **light framed-sheet workspace** with a coastal field palette, not a dark dashboard kit
 and not a generic landing-page hero.
 
-The direction is:
+The user-approved direction is a **high-contrast coastal field workspace**: ocean-inspired but calm, legible outdoors, and practical on low-end phones.
 
-- Warm off-white ground and paper-like work surface.
-- Deep marine ink for text and navigation.
-- One sea-green/teal action color used sparingly for primary actions and active data.
-- A restrained sand/reef accent for warnings or environmental signals, never as decoration.
-- Quiet borders and tone steps instead of shadows on resting panels.
-- System sans typography for reliable offline/mobile rendering; no remote font dependency in
-  the first redesign pass.
-- Sentence-case labels, no eyebrow caps, no decorative gradients, no emoji icons and no
-  unexplained metric tiles.
+- Sea-mist canvas and paper-like work surfaces stay light for sunlight readability.
+- Deep ocean ink anchors headings and reviewer navigation; teal/lagoon is reserved for primary actions and active navigation.
+- Sand/coral accents carry caution and safety states only.
+- Quiet borders and selective elevation establish hierarchy without card overload.
+- System sans typography keeps the app reliable offline; no remote font dependency.
+- Sentence-case labels, no emoji icons, no unexplained metrics, and no decorative claims of live data.
 
 The product-specific idea is:
 
@@ -74,35 +79,17 @@ work queue—not decorative KPIs.
 
 ## Shared token proposal
 
-Use Tailwind v4 CSS tokens in `src/app/globals.css`; components should consume semantic tokens,
-not raw hex values.
+Use Tailwind v4 semantic tokens in `src/app/globals.css`; components consume tokens rather than raw palette hex values. The initial implementation uses a sea-mist canvas, white surfaces, deep-ocean ink, lagoon action color, sand/reef alerts, and a high-contrast focus color. Contrast must be checked for foreground/background pairs. Body text remains at least 16px where practical on mobile; touch targets are at least 44px with visible separation.
 
-```css
---color-canvas: #f3f5f2;
---color-surface: #ffffff;
---color-surface-muted: #e8eeea;
---color-ink: #18312d;
---color-ink-muted: #526963;
---color-primary: #086b62;
---color-primary-strong: #05534d;
---color-primary-soft: #d7ebe5;
---color-signal: #c27a32;
---color-danger: #b63c3c;
---color-border: #cbd8d3;
---color-focus: #0c8175;
-```
+Shared controls use primary, secondary, quiet, and destructive variants with consistent focus, disabled, hover, and pressed states. Motion is short and functional, and `prefers-reduced-motion` removes nonessential animation. Mobile reporter navigation prioritizes Home, Report, Observe, Catch, and More; lower-frequency prototypes/account actions stay in the More drawer.
 
-These are a starting proposal, not a license to replace the existing UI in this audit task.
-Contrast must be checked for every foreground/background pair. Body text remains at least 16px
-on mobile; controls remain at least 44px high with 8px spacing between touch targets.
+**Three.js decision:** do not put a WebGL scene in reporting, auth, or offline-critical routes. Those screens benefit more from a small local SVG/CSS ocean motif than a heavy runtime, battery use, and offline bundle cost. Consider a separately lazy-loaded Three.js scene only for an optional non-critical storytelling surface after a concrete need and mobile/offline budget are agreed.
 
 ## Reporter workspace
 
 ### Navigation
 
-Desktop uses a simple wordmark and a small number of labelled destinations. Mobile uses a
-compact top bar or bottom navigation with no more than five labelled destinations. The same
-navigation order must survive deep links.
+Desktop keeps a collapsible labelled sidebar. Mobile uses a compact wordmark/language top bar, a five-item labelled bottom bar for the most common tasks, and a keyboard/focus-safe More drawer for offline, account and prototype destinations. The active destination remains clear on deep report routes.
 
 ### Screen questions
 
@@ -142,16 +129,19 @@ must have an honest unavailable/empty state until its data contract exists.
 No invented counts, charts, hotspots or response records should be added merely to make the screen
 look full.
 
+## Motion, rendering and channel reach
+
+Use CSS/SVG for a lightweight ocean horizon and restrained component transitions. Motion must not convey data or be required to understand state; every animation respects reduced-motion settings. Keep all primary reporting flows usable without WebGL, remote fonts or large new JavaScript dependencies.
+
+USSD is a separate follow-up feasibility study (`MVUVI-USSD-FEASIBILITY-01`) after the visual refresh. It must first resolve carrier/aggregator access, commercial approval, bilingual menu/session constraints, privacy and the current photo-required report flow. No shortcode/provider is selected or provisioned by this visual task.
+
 ## Implementation order
 
-1. Review and approve this direction.
-2. Add semantic Tailwind tokens and a small shared primitive layer.
-3. Redesign sign-in/register and the reporter shell.
-4. Redesign offline and report states.
-5. Redesign reporter dashboard/detail surfaces.
-6. Create the unified staff shell and improve the operations view.
-7. Add only provider-neutral map/location presentation; do not choose a tile provider.
-8. Run browser/accessibility/visual review at 390, 768 and 1440 widths in English and Kiswahili.
+1. Establish ocean/coastal semantic tokens and shared button/control primitives.
+2. Improve reporter mobile/desktop navigation and reviewer navigation.
+3. Refresh public entry/auth, report capture/history/detail, offline and reviewer workbench surfaces.
+4. Add only lightweight, reduced-motion-aware CSS/SVG feedback; keep Three.js out of critical PWA flows unless later evidence justifies it.
+5. Run browser/accessibility/visual review at 390, 768 and 1440 widths in English and Kiswahili; preserve authenticated behavior and offline acceptance.
 
 Each implementation task must preserve the existing route behavior and run the relevant browser
 and configured checks. No backend or auth changes are part of the visual redesign unless a separate

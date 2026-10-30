@@ -46,6 +46,7 @@ import {
 import { useReporterAccountScope } from "./use-reporter-account-scope";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
+import { Button } from "@/components/ui/button";
 
 type InitialValues = {
   observedAt?: string;
@@ -1110,8 +1111,9 @@ export function ReportForm({
         </div>
 
         {isDraft ? (
-          <button
-            className="min-h-12 w-full rounded border border-border px-5 py-3 font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+          <Button
+            className="w-full"
+            variant="secondary"
             disabled={
               !canSaveLocalDraft({
                 busy,
@@ -1124,10 +1126,10 @@ export function ReportForm({
             type="button"
           >
             {draftSaving ? t("Saving draft…") : t("Save draft on this device")}
-          </button>
+          </Button>
         ) : null}
-        <button
-          className="min-h-12 w-full rounded bg-brand px-5 py-4 text-base font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-60"
+        <Button
+          className="w-full disabled:cursor-wait"
           disabled={
             busy ||
             (isDraft &&
@@ -1147,7 +1149,7 @@ export function ReportForm({
               : correctionOf
                 ? t("Submit correction")
                 : t("Submit report")}
-        </button>
+        </Button>
         <p className="text-center text-xs leading-5 text-slate-500">
           {t(
             "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.",

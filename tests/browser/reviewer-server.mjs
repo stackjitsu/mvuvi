@@ -43,13 +43,15 @@ try {
     join(fixture, "page.tsx"),
     `
 import { ReviewerShell } from '@/components/reviewer-shell';
+import { ReviewerDashboard } from '@/features/reviews/reviewer-dashboard';
 import { ReviewerQueue } from '@/features/reviews/reviewer-queue';
 import { ReviewerDetail } from '@/features/reviews/reviewer-detail';
 import { ReviewerIssueMap } from '@/features/reviews/reviewer-issue-map';
+import { AgencyResponseSandbox } from '@/features/reviews/agency-response-sandbox';
 import { ReportDetail } from '@/features/reports/report-detail';
 export default async function Fixture({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
  const { view } = await searchParams;
- return <ReviewerShell userId="synthetic-reviewer"><div className="border-l-4 border-brand bg-surface p-4 text-sm"><strong>DEMO ONLY — synthetic presentation fixture, not authenticated acceptance.</strong>${preview ? ' <p>Illustrated evidence and all records are fake. Actions change only temporary in-memory demo state and reset when this isolated process restarts. The real /review routes remain protected.</p><nav aria-label="Demo pages" className="mt-2 flex flex-wrap gap-4 underline"><a href="/__review_fixture__">Demo queue</a><a href="/__review_fixture__?view=detail">Open synthetic report detail</a><a href="/__review_fixture__?view=reporter">Reporter view</a><a href="/__review_fixture__?view=grid">Issue map</a></nav>' : ""}</div>{view === 'grid' ? <ReviewerIssueMap /> : view === 'detail' ? <ReviewerDetail reportId="11111111-1111-4111-8111-111111111111" /> : view === 'reporter' ? <ReportDetail reportId="11111111-1111-4111-8111-111111111111" /> : <ReviewerQueue />}</ReviewerShell>;
+ return <ReviewerShell userId="synthetic-reviewer"><div className="border-l-4 border-brand bg-surface p-4 text-sm"><strong>DEMO ONLY — synthetic presentation fixture, not authenticated acceptance.</strong>${preview ? ' <p>Illustrated evidence and all records are fake. Actions change only temporary in-memory demo state and reset when this isolated process restarts. The real /review routes remain protected.</p><nav aria-label="Demo pages" className="mt-2 flex flex-wrap gap-4 underline"><a href="/__review_fixture__?view=dashboard">Dashboard</a><a href="/__review_fixture__">Demo queue</a><a href="/__review_fixture__?view=detail">Open synthetic report detail</a><a href="/__review_fixture__?view=reporter">Reporter view</a><a href="/__review_fixture__?view=grid">Issue map</a><a href="/__review_fixture__?view=response">Agency simulation</a></nav>' : ""}</div>{view === 'dashboard' ? <ReviewerDashboard /> : view === 'response' ? <AgencyResponseSandbox /> : view === 'grid' ? <ReviewerIssueMap /> : view === 'detail' ? <ReviewerDetail reportId="11111111-1111-4111-8111-111111111111" /> : view === 'reporter' ? <ReportDetail reportId="11111111-1111-4111-8111-111111111111" /> : <ReviewerQueue />}</ReviewerShell>;
 }
 `,
   );

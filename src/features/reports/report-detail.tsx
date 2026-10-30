@@ -16,6 +16,7 @@ import {
   formatReportStatus,
 } from "./report-presentation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { Button, buttonClassName } from "@/components/ui/button";
 
 export function ReportDetail({ reportId }: { reportId: string }) {
   const { t, locale } = useReporterLocale();
@@ -51,7 +52,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
   if (loading) {
     return (
       <p
-        className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+        className="rounded-2xl border border-border bg-surface p-6 text-ink-muted"
         role="status"
       >
         {t("Loading report…")}
@@ -76,14 +77,14 @@ export function ReportDetail({ reportId }: { reportId: string }) {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             {t("Waste observation")}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-muted">
             {t("Submitted {date}", {
               date: formatReportDate(report.submittedAt, locale),
             })}
           </p>
         </div>
         <Link
-          className="min-h-12 rounded border border-border bg-surface px-4 py-3 text-center font-semibold text-ink hover:bg-surface-muted"
+          className={buttonClassName("secondary", "compact")}
           href={`/reports/${encodeURIComponent(id)}/correct`}
         >
           {t("Submit a correction")}
@@ -117,7 +118,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
       />
 
       {report.correctionOf ? (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+        <p className="rounded-xl border border-signal/30 bg-sand px-4 py-3 text-sm leading-6 text-ink">
           {t("This is a correction. The original report remains unchanged.")}{" "}
           <Link
             className="font-semibold underline"
@@ -128,26 +129,24 @@ export function ReportDetail({ reportId }: { reportId: string }) {
         </p>
       ) : null}
 
-      <section className="grid gap-6 border border-border bg-surface p-5 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.8fr)] sm:p-6">
+      <section className="grid gap-6 rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.8fr)]">
         <div className="space-y-5">
           {photoHref ? (
             <div>
-              <h2 className="mb-2 font-semibold text-slate-900">
+              <h2 className="mb-2 font-semibold text-ink">
                 {t("Report photo")}
               </h2>
               <PrivateReportPhoto href={photoHref} key={photoHref} />
             </div>
           ) : (
-            <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600">
+            <p className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted">
               {t("Photo unavailable.")}
             </p>
           )}
           {report.description ? (
             <div>
-              <h2 className="font-semibold text-slate-900">
-                {t("Description")}
-              </h2>
-              <p className="mt-2 whitespace-pre-wrap leading-7 text-slate-700">
+              <h2 className="font-semibold text-ink">{t("Description")}</h2>
+              <p className="mt-2 whitespace-pre-wrap leading-7 text-ink-muted">
                 {report.description}
               </p>
             </div>
@@ -192,10 +191,7 @@ export function ReportDetail({ reportId }: { reportId: string }) {
 
       <OwnHumanReview key={id} reportId={id} />
 
-      <Link
-        className="inline-flex rounded-lg px-1 py-2 font-semibold text-teal-900 hover:underline"
-        href="/dashboard"
-      >
+      <Link className={buttonClassName("quiet", "compact")} href="/dashboard">
         {t("← Back to report history")}
       </Link>
     </article>
@@ -243,7 +239,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
   if (error?.href === href && error.kind === "unauthorized") {
     return (
       <p
-        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+        className="rounded-xl border border-danger/25 bg-danger/5 p-4 text-sm text-danger"
         role="alert"
       >
         {t("Your session has ended.")}{" "}
@@ -257,7 +253,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
   if (error?.href === href && error.kind === "failed") {
     return (
       <p
-        className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600"
+        className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted"
         role="alert"
       >
         {t(
@@ -270,7 +266,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
   if (!photoUrl) {
     return (
       <p
-        className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600"
+        className="rounded-xl bg-surface-muted p-4 text-sm text-ink-muted"
         role="status"
       >
         {t("Loading private photo…")}
@@ -283,7 +279,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       alt={t("Photo attached to this private waste report")}
-      className="h-auto max-h-[32rem] w-full rounded-xl bg-slate-100 object-contain"
+      className="h-auto max-h-[32rem] w-full rounded-xl bg-surface-muted object-contain"
       src={photoUrl}
     />
   );
@@ -299,10 +295,10 @@ function StatusCard({
   description: string;
 }) {
   return (
-    <div className="border border-border bg-surface p-4">
-      <p className="text-sm font-medium text-slate-600">{label}</p>
-      <p className="mt-1 text-lg font-bold text-slate-950">{value}</p>
-      <p className="mt-1 text-sm text-slate-600">{description}</p>
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <p className="text-sm font-medium text-ink-muted">{label}</p>
+      <p className="mt-1 text-lg font-bold text-ink">{value}</p>
+      <p className="mt-1 text-sm text-ink-muted">{description}</p>
     </div>
   );
 }
@@ -310,8 +306,8 @@ function StatusCard({
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-sm font-medium text-slate-500">{label}</dt>
-      <dd className="mt-1 break-all font-medium text-slate-900">{value}</dd>
+      <dt className="text-sm font-medium text-ink-muted">{label}</dt>
+      <dd className="mt-1 break-all font-medium text-ink">{value}</dd>
     </div>
   );
 }
@@ -324,17 +320,17 @@ function ReportLoadError({ error }: { error: Error | null }) {
 
   return (
     <div
-      className="rounded-2xl border border-red-200 bg-white p-6"
+      className="rounded-2xl border border-danger/25 bg-surface p-6"
       role="alert"
     >
-      <h1 className="text-xl font-bold text-slate-950">
+      <h1 className="text-xl font-bold text-ink">
         {needsSignIn
           ? t("Sign in to view this report")
           : notFound
             ? t("Report not found")
             : t("Could not load this report")}
       </h1>
-      <p className="mt-2 leading-6 text-slate-600">
+      <p className="mt-2 leading-6 text-ink-muted">
         {needsSignIn
           ? t("Your session has ended. Sign in to continue.")
           : notFound
@@ -343,18 +339,27 @@ function ReportLoadError({ error }: { error: Error | null }) {
               )
             : t("Check your connection and try again.")}
       </p>
-      <div className="mt-4 flex flex-wrap gap-4 font-semibold text-teal-900">
-        {needsSignIn ? <Link href="/sign-in">{t("Sign in")}</Link> : null}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {needsSignIn ? (
+          <Link
+            className={buttonClassName("secondary", "compact")}
+            href="/sign-in"
+          >
+            {t("Sign in")}
+          </Link>
+        ) : null}
         {!needsSignIn && !notFound ? (
-          <button
-            className="underline"
+          <Button
             onClick={() => window.location.reload()}
-            type="button"
+            size="compact"
+            variant="quiet"
           >
             {t("Try again")}
-          </button>
+          </Button>
         ) : null}
-        <Link href="/dashboard">{t("Back to report history")}</Link>
+        <Link className={buttonClassName("quiet", "compact")} href="/dashboard">
+          {t("Back to report history")}
+        </Link>
       </div>
     </div>
   );

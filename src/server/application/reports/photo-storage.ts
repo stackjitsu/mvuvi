@@ -143,13 +143,30 @@ function isNodeError(error: unknown): error is NodeJS.ErrnoException {
   );
 }
 
-let developmentStorage: PhotoStorage | undefined;
+let runtimeStorage: PhotoStorage | undefined;
+let runtimeStorageRoot: string | undefined;
 
 export function getRuntimePhotoStorage(): PhotoStorage {
-  if (process.env.NODE_ENV === "production") {
+  const production = process.env.NODE_ENV === "production";
+  const localReviewStorage =
+    process.env.MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE === "true";
+  if (production && !localReviewStorage) {
     throw new Error(
       "A production private photo-storage adapter must be configured before report routes can run.",
     );
+  }
+
+  if (production) {
+    if (!process.env.MVUVI_PRIVATE_PHOTO_DIR) {
+      throw new Error(
+        "Local review filesystem storage requires an explicit MVUVI_PRIVATE_PHOTO_DIR.",
+      );
+    }
+    if (!isLoopbackAuthUrl(process.env.BETTER_AUTH_URL)) {
+      throw new Error(
+        "Local review filesystem storage requires a loopback BETTER_AUTH_URL.",
+      );
+    }
   }
 
   const root = resolve(
@@ -168,6 +185,22 @@ export function getRuntimePhotoStorage(): PhotoStorage {
     throw new Error("Private report photos cannot be stored under public/.");
   }
 
-  developmentStorage ??= new PrivateFilesystemPhotoStorage(root);
-  return developmentStorage;
+  if (!runtimeStorage || runtimeStorageRoot !== root) {
+    runtimeStorage = new PrivateFilesystemPhotoStorage(root);
+    runtimeStorageRoot = root;
+  }
+  return runtimeStorage;
+}
+
+function isLoopbackAuthUrl(value: string | undefined): boolean {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    );
+  } catch {
+    return false;
+  }
 }

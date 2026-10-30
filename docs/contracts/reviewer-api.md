@@ -123,7 +123,7 @@ export function foldReview(
 
 ### Workflow rules
 
-- Private UI entry `/review` (frontend-owned), default queue filter `not_reviewed`, oldest submission first; no reviewer assignment, claims, public feed, or totals.
+- Reviewer-protected overview at `/review`; the private queue is `/review/queue` (frontend-owned), with default filter `not_reviewed`, oldest submission first. No reviewer assignment, claims, public feed, or queue totals are part of the queue contract.
 - Filters: `not_reviewed`, `verified`, `rejected`, and `all`; all AI lifecycle states included, including failed and processing. `not_reviewed` means no verification decision yet; classification-only events do not remove a report from this queue.
 - A classification-only event changes the current human classification and revision but not review state. Decision-only events retain the current classification. A combined event changes both atomically.
 - Any authorized reviewer may append a later verified/rejected decision, including reversal or reaffirmation, with a fresh reason. No reset-to-not_reviewed/delete/update operations. No assignment/escalation/appeal or cleanup/resolved status.
@@ -145,6 +145,12 @@ All JSON/image success and failure responses: `Cache-Control: private, no-store`
 Commands require at least one of `humanClassification` or `decision`; unknown keys and null values are rejected. `expectedRevision` must be an integer from 0 through 2147483646. Human classification is trimmed plain text of 1–200 Unicode code points; a decision requires a trimmed reason of 1–2000 Unicode code points. Empty/whitespace-only values are rejected with 422 VALIDATION_FAILED. History cursors are canonical base64url JSON `{v:1,reportId,kind,after}`, bound to the report and `events`/`attempts` kind; `after` must be an integer from 1 through 2147483647. Encoded cursors are at most 1024 characters.
 
 Human classification is plain bounded text, not an ML-owned label/score/taxonomy. Empty or null input cannot erase an existing classification. Strings are treated as text, not markup; no normalization beyond trim unless agreed. Current classification and decision can come from different events. All original evidence and classification job/attempt lineage remain independent. Reporter receives current summary through the separate owner-only endpoint, not core report payloads or full reviewer history. Opaque actor IDs provide attribution without exposing names/emails; frontend must not assume identity-display lookup.
+
+## Reviewer coastal-map context (additive prototype)
+
+`GET /api/v1/reviewer/coastal-brief` requires a verified exact `reviewer` role and returns the four fixed allowlisted coarse coastal forecast areas from [Coastal Brief API v1](coastal-brief-v1.md). It returns only area identifiers, source/model metadata, checked/valid timestamps, and up to six hourly model values; there are no reporter, report, photo, catch, precise-coordinate, or provider-grid-coordinate fields. Each area has an explicit `available` or `unavailable` status. The authenticated response is private/no-store; upstream requests remain server-side cached for 30 minutes.
+
+The reviewer map refreshes forecast context every 30 minutes and report aggregates every 5 minutes while visible. A page-session in-app notice may appear when a current-month issue cell first enters the existing five-distinct-reporter threshold. It is derived only from the issue-grid response, has no persistent notification history, and does not send SMS/USSD or contact partners. Environmental forecasts and any future satellite imagery do not create or alter issue cells, report counts, review state, or hotspot thresholds. Satellite imagery is not connected pending an approved GEE project/source.
 
 ## Deployment and evidence gate
 

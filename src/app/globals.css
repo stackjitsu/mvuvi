@@ -1,23 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f6f4ee;
-  --color-surface: #fffdf8;
-  --color-surface-muted: #edf2ef;
-  --color-ink: #173b35;
-  --color-ink-muted: #526963;
-  --color-brand: #086b62;
-  --color-brand-strong: #05534d;
-  --color-brand-soft: #d7ebe5;
-  --color-signal: #a96522;
-  --color-danger: #a83c3c;
-  --color-border: #d2dcd7;
-  --color-focus: #0c8175;
+  --color-canvas: #eff7f7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e5f0f1;
+  --color-ink: #123944;
+  --color-ink-muted: #45666f;
+  --color-brand: #087986;
+  --color-brand-strong: #075d6a;
+  --color-brand-soft: #d4eeee;
+  --color-signal: #a85c35;
+  --color-danger: #a33340;
+  --color-border: #c4d8da;
+  --color-focus: #005b69;
+  --color-ocean-deep: #0a3c4b;
+  --color-seafoam: #d8efeb;
+  --color-sand: #f4e6c9;
+  --color-reef: #bb6548;
 }
 
 :root {
   color-scheme: light;
   background: var(--color-canvas);
+  color: var(--color-ink);
   font-family:
     ui-sans-serif,
     system-ui,
@@ -25,6 +30,9 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--color-brand);
 }
 
 * {
@@ -32,7 +40,82 @@
 }
 
 body {
+  min-height: 100vh;
   margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-brand-soft);
+  color: var(--color-ocean-deep);
+}
+
+@keyframes mvuvi-content-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mvuvi-ocean-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.ocean-current {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mobile-bottom-navigation {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.35rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ocean-current {
+    animation: mvuvi-ocean-drift 8s ease-in-out infinite;
+  }
+  .ocean-current--middle {
+    animation-delay: -2.5s;
+    animation-duration: 10s;
+  }
+  .ocean-current--near {
+    animation-delay: -4.5s;
+    animation-duration: 12s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enter {
+    animation: mvuvi-content-arrive 220ms ease-out both;
+  }
 }
 
 /* Native dialog supplies focus containment, Escape, and focus restoration. */
@@ -87,6 +170,19 @@ body:has(.reporter-drawer[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
   .reporter-drawer,
   .reporter-drawer::backdrop {
     transition: none;

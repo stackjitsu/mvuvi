@@ -5,6 +5,7 @@ import { newUuidV4 } from "@/features/reports/report-draft-storage";
 import { isSupportedPhoto } from "@/features/reports/report-draft-validation";
 import { formatReportDate } from "@/features/reports/report-presentation";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { Button } from "@/components/ui/button";
 import {
   FieldInputApiError,
   listObservations,
@@ -21,8 +22,8 @@ import {
 } from "./location-editor";
 
 const inputClassName =
-  "min-h-12 w-full rounded border border-border bg-surface px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const labelClassName = "block space-y-2 text-sm font-semibold text-slate-900";
+  "min-h-12 w-full rounded-lg border border-border bg-surface px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const labelClassName = "block space-y-2 text-sm font-semibold text-ink";
 
 const KINDS: ObservationKind[] = [
   "pollution",
@@ -97,7 +98,9 @@ export function ObservationLog() {
       errors.observedAt = [t("Enter the date and time you observed this.")];
     }
     if (kind === "species_sighting" && !speciesName.trim()) {
-      errors.speciesName = [t("Enter the observed species.")];
+      errors.speciesName = [
+        t("Enter the common/local name used in your area."),
+      ];
     }
     const normalized = normalizedLocation(location);
     if (!normalized) {
@@ -182,16 +185,16 @@ export function ObservationLog() {
           className="mt-2 text-2xl font-semibold tracking-tight text-ink"
           id="observation-form-heading"
         >
-          {t("Record an environmental observation")}
+          {t("What did you notice?")}
         </h1>
         <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
           {t(
-            "Record pollution, species sightings, hazards, and other environmental observations during your normal work. These records are private to you.",
+            "Choose what you observed, add when and where, and save a private record.",
           )}
         </p>
 
         <form
-          className="mt-6 space-y-6 border border-border bg-surface p-5 sm:p-6"
+          className="mt-6 space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6"
           onSubmit={(event) => void handleSubmit(event)}
         >
           <div>
@@ -232,7 +235,7 @@ export function ObservationLog() {
           {kind === "species_sighting" ? (
             <div>
               <label className={labelClassName} htmlFor="observation-species">
-                {t("Species name")}
+                {t("Common/local name")}
                 <input
                   className={inputClassName}
                   id="observation-species"
@@ -244,6 +247,11 @@ export function ObservationLog() {
                   type="text"
                   value={speciesName}
                 />
+                <span className="block text-sm font-normal leading-6 text-ink-muted">
+                  {t(
+                    "Use the name people use in your area. A scientific name is not needed.",
+                  )}
+                </span>
               </label>
               <FieldError errors={fieldErrors} name="speciesName" />
             </div>
@@ -337,13 +345,9 @@ export function ObservationLog() {
             </p>
           ) : null}
 
-          <button
-            className="min-h-12 rounded-md bg-[var(--color-brand)] px-5 py-3 font-semibold text-white hover:bg-[var(--color-brand-strong)] disabled:opacity-60"
-            disabled={submitting}
-            type="submit"
-          >
+          <Button disabled={submitting} type="submit">
             {submitting ? t("Saving observation…") : t("Save observation")}
-          </button>
+          </Button>
         </form>
       </section>
 
@@ -407,7 +411,7 @@ export function ObservationLog() {
                   </p>
                   {item.speciesName ? (
                     <p className="mt-2 text-sm font-medium text-ink">
-                      {item.speciesName}
+                      {t("Local/common name:")} {item.speciesName}
                     </p>
                   ) : null}
                   {item.description ? (

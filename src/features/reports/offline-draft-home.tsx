@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReportForm } from "./report-form";
 import { ReportDraftList } from "./report-draft-list";
@@ -9,6 +10,7 @@ import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { MvuviMark } from "@/components/mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
+import { buttonClassName } from "@/components/ui/button";
 
 type OfflineRoute = { draftId: string | null; creating: boolean };
 
@@ -71,23 +73,23 @@ export function OfflineDraftHome() {
   return (
     <main className="min-h-screen bg-canvas text-ink">
       <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 sm:px-8">
-        <a
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink"
+        <Link
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ocean-deep"
           href="/offline"
         >
           <MvuviMark size={28} />
           Mvuvi
-        </a>
+        </Link>
         <LocaleSwitcher compact />
       </header>
-      <div className="w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-8 sm:pt-8">
         <p className="mb-6 max-w-3xl border-b border-border pb-4 text-sm leading-6 text-ink-muted">
           {t("Offline draft workspace · server reports are not stored here.")}
         </p>
 
         {error ? (
           <p
-            className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
+            className="mb-4 rounded-xl border border-danger/25 bg-danger/5 p-4 text-sm leading-6 text-danger"
             role="alert"
           >
             {translateKnownOrFallback(
@@ -100,7 +102,7 @@ export function OfflineDraftHome() {
 
         {!userId && checkingReporter && !error ? (
           <p
-            className="border border-border bg-surface p-6 text-ink-muted"
+            className="rounded-xl border border-border bg-surface px-5 py-4 text-ink-muted"
             role="status"
           >
             {t("Checking this device for a reporter account…")}
@@ -108,21 +110,21 @@ export function OfflineDraftHome() {
         ) : null}
 
         {!userId && !checkingReporter && !error ? (
-          <section className="border border-border bg-surface p-6">
-            <h1 className="text-xl font-bold text-slate-950">
+          <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+            <h1 className="text-xl font-semibold text-ink sm:text-2xl">
               {t("No reporter account is available offline")}
             </h1>
-            <p className="mt-2 leading-6 text-slate-600">
+            <p className="mt-2 leading-6 text-ink-muted">
               {t(
                 "Sign in while connected to open this device’s drafts. Mvuvi does not store credentials or private server pages for offline use.",
               )}
             </p>
-            <a
-              className="mt-4 inline-block font-semibold text-teal-900 underline"
+            <Link
+              className={buttonClassName("secondary", "regular", "mt-4")}
               href="/sign-in"
             >
               {t("Sign in when online")}
-            </a>
+            </Link>
           </section>
         ) : null}
 
@@ -137,21 +139,23 @@ export function OfflineDraftHome() {
 
         {userId && !editing ? (
           <>
-            <h1 className="mb-4 text-2xl font-bold text-slate-950">
+            <h1 className="mb-4 text-2xl font-semibold tracking-tight text-ocean-deep sm:text-3xl">
               {t("Offline reporting")}
             </h1>
-            <p className="mb-4 leading-6 text-slate-600">
+            <p className="mb-4 max-w-2xl leading-7 text-ink-muted">
               {t(
                 "Create or reopen local drafts below. Submission is only available after you reconnect and choose to submit.",
               )}
             </p>
-            <a
-              className="inline-flex min-h-12 items-center rounded bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-strong"
+            <Link
+              className={buttonClassName("primary", "regular")}
               href="/offline?new=1"
             >
               {t("Create a local draft")}
-            </a>
-            <ReportDraftList offline userId={userId} />
+            </Link>
+            <div className="mt-8">
+              <ReportDraftList offline userId={userId} />
+            </div>
           </>
         ) : null}
       </div>
