@@ -2459,7 +2459,7 @@
     {
       "id": "MVUVI-PUBLISH-01",
       "title": "Publish the approved local Mvuvi changes to origin/main",
-      "status": "claimed",
+      "status": "completed",
       "goal": "Audit and publish the user's current accumulated Mvuvi working tree, including the hackathon presentation and previously implemented prototype features, to origin/main without force-pushing or deploying.",
       "acceptanceCriteria": [
         "Fetch origin and confirm the current main branch is a fast-forward candidate; inspect all tracked and untracked changes and exclude generated runtime files/secrets.",
@@ -2485,8 +2485,13 @@
       "dependencies": [
         "User explicitly requested pushing the current changes."
       ],
-      "nextAction": "Audit working tree, fetch/check origin, run validations, stage explicit intended changes, commit, and push to origin/main.",
-      "evidence": []
+      "nextAction": "Continue only with separately authorized work; the requested local changes are published, and hosted/device/database acceptance remains governed by existing blockers.",
+      "evidence": [
+        "Fetched origin before publication; origin/main was d96fb85 and the local main history was a two-commit fast-forward ahead. Audited all staged tracked/untracked changes; ignored .env, runtime files, node_modules, build output, and test results were not staged. Removed the generated next-env.d.ts dev-only rewrite.",
+        "Validation passed: npm run format, npm run lint, npm run static, npm run unit (374 passed, 1 skipped), npm run contract (29 passed), and git diff --cached --check. The first contract attempt correctly rejected invalid task-check vocabulary; task entries were corrected to the schema's accepted check names and the final contract suite passed.",
+        "Committed the accumulated approved product/docs/tests/presentation changes as bfa7856822453de0203bdff8d50e8460f7d3b53a (`feat: complete coastal prototype and hackathon demo`) and pushed with a normal, non-force `git push origin main`.",
+        "Fetched origin after push; local HEAD and origin/main both resolve to bfa7856822453de0203bdff8d50e8460f7d3b53a and the worktree is clean. No deployment, account provisioning, migration, hosted acceptance, or force push was performed."
+      ]
     }
   ]
 }
