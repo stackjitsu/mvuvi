@@ -10,8 +10,14 @@ Evidence: changed paths, exact checks/targets, saved/reloaded flows, denied cros
 
 ## Concrete changes and joins
 
-Read 08-work-packages.md for acceptance and boundaries. Define site/capability assignments, landing station context, additive landing/batch/measurement history and receipt. Add partner/operator survey intake and source-linked review/referral; partner scope must not expose private catch/income. Preserve voluntary existing reporting.
+Read 08-work-packages.md for acceptance and boundaries. Define site/capability assignments, landing station context, additive landing/batch/measurement history and weighing slip. Add partner/operator survey intake and source-linked review/referral; partner scope must not expose private catch/income. Preserve voluntary existing reporting.
 
 Own both connection receivers: authenticated measurement ingress/binding/confirmation, and original-image upload/private media/provenance persistence. GIS supplies coordinates; IoT supplies transport; ML supplies suggestions. Species result attachment to the selected batch is app-owned and covered by NEXT-INTEGRATE with coordinated ML interfaces. Failures must preserve manual species entry and human review.
 
 Implementation order: baseline -> contracts -> landings -> referrals -> integration. Include supported phone/device topology and private storage before claiming field readiness. No direct device-to-database or browser-to-privileged-ML path.
+
+## BMU procedures to implement
+
+Apply 09-bmu-manual-alignment.md. NEXT-LANDINGS includes compact reusable vessel/trip/effort context, per-type weights and optional sourced price/kg, occurred versus recorded times and measured versus reported-later provenance. Attribute collection/weighing/checking; enforce agreed capabilities and separation. Output a weighing slip that cannot imply payment.
+
+Provide period totals by fish type, completeness/price coverage and a reviewable quarterly summary/export for authorised reporting capabilities. Distinguish prepared/reviewed/exported from external submission. Support unknown fields without fake zero values; no automatic CPUE, official-form compatibility claim or financial ledger. Keep existing CatchRecord semantics and private records.

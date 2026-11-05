@@ -12,3 +12,7 @@ Tuesday bench test compares actual output and weights with agreed reference proc
 Read 08-work-packages.md, connection A. MVUVI-NEXT-WOKWI-01 already compiled and exercised tare/capture/replay; reuse integrations/iot/wokwi rather than rebuilding it. It outputs serial JSON only. NEXT-IOT supplies a bounded replay/transport adapter after contract acceptance; network delivery needs the app ingress from NEXT-LANDINGS and is accepted end-to-end under NEXT-INTEGRATE.
 
 Replace synthetic batch references with authorised station context through the accepted adapter; do not let a device select arbitrary fishers. Keep original event identity/payload on retry. Document queue ownership and distinguish local capture from server save and human verification. Physical adapter remains dependent on the confirmed scale interface.
+
+## Manual boundary
+
+Read 09-bmu-manual-alignment.md. Device events contribute weight, not payment or licence evidence. Keep collector/weigher attribution in app context; the sensor cannot select arbitrary participants or invent effort/gear/species/price data. Reported-later manual entries must not appear as device captures. The final app output is a weighing slip, not a financial receipt.

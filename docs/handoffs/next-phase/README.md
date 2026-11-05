@@ -15,3 +15,5 @@ Shared ledger: request a claim from the orchestrator and wait for its recorded s
 Connection design draft and evening equipment checklist: 07-connection-draft.md. This is a completed design task, not completed IoT/GIS implementation.
 
 Current implementation matrix: **08-work-packages.md**. Read it before dispatch: revised user responsibilities, exact joins, affected places, dependencies, acceptance and worker return format. No implementation worker is launched by this index.
+
+Manual alignment is mandatory reading for new dispatch: **09-bmu-manual-alignment.md**. It maps source pages to landing fields, responsible officers, weighing-slip terminology, reporting and finance exclusions. Historical completed evidence is not rewritten by these requirements.

@@ -19,12 +19,12 @@ Position as one community evidence and operations service with two workflows, no
 
 These are strategic recommendations, not official judging criteria.
 
-1. Show the actual user and burden: an attendant needs a reliable landing receipt; a coastal observer needs reviewed evidence and an attributable referral.
-2. Complete one landing: choose synthetic member -> simulated/manual measurement -> verify -> retrieve receipt after refresh.
+1. Show the actual user and burden: an attendant needs a reliable landing weighing slip; a coastal observer needs reviewed evidence and an attributable referral.
+2. Complete one landing: choose synthetic member -> simulated/manual measurement -> verify -> retrieve weighing slip after refresh.
 3. Complete one pollution case: evidence -> waste model suggestion or visible no_match/failure -> human review -> export prepared referral. Show that export did not notify an agency.
 4. Show a drone image with camera vs estimated object position. Avoid aerial AI or oil-diagnosis claims.
 5. Show privacy/robustness: another account denied; repeated event does not duplicate records; AI failure does not lose evidence.
-6. Close on value and adoption: capture once, return a receipt, reuse agreed records; propose a paid service and measured pilot, not invented profits.
+6. Close on value and adoption: capture once, return a weighing slip, reuse agreed records; propose a paid service and measured pilot, not invented profits.
 
 Mvuvi should compete on a coherent, reliable journey, clear evidence and local usefulness. Do not claim superiority from generic AI, dashboards or drone ownership. ABALOBI/M-taka and local operators establish strong alternatives; learn/partner rather than claiming no competitors.
 
@@ -37,3 +37,7 @@ Thursday 12: rehearse actual allowed pitch duration, check room/network assumpti
 Friday 13: demonstrate the frozen, rehearsed version; disclose simulations, existing code and scope according to organiser rules.
 
 No new feature is added solely to look impressive. If time is short, a complete saved landing and reviewed referral is preferable to an unstable new aerial model. No score, award probability or overall-win guarantee can be supported.
+
+## Manual supported demonstration
+
+Use 09-bmu-manual-alignment.md for the source-backed ecosystem relationship. Show a BMU-assisted landing with trip context, a weighing slip and reviewable summary; then partner-led environmental evidence. Manual examples are not actual customer economics or local rates. No full accounting/enforcement module is required for theme fit.

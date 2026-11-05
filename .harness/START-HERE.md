@@ -7,7 +7,7 @@ Read in order:
 
 1. AGENTS.md and .harness/goal.md.
 2. docs/next-phase/spec.md and docs/adr/0004-bmu-landings-and-pollution-referrals.md.
-3. docs/architecture/context-map.md.
+3. docs/architecture/context-map.md and docs/handoffs/next-phase/09-bmu-manual-alignment.md.
 4. docs/contracts/field-operations-v1.md and the applicable existing application/ML contract.
 5. .harness/tasks.json: current queue is MVUVI-NEXT-* only.
 6. Your docs/handoffs/next-phase/ brief and docs/testing/field-operations-acceptance.md.
@@ -17,3 +17,7 @@ Historical tasks and evidence remain unchanged, including statuses; they are not
 No background runtime, future execution, implementation worker or field booking is created by this documentation.
 
 Latest clarification: fishers use the assisted landing service; Mvuvi Net/environmental partners perform pollution monitoring. Read docs/handoffs/next-phase/08-work-packages.md before implementation dispatch. NEXT-BASELINE remains the first coding-phase action; standalone Wokwi is completed but unconnected.
+
+Manual alignment now governs new work: BMU-led co-management, compact trip context, attributable officers, nonfinancial weighing slips and reviewable period exports. Full accounting and enforcement remain excluded; manuals are training sources, not verified local rules.
+
+The concept note dated 5 November predates this manual refinement; it is background reading and does not override 09-bmu-manual-alignment.md or pending task acceptance. Historical references to landing receipts mean weighing slips in current work.

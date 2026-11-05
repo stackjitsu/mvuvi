@@ -2671,7 +2671,8 @@
         "Record actual build/check results without leaking secrets.",
         "Identify DB/storage/network route and obtain any required target approval.",
         "Inventory source/schema gaps and preserve existing work.",
-        "Record actual auth/storage/network readiness for phone/device use without weakening the loopback-only media exception."
+        "Record actual auth/storage/network readiness for phone/device use without weakening the loopback-only media exception.",
+        "Inspect current source capabilities for trip context, officer attribution, nonfinancial outputs and reporting; record gaps without mutating a live database."
       ],
       "context": "application",
       "owner": "Application owner",
@@ -2698,7 +2699,8 @@
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
         "docs/contracts/application-api.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2728,7 +2730,11 @@
         "Resolve Report versus FieldObservation review/access and referral rules.",
         "Record measurement limits, evidence/storage and test topology.",
         "Accept site-scoped landing attendant and environmental operator/reviewer capabilities; environmental access does not expose private catch/income.",
-        "Freeze station context/connector authentication, private original-image provenance and species suggestion-to-batch handoffs."
+        "Freeze station context/connector authentication, private original-image provenance and species suggestion-to-batch handoffs.",
+        "Accept reusable vessel/crew/gear/grounds/duration fields, units, optional price source/currency/time and explicit unknown/not-collected states.",
+        "Freeze occurred/recorded and late-reported provenance, collector/weigher/checker and reporting capabilities, separation rules and synthetic-demo exception.",
+        "Accept nonfinancial weighing-slip output and period/quarterly summary filters, completeness/price coverage and prepared/reviewed/exported states; no automatic submission.",
+        "Record local forms/delegations/current-rule gaps and agreed data custody/retention/export/disclosure; do not infer rates or legal compliance from manuals."
       ],
       "context": "project-coordination",
       "owner": "Orchestrator with both owners",
@@ -2741,7 +2747,8 @@
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2749,7 +2756,7 @@
         "No production migration, real role grant, external send, deployment, flight or purchase implied."
       ],
       "checks": [],
-      "dependencies": ["MVUVI-NEXT-BASELINE-01"],
+      "dependencies": ["MVUVI-NEXT-BASELINE-01", "MVUVI-NEXT-MANUAL-ALIGN-01"],
       "evidence": [],
       "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
     },
@@ -2762,8 +2769,11 @@
         "Create/reload species batches, valid gross/tare/net and attributable online verification.",
         "Receipt/history retrievable with correction/replay and negative permission tests.",
         "Platform access, membership evidence and licence evidence remain separate.",
-        "Provide authenticated pending-measurement ingestion/binding and receipt retrieval; retries cannot duplicate or overwrite verified records.",
-        "Fisher can use assisted landing without personal phone or environmental reporting duty."
+        "Provide authenticated pending-measurement ingestion/binding and weighing slip retrieval; retries cannot duplicate or overwrite verified records.",
+        "Fisher can use assisted landing without personal phone or environmental reporting duty.",
+        "Persist reusable trip context and actor/source/missing-value states across batches; distinguish measured and late-reported catch.",
+        "Produce nonfinancial weighing slip plus period/quarterly summaries with source/price coverage; keep unknown prices distinct from zero and estimated catch value distinct from revenue.",
+        "Enforce accepted collection/check/report capabilities and checker-separation policy without giving environmental partners private catch or grounds."
       ],
       "context": "application",
       "owner": "Application owner",
@@ -2790,7 +2800,8 @@
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
         "docs/contracts/application-api.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2820,7 +2831,8 @@
         "Persist restricted referral package; export sends nothing.",
         "Manual sent/ack/action/resolution-evidence events are attributable, revision-safe and do not imply dispatch or cleanup.",
         "Implement operator/partner original-image intake and survey provenance with separate camera and observation positions.",
-        "Enforce assigned environmental access independently of private catch/income permissions."
+        "Enforce assigned environmental access independently of private catch/income permissions.",
+        "Preserve BMU-led operational responsibilities and environmental partner boundaries; no financial receipt, patrol/enforcement or public fishing-ground scope is introduced."
       ],
       "context": "application",
       "owner": "Application owner",
@@ -2847,7 +2859,8 @@
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
         "docs/contracts/application-api.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2877,7 +2890,8 @@
         "Supply contract-compatible no_match/timeout/error examples.",
         "No aerial/oil/juvenile quality claim or taxonomy expansion.",
         "Supply supported/unsupported/error species fixtures for human-confirmed batch entry; no mixed-catch counting claim.",
-        "Record aerial suitability evidence separately from ground-image/model-file availability."
+        "Record aerial suitability evidence separately from ground-image/model-file availability.",
+        "No effort, price, licence, juvenile compliance or stock conclusions are inferred from species predictions; retain model/human attribution."
       ],
       "context": "ml-integration",
       "owner": "Project owner / ML agent",
@@ -2895,7 +2909,8 @@
         "docs/testing/field-operations-acceptance.md",
         "docs/contracts/ml-classification-v1.md",
         "docs/contracts/species-classification-demo-v1.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2924,7 +2939,8 @@
         "Provide permissioned or clearly illustrative image/provenance samples.",
         "Camera and object positions, missing metadata and reviewer correction are explicit.",
         "No issue-grid privacy suppression bypass or single-case hotspot claim.",
-        "Supply operator/partner original-image transfer and missing-metadata fixtures for the app-owned upload workflow."
+        "Supply operator/partner original-image transfer and missing-metadata fixtures for the app-owned upload workflow.",
+        "Keep restricted fishing-ground context distinct from drone camera and waste-object positions; no environmental access to individual fishing grounds by default."
       ],
       "context": "gis-evidence",
       "owner": "Project owner / GIS agent",
@@ -2937,7 +2953,8 @@
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2959,7 +2976,8 @@
         "Record actual equipment/protocol or physical not-tested blocker.",
         "Simulation remains synthetic; no public secrets or app/database bypass.",
         "Reuse completed standalone Wokwi; supply accepted-contract replay/transport adapter without treating demo IDs as authority.",
-        "Document delivery dependency on app ingestion and distinguish local capture, server save and human verification."
+        "Document delivery dependency on app ingestion and distinguish local capture, server save and human verification.",
+        "Transmit weight only under authorised batch context; no invented effort/price/payment data or promotion of late-reported manual entries to device captures."
       ],
       "context": "iot-simulation",
       "owner": "Project owner / IoT agent",
@@ -2972,7 +2990,8 @@
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -2994,7 +3013,9 @@
         "Private aerial evidence and simulated weights integrate without weakening access.",
         "Document startup, current limits and fallback.",
         "Attach versioned species suggestion and human correction to selected batch, with manual fallback.",
-        "Demonstrate partner/operator upload -> optional AI -> human review -> referral export without private catch/income leakage."
+        "Demonstrate partner/operator upload -> optional AI -> human review -> referral export without private catch/income leakage.",
+        "Demonstrate landing context -> capture -> authorised check -> weighing slip -> period summary/export with missing-price/late-entry cases.",
+        "Verify reporting export is not government submission and no financial or stock-status claims arise from weight/value summaries."
       ],
       "context": "application",
       "owner": "Application owner",
@@ -3021,7 +3042,8 @@
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
         "docs/contracts/application-api.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -3056,7 +3078,9 @@
         "Record current configured checks, real persistence/access results and skipped gates.",
         "Review diff, migration and source provenance; critical findings fixed by owners.",
         "Freeze tested version Monday and produce repeatable demo/backup.",
-        "Verify assisted landing requires neither fisher phone nor waste-reporting duty; environmental permissions stay scoped."
+        "Verify assisted landing requires neither fisher phone nor waste-reporting duty; environmental permissions stay scoped.",
+        "Review manual-aligned field coverage, actor separation, late-entry provenance, nonfinancial slip wording and period totals/source/price coverage against accepted contract.",
+        "Record local procedure/form/delegation differences explicitly; no current-law, FIMS or full-accounting acceptance implied."
       ],
       "context": "project-coordination",
       "owner": "Independent reviewer with owners",
@@ -3065,7 +3089,8 @@
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
         "docs/testing/field-operations-acceptance.md",
-        "docs/handoffs/next-phase/08-work-packages.md"
+        "docs/handoffs/next-phase/08-work-packages.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -3093,7 +3118,8 @@
       "acceptanceCriteria": [
         "Record actual phone/network/storage/ML tests.",
         "Scale and drone export tests are pass/fail/not tested with equipment identity.",
-        "No simulation-to-physical acceptance or unapproved flight."
+        "No simulation-to-physical acceptance or unapproved flight.",
+        "Record actual BMU form/role/workflow confirmation if obtained, or not tested; simulated single-operator flow does not prove field staffing or official acceptance."
       ],
       "context": "project-coordination",
       "owner": "Project owner with application support",
@@ -3101,7 +3127,8 @@
       "contractRefs": [
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
-        "docs/testing/field-operations-acceptance.md"
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -3121,7 +3148,8 @@
       "acceptanceCriteria": [
         "Distinguish poster facts from recommended judging strategy.",
         "User-confirmed participation recorded; official rubric/duration checked if supplied.",
-        "Rehearse honest end-to-end Blue Economy story using current evidence."
+        "Rehearse honest end-to-end Blue Economy story using current evidence.",
+        "Explain ecosystem-based fisheries relationship with manual page references; distinguish weighing slip from payment receipt and teaching figures from real economics."
       ],
       "context": "project-coordination",
       "owner": "Orchestrator with both owners",
@@ -3132,7 +3160,8 @@
       "contractRefs": [
         "docs/next-phase/spec.md",
         "docs/contracts/field-operations-v1.md",
-        "docs/testing/field-operations-acceptance.md"
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
       ],
       "invariants": [
         "Preserve existing private records and unrelated dirty changes.",
@@ -3303,6 +3332,86 @@
         ".harness/evidence/field-ops/MVUVI-NEXT-SHARE-PREP-01/README.md"
       ],
       "nextAction": "Commit reviewed paths and perform user-authorised normal push; verify remote commit. Feature work remains pending baseline."
+    },
+    {
+      "id": "MVUVI-NEXT-CONCEPT-01",
+      "title": "Document revised Mvuvi Net concept and changes",
+      "status": "completed",
+      "goal": "Create a team-shareable concept note explaining fisheries operations, partner-led environmental monitoring and the bounded hackathon build.",
+      "acceptanceCriteria": [
+        "Purpose, beneficiaries, relationship, workflows, business hypothesis and new changes are clear.",
+        "Current capability and proposed implementation remain distinct; sources support coastal problem framing.",
+        "Shareable formatted and editable versions are produced with documented review."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "docs/next-phase/**",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-CONCEPT-01/**"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "No field impact, partnership, revenue or government integration is invented.",
+        "No product implementation or unrelated presentation changes."
+      ],
+      "checks": ["contract"],
+      "dependencies": ["MVUVI-NEXT-HANDOFF-02"],
+      "evidence": [
+        "docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-05.md",
+        "docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-05.html",
+        ".harness/evidence/field-ops/MVUVI-NEXT-CONCEPT-01/README.md"
+      ],
+      "nextAction": "Team reviews concept note; baseline and connection contracts still precede feature coding. Word candidate is internal because render dependency is unavailable."
+    },
+    {
+      "id": "MVUVI-NEXT-MANUAL-ALIGN-01",
+      "title": "Align active harness with supplied BMU training procedures",
+      "status": "completed",
+      "goal": "Translate the reviewed manuals into bounded landing, reporting and governance requirements before coding.",
+      "acceptanceCriteria": [
+        "Active guidance uses nonfinancial weighing slips and preserves financial boundaries.",
+        "Landing context, accountable officers, late-entry provenance and export acceptance are defined.",
+        "Source page mapping and unresolved local/legal validation are explicit without expanding hackathon accounting scope.",
+        "Pending task criteria and dependencies match revised handoffs; completed and historical evidence is preserved."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "README.md",
+        "GLOSSARY.md",
+        "harness.json",
+        "docs/next-phase/spec.md",
+        "docs/handoffs/next-phase/**",
+        "docs/contracts/field-operations-v1.md",
+        "docs/architecture/context-map.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/adr/0004-bmu-landings-and-pollution-referrals.md",
+        "docs/iot/connection-draft-v1.md",
+        "docs/gis/drone-connection-draft-v1.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "No product code, migrations, financial transactions, flights or publication.",
+        "Manuals guide design; sample figures and legal passages are not verified current local rules.",
+        "Keep completed and historical task records unchanged."
+      ],
+      "checks": ["contract"],
+      "dependencies": ["MVUVI-NEXT-HANDOFF-02"],
+      "evidence": [
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-MANUAL-ALIGN-01/README.md"
+      ],
+      "nextAction": "Dispatch MVUVI-NEXT-BASELINE-01, then freeze manual-aligned interfaces in MVUVI-NEXT-CONTRACTS-01; no feature coding started."
     }
   ]
 }

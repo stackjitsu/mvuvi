@@ -12,3 +12,7 @@ No new flights or field contacts are authorised by this handoff. Existing user i
 Read 08-work-packages.md. Verify the fisher can use the shared station without a personal phone or environmental reporting duty. Verify partner/operator permissions are site-scoped and cannot reveal private catches/income. Check species suggestion-to-batch attribution and manual correction, original drone evidence retrieval, camera/object positions and AI-failure review.
 
 Standalone Wokwi compilation and tare/capture/replay were completed under NEXT-WOKWI; backend delivery and physical tests remain separate. Earlier draft-only wording in this file is historical.
+
+## Manual aligned review gates
+
+Read 09-bmu-manual-alignment.md. Verify trip context and units/missing states, reusable context across batches, measured versus late-reported data, role/checker rules and nonfinancial weighing-slip wording. Compare export totals to included records, verify period/source filters and price coverage; unknown price is not zero, estimated value is not revenue. Prepared/reviewed/exported never implies submitted or approved by an authority. Record prototype form/staffing differences and unverified local procedure rather than claiming compliance.

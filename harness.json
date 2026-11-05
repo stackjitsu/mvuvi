@@ -4,7 +4,7 @@
   "status": "active",
   "project": {
     "name": "Mvuvi",
-    "goal": "Deliver BMU-assisted landing records with manual/simulated weighing, reviewed pollution evidence and referral preparation, and imported aerial evidence by 9 November 2026; preserve existing private reporting and test actual devices on 10 November."
+    "goal": "Deliver BMU-led assisted landings with trip context, manual/simulated weighing, nonfinancial weighing slips and reviewable summaries, plus partner/operator-reviewed pollution and imported aerial evidence by 9 November 2026; preserve private records and test actual devices on 10 November. Full accounting/enforcement is deferred."
   },
   "architecture": {
     "contextMap": "docs/architecture/context-map.md",

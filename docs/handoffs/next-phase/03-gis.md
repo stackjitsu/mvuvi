@@ -11,3 +11,7 @@ Handoff example with valid positions, unknown camera GPS, estimated observation 
 Read 08-work-packages.md, connection B. Supply exported original-image examples, camera/object coordinate fixtures and missing-metadata cases. App owner implements media/provenance storage, restricted map views and source-linked review. Site linkage does not imply waste caused a catch change. Monitoring is operator/partner work; no fisher phone or evidence duty.
 
 Confirm manufacturer/controller and transfer process when available. A prepared fixture proves the format only; delivery acceptance needs app retrieval with preserved provenance. Real export and physical flight outcomes stay separate.
+
+## Manual boundary
+
+Read 09-bmu-manual-alignment.md. Fishing-ground descriptions/coordinates are restricted landing context and differ from camera or observed-waste position. Site linkage must not expose individual grounds to environmental partners or imply causation between waste and catches. Do not expand into patrol tracking or public location publication.

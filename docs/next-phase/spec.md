@@ -28,7 +28,7 @@ Import an original image using private storage; maintain checksum/reference, cap
 
 ## Experience
 
-English/Kiswahili, clear synthetic/demo states, a useful receipt/report export, errors that preserve input, explicit submission, and online-only consequential transitions. No unsupported full offline claim. Do not add explanatory research disclaimers to every product control; show status/source where relevant and keep full limitations in demo notes.
+English/Kiswahili, clear synthetic/demo states, a useful weighing slip/report export, errors that preserve input, explicit submission, and online-only consequential transitions. No unsupported full offline claim. Do not add explanatory research disclaimers to every product control; show status/source where relevant and keep full limitations in demo notes.
 
 ## Definition of done
 
@@ -41,3 +41,9 @@ Fishers are the principal landing-service beneficiaries, assisted by BMU attenda
 The connection between workflows is their scoped coastal site and community, not an inferred causal relationship between an observation and catch levels. Species suggestions can assist batch entry with human confirmation; waste suggestions assist evidence review. Existing model availability is not proof of coastal/aerial accuracy. Supported-species work is sufficient for the prototype; taxonomy expansion needs a separate dataset/evaluation task.
 
 Detailed affected paths, input/output owners, changes and acceptance: docs/handoffs/next-phase/08-work-packages.md.
+
+## BMU manual alignment
+
+Apply docs/handoffs/next-phase/09-bmu-manual-alignment.md. NEXT-CONTRACTS freezes vessel/registration/ownership, crew, gear, fishing-ground and duration context, per-type weights, optional price/kg and their units, source and missing-value states. Reuse trip context across batches. Collector, weigher and checker responsibilities remain attributable, with any separation policy agreed explicitly. Unknown effort or price must not be invented. Preserve occurrence versus recording time and reported-later versus measured weight.
+
+Provide a nonfinancial weighing slip and reviewable period/quarterly summary export. Prepared, internally reviewed and externally submitted reports are distinct. No automatic government submission. Support secretary/reporting responsibilities without treating platform capabilities as official appointments. Financial receipts, full accounting, automatic levies, banking and patrol case management are deferred. Training examples are not actual revenues, prices or local approved rates.

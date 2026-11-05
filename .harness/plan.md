@@ -1,3 +1,11 @@
+# BMU manual aligned dispatch 5 November 2026
+
+Current implementation authority includes docs/handoffs/next-phase/09-bmu-manual-alignment.md. NEXT-BASELINE remains first, then NEXT-CONTRACTS freezes trip/effort, officer capability, missing-value, nonfinancial slip and reporting requirements. One app writer: landings/context/slips/summaries -> environmental workflow -> integration. No new finance or enforcement lane. Completed tasks/evidence and archived plans below remain historical.
+
+# Concept note completed 5 November 2026
+
+NEXT-CONCEPT-01 documents revised scope and changes in docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-05.md and matching HTML. Browser layout reviewed; Word rendering unavailable and candidate withheld. No product implementation or publication; NEXT-BASELINE remains next.
+
 # GitHub sharing preparation, 5 November 2026
 
 User authorised publication of current next-phase updates. NEXT-SHARE-PREP-01 records bounded publication preparation; unrelated presentation edits remain local. Remote outcome is verified after push. Application baseline remains the next implementation task.

@@ -1,3 +1,7 @@
+# Current BMU manual alignment
+
+Before new implementation, read [manual aligned handoff](docs/handoffs/next-phase/09-bmu-manual-alignment.md) and [.harness/START-HERE.md](.harness/START-HERE.md). The prototype supports BMU-led landings with trip context, nonfinancial weighing slips and reviewable summaries; Mvuvi/partners monitor environmental evidence. Full BMU accounting, banking, automatic levies and enforcement remain deferred. Historical content below does not override this scope.
+
 # November field operations phase
 
 Start at [.harness/START-HERE.md](.harness/START-HERE.md). Current specification: [field operations](docs/next-phase/spec.md); agent handoffs: [next-phase index](docs/handoffs/next-phase/README.md). Preserve the existing product while implementing the approved bounded additions. Historical text below records earlier implementation checkpoints and is not current scope authority.

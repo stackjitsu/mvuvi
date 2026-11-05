@@ -10,3 +10,7 @@ Wokwi standalone station completed and live-tested: https://wokwi.com/projects/4
 ## Partner/operator handoff alignment
 
 NEXT-HANDOFF-02 complete: 08-work-packages.md maps affected places, owners, contracts, connections and acceptance. Refined pending tasks and made same-app-writer ordering explicit. 55 historical records preserved; active graph validated; 4 harness contracts passed. No feature code or agent launch. Next action remains NEXT-BASELINE.
+
+## BMU manual alignment complete
+
+NEXT-MANUAL-ALIGN-01 updated active scope, agent work packages, pending criteria and acceptance from the reviewed training procedures. Added 09-bmu-manual-alignment.md. Weighing slips, trip/effort and late-entry context, accountable officer capabilities and period exports are explicit; finance/enforcement remains deferred. Four harness contracts passed; 61 historical/completed task records preserved and active dependency graph validated. Baseline remains next. No product implementation or publication.

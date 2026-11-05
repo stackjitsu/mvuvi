@@ -32,7 +32,7 @@ This project is an application-specific adoption of the reusable `../vibecoding-
 
 ## Validation contract
 
-The common validation vocabulary is `format`, `lint`, `static`, `unit`, `contract`, `fuzz-smoke`, and `fuzz-full`. The manifest remains `template` until every check has an executable project command and the context ownership is ready. Run checks according to `docs/testing/testing-contract.md`; do not treat an unconfigured adapter as a pass.
+The common validation vocabulary is `format`, `lint`, `static`, `unit`, `contract`, `fuzz-smoke`, and `fuzz-full`. The manifest is `active` with a `configured` validation adapter; executable mappings do not imply the current checks or device acceptance have passed. Run checks according to `docs/testing/testing-contract.md`; do not treat an unconfigured adapter as a pass.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -43,3 +43,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## BMU manual alignment
+
+Read docs/handoffs/next-phase/09-bmu-manual-alignment.md before new work. Support BMU-led co-management: capture agreed trip/effort context and officer attribution; output a nonfinancial landing/weighing slip; retain late-entry provenance and reviewable period exports. Do not infer payments, stock status or legal compliance. Keep fisher sales, BMU funds and Mvuvi revenue separate. Training amounts are not local rates/baselines. Existing task evidence remains historical; current pending-task requirements include the manual alignment.

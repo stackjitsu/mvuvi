@@ -1,6 +1,6 @@
 # Shared weighing station connection draft
 
-Status: draft, 5 November 2026. Equipment unconfirmed; project owner will confirm in the evening. No endpoint, firmware, component purchase or live hardware connection is implemented by this design. Application baseline and field-operations contract acceptance still precede product implementation.
+Status: draft, 5 November 2026. Equipment unconfirmed; project owner will confirm in the evening. No app endpoint, component purchase or live physical connection is implemented by this design. The standalone Wokwi firmware has since been tested; see integrations/iot/wokwi/README.md. Application baseline and field-operations contract acceptance still precede product implementation.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ flowchart LR
   D --> E[Pending reading for site and station]
   F[Attendant selects landing and batch] --> E
   E --> G[Attendant confirms reading]
-  G --> H[Online verification and saved receipt]
+  G --> H[Online verification and saved weighing slip]
 ```
 
 Use direct HTTP/local connector first. Add MQTT only if a demonstrated device/connectivity requirement makes it useful. Retain manual fallback.
@@ -31,7 +31,7 @@ The example ESP32 circuit is a learning design, not a procurement specification 
 
 ## Operator steps
 
-Select Site -> sign in with station authority -> select participant and open landing -> select batch -> zero/check empty platform -> record container tare once -> obtain stable candidate -> preview gross/tare/net -> capture -> confirm -> verify online -> retrieve receipt.
+Select Site -> sign in with station authority -> select participant and open landing -> select batch -> zero/check empty platform -> record container tare once -> obtain stable candidate -> preview gross/tare/net -> capture -> confirm -> verify online -> retrieve weighing slip.
 No selected batch: leave reading unassigned or reject according to agreed API; never attach it to the last fisher automatically.
 Changing participant/batch invalidates the binding until explicitly confirmed. Expire/revoke abandoned station sessions.
 

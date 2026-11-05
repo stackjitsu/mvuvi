@@ -1,3 +1,10 @@
+# Manual aligned readiness 5 November 2026
+
+- Both owners under NEXT-CONTRACTS: accept trip fields/units/missing states, late-entry provenance, capability/checker separation and period reporting/export semantics. Blocks new feature coding after baseline.
+- Project owner with participating BMU: obtain actual forms, officer delegations and locally approved procedures; verify current rules before official/field-compliance claims. Does not block synthetic baseline/replay work.
+- Current financial boundary: no approved fee/rate/payment procedure or full finance task; keep levies, payment receipts, custody/banking and FM accounting deferred. Training figures are not a customer baseline.
+- Existing storage/phone, equipment/protocol and aerial-model evidence gaps below remain unresolved.
+
 # Connection readiness clarification, 5 November 2026
 
 - Application owner: reproduce baseline and identify disposable acceptance target plus supported private storage/phone access. Current loopback filesystem exception is not field acceptance.

@@ -17,3 +17,7 @@ Existing frontend/backend/ML API boundaries remain: browser -> authenticated app
 ## Current connection ownership
 
 Detailed work packages: docs/handoffs/next-phase/08-work-packages.md. IoT connector -> authenticated app ingestion -> landing/batch; drone export -> authenticated private upload -> survey/review/referral; app/worker -> versioned ML service -> suggestion -> human confirmation. Application owner implements receiving endpoints, persistence and screens. Project owner supplies connector, provenance and ML interfaces within owned paths. Environmental partner capabilities never imply access to private catch/income.
+
+## Manual aligned ownership
+
+09-bmu-manual-alignment.md defines data/authority boundaries. Application owner implements reusable trip/effort context, authorised collection/check/report capabilities, weighing slips and period summaries. IoT supplies measurements, ML supplies species/waste suggestions, GIS defines restricted ground/camera/object provenance. Orchestrator owns source mapping and contract decisions; none of these lanes implements accounting, banking or enforcement by inference from training documents.

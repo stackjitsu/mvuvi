@@ -30,5 +30,14 @@ A simulator cannot pass physical accuracy. Imported imagery cannot pass flight a
 - Assigned environmental operator can submit imagery and authorised reviewer can review it; unassigned actors are denied. Environmental access alone does not expose private catch/income.
 - Species suggestions are attached to the intended batch and can be corrected; unsupported/error inputs permit manual entry.
 - Original image bytes/provenance survive retrieval; camera GPS and waste position remain distinct. Human review remains available after inference failure.
-- Synthetic measurement delivery is tested against app ingestion separately from standalone Wokwi and physical scale checks. Repeated events cannot duplicate receipts or change verified weights.
+- Synthetic measurement delivery is tested against app ingestion separately from standalone Wokwi and physical scale checks. Repeated events cannot duplicate weighing slips or change verified weights.
 - Evidence includes target/build, exact checks, real persistence/retrieval and known skips; prototype acceptance never implies field impact.
+
+## BMU manual aligned gates
+
+- Accepted trip context round-trips across batches with explicit units and unknown/not-collected states. Required fields follow the accepted contract; omitted prototype fields are disclosed.
+- Occurrence and recording times differ correctly for late entries; reported weights cannot claim live device provenance. Collector/weigher/checker identities and agreed separation rules are tested, including denied actions.
+- Generated weighing slip has no payment, fee, sale, licensing or sustainability certification claim. No FM financial receipt is produced.
+- Period/quarterly totals match included species batches; filters, verification/source states, missing effort and price coverage are visible. Missing price is not zero; estimated catch value is not realised income.
+- Reporting capabilities prepare/review/export without automatic external submission. Exact grounds and private catch/income remain restricted.
+- Actual local form/delegation/current-rule confirmation is a field/official-fit gate, not a prefilled pass or a reason to block synthetic software tests. No CPUE, banking or full FM accounting acceptance is claimed.
