@@ -1,27 +1,35 @@
-# Pinned Goal
+# Pinned goal
 
 Status: pinned
+Updated: 5 November 2026
 
-## Goal
+Deliver a bounded Mvuvi Net hackathon prototype by Monday 9 November; reserve Tuesday 10 November for actual device/connectivity tests. Preserve existing private reporting, reviews, catch records and AI demonstrations while adding:
 
-Deliver the Mvuvi waste-reporting MVP through AI-assisted, specification-driven frontend and backend development. Slice 1 provides authenticated community reporters a mobile-first installable PWA to save account-bound drafts offline, submit private waste observations, and receive asynchronous AI classification suggestions from a separately owned ML service. Slice 2 adds human classification and auditable report verification.
+- BMU-assisted landing records with batch weights, attributable human verification and retrievable summaries.
+- Manual and explicitly simulated measurement ingestion with stable IDs and server authorisation.
+- Pollution observations, optional AI context, human review and referral preparation/manual external acknowledgement.
+- Imported aerial evidence with separate camera and observed-object positions.
 
-## Success criteria
+## Success gates
 
-- [ ] Slice 1 passes its user-visible and integration acceptance criteria in the hosted HTTPS sandbox.
-- [ ] Slice 2 provides reviewer-controlled classification and verified/rejected decisions with reasons and history.
-- [ ] AI suggestions, classification-processing status, and human verification remain distinguishable in data and UI.
-- [ ] Reporter records and exact locations remain private to the reporter and authorized reviewers.
-- [ ] Local setup is reproducible and applicable validation evidence is recorded.
-- [ ] Reporter flows support English and Kiswahili and are checked on the agreed mobile and desktop browsers.
+- [ ] Actual baseline build/check results recorded, including failures/skips and storage/network limits.
+- [ ] Landings save/reload, weights validate, verification/history and permissions pass.
+- [ ] Synthetic device messages exercise the agreed contract; no physical scale claim.
+- [ ] Reports can reach human review despite AI timeout/no_match; referral package persists and exports.
+- [ ] Prepared, manually reported sent, acknowledged, action reported and resolution evidence remain distinct.
+- [ ] Aerial evidence/provenance survives retrieval; no automatic aerial validation or public exact positions.
+- [ ] Both flows run from documented startup; repeatable synthetic demo and fallback exist.
+- [ ] Tuesday actual outcomes are pass/fail/not tested, separate from Monday software evidence.
 
-## Constraints and exclusions
+## Exclusions
 
-- The Mvuvi team owns the PWA, application backend, durable classification jobs, and ML adapter.
-- A separate team owns ML datasets, training, evaluation, model versions, and inference service.
-- Live ML integration acceptance is separate from application acceptance against mocks.
-- The first two slices do not include weather dashboards, sales tracking, rewards, public hotspot maps, species identification, or institutional response workflows.
+No new training requirement, fish counting/juvenile certification, autonomous oil diagnosis, live drone control/streaming, government registry mirroring, public fishing positions, automatic agency dispatch, payments/rewards, full PostGIS upgrade or collection/facility recovery module.
 
-## Next decision
+## Ownership and authority
 
-Complete the user-authorized best-fit reviewer reconciliation under MVUVI-REVIEW-RECONCILE-01, preserving upstream field inputs/auth fixes and local rewards work. Then obtain explicit approval for a named disposable PostgreSQL target and migration/test operations before real reviewer persistence acceptance. No real role provisioning, commit/push or deployment is currently authorized.
+Application: one frontend/backend developer. Project owner: AI/ML, GIS meaning and IoT/device design. Agent roles assist these owners under bounded handoffs; they do not invent additional humans. Existing auth remains; platform access is not BMU membership or licensing.
+Manual demo setup is allowed only in an explicitly designated test environment. This harness authorises code/specification work within current scope, not production migration, real role grants, external messaging, purchases, flights, push or deployment.
+
+## Next action
+
+Claim MVUVI-NEXT-BASELINE-01, reproduce the current application, and confirm a named disposable DB plus the phone-access/storage topology. Then complete MVUVI-NEXT-CONTRACTS-01 before new feature implementation.

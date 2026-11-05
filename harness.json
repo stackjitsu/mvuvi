@@ -4,61 +4,89 @@
   "status": "active",
   "project": {
     "name": "Mvuvi",
-    "goal": "Deliver a mobile-first, installable PWA for private waste-observation reporting. Slice 1 lets authenticated community reporters save offline drafts, submit a photo and confirmed location, and receive an asynchronous AI classification suggestion. Slice 2 adds human review and auditable verification. Classification suggestions and human verification remain distinct states."
+    "goal": "Deliver BMU-assisted landing records with manual/simulated weighing, reviewed pollution evidence and referral preparation, and imported aerial evidence by 9 November 2026; preserve existing private reporting and test actual devices on 10 November."
   },
   "architecture": {
     "contextMap": "docs/architecture/context-map.md",
     "contexts": [
       {
-        "id": "reporter-pwa",
-        "owner": "Frontend agent",
+        "id": "application",
+        "owner": "Application owner",
         "ownedPaths": [
-          "src/app/(reporter)/**",
-          "src/app/(reviewer)/**",
+          "src/app/**",
           "src/components/**",
           "src/features/**",
-          "public/**"
-        ],
-        "contract": "docs/contracts/application-api.md",
-        "communicationPath": "Coordinate API and UI-state changes with the backend agent through the application API contract.",
-        "collaborators": ["Backend agent", "Orchestrator"]
-      },
-      {
-        "id": "application-backend",
-        "owner": "Backend agent",
-        "ownedPaths": [
-          "src/app/api/**",
           "src/server/application/**",
           "src/server/auth/**",
           "src/db/**",
           "src/workers/**",
+          "public/**",
           "prisma/**",
+          "tests/**",
+          "scripts/**",
           "package.json",
           "package-lock.json",
-          "tsconfig.json",
           "*.config.*",
-          "prisma.config.ts",
+          "tsconfig.json",
+          "next-env.d.ts",
+          ".env.example",
           ".gitignore",
-          "tests/**"
+          "docs/contracts/application-api.md"
         ],
         "contract": "docs/contracts/application-api.md",
-        "communicationPath": "Coordinate published API and persistence behavior with the frontend agent; coordinate classification job behavior with the integration owner.",
-        "collaborators": [
-          "Frontend agent",
-          "ML integration owner",
-          "Orchestrator"
-        ]
+        "communicationPath": "Agree field-operations-v1 and service fixtures with project owner; single writer for schema and shared APIs.",
+        "collaborators": ["Project owner", "Orchestrator"]
       },
       {
         "id": "ml-integration",
-        "owner": "ML integration owner",
+        "owner": "Project owner / ML agent",
         "ownedPaths": [
+          "ml-service/**",
           "src/server/ml-adapter/**",
-          "docs/contracts/ml-classification-v1.md"
+          "docs/contracts/ml-classification-v1.md",
+          "docs/contracts/species-classification-demo-v1.md",
+          "docs/ml/**"
         ],
         "contract": "docs/contracts/ml-classification-v1.md",
-        "communicationPath": "Coordinate contract changes with the application backend owner and the separate ML team; backend job processing consumes the adapter contract.",
-        "collaborators": ["Backend agent", "Separate ML team", "Orchestrator"]
+        "communicationPath": "Coordinate adapter/service contract with application owner; no worker/db edits.",
+        "collaborators": ["Application owner", "Orchestrator"]
+      },
+      {
+        "id": "gis-evidence",
+        "owner": "Project owner / GIS agent",
+        "ownedPaths": ["integrations/gis/**", "docs/gis/**"],
+        "contract": "docs/contracts/field-operations-v1.md",
+        "communicationPath": "Supply provenance fixtures to application owner; no map UI/schema changes.",
+        "collaborators": ["Application owner", "Orchestrator"]
+      },
+      {
+        "id": "iot-simulation",
+        "owner": "Project owner / IoT agent",
+        "ownedPaths": ["integrations/iot/**", "docs/iot/**"],
+        "contract": "docs/contracts/field-operations-v1.md",
+        "communicationPath": "Supply simulated event/actual protocol evidence; application owns ingestion.",
+        "collaborators": ["Application owner", "Orchestrator"]
+      },
+      {
+        "id": "project-coordination",
+        "owner": "Orchestrator",
+        "ownedPaths": [
+          ".harness/**",
+          "AGENTS.md",
+          "README.md",
+          "GLOSSARY.md",
+          "harness.json",
+          "docs/next-phase/**",
+          "docs/handoffs/**",
+          "docs/testing/**",
+          "docs/architecture/**",
+          "docs/agents/**",
+          "docs/adr/0004*",
+          "docs/contracts/field-operations-v1.md"
+        ],
+        "contract": "docs/contracts/field-operations-v1.md",
+        "communicationPath": "Coordinate design decisions and review evidence; no autonomous production actions.",
+        "collaborators": ["Application owner", "Project owner"]
       }
     ]
   },

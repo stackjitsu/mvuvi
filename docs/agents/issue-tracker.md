@@ -1,3 +1,7 @@
+# Current next-phase tracking
+
+The current feature specification is docs/next-phase/spec.md, machine-readable tasks are the MVUVI-NEXT-* entries in .harness/tasks.json, and bounded implementation handoffs live in docs/handoffs/next-phase/. Older .scratch tickets below are historical scope unless explicitly selected. Pending is not claimed; dependencies must complete before implementation.
+
 # Local Issue Tracker
 
 Specifications and implementation tickets live as Markdown under `.scratch/`.

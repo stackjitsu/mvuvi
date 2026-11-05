@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "author": "Mvuvi Net",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 30,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hx711",
+      "id": "load",
+      "top": 50,
+      "left": 290,
+      "attrs": {
+        "type": "50kg"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -150,
+      "left": 240,
+      "attrs": {
+        "pins": "i2c",
+        "background": "green"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "tare",
+      "top": 260,
+      "left": 240,
+      "attrs": {
+        "color": "blue",
+        "label": "TARE"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "capture",
+      "top": 260,
+      "left": 360,
+      "attrs": {
+        "color": "green",
+        "label": "CAPTURE"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "batch",
+      "top": 260,
+      "left": 490,
+      "attrs": {
+        "color": "yellow",
+        "label": "NEXT BATCH"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+    ["esp:5V", "load:VCC", "red", []],
+    ["esp:GND.1", "load:GND", "black", []],
+    ["esp:18", "load:DT", "green", []],
+    ["esp:19", "load:SCK", "orange", []],
+    ["esp:5V", "lcd:VCC", "red", []],
+    ["esp:GND.1", "lcd:GND", "black", []],
+    ["esp:21", "lcd:SDA", "green", []],
+    ["esp:22", "lcd:SCL", "blue", []],
+    ["esp:25", "tare:1.l", "blue", []],
+    ["esp:GND.1", "tare:2.l", "black", []],
+    ["esp:26", "capture:1.l", "green", []],
+    ["esp:GND.1", "capture:2.l", "black", []],
+    ["esp:27", "batch:1.l", "orange", []],
+    ["esp:GND.1", "batch:2.l", "black", []]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf",
+    "convertEol": true
+  }
+}

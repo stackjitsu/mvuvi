@@ -1,6 +1,42 @@
+# GitHub sharing preparation, 5 November 2026
+
+User authorised publication of current next-phase updates. NEXT-SHARE-PREP-01 records bounded publication preparation; unrelated presentation edits remain local. Remote outcome is verified after push. Application baseline remains the next implementation task.
+
+# Dispatch clarification, 5 November 2026
+
+Read docs/handoffs/next-phase/08-work-packages.md. Partner/operator-led pollution monitoring; fisher/BMU-assisted landings. Baseline -> contracts -> landings -> referrals under one app writer; ML/GIS/IoT owned work joins through NEXT-INTEGRATE. Wokwi is standalone completed evidence, not backend or physical acceptance. No worker automatically started.
+
+## Connection design checkpoint 5 November
+
+User requested a draft pending evening hardware confirmation. See docs/handoffs/next-phase/07-connection-draft.md. Local synthetic weighing and exported drone-image import are proposed; actual endpoint/DTO approval still waits for baseline/contracts. No firmware, adapter, model evaluation or physical test completed.
+
+# Current plan as of 5 November 2026
+
+Current authority: `.harness/START-HERE.md`, `goal.md`, `docs/next-phase/spec.md`, ADR 0004 and current handoffs. Previous plan below is historical; its stale blockers/tasks must not be dispatched automatically.
+
+1. NEXT-HARNESS: reconciliation complete; NEXT-HANDOFF-02 aligns partner/operator responsibilities and connection work packages.
+2. NEXT-BASELINE: one app owner reproduces build/checks and names storage/network/test target.
+3. NEXT-CONTRACTS: both owners freeze actor scopes, payload fixtures and source-type review/referral rules.
+4. NEXT-LANDINGS + NEXT-REFERRALS: same app owner, sequential bounded slices; no full recovery module.
+5. NEXT-ML / NEXT-GIS / NEXT-IOT: project owner and bounded agents prepare inputs independently; shared file changes coordinated.
+6. NEXT-INTEGRATE: app owner joins tested boundaries; no public/official authority claims.
+7. NEXT-RELEASE: independent review, documented real persistence, permissions and current checks by Monday 9 November.
+8. NEXT-FIELD: Tuesday 10 November actual test results; hardware/flight not assumed.
+9. NEXT-PITCH: Wednesday/Thursday evidence and rehearsal for Friday 13 November; theme source in handoff 06. User confirms event participation is go.
+
+Next dispatch after harness completion: NEXT-BASELINE-01. ML audit and equipment inventory may run read-only without contracts; feature changes wait for contracts. These handoffs do not automatically launch future workers.
+
+## Historical plan retained
+
 # Active Plan
 
 Status: in_progress
+
+Latest substantive pitch — MVUVI-DECK-STORY-01: use `docs/presentations/Mvuvi-Pitch-Final.pptx`. Preserves eight judging headings but replaces slogans with explicit reporting/access/trust pains, concrete capture-assist-review workflow, model/stack facts, beneficiary-specific evaluation, execution limits and proposed institutional payer/revenue. Three short cards per slide; detailed source/claim caveats in notes. Updated generator and presenter talk track. PPTX structural checks and 29 contracts passed; native rendering still needs a quick local visual check. Supersedes PRESENT-NOW draft for presenting.
+
+Urgent presentation revision — MVUVI-DECK-JUDGING-01: latest deck is `docs/presentations/Mvuvi-PRESENT-NOW.pptx` because the previous deck is locked/open. Eight slides match the exact requested judging order; 16–37 visible words each. Team placeholders remain for user edits. Potential impact and subscription/setup/support revenue are explicitly hypotheses, not measured outcomes or existing sales. Generator and notes updated; PPTX structure/order/geometry/notes/ZIP validated. Native rendering remains unchecked.
+
+Latest presentation revision — MVUVI-DECK-MINIMAL-01: replaced the dense deck with nine editable slides in the user-requested structure: intro, team placeholders, tools, method, model types, challenges, potential ROI/value, references, and closing/Q&A. Detailed caveats are embedded as speaker notes; visible slides contain 21–41 words each. Reproducible Python generator and Presenter-Notes.md updated. ZIP/parsing/count/notes/geometry checks and 29 contract tests passed; native rendering remains a presentation-machine check. Financial returns and field impact are not measured; no integration or deployment was performed.
 
 Current outcome (2026-10-29): best-fit source reconciliation through d96fb85 completed and transferred into original checkout after immutable snapshot/review hash checks. Canonical audited review wins; upstream fields/auth/private grid and local rewards preserved. Grid missing-parenthesis syntax fix and canonical projection read included.397 automated tests/12 skipped; reviewer10/reporter16/prod-offline6/focused grid1 pass. Parent final static/lint/format and original generation/static pass. No Git history/index updates, real DB/provisioning, commit/push/workflow rerun or deployment. Next: explicitly authorized named disposable PostgreSQL acceptance, then separately authorize publishing if desired. Prior implementation/propagation holds below are historical, not active.
 
@@ -155,3 +191,5 @@ Created `docs/presentations/Mvuvi-Hackathon-Presentation.pptx` (12 editable 16:9
 ## Published local changes — MVUVI-PUBLISH-01
 
 The user approved pushing the accumulated current working-tree changes, including the prototype workflows, coastal brief/reviewer map, documentation/tests, and hackathon deck. Before commit, origin/main was fetched and confirmed as a fast-forward base at `d96fb85`; generated `next-env.d.ts` changes were excluded, along with ignored env/build/test artifacts. Final checks passed: format, lint, static, unit (374 passed/1 skipped), contract (29 passed), and staged diff check. Commit `bfa7856822453de0203bdff8d50e8460f7d3b53a` (`feat: complete coastal prototype and hackathon demo`) was pushed normally to `origin/main`; post-push fetch confirmed exact local/remote SHA and clean tree. No deployment, migration, account provisioning, or hosted acceptance was performed.
+
+Wokwi standalone station completed and live-tested: https://wokwi.com/projects/479850304629484545 . Local files in integrations/iot/wokwi. No app/physical integration. Native C++ test launcher failed; no native-test pass claimed.

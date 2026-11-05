@@ -1,0 +1,89 @@
+{
+  "$schema": "./schemas/harness.schema.json",
+  "schemaVersion": 1,
+  "status": "active",
+  "project": {
+    "name": "Mvuvi",
+    "goal": "Deliver a mobile-first, installable PWA for private waste-observation reporting. Slice 1 lets authenticated community reporters save offline drafts, submit a photo and confirmed location, and receive an asynchronous AI classification suggestion. Slice 2 adds human review and auditable verification. Classification suggestions and human verification remain distinct states."
+  },
+  "architecture": {
+    "contextMap": "docs/architecture/context-map.md",
+    "contexts": [
+      {
+        "id": "reporter-pwa",
+        "owner": "Frontend agent",
+        "ownedPaths": [
+          "src/app/(reporter)/**",
+          "src/app/(reviewer)/**",
+          "src/components/**",
+          "src/features/**",
+          "public/**"
+        ],
+        "contract": "docs/contracts/application-api.md",
+        "communicationPath": "Coordinate API and UI-state changes with the backend agent through the application API contract.",
+        "collaborators": ["Backend agent", "Orchestrator"]
+      },
+      {
+        "id": "application-backend",
+        "owner": "Backend agent",
+        "ownedPaths": [
+          "src/app/api/**",
+          "src/server/application/**",
+          "src/server/auth/**",
+          "src/db/**",
+          "src/workers/**",
+          "prisma/**",
+          "package.json",
+          "package-lock.json",
+          "tsconfig.json",
+          "*.config.*",
+          "prisma.config.ts",
+          ".gitignore",
+          "tests/**"
+        ],
+        "contract": "docs/contracts/application-api.md",
+        "communicationPath": "Coordinate published API and persistence behavior with the frontend agent; coordinate classification job behavior with the integration owner.",
+        "collaborators": [
+          "Frontend agent",
+          "ML integration owner",
+          "Orchestrator"
+        ]
+      },
+      {
+        "id": "ml-integration",
+        "owner": "ML integration owner",
+        "ownedPaths": [
+          "src/server/ml-adapter/**",
+          "docs/contracts/ml-classification-v1.md"
+        ],
+        "contract": "docs/contracts/ml-classification-v1.md",
+        "communicationPath": "Coordinate contract changes with the application backend owner and the separate ML team; backend job processing consumes the adapter contract.",
+        "collaborators": ["Backend agent", "Separate ML team", "Orchestrator"]
+      }
+    ]
+  },
+  "validation": {
+    "adapter": {
+      "status": "configured",
+      "name": "npm scripts (Prettier, ESLint, TypeScript/Prisma, Vitest, fast-check)"
+    },
+    "requiredChecks": [
+      "format",
+      "lint",
+      "static",
+      "unit",
+      "contract",
+      "fuzz-smoke",
+      "fuzz-full"
+    ],
+    "commands": {
+      "format": ["npm", "run", "format"],
+      "lint": ["npm", "run", "lint"],
+      "static": ["npm", "run", "static"],
+      "unit": ["npm", "run", "unit"],
+      "contract": ["npm", "run", "contract"],
+      "fuzz-smoke": ["npm", "run", "fuzz-smoke"],
+      "fuzz-full": ["npm", "run", "fuzz-full"]
+    }
+  }
+}

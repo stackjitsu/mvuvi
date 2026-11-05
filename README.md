@@ -1,3 +1,7 @@
+# November field operations phase
+
+Start at [.harness/START-HERE.md](.harness/START-HERE.md). Current specification: [field operations](docs/next-phase/spec.md); agent handoffs: [next-phase index](docs/handoffs/next-phase/README.md). Preserve the existing product while implementing the approved bounded additions. Historical text below records earlier implementation checkpoints and is not current scope authority.
+
 # Mvuvi
 
 Mvuvi is a community fisheries and environmental information product for selected coastal communities in Mombasa, Kenya. This workspace coordinates AI-assisted, specification-driven development of the Mvuvi frontend, backend, and ML integration boundary. A separate team owns the ML stack. The reusable harness starter remains stack-agnostic; the Mvuvi configuration and local workflow documents are tailored here.

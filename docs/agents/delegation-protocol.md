@@ -12,3 +12,7 @@ Every task names:
 - Dependencies, blockers, and next action if blocked.
 
 Workers claim a task before editing, stay within its owned paths, and report changed paths and check evidence. Cross-context changes name affected owners and coordinate contract changes before implementation. Update `.harness/tasks.json`, the plan, blockers, and observations as work progresses.
+
+## Next phase shared ledger procedure
+
+The orchestrator alone records task claims, status, plan and blocker updates after worker requests. Workers wait for a recorded claim, edit only allowed product paths and their task evidence subdirectory, and report results. No parallel shared-ledger writes. Existing contracts require affected-owner agreement even where a worker owns the file.

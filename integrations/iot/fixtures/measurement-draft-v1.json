@@ -1,0 +1,28 @@
+{
+  "status": "synthetic_design_fixture_not_existing_api",
+  "request": {
+    "eventId": "sim-event-001",
+    "stationSessionId": "demo-session-001",
+    "deviceId": "demo-scale-001",
+    "sequence": 1,
+    "capturedAt": "2026-11-05T15:00:00+03:00",
+    "readingBasis": "gross_with_separate_tare",
+    "unit": "kg",
+    "gross": "26.000",
+    "tare": "2.000",
+    "stable": true
+  },
+  "serverExpectations": {
+    "source": "simulated",
+    "netKg": "24.000",
+    "siteRef": "demo-site-001",
+    "batchRef": "demo-batch-001",
+    "verificationState": "pending",
+    "receivedAt": "server_assigned"
+  },
+  "notes": [
+    "Binding and source come from authorised server session/channel, not request claims.",
+    "No credentials or real participant identifiers.",
+    "Same event and payload replay safely; changed tare conflicts."
+  ]
+}

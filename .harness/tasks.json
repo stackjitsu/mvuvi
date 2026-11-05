@@ -1614,7 +1614,7 @@
       "nextAction": "Use the redesigned isolated reviewer preview for product feedback; keep real PostgreSQL, persisted reviewer-session and hosted/device acceptance separately blocked under MVUVI-07/08.",
       "evidence": [
         "2026-10-27: User approved adapting the reviewed Stitch ZIP's information hierarchy, not its navy theme or invented operational behavior. The generated screen.png files contain image-fetch errors; desktop/mobile HTML and DESIGN.md were read as design references only.",
-        "Reviewer-only shell, queue, evidence, AI attempts, human state/form and history now follow a progressive evidence → AI context → human action sequence at 390, 768 and 1440px with EN/SW labels; final desktop follow-up moved AI context before the form. No backend/schema/reporter/global token/rewards edits. Durable design decisions: docs/design/reviewer-ui-redesign.md.",
+        "Reviewer-only shell, queue, evidence, AI attempts, human state/form and history now follow a progressive evidence \u00e2\u2020\u2019 AI context \u00e2\u2020\u2019 human action sequence at 390, 768 and 1440px with EN/SW labels; final desktop follow-up moved AI context before the form. No backend/schema/reporter/global token/rewards edits. Durable design decisions: docs/design/reviewer-ui-redesign.md.",
         "Delegated worker passed isolated reviewer browser 9/9 with conditional-reason/attempt-disclosure/focus/ordering/no-overflow assertions; 15 focused tests, scoped TypeScript, ESLint and Prettier passed. Orchestrator inspected illustrated synthetic English mobile/desktop and Kiswahili tablet screenshots at /tmp/opencode/mvuvi-review-layout-final; full repository static, lint, unit 249 passed/one skipped, contract 21 passed, Prettier and diff whitespace passed. Handoff: /tmp/mvuvi-review-ui-redesign-result.md. Synthetic fixture evidence is not PostgreSQL or authenticated-reviewer acceptance."
       ]
     },
@@ -2418,7 +2418,7 @@
       "status": "completed",
       "goal": "Create a polished editable PowerPoint that communicates Mvuvi's concept, implemented prototype, judge-interactive demo, validation gates and honest data/integration limits without unsupported metrics or live-service claims.",
       "acceptanceCriteria": [
-        "Deck has a clear problem→solution→demo→boundaries→next steps story and is readable as a 16:9 presentation.",
+        "Deck has a clear problem\u00e2\u2020\u2019solution\u00e2\u2020\u2019demo\u00e2\u2020\u2019boundaries\u00e2\u2020\u2019next steps story and is readable as a 16:9 presentation.",
         "Screenshots are real UI captures from the prototype and are explicitly labeled as synthetic test fixtures where their data is mocked.",
         "Claims distinguish current prototype behavior, local-only simulations, future proposals and unconnected services; no user/impact metrics, partner commitments, safety claims, GEE imagery or live sensor/USSD behavior are invented.",
         "Sources and attribution identify the concept-note basis, Open-Meteo/ECMWF prototype context, official KMD bulletin links, and model/data limitations.",
@@ -2492,6 +2492,817 @@
         "Committed the accumulated approved product/docs/tests/presentation changes as bfa7856822453de0203bdff8d50e8460f7d3b53a (`feat: complete coastal prototype and hackathon demo`) and pushed with a normal, non-force `git push origin main`.",
         "Fetched origin after push; local HEAD and origin/main both resolve to bfa7856822453de0203bdff8d50e8460f7d3b53a and the worktree is clean. No deployment, account provisioning, migration, hosted acceptance, or force push was performed."
       ]
+    },
+    {
+      "id": "MVUVI-HACKATHON-DEFENSE-01",
+      "title": "Prepare an evidence-based presenter defense and literature brief",
+      "status": "completed",
+      "goal": "Give the presenter a fact-checked, source-linked defense of Mvuvi's problem, current results, model-training boundaries, differentiation, and hard questions without inventing efficacy or local impact.",
+      "acceptanceCriteria": [
+        "Deliver a rapid speaker cheat sheet and a detailed evidence/literature brief with a short pitch, problem framing, current capabilities, product/model results, training descriptions, differentiation, Q&A, and citations.",
+        "Distinguish software tests and prototype functionality from user/pilot/impact outcomes; label model metrics by dataset, split, model version, and known leakage/provenance limits.",
+        "Cite verifiable Kenyan coastal litter/fisheries evidence, participatory/citizen-science literature, and relevant model/system precedents; do not claim global uniqueness.",
+        "Include explicit 'do not claim' guidance for safety, USSD/sensor/agency/GEE integrations, local validation, catch quantities, or unsupported model accuracy."
+      ],
+      "context": "hackathon presentation and evidence communication",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "docs/presentations/**",
+        ".harness/tasks.json",
+        ".harness/plan.md"
+      ],
+      "contractRefs": [
+        "docs/gis-fisheries-data-readiness.md",
+        "docs/design/product-scope-matrix.md",
+        "docs/contracts/species-classification-demo-v1.md"
+      ],
+      "invariants": [
+        "Never invent pilot findings, fishers' endorsements, impact metrics, partner commitments, source licenses, or production readiness.",
+        "Label metrics according to the exact artifacts/splits and keep unverified records and model suggestions separate from human review.",
+        "Represent the 2026-10-30 prototype as no authenticated hosted/device acceptance and no live USSD, sensor, agency, or GEE imagery connection."
+      ],
+      "checks": ["format", "static", "contract"],
+      "dependencies": [
+        "User is presenting the project and requests literature, results, model-training details, and defensible Q&A."
+      ],
+      "nextAction": "Use the cheat sheet and evidence guide for the presentation; visually inspect the existing slide deck on the presentation machine.",
+      "evidence": [
+        "Created docs/presentations/Hackathon-Presenter-Cheat-Sheet.md and Hackathon-Evidence-and-Defense-Guide.md, and linked both from Presenter-Notes.md. The materials separate software checks, model-run metrics, synthetic demo content, field validation, and unmeasured outcomes.",
+        "Audited model-run outputs/configuration, registry, fish-model metadata, and dataset manifests. Waste validation figures are labeled as validation-only with missing split/provenance details; fish top-k metrics are attributed to an earlier evaluation head and not the current all-data demo head. Included the separate failed 8-photo V3 coastal baseline without conflating model runs.",
+        "Added DOI-linked Kenyan litter/fisheries studies, citizen-science review, Peskas and fish-vision references, and global context with explicit limitations. No uniqueness, safety, live-integration, local-validation, or impact claims were added.",
+        "Validation: npm run format, npm run static, npm run contract (29 passed), additional Prettier checks for presentation docs, task-ledger JSON Schema validation (52 tasks), and git diff --check passed. No application/model code, training data, deployment, or external service was changed."
+      ]
+    },
+    {
+      "id": "MVUVI-DECK-MINIMAL-01",
+      "title": "Simplify the hackathon deck to the requested presenter structure",
+      "status": "completed",
+      "goal": "Replace the dense deck with nine minimal editable slides: introduction, team, tools, method, models, challenges, potential ROI, references, closing/Q&A.",
+      "acceptanceCriteria": [
+        "Editable team placeholders and concise readable slides in the requested order.",
+        "Name YOLO11s and BioCLIP plus logistic regression accurately; put detailed caveats in speaker notes.",
+        "No invented financial ROI, deployment readiness, impact, or live integrations.",
+        "Reproducible build and PPTX structure/text/geometry validation."
+      ],
+      "context": "presentation documentation",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "scripts/build_hackathon_deck.py",
+        "docs/presentations/**",
+        ".harness/tasks.json",
+        ".harness/plan.md"
+      ],
+      "contractRefs": ["docs/contracts/species-classification-demo-v1.md"],
+      "invariants": [
+        "AI suggestions remain separate from human verification.",
+        "Potential ROI is not measured return; simulations are not live integrations."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [
+        "User requests a much shorter deck with team, tools, method, challenges, model types, ROI if applicable, references and Q&A."
+      ],
+      "evidence": [
+        "Rebuilt the editable nine-slide PPTX and generator: introduction, team placeholders, tools, workflow, YOLO11s/BioCLIP plus logistic regression, challenges, potential value/ROI, clickable references, and closing/Q&A. Each slide has 21\u00e2\u20ac\u201c41 visible words and detailed embedded speaker notes.",
+        "Updated Presenter-Notes.md for the minimal talk; no invented monetary return, impact, live integrations or local model validation. Technical metrics/caveats stay in notes and the separate evidence guide.",
+        "Python-pptx parsing, nine-slide count, ZIP integrity, notes presence and slide-bound geometry passed; contract tests passed 29/29 and git diff --check passed. Native slide rendering remains unavailable; visually check on the presentation machine."
+      ]
+    },
+    {
+      "id": "MVUVI-DECK-JUDGING-01",
+      "title": "Build minimal eight-slide judging-order presentation",
+      "status": "completed",
+      "goal": "Immediately align the deck to the exact eight requested judging headings with minimal visible text.",
+      "acceptanceCriteria": [
+        "Eight editable slides in requested order with team placeholders.",
+        "Only implemented capabilities, qualified potential impact and proposed business hypotheses.",
+        "Validate PPTX structure and notes."
+      ],
+      "context": "presentation documentation",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "scripts/build_hackathon_deck.py",
+        "docs/presentations/**",
+        ".harness/tasks.json",
+        ".harness/plan.md"
+      ],
+      "contractRefs": ["docs/design/product-scope-matrix.md"],
+      "invariants": [
+        "No invented ROI, revenue, adoption, live integrations or field validation."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [
+        "User requests immediate minimal deck in exact judging order."
+      ],
+      "evidence": [
+        "Created Mvuvi-PRESENT-NOW.pptx because the existing presentation was locked/open. Eight editable slides exactly follow the requested headings; 16\u00e2\u20ac\u201c37 visible words per slide, editable team placeholders, qualified impact and proposed revenue model, with caveats and source pointers in embedded notes. Python-pptx parsing, order/count, geometry, notes and ZIP integrity passed. No native rendering or field validation claimed."
+      ]
+    },
+    {
+      "id": "MVUVI-DECK-STORY-01",
+      "title": "Replace generic slogans with a concrete pain-to-value pitch",
+      "status": "completed",
+      "goal": "Keep eight judging headings while clearly explaining target users, pain points, solution, technical work, execution and proposed payer.",
+      "acceptanceCriteria": [
+        "Concrete problem-to-workflow narrative, concise editable slides, no unsupported impact or market claims.",
+        "Preserve model limitations and synthetic versus implemented boundaries.",
+        "Build a new PPTX without overwriting a potentially open presentation and validate layout structure."
+      ],
+      "context": "presentation documentation",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "scripts/build_hackathon_deck.py",
+        "docs/presentations/**",
+        ".harness/tasks.json",
+        ".harness/plan.md"
+      ],
+      "contractRefs": ["docs/design/product-scope-matrix.md"],
+      "invariants": [
+        "Target pains and business assumptions are not validated field findings.",
+        "No invented performance, impact, partnerships or revenue."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [
+        "User says the minimal deck lacks substantive pain points and needs a stronger pitch."
+      ],
+      "evidence": [
+        "Created docs/presentations/Mvuvi-Pitch-Final.pptx: eight editable judging-order slides using concrete pain points, report-to-review steps, named models/stack, beneficiary-specific pilot measures, trust differentiation, built-versus-disconnected execution, and proposed institutional buyers/revenue. Non-team slides have 57\u201366 visible words with three short cards and speaker notes. Updated generator and presenter notes. PPTX count/order/notes/geometry and ZIP checks passed; 29 contract tests passed; git diff --check passed. Native rendering remains unchecked. No revenue, local validation or field impact invented."
+      ]
+    },
+    {
+      "id": "MVUVI-NEXT-HARNESS-01",
+      "title": "Reconcile next-phase harness and agent handoffs",
+      "status": "completed",
+      "goal": "Publish current scope, ownership, contracts and validation gates without implementing product features.",
+      "acceptanceCriteria": [
+        "Prior state preserved; current goal and manifest agree.",
+        "Bounded dependency-ordered tasks and owner handoffs exist.",
+        "Harness schemas and references validate; no feature is marked accepted without evidence."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        "AGENTS.md",
+        "README.md",
+        "GLOSSARY.md",
+        "harness.json",
+        ".harness/**",
+        "docs/**"
+      ],
+      "contractRefs": ["docs/agents/delegation-protocol.md"],
+      "invariants": [
+        "Preserve dirty user changes and historical evidence.",
+        "No DB, provisioning, deployment or hardware claims."
+      ],
+      "checks": [],
+      "dependencies": [],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-HARNESS-01/README.md",
+        ".harness/START-HERE.md",
+        "docs/handoffs/next-phase/README.md"
+      ],
+      "nextAction": "Dispatch MVUVI-NEXT-BASELINE-01. No implementation worker launched."
+    },
+    {
+      "id": "MVUVI-NEXT-BASELINE-01",
+      "title": "Reproduce application baseline and name test topology",
+      "status": "pending",
+      "goal": "Reproduce application baseline and name test topology",
+      "acceptanceCriteria": [
+        "Record actual build/check results without leaking secrets.",
+        "Identify DB/storage/network route and obtain any required target approval.",
+        "Inventory source/schema gaps and preserve existing work.",
+        "Record actual auth/storage/network readiness for phone/device use without weakening the loopback-only media exception."
+      ],
+      "context": "application",
+      "owner": "Application owner",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "src/db/**",
+        "src/workers/**",
+        "public/**",
+        "prisma/**",
+        "tests/**",
+        "scripts/**",
+        "package.json",
+        "package-lock.json",
+        "*.config.*",
+        ".harness/evidence/field-ops/**",
+        "docs/contracts/application-api.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/contracts/application-api.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-NEXT-HARNESS-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-CONTRACTS-01",
+      "title": "Freeze actor scopes and four versioned boundaries",
+      "status": "pending",
+      "goal": "Freeze actor scopes and four versioned boundaries",
+      "acceptanceCriteria": [
+        "Accept concrete request/response fixtures, actor scopes and errors.",
+        "Resolve Report versus FieldObservation review/access and referral rules.",
+        "Record measurement limits, evidence/storage and test topology.",
+        "Accept site-scoped landing attendant and environmental operator/reviewer capabilities; environmental access does not expose private catch/income.",
+        "Freeze station context/connector authentication, private original-image provenance and species suggestion-to-batch handoffs."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator with both owners",
+      "allowedPaths": [
+        "docs/contracts/field-operations-v1.md",
+        ".harness/decisions/**",
+        ".harness/evidence/field-ops/**"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-BASELINE-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-LANDINGS-01",
+      "title": "Implement persisted landings and manual/simulated measurements",
+      "status": "pending",
+      "goal": "Implement persisted landings and manual/simulated measurements",
+      "acceptanceCriteria": [
+        "Create/reload species batches, valid gross/tare/net and attributable online verification.",
+        "Receipt/history retrievable with correction/replay and negative permission tests.",
+        "Platform access, membership evidence and licence evidence remain separate.",
+        "Provide authenticated pending-measurement ingestion/binding and receipt retrieval; retries cannot duplicate or overwrite verified records.",
+        "Fisher can use assisted landing without personal phone or environmental reporting duty."
+      ],
+      "context": "application",
+      "owner": "Application owner",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "src/db/**",
+        "src/workers/**",
+        "public/**",
+        "prisma/**",
+        "tests/**",
+        "scripts/**",
+        "package.json",
+        "package-lock.json",
+        "*.config.*",
+        ".harness/evidence/field-ops/**",
+        "docs/contracts/application-api.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/contracts/application-api.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-NEXT-CONTRACTS-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-REFERRALS-01",
+      "title": "Implement reviewed pollution cases and prepared referrals",
+      "status": "pending",
+      "goal": "Implement reviewed pollution cases and prepared referrals",
+      "acceptanceCriteria": [
+        "Human review works despite no_match/ML failure and source access remains scoped.",
+        "Persist restricted referral package; export sends nothing.",
+        "Manual sent/ack/action/resolution-evidence events are attributable, revision-safe and do not imply dispatch or cleanup.",
+        "Implement operator/partner original-image intake and survey provenance with separate camera and observation positions.",
+        "Enforce assigned environmental access independently of private catch/income permissions."
+      ],
+      "context": "application",
+      "owner": "Application owner",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "src/db/**",
+        "src/workers/**",
+        "public/**",
+        "prisma/**",
+        "tests/**",
+        "scripts/**",
+        "package.json",
+        "package-lock.json",
+        "*.config.*",
+        ".harness/evidence/field-ops/**",
+        "docs/contracts/application-api.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/contracts/application-api.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-NEXT-CONTRACTS-01", "MVUVI-NEXT-LANDINGS-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-ML-01",
+      "title": "Verify existing model boundary and supply live/error evidence",
+      "status": "pending",
+      "goal": "Verify existing model boundary and supply live/error evidence",
+      "acceptanceCriteria": [
+        "Record actual registry/runtime identity and appropriate waste/fish examples.",
+        "Supply contract-compatible no_match/timeout/error examples.",
+        "No aerial/oil/juvenile quality claim or taxonomy expansion.",
+        "Supply supported/unsupported/error species fixtures for human-confirmed batch entry; no mixed-catch counting claim.",
+        "Record aerial suitability evidence separately from ground-image/model-file availability."
+      ],
+      "context": "ml-integration",
+      "owner": "Project owner / ML agent",
+      "allowedPaths": [
+        "ml-service/**",
+        "src/server/ml-adapter/**",
+        "docs/ml/**",
+        ".harness/evidence/field-ops/**",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-NEXT-BASELINE-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-GIS-01",
+      "title": "Supply aerial evidence and coordinate provenance fixtures",
+      "status": "pending",
+      "goal": "Supply aerial evidence and coordinate provenance fixtures",
+      "acceptanceCriteria": [
+        "Provide permissioned or clearly illustrative image/provenance samples.",
+        "Camera and object positions, missing metadata and reviewer correction are explicit.",
+        "No issue-grid privacy suppression bypass or single-case hotspot claim.",
+        "Supply operator/partner original-image transfer and missing-metadata fixtures for the app-owned upload workflow."
+      ],
+      "context": "gis-evidence",
+      "owner": "Project owner / GIS agent",
+      "allowedPaths": [
+        "integrations/gis/**",
+        "docs/gis/**",
+        ".harness/evidence/field-ops/**"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-CONTRACTS-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-IOT-01",
+      "title": "Simulate measurement events and record hardware readiness",
+      "status": "pending",
+      "goal": "Simulate measurement events and record hardware readiness",
+      "acceptanceCriteria": [
+        "Replay valid/duplicate/conflicting/bad-unit/tare/disconnect events.",
+        "Record actual equipment/protocol or physical not-tested blocker.",
+        "Simulation remains synthetic; no public secrets or app/database bypass.",
+        "Reuse completed standalone Wokwi; supply accepted-contract replay/transport adapter without treating demo IDs as authority.",
+        "Document delivery dependency on app ingestion and distinguish local capture, server save and human verification."
+      ],
+      "context": "iot-simulation",
+      "owner": "Project owner / IoT agent",
+      "allowedPaths": [
+        "integrations/iot/**",
+        "docs/iot/**",
+        ".harness/evidence/field-ops/**"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-CONTRACTS-01"],
+      "evidence": [],
+      "nextAction": "After accepted contracts, build replay adapter in owned paths; end-to-end delivery waits for app ingress. Physical acceptance waits for equipment identity."
+    },
+    {
+      "id": "MVUVI-NEXT-INTEGRATE-01",
+      "title": "Join scoped workflows and evidence interfaces",
+      "status": "pending",
+      "goal": "Join scoped workflows and evidence interfaces",
+      "acceptanceCriteria": [
+        "Both journeys survive reload and agreed interface failures.",
+        "Private aerial evidence and simulated weights integrate without weakening access.",
+        "Document startup, current limits and fallback.",
+        "Attach versioned species suggestion and human correction to selected batch, with manual fallback.",
+        "Demonstrate partner/operator upload -> optional AI -> human review -> referral export without private catch/income leakage."
+      ],
+      "context": "application",
+      "owner": "Application owner",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "src/db/**",
+        "src/workers/**",
+        "public/**",
+        "prisma/**",
+        "tests/**",
+        "scripts/**",
+        "package.json",
+        "package-lock.json",
+        "*.config.*",
+        ".harness/evidence/field-ops/**",
+        "docs/contracts/application-api.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/contracts/application-api.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": [
+        "MVUVI-NEXT-LANDINGS-01",
+        "MVUVI-NEXT-REFERRALS-01",
+        "MVUVI-NEXT-ML-01",
+        "MVUVI-NEXT-GIS-01",
+        "MVUVI-NEXT-IOT-01"
+      ],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-RELEASE-01",
+      "title": "Review and accept Monday release candidate",
+      "status": "pending",
+      "goal": "Review and accept Monday release candidate",
+      "acceptanceCriteria": [
+        "Record current configured checks, real persistence/access results and skipped gates.",
+        "Review diff, migration and source provenance; critical findings fixed by owners.",
+        "Freeze tested version Monday and produce repeatable demo/backup.",
+        "Verify assisted landing requires neither fisher phone nor waste-reporting duty; environmental permissions stay scoped."
+      ],
+      "context": "project-coordination",
+      "owner": "Independent reviewer with owners",
+      "allowedPaths": [".harness/evidence/field-ops/**"],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "docs/handoffs/next-phase/08-work-packages.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [
+        "format",
+        "lint",
+        "static",
+        "unit",
+        "contract",
+        "fuzz-smoke",
+        "fuzz-full"
+      ],
+      "dependencies": ["MVUVI-NEXT-INTEGRATE-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-FIELD-01",
+      "title": "Record Tuesday actual connectivity and equipment outcomes",
+      "status": "pending",
+      "goal": "Record Tuesday actual connectivity and equipment outcomes",
+      "acceptanceCriteria": [
+        "Record actual phone/network/storage/ML tests.",
+        "Scale and drone export tests are pass/fail/not tested with equipment identity.",
+        "No simulation-to-physical acceptance or unapproved flight."
+      ],
+      "context": "project-coordination",
+      "owner": "Project owner with application support",
+      "allowedPaths": [".harness/evidence/field-ops/**"],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-RELEASE-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-PITCH-01",
+      "title": "Align evidence and rehearsal with confirmed hackathon theme",
+      "status": "pending",
+      "goal": "Align evidence and rehearsal with confirmed hackathon theme",
+      "acceptanceCriteria": [
+        "Distinguish poster facts from recommended judging strategy.",
+        "User-confirmed participation recorded; official rubric/duration checked if supplied.",
+        "Rehearse honest end-to-end Blue Economy story using current evidence."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator with both owners",
+      "allowedPaths": [
+        "docs/handoffs/next-phase/06-hackathon-fit.md",
+        ".harness/evidence/field-ops/**"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md"
+      ],
+      "invariants": [
+        "Preserve existing private records and unrelated dirty changes.",
+        "AI suggestion, human review and external outcome stay distinct.",
+        "No production migration, real role grant, external send, deployment, flight or purchase implied."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-RELEASE-01"],
+      "evidence": [],
+      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+    },
+    {
+      "id": "MVUVI-NEXT-CONNECTION-DRAFT-01",
+      "title": "Draft site-linked IoT and drone connection design",
+      "status": "completed",
+      "goal": "Prepare reviewable hardware-independent designs and synthetic examples pending evening equipment confirmation.",
+      "acceptanceCriteria": [
+        "Manual and simulated/device weight flows attach to a scoped site and batch.",
+        "Drone export/import distinguishes camera and observation position.",
+        "Draft endpoints are explicitly unimplemented and no physical integration is claimed."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator drafting for project owner",
+      "allowedPaths": [
+        "docs/iot/connection-draft-v1.md",
+        "docs/gis/drone-connection-draft-v1.md",
+        "docs/handoffs/next-phase/07-connection-draft.md",
+        "integrations/iot/fixtures/measurement-draft-v1.json",
+        "integrations/gis/fixtures/survey-draft-v1.json",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/observations/2026-11-05-next-phase.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/field-operations-v1.md",
+        "docs/next-phase/spec.md"
+      ],
+      "invariants": [
+        "Draft design does not bypass pending baseline/contract acceptance.",
+        "Hardware unconfirmed; simulation is not calibration or actual aerial model acceptance."
+      ],
+      "checks": [],
+      "dependencies": [],
+      "evidence": [
+        "docs/iot/connection-draft-v1.md",
+        "docs/gis/drone-connection-draft-v1.md",
+        "docs/handoffs/next-phase/07-connection-draft.md",
+        "integrations/iot/fixtures/measurement-draft-v1.json",
+        "integrations/gis/fixtures/survey-draft-v1.json"
+      ],
+      "nextAction": "Project owner confirms hardware in evening; freeze executable contracts through NEXT-CONTRACTS after baseline. No adapter is implemented."
+    },
+    {
+      "id": "MVUVI-NEXT-WOKWI-01",
+      "title": "Create standalone Wokwi weighing station",
+      "status": "completed",
+      "goal": "Build a reviewable virtual weighing station with explicit simulation output and local project files.",
+      "acceptanceCriteria": [
+        "Load cell, tare and capture controls are wired in diagram.",
+        "Captures have stable identity and explicit synthetic provenance; no app/backend integration claim.",
+        "Project runs in Wokwi if available; exact validation and blockers recorded."
+      ],
+      "context": "iot-simulation",
+      "owner": "IoT implementation agent for project owner",
+      "allowedPaths": [
+        "integrations/iot/wokwi/**",
+        ".harness/tasks.json",
+        ".harness/plan.md",
+        ".harness/blockers.md",
+        ".harness/observations/2026-11-05-next-phase.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-WOKWI-01/**"
+      ],
+      "contractRefs": [
+        "docs/iot/connection-draft-v1.md",
+        "docs/contracts/field-operations-v1.md"
+      ],
+      "invariants": [
+        "Simulation is not calibrated equipment.",
+        "No real identities, credentials or unapproved backend changes."
+      ],
+      "checks": [],
+      "dependencies": ["MVUVI-NEXT-CONNECTION-DRAFT-01"],
+      "evidence": [
+        "integrations/iot/wokwi/README.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-WOKWI-01/README.md",
+        "https://wokwi.com/projects/479850304629484545"
+      ],
+      "nextAction": "Inspect simulator with project owner; accept measurement API before backend integration. Physical hardware remains untested."
+    },
+    {
+      "id": "MVUVI-NEXT-HANDOFF-02",
+      "title": "Align agent work packages with partner-led pollution and device integration",
+      "status": "completed",
+      "goal": "Publish bounded changes, connection responsibilities and implementation gates before coding.",
+      "acceptanceCriteria": [
+        "Fisher/BMU and environmental partner responsibilities are explicit.",
+        "Each work package names paths, interfaces, dependencies and evidence.",
+        "Active implementation tasks match the revised scope; historical tasks remain unchanged.",
+        "Ledger schema and dependency graph validate."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "docs/handoffs/next-phase/**",
+        "docs/next-phase/**",
+        "docs/testing/**",
+        "docs/architecture/**",
+        "docs/contracts/field-operations-v1.md",
+        "docs/iot/connection-draft-v1.md",
+        "docs/gis/drone-connection-draft-v1.md"
+      ],
+      "contractRefs": [
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/architecture/context-map.md"
+      ],
+      "invariants": [
+        "No product code, database, deployment or hardware changes.",
+        "Preserve historical tasks and unrelated dirty files.",
+        "Partner-led monitoring does not grant blanket private-record access."
+      ],
+      "checks": ["contract"],
+      "dependencies": [],
+      "evidence": [
+        "docs/handoffs/next-phase/08-work-packages.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-HANDOFF-02/README.md"
+      ],
+      "nextAction": "Dispatch MVUVI-NEXT-BASELINE-01; accept contracts before feature coding. No implementation worker running."
+    },
+    {
+      "id": "MVUVI-NEXT-SHARE-PREP-01",
+      "title": "Prepare reviewed next-phase changes for GitHub sharing",
+      "status": "completed",
+      "goal": "Prepare a bounded commit of next-phase handoffs, contracts and standalone simulation for the user-authorised push.",
+      "acceptanceCriteria": [
+        "Current next-phase documentation and simulation are staged explicitly.",
+        "Unrelated presentation work is preserved outside this commit.",
+        "Harness contracts and diff checks pass; remote state is inspected."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "GLOSSARY.md",
+        "README.md",
+        "harness.json",
+        "docs/agents/**",
+        "docs/architecture/**",
+        "docs/testing/**",
+        "docs/adr/0004*",
+        "docs/contracts/field-operations-v1.md",
+        "docs/gis/**",
+        "docs/iot/**",
+        "docs/handoffs/**",
+        "docs/next-phase/**",
+        "integrations/**"
+      ],
+      "contractRefs": ["docs/handoffs/next-phase/08-work-packages.md"],
+      "invariants": [
+        "No unrelated presentation changes, secrets or product implementation added.",
+        "Normal push only; preserve remote work without force push."
+      ],
+      "checks": ["contract"],
+      "dependencies": ["MVUVI-NEXT-HANDOFF-02"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-SHARE-PREP-01/README.md"
+      ],
+      "nextAction": "Commit reviewed paths and perform user-authorised normal push; verify remote commit. Feature work remains pending baseline."
     }
   ]
 }

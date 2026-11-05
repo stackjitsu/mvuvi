@@ -1,0 +1,19 @@
+# Field operations next phase
+
+Current authority: user decisions in this chat through 5 November 2026.
+Target: Monday 9 November software freeze, 18:00 EAT planning target; Tuesday 10 November field/connectivity tests, conditional on hardware and permissions.
+
+Read in order:
+
+1. AGENTS.md and .harness/goal.md.
+2. docs/next-phase/spec.md and docs/adr/0004-bmu-landings-and-pollution-referrals.md.
+3. docs/architecture/context-map.md.
+4. docs/contracts/field-operations-v1.md and the applicable existing application/ML contract.
+5. .harness/tasks.json: current queue is MVUVI-NEXT-* only.
+6. Your docs/handoffs/next-phase/ brief and docs/testing/field-operations-acceptance.md.
+
+Supersession: current scope is BMU-assisted landings with manual/simulated weighing; pollution evidence with optional AI, human review and prepared/manual referral; imported aerial evidence. Earlier full collection/batch/facility-receipt proposals are deferred. Do not build them by following an older brief.
+Historical tasks and evidence remain unchanged, including statuses; they are not an instruction to dispatch stale work. Prior plan is retained below the new section and snapshotted in archive/2026-11-05-before-field-ops.
+No background runtime, future execution, implementation worker or field booking is created by this documentation.
+
+Latest clarification: fishers use the assisted landing service; Mvuvi Net/environmental partners perform pollution monitoring. Read docs/handoffs/next-phase/08-work-packages.md before implementation dispatch. NEXT-BASELINE remains the first coding-phase action; standalone Wokwi is completed but unconnected.

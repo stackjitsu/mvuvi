@@ -1,16 +1,16 @@
 # Mvuvi Testing Contract
 
-The Mvuvi adapter will map native commands to the common harness checks in `harness.json`. The adapter is currently unconfigured because no application package or test toolchain exists yet.
+The Mvuvi adapter is configured through package.json and harness.json for all seven common checks. Configuration is not current execution evidence. For this phase also read field-operations-acceptance.md. Use targeted Prettier for harness-only edits: npm run format includes prisma format and may mutate the schema. Record real DB, live service and device acceptance separately from fixtures.
 
-| Check | Expected evidence |
-|---|---|
-| `format` | Changed files satisfy the configured formatter. |
-| `lint` | Changed files pass static style and misuse checks. |
-| `static` | Type, schema, or compile-time checks pass. |
-| `unit` | Focused external-behavior tests cover local rules and invariants. |
-| `contract` | Application API and ML adapter fixtures are compatible with their published contracts. |
+| Check        | Expected evidence                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| `format`     | Changed files satisfy the configured formatter.                                                |
+| `lint`       | Changed files pass static style and misuse checks.                                             |
+| `static`     | Type, schema, or compile-time checks pass.                                                     |
+| `unit`       | Focused external-behavior tests cover local rules and invariants.                              |
+| `contract`   | Application API and ML adapter fixtures are compatible with their published contracts.         |
 | `fuzz-smoke` | Bounded property/fuzz checks cover changed parsers, inputs, idempotency, or state transitions. |
-| `fuzz-full` | Extended run is recorded before release or high-risk boundary changes. |
+| `fuzz-full`  | Extended run is recorded before release or high-risk boundary changes.                         |
 
 ## Mvuvi acceptance seams
 

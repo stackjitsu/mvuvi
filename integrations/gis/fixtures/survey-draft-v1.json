@@ -1,0 +1,25 @@
+{
+  "status": "synthetic_design_fixture_no_actual_image",
+  "surveyId": "demo-survey-001",
+  "siteRef": "demo-site-001",
+  "media": {
+    "reference": null,
+    "checksumSha256": null,
+    "source": "illustrative_pending_upload"
+  },
+  "capturedAt": null,
+  "cameraPosition": null,
+  "observationPosition": {
+    "type": "Point",
+    "coordinates": [39.67, -4.05]
+  },
+  "positionStatus": "estimated",
+  "positionSource": "synthetic_map_example",
+  "accuracyMeters": null,
+  "reviewStatus": "pending",
+  "notes": [
+    "Coordinates are fictional illustrative values, not an incident or survey result.",
+    "GeoJSON longitude first.",
+    "Original media and checksum must be supplied from an actual authorised upload."
+  ]
+}

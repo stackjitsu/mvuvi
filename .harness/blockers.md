@@ -1,3 +1,24 @@
+# Connection readiness clarification, 5 November 2026
+
+- Application owner: reproduce baseline and identify disposable acceptance target plus supported private storage/phone access. Current loopback filesystem exception is not field acceptance.
+- Both owners: freeze scoped actor capabilities, station/connector contract, original-media provenance and species batch linkage in NEXT-CONTRACTS. Partner environmental access must not expose catch/income.
+- Project owner: confirm actual scale/drone/controller/interface and original image sample. This blocks physical adapter acceptance, not synthetic software work.
+- Model owner: aerial waste evaluation and supported-species fixtures remain to be recorded; no new training required for the existing supported-species demo.
+
+# Current phase blockers as of 5 November 2026
+
+Current queue only: NEXT-*; older entries below are historical unless independently reproduced.
+
+- Baseline and topology: app owner must reproduce current build and select supported private evidence storage/phone access. Loopback filesystem opt-in does not establish phone/hosted acceptance.
+- Data target: no named disposable PostgreSQL environment selected for new acceptance/migration tests. Select target and obtain required approval before DB actions; do not silently reuse existing records.
+- Actor model: platform accounts, membership evidence and licensing are distinct; minimum new scope/permissions need contract acceptance.
+- Pollution source: Report has review; FieldObservation does not. New authorised source-linked review/referral must be designed without broadening private visibility.
+- Equipment: exact scale/protocol and actual drone export are unconfirmed here. Simulation can proceed; physical integration remains not tested.
+- Agency/registry: no approved KeFS/FIMS mirror, agency API or automatic dispatch. Manual preparation is the supported plan.
+- Event rubric: poster confirms Blue Economy topic and 13 November JKUAT event; scoring/duration/existing-code rules still need organiser information. User confirms acceptance/submission completed; eligibility is not an active blocker.
+
+## Historical blocker record retained
+
 # Blockers
 
 ## Presentation deliverable — 2026-10-30
