@@ -8,6 +8,8 @@ Baseline gaps recorded for the contract: no nonfinancial weighing slip, no verif
 
 NEXT-CONTRACTS-01 produced a proposed actor matrix, four versioned boundaries, trip-context/missing-state shape, measurement fixtures, environmental/referral rules, reporting/export lifecycle, privacy proposals and 12 decision-to-evidence rows. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/`. The task is blocked, not accepted: owner approvals are absent for D1–D12, especially test target, hosted media, local procedures, connector protocol, disclosure/retention and synthetic exception. Canonical contract docs remain unchanged. No feature implementation may start until the owner-review gate is recorded.
 
+Production clarification: the local disposable target is not a blocker to deploying the existing application to an already-hosted runtime. A build-only production preflight passed with placeholders and no database contact. Actual rollout remains a separate operator task because this repository has no hosted-platform metadata, production URL, deployment command, migration approval path, or private object-storage configuration. The new field-operations contract remains blocked independently of current-app deployment.
+
 # BMU manual aligned dispatch 5 November 2026
 
 Current implementation authority includes docs/handoffs/next-phase/09-bmu-manual-alignment.md. NEXT-BASELINE remains first, then NEXT-CONTRACTS freezes trip/effort, officer capability, missing-value, nonfinancial slip and reporting requirements. One app writer: landings/context/slips/summaries -> environmental workflow -> integration. No new finance or enforcement lane. Completed tasks/evidence and archived plans below remain historical.

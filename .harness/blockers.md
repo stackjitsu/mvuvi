@@ -11,6 +11,14 @@
 - **No feature implementation is authorized yet.** The canonical field-operations contract and decision log remain unchanged until both application/project owners and the relevant field/IoT/ML/GIS owners accept or amend the proposal.
 - **Next action:** record explicit decisions and evidence, amend canonical docs, then dispatch NEXT-LANDINGS-01 and NEXT-REFERRALS-01 in dependency order. Preserve current loopback media and no-Neon constraints.
 
+# Production rollout clarification — 6 November 2026
+
+- The disposable PostgreSQL target is a **local acceptance/feature-test blocker**, not a blocker to deploying the existing application to an already-hosted production runtime.
+- Production preflight passed with build-only placeholder environment values: `npm run build` completed successfully without contacting a database. This is build evidence only, not a deployment or runtime acceptance claim.
+- The repository does not identify the existing hosted platform, production URL, deployment command, migration approval path, or private object-storage provider. Those details are required before an actual rollout can be performed.
+- The current filesystem media adapter intentionally fails closed for hosted production. Existing non-media routes may deploy, but full report/photo workflows require an approved durable private storage provider and production `BETTER_AUTH_URL`/cookie configuration.
+- The contract task remains blocked only for **new field-operations implementation**. It does not prevent shipping the current app, provided the hosted runtime and production environment are supplied and unsupported photo/ML/provider capabilities are disclosed.
+
 # Manual aligned readiness 5 November 2026
 
 - Both owners under NEXT-CONTRACTS: accept trip fields/units/missing states, late-entry provenance, capability/checker separation and period reporting/export semantics. Blocks new feature coding after baseline.
