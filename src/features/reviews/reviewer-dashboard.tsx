@@ -77,7 +77,7 @@ export function ReviewerDashboard() {
 
   return (
     <div className="space-y-7 pb-2">
-      <header className="relative isolate overflow-hidden rounded-[1.75rem] bg-ocean-deep text-white shadow-[0_18px_55px_rgba(10,60,75,0.17)]">
+      <header className="relative isolate overflow-hidden rounded-[1.75rem] bg-ocean-deep text-white">
         <OceanHorizon className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-44 w-full opacity-60 sm:h-52" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 p-6 sm:p-9 lg:p-10">
           <div className="max-w-2xl">
