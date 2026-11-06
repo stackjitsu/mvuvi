@@ -342,9 +342,14 @@ export function BmuWorkspace() {
         </p>
       </header>
       {loadingSites ? (
-        <p>{t("Loading BMU sites…")}</p>
+        <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+          {t("Loading BMU sites…")}
+        </p>
       ) : error && sites.length === 0 ? (
-        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
+        <p
+          role="alert"
+          className="rounded-xl border border-danger/40 bg-surface p-4 text-sm text-danger"
+        >
           {error}
         </p>
       ) : sites.length === 0 ? (
@@ -386,13 +391,13 @@ export function BmuWorkspace() {
           {(error || notice) && (
             <p
               aria-live="polite"
-              className={`rounded-lg p-3 text-sm ${error ? "bg-amber-50 text-amber-950" : "bg-brand-soft"}`}
+              className={`rounded-lg p-3 text-sm ${error ? "border border-danger/40 bg-surface text-danger" : "bg-brand-soft"}`}
             >
               {error || notice}
             </p>
           )}
           {loadingData ? (
-            <p className="text-sm text-ink-muted">
+            <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
               {t("Loading BMU station records…")}
             </p>
           ) : (
@@ -616,7 +621,7 @@ export function BmuWorkspace() {
                         />
                       ))}
                       <button
-                        className="min-h-10 rounded-lg border border-border px-3 text-sm font-semibold"
+                        className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold"
                         onClick={() =>
                           setBatches((current) => [...current, newBatchDraft()])
                         }
@@ -806,7 +811,7 @@ function BatchEditor({
         onChange={(value) => onChange({ ...batch, tareKg: value })}
       />
       <button
-        className="min-h-10 self-end rounded-lg border border-border px-3 text-sm"
+        className="min-h-11 self-end rounded-lg border border-border px-3 text-sm"
         onClick={onRemove}
         type="button"
       >
@@ -893,7 +898,7 @@ function LandingCard({
       </ul>
       {canVerify ? (
         <button
-          className="min-h-10 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
           disabled={busy}
           onClick={onVerify}
           type="button"
@@ -944,7 +949,7 @@ function Field({
     <label className="block text-sm font-medium text-ink">
       {label}
       <input
-        className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-3"
+        className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"
         name={name}
         type={type}
         required={required}

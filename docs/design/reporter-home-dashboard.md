@@ -1,7 +1,7 @@
 # Role-aware reporter home dashboard — component design pass
 
-Status: design in progress — Batch 1 (shell / chooser / hero) and Batch 2 (environmental workspace) complete; BMU workspace next.
-Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`).
+Status: design in progress — Batch 1 (shell / chooser / hero), Batch 2 (environmental workspace) and Batch 3 (BMU workspace) complete; fisher landings/profile cards next.
+Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`, `bmu-workspace.tsx`).
 Updated: 2026-11-06
 
 ## Dashboard purpose
@@ -25,7 +25,7 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 2. Workspace chooser — **reviewed: aligned (flat paper rule)**
 3. Inverse workspace hero — **reviewed: aligned (documented in DESIGN.md)**
 4. Environmental workspace — **reviewed: fixes applied**
-5. BMU workspace — pending review
+5. BMU workspace — **reviewed: fixes applied**
 6. Fisher landings/profile cards — pending review
 
 ## Batch 1 — shell, chooser, inverse hero
@@ -78,9 +78,30 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - Card radius standard: keep 16px for workspace surfaces or return to 8px.
 - Kiswahili copy review for the new workspace strings (native review required).
 
+## Batch 3 — BMU workspace (`/bmu`)
+
+**Question:** Which landing did this station record, and what still needs verification?
+
+### Components
+
+1. **Inverse hero** — "BMU operations" / "BMU landing station" plus a scope sentence (trip context and weights recorded once, a different authorised checker verifies, no financial receipts).
+2. **Assigned BMU site selector** — labelled select on paper surface, 48px.
+3. **Station stats** — three paper stat cards: fisher participants, pending verification, recent landing records.
+4. **Add fisher participant** (`canRecord`) — disclosure on paper surface; reference and licence fields remain explicitly unverified.
+5. **Record a landing** (`canRecord`) — participant select, reference panel, trip fields (date, vessel, gear, fishing ground, duration), late-entry checkbox, species/weight batches, save-for-checking action.
+6. **Site landings list** — paper landing cards with participant, time, status pill, vessel/gear/ground metadata, species batch list, and "Verify this landing" for authorised checkers.
+
+### Findings
+
+- ✅ Inverse hero, paper cards, stat cards and status pill follow the design system; capability gates (record vs verify) are explicit; late-entry provenance and the "no financial receipts" boundary are visible.
+- ✅ Loading and error states now use paper/alert surfaces (previously bare text).
+- ✅ Error/notice messages now use `danger` / `brand-soft` tokens (previously raw Tailwind amber).
+- ✅ All form fields and action controls raised to 44px (`min-h-11`); the shared `Field` input was 40px, so every trip and species input improved.
+- ⚠️ Primary actions use ocean-deep instead of sea-green `#086b62` — same system-wide decision as Batch 2.
+- ⚠️ Card radius `rounded-2xl` (16px) versus 8px in DESIGN.md — same system-wide decision.
+
 ## Next batches
 
-- Batch 3: BMU workspace components (landings, trip details, weights).
 - Batch 4: Fisher landings/profile cards (linked landings, sale and trip costs).
 
 ## Acceptance (design)
