@@ -2665,7 +2665,7 @@
     {
       "id": "MVUVI-NEXT-BASELINE-01",
       "title": "Reproduce application baseline and name test topology",
-      "status": "pending",
+      "status": "completed",
       "goal": "Reproduce application baseline and name test topology",
       "acceptanceCriteria": [
         "Record actual build/check results without leaking secrets.",
@@ -2717,13 +2717,15 @@
         "fuzz-full"
       ],
       "dependencies": ["MVUVI-NEXT-HARNESS-01"],
-      "evidence": [],
-      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-BASELINE-01/README.md"
+      ],
+      "nextAction": "Baseline complete (7/7 checks after formatting fix). Disposable DB target approval and hosted HTTPS/private storage remain blockers; dispatch NEXT-CONTRACTS-01."
     },
     {
       "id": "MVUVI-NEXT-CONTRACTS-01",
       "title": "Freeze actor scopes and four versioned boundaries",
-      "status": "pending",
+      "status": "blocked",
       "goal": "Freeze actor scopes and four versioned boundaries",
       "acceptanceCriteria": [
         "Accept concrete request/response fixtures, actor scopes and errors.",
@@ -2757,8 +2759,13 @@
       ],
       "checks": [],
       "dependencies": ["MVUVI-NEXT-BASELINE-01", "MVUVI-NEXT-MANUAL-ALIGN-01"],
-      "evidence": [],
-      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+      "blocker": "The proposed contract package is ready, but required owner approvals are not recorded: disposable DB target, hosted HTTPS/private media, local procedures/delegations, final capabilities, trip-context requiredness, connector authentication/limits, ML/GIS fixtures and species linkage, referral contact/disclosure, reporting retention, and synthetic single-operator exception.",
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/README.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/fixtures.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/decisions-pending.md"
+      ],
+      "nextAction": "Obtain explicit application/project/field/IoT/ML/GIS owner decisions against D1–D12 in the proposed README; then amend the canonical contract and dispatch implementation only after acceptance."
     },
     {
       "id": "MVUVI-NEXT-LANDINGS-01",

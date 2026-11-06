@@ -1,3 +1,16 @@
+# Baseline reproduction — 6 November 2026
+
+- Baseline complete at `7c8903c`; all seven configured checks pass after a formatting-only fix to the referral route. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-BASELINE-01/README.md`.
+- Data target still unapproved: no Docker/Podman/PostgreSQL server here, `127.0.0.1:55432` closed, `mvuvi-next-disposable` absent. Do not use the configured live Neon URL. Owner: project/application owner; next action: approve and provision a disposable target before any migration, seed or persistence test.
+- Phone/hosted media still absent: loopback `BETTER_AUTH_URL` and local filesystem storage; no HTTPS, tunnel or object storage. Owner: application owner; next action: select and approve a hosted topology; keep the loopback media guard unchanged.
+- Contract inputs still open (field units/missing states, checker separation, report states, referral events) move to NEXT-CONTRACTS-01. Feature gaps (weighing slip, correction history, period export, referral external events, price/kg) are not baseline failures.
+
+# Contract acceptance — 6 November 2026
+
+- **NEXT-CONTRACTS-01 is blocked pending owner decisions.** A proposed package and 12 synthetic JSON fixtures are in `.harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/`. Required approvals cover D1–D12: disposable DB, hosted HTTPS/private media, current local procedures/delegations, final capabilities, trip context/missing states, occurrence/attribution, landing/slip states, connector authentication/limits, ML/GIS linkage, referral source/contact/events, reporting disclosure/retention, and the guarded synthetic single-operator exception.
+- **No feature implementation is authorized yet.** The canonical field-operations contract and decision log remain unchanged until both application/project owners and the relevant field/IoT/ML/GIS owners accept or amend the proposal.
+- **Next action:** record explicit decisions and evidence, amend canonical docs, then dispatch NEXT-LANDINGS-01 and NEXT-REFERRALS-01 in dependency order. Preserve current loopback media and no-Neon constraints.
+
 # Manual aligned readiness 5 November 2026
 
 - Both owners under NEXT-CONTRACTS: accept trip fields/units/missing states, late-entry provenance, capability/checker separation and period reporting/export semantics. Blocks new feature coding after baseline.

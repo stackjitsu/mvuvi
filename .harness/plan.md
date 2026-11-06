@@ -1,3 +1,13 @@
+# Baseline reproduced 6 November 2026
+
+NEXT-BASELINE-01 complete: current application reproduced at `7c8903c`; all seven configured checks pass after a formatting-only fix to the referral route. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-BASELINE-01/README.md`. No database was contacted or mutated; the configured Neon target was not used. The disposable `mvuvi-next-disposable` target does not exist here (no Docker/Podman/PostgreSQL server binaries; port 55432 closed), so target approval remains open. Phone/device readiness remains blocked on hosted HTTPS plus private object storage; the loopback media exception is preserved.
+
+Baseline gaps recorded for the contract: no nonfinancial weighing slip, no verification/correction history, no period/quarterly export, no referral external-event/contact model, unused price/kg fields, attribution stored but not disclosed, and no route-level tests for landings, measurement or referral. Next dispatch: NEXT-CONTRACTS-01 (orchestrator with both owners); no feature coding before the contract freeze. No push, deployment or field acceptance is implied.
+
+# Contract package drafted 6 November 2026
+
+NEXT-CONTRACTS-01 produced a proposed actor matrix, four versioned boundaries, trip-context/missing-state shape, measurement fixtures, environmental/referral rules, reporting/export lifecycle, privacy proposals and 12 decision-to-evidence rows. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/`. The task is blocked, not accepted: owner approvals are absent for D1–D12, especially test target, hosted media, local procedures, connector protocol, disclosure/retention and synthetic exception. Canonical contract docs remain unchanged. No feature implementation may start until the owner-review gate is recorded.
+
 # BMU manual aligned dispatch 5 November 2026
 
 Current implementation authority includes docs/handoffs/next-phase/09-bmu-manual-alignment.md. NEXT-BASELINE remains first, then NEXT-CONTRACTS freezes trip/effort, officer capability, missing-value, nonfinancial slip and reporting requirements. One app writer: landings/context/slips/summaries -> environmental workflow -> integration. No new finance or enforcement lane. Completed tasks/evidence and archived plans below remain historical.

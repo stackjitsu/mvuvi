@@ -1,0 +1,13 @@
+
+> mvuvi@0.1.0 fuzz-full
+> vitest run tests/fuzz-full
+
+
+ RUN  v5.0.4 /home/me/Documents/project/mvuvi
+
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  13:37:27
+   Duration  7.81s (tests 97%, import 2%, transform 1%)
+

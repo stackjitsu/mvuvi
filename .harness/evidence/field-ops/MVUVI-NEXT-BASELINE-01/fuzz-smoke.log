@@ -1,0 +1,13 @@
+
+> mvuvi@0.1.0 fuzz-smoke
+> vitest run tests/fuzz-smoke
+
+
+ RUN  v5.0.4 /home/me/Documents/project/mvuvi
+
+
+ Test Files  4 passed (4)
+      Tests  6 passed (6)
+   Start at  13:37:20
+   Duration  1.18s (tests 68%, import 20%, transform 9%, worker 3%)
+

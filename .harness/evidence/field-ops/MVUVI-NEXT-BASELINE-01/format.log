@@ -1,0 +1,21 @@
+
+> mvuvi@0.1.0 format
+> prisma format && prettier --check "src/**/*.{ts,tsx,css}" "scripts/**/*.ts" "tests/**/*.{ts,mjs}" "*.{json,ts,mjs}" "README.md" "docs/adr/0003*.md" "docs/contracts/application-api.md" ".harness/*.md" ".harness/tasks.json" "harness.json"
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+┌─────────────────────────────────────────────────────────┐
+│  Update available 7.10.1 -> 8.0.0-rc.30                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+Formatted prisma/schema.prisma in 92ms 🚀
+Checking formatting...
+[warn] src/app/api/v1/ops/sites/[siteId]/surveys/[surveyId]/referral/route.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.

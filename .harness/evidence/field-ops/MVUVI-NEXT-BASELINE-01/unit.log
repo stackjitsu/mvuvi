@@ -1,0 +1,16 @@
+
+> mvuvi@0.1.0 unit
+> vitest run tests/unit tests/auth
+
+
+ RUN  v5.0.4 /home/me/Documents/project/mvuvi
+
+
+ Test Files  46 passed | 1 skipped (47)
+      Tests  378 passed | 1 skipped (379)
+   Start at  13:36:56
+   Duration  13.14s (tests 51%, import 36%, transform 9%, worker 4%)
+
+    Isolate  47 workers spawned · ~358ms startup each (spawn + environment, per file)
+             at least ~5.25s faster with isolate: false — reuses workers across files instead of one per file
+
