@@ -636,7 +636,7 @@ export function BmuWorkspace() {
                       )}
                     </p>
                     <button
-                      className="min-h-11 rounded-lg bg-ocean-deep px-4 font-semibold text-white disabled:opacity-60"
+                      className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
                       disabled={busy || !participantId}
                       type="submit"
                     >
@@ -748,7 +748,7 @@ function ParticipantForm({
           step="1"
         />
         <button
-          className="min-h-11 rounded-lg bg-ocean-deep px-4 font-semibold text-white disabled:opacity-60 sm:col-span-2 lg:col-span-3 lg:justify-self-start"
+          className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong disabled:opacity-60 sm:col-span-2 lg:col-span-3 lg:justify-self-start"
           disabled={busy}
           type="submit"
         >
@@ -898,7 +898,7 @@ function LandingCard({
       </ul>
       {canVerify ? (
         <button
-          className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
           disabled={busy}
           onClick={onVerify}
           type="button"

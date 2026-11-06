@@ -1,6 +1,6 @@
 # Role-aware reporter home dashboard — component design pass
 
-Status: design in progress — Batch 1 (shell / chooser / hero), Batch 2 (environmental workspace), Batch 3 (BMU workspace) and Batch 4 (fisher landings/profile cards) complete; two system-wide decisions open.
+Status: design pass complete — Batch 1 (shell / chooser / hero), Batch 2 (environmental workspace), Batch 3 (BMU workspace) and Batch 4 (fisher landings/profile cards) aligned; system-wide decisions resolved.
 Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`, `bmu-workspace.tsx`, `fisher-landings-card.tsx`, `fisher-profile-card.tsx`).
 Updated: 2026-11-06
 
@@ -69,14 +69,14 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - ✅ Loading and error states now use paper/alert surfaces (previously bare text).
 - ✅ Referral-prepared warning now uses `signal`/`sand` tokens (previously raw Tailwind amber).
 - ✅ Action controls raised from 40px (`min-h-10`) to 44px (`min-h-11`).
-- ⚠️ Primary actions use ocean-deep (`bg-ocean-deep`) instead of the design-system sea-green `#086b62`. The pattern is consistent across fisher / BMU / environment, so it is one system decision, not a local fix.
-- ⚠️ Card radius is `rounded-2xl` (16px) across the new workspaces versus 8px in DESIGN.md.
+- ✅ Primary actions now use the design-system brand sea-green (`bg-brand`, hover `bg-brand-strong`) instead of ocean-deep. Ocean-deep remains reserved for inverse surfaces and workspace heroes.
+- ✅ Card radius: 16px (`rounded-2xl`) documented as the workspace card standard in DESIGN.md; 8px remains for controls and compact elements.
 
-### Open decisions (system-wide)
+### Resolved decisions (system-wide)
 
-- Primary action color: ocean-deep vs sea-green `#086b62`.
-- Card radius standard: keep 16px for workspace surfaces or return to 8px.
-- Kiswahili copy review for the new workspace strings (native review required).
+- Primary action color: **brand sea-green `#087986`** with `#075d6a` hover, matching the shared `Button` primary variant and DESIGN.md.
+- Card radius: **16px (`rounded-2xl`)** for content cards and workspace surfaces; 8px for inputs/buttons; 4px for badges.
+- Kiswahili copy review for the new workspace strings remains open (native review required).
 
 ## Batch 3 — BMU workspace (`/bmu`)
 
@@ -97,8 +97,8 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - ✅ Loading and error states now use paper/alert surfaces (previously bare text).
 - ✅ Error/notice messages now use `danger` / `brand-soft` tokens (previously raw Tailwind amber).
 - ✅ All form fields and action controls raised to 44px (`min-h-11`); the shared `Field` input was 40px, so every trip and species input improved.
-- ⚠️ Primary actions use ocean-deep instead of sea-green `#086b62` — same system-wide decision as Batch 2.
-- ⚠️ Card radius `rounded-2xl` (16px) versus 8px in DESIGN.md — same system-wide decision.
+- ✅ Primary actions migrated to brand sea-green (`bg-brand` / `bg-brand-strong`).
+- ✅ Card radius documented as 16px for workspace surfaces (8px controls, 4px badges).
 
 ## Batch 4 — Fisher landings and profile cards (`/fisher`)
 
@@ -121,12 +121,12 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - ✅ Raw `red-700` / `emerald-800` net-result colors now use `danger` / `brand-strong` tokens.
 - ✅ All inputs and action controls raised to 44px (`min-h-11`).
 - ✅ Decorative `shadow-sm` removed from the profile card.
-- ⚠️ Primary actions use ocean-deep instead of sea-green `#086b62` — system-wide decision.
-- ⚠️ Card radius `rounded-2xl` (16px) versus 8px in DESIGN.md — system-wide decision.
+- ✅ Primary actions migrated to brand sea-green (`bg-brand` / `bg-brand-strong`).
+- ✅ Card radius documented as 16px for workspace surfaces (8px controls, 4px badges).
 
 ### Design pass status
 
-All four batches are complete. Remaining work is the two system-wide decisions (primary action color, card radius) plus Kiswahili copy review.
+All four batches are complete and both system-wide decisions are resolved (brand primary actions, 16px workspace card radius). Remaining work is Kiswahili copy review (native).
 
 ## Acceptance (design)
 

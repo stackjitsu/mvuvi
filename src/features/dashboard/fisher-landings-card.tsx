@@ -521,7 +521,7 @@ function CatchFinance({
         </p>
       )}
       <button
-        className="mt-3 min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+        className="mt-3 min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
         disabled={busy}
         onClick={() => void save()}
         type="button"

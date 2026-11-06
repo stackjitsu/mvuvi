@@ -348,7 +348,7 @@ export function EnvironmentalWorkspace() {
                 </select>
               </fieldset>
               <button
-                className="min-h-12 rounded-xl bg-ocean-deep px-5 font-semibold text-white disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
+                className="min-h-12 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
                 disabled={busy}
                 type="submit"
               >
@@ -490,7 +490,7 @@ function SurveyCard({
               )}
             </p>
             <a
-              className="inline-flex min-h-11 items-center rounded-lg bg-ocean-deep px-4 font-semibold text-white"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong"
               href={`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys/${encodeURIComponent(survey.id)}/referral`}
             >
               {t("Download prepared referral package")}
@@ -533,7 +533,7 @@ function SurveyCard({
                 />
               </label>
               <button
-                className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
                 disabled={busy || !summary.trim()}
                 onClick={() =>
                   onPrepareReferral(survey.id, recipientCategory, summary)
@@ -557,7 +557,7 @@ function SurveyCard({
             </label>
             <div className="flex flex-wrap gap-2">
               <button
-                className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
                 disabled={busy || !summary.trim()}
                 onClick={() => onReview(survey.id, "reviewed", summary)}
                 type="button"

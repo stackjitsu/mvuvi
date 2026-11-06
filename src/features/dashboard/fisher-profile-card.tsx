@@ -190,7 +190,7 @@ export function FisherProfileCard() {
                 )}
               </p>
               <button
-                className="min-h-11 rounded-lg bg-ocean-deep px-4 font-semibold text-white disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
+                className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
                 disabled={saving}
                 type="submit"
               >

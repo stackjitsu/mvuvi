@@ -153,8 +153,8 @@ The palette is drawn directly from littoral work environments—brackish water, 
 
 ### Palette Architecture
 
-- **Primary (`#086b62`):** Sea-green used for primary actions, selected indicators, and key milestones.
-- **Strong Primary (`#05534d`):** Deep brand shade for interactive states (hover, active) and high-priority glyphs.
+- **Primary (`#087986`):** Sea-green used for primary actions, selected indicators, and key milestones.
+- **Strong Primary (`#075d6a`):** Deep brand shade for interactive states (hover, active) and high-priority glyphs.
 - **Soft Primary Tint (`#d7ebe5`):** Calm contextual wash for active rows, badge backdrops, and active toggle markers.
 - **Canvas Base (`#f3f6f3`):** Warm off-white canvas base providing an organic, low-strain background tone.
 - **Paper Surface (`#ffffff`):** Pure white container surfaces for cards, forms, and actionable sheets.
@@ -208,15 +208,17 @@ Depth in this design system is established entirely through physical tone change
 
 The shape language uses soft, grounded geometries (`roundedness: 1`). Corner radii are modest and restrained to reflect physical notebooks, printed charts, and structural marine signage.
 
-- **Base Radius (`0.25rem` / 4px):** Applied to badges, inputs, table cells, and compact utility elements.
-- **Large Radius (`0.5rem` / 8px):** Applied to content cards, modal sheets, and primary callouts.
+- **Base Radius (`0.25rem` / 4px):** Applied to badges, table cells, and compact utility elements.
+- **Control Radius (`0.5rem` / 8px):** Applied to inputs, buttons, and compact controls.
+- **Card Radius (`1rem` / 16px):** Applied to content cards, workspace surfaces, modal sheets, and primary callouts.
 - **Full Radius (Pill):** Reserved exclusively for status indicators, counter badges, and the dedicated bilingual language switcher pill to indicate an isolated switch component.
 
 ## Components
 
 ### Buttons
 
-- **Primary:** Background `#086b62`, text `#ffffff`, border none. Hover/active shifts to `#05534d`. Minimum height 44px, padding 0 20px, font weight 600.
+- **Primary:** Background `#087986` (brand), text `#ffffff`, border none. Hover/active shifts to `#075d6a` (brand-strong). Minimum height 44px, padding 0 20px, font weight 600.
+- **Inverse contexts:** Ocean-deep (`#0a3c4b`) is reserved for inverse surfaces and workspace heroes; it is not the primary action color on paper surfaces.
 - **Secondary / Outlined:** Background `#ffffff`, text `#173b35`, border 1px solid `#cbd8d3`. Active background `#e7efeb`.
 - **Destructive:** Background `#ffffff`, text `#a83c3c`, border 1px solid `#a83c3c`. Active background `#a83c3c` with `#ffffff` text.
 - **Focus State:** 2px solid `#0c8175` with 2px offset.
