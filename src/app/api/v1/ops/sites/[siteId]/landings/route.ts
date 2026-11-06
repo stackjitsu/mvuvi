@@ -50,9 +50,11 @@ export async function GET(request: Request, context: RouteContext) {
             bmuMemberReference: true,
             kefsFisherReference: true,
             fishingLicenceReference: true,
+            userId: true,
           },
         },
         batches: {
+          where: { isCurrent: true },
           orderBy: { createdAt: "asc" },
           select: {
             id: true,
@@ -64,13 +66,28 @@ export async function GET(request: Request, context: RouteContext) {
             createdAt: true,
           },
         },
+        reviewEvents: {
+          orderBy: { createdAt: "desc" },
+          take: 20,
+          include: { actor: { select: { name: true } } },
+        },
       },
     });
     return Response.json(
       {
         items: landings.map((landing) => ({
           id: landing.id,
-          participant: landing.participant,
+          participant: {
+            id: landing.participant.id,
+            displayName: landing.participant.displayName,
+            externalReference: landing.participant.externalReference,
+            membershipState: landing.participant.membershipState,
+            bmuMemberReference: landing.participant.bmuMemberReference,
+            kefsFisherReference: landing.participant.kefsFisherReference,
+            fishingLicenceReference:
+              landing.participant.fishingLicenceReference,
+            linkedToAccount: landing.participant.userId !== null,
+          },
           occurredAt: landing.occurredAt.toISOString(),
           recordedAt: landing.recordedAt.toISOString(),
           reportedLate: landing.reportedLate,
@@ -89,12 +106,28 @@ export async function GET(request: Request, context: RouteContext) {
             landing.durationHours === null
               ? null
               : Number(landing.durationHours),
+          reference: `LAND-${landing.id.slice(0, 8).toUpperCase()}`,
           status: landing.status,
           revision: landing.revision,
           canVerify:
             capabilities.includes("landing_checker") &&
             landing.recorderId !== actor.userId &&
-            landing.status === "pending",
+            ["pending", "correction_requested"].includes(landing.status),
+          canCorrect:
+            capabilities.includes("landing_attendant") &&
+            landing.recorderId === actor.userId &&
+            ["returned", "verified"].includes(landing.status),
+          reviewEvents: landing.reviewEvents.map((event) => ({
+            action: event.action,
+            fromStatus: event.fromStatus,
+            toStatus: event.toStatus,
+            revision: event.revision,
+            reason: event.reason,
+            actorName: event.actor.name,
+            createdAt: event.createdAt.toISOString(),
+            beforeSnapshot: event.beforeSnapshot,
+            afterSnapshot: event.afterSnapshot,
+          })),
           batches: landing.batches.map((batch) => ({
             ...batch,
             grossKg: batch.grossKg === null ? null : Number(batch.grossKg),

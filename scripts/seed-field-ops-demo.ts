@@ -16,6 +16,13 @@ if (
 
 const accounts = [
   {
+    id: "local-demo-fisher",
+    name: "Local demo fisher",
+    email: "fisher-preview@example.test",
+    password: "FisherPreviewLocalOnly123!",
+    capabilities: [],
+  },
+  {
     id: "local-bmu-operator",
     name: "Local demo BMU attendant",
     email: "bmu-operator@example.test",
@@ -55,16 +62,6 @@ try {
     },
   });
 
-  const fisher = await prisma.user.findUnique({
-    where: { email: "mvuvi-preview@example.test" },
-    select: { id: true, name: true },
-  });
-  if (!fisher) {
-    throw new Error(
-      "The local preview fisher is missing. Create mvuvi-preview@example.test in the disposable database first.",
-    );
-  }
-
   for (const account of accounts) {
     const user = await prisma.user.upsert({
       where: { email: account.email },
@@ -95,16 +92,27 @@ try {
         password,
       },
     });
-    await prisma.siteAssignment.upsert({
-      where: { siteId_userId: { siteId: site.id, userId: user.id } },
-      update: { capabilities: [...account.capabilities] },
-      create: {
-        siteId: site.id,
-        userId: user.id,
-        capabilities: [...account.capabilities],
-      },
-    });
+    if (account.capabilities.length) {
+      await prisma.siteAssignment.upsert({
+        where: { siteId_userId: { siteId: site.id, userId: user.id } },
+        update: { capabilities: [...account.capabilities] },
+        create: {
+          siteId: site.id,
+          userId: user.id,
+          capabilities: [...account.capabilities],
+        },
+      });
+    } else {
+      await prisma.siteAssignment.deleteMany({
+        where: { siteId: site.id, userId: user.id },
+      });
+    }
   }
+
+  const fisher = await prisma.user.findUniqueOrThrow({
+    where: { email: "fisher-preview@example.test" },
+    select: { id: true, name: true },
+  });
 
   const participant = await prisma.landingParticipant.upsert({
     where: { id: "local-preview-participant" },
@@ -144,6 +152,27 @@ try {
       defaultVesselOwnershipReference: "Demo fisher-owned vessel",
       defaultGearType: "Gillnet (demo)",
       defaultGearCount: 2,
+    },
+  });
+
+  await prisma.landingParticipant.upsert({
+    where: { id: "local-preview-assisted-participant" },
+    update: {
+      siteId: site.id,
+      userId: null,
+      displayName: "Local assisted fisher — no account",
+      externalReference: "LOCAL-ASSISTED-001",
+      membershipState: "unverified",
+      profileSource: "local_demo_assisted_unlinked",
+    },
+    create: {
+      id: "local-preview-assisted-participant",
+      siteId: site.id,
+      userId: null,
+      displayName: "Local assisted fisher — no account",
+      externalReference: "LOCAL-ASSISTED-001",
+      membershipState: "unverified",
+      profileSource: "local_demo_assisted_unlinked",
     },
   });
 

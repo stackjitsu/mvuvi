@@ -28,6 +28,7 @@ export async function POST(request: Request, context: RouteContext) {
       where: {
         id: batchId,
         landingId,
+        isCurrent: true,
         landing: { participant: { userId: fisher.userId } },
       },
       select: { id: true },

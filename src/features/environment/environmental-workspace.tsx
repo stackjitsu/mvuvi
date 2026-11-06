@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import type { MessageKey } from "@/features/locale/messages";
 
 type Site = { id: string; name: string; capabilities: string[] };
 type Survey = {
@@ -20,7 +21,13 @@ type Survey = {
   reviewSummary: string | null;
   createdAt: string;
   uploaderId: string;
-  referral: { id: string; status: string } | null;
+  referral: {
+    id: string;
+    status: string;
+    recipientCategory: string;
+    summary: string;
+    createdAt: string;
+  } | null;
 };
 
 export function EnvironmentalWorkspace() {
@@ -33,6 +40,8 @@ export function EnvironmentalWorkspace() {
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadUncertain, setUploadUncertain] = useState(false);
+  const uploadAttempt = useRef<{ key: string; form: FormData } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -82,34 +91,79 @@ export function EnvironmentalWorkspace() {
     if (!siteId) return;
     setBusy(true);
     setNotice("");
+    const formElement = event.currentTarget;
+    const attempt = uploadAttempt.current ?? {
+      key: crypto.randomUUID(),
+      form: new FormData(formElement),
+    };
+    uploadAttempt.current = attempt;
     try {
-      const formElement = event.currentTarget;
-      const form = new FormData(formElement);
       const response = await fetch(
         `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
         {
           method: "POST",
           credentials: "same-origin",
-          body: form,
+          headers: { "Idempotency-Key": attempt.key },
+          body: attempt.form,
         },
       );
-      if (!response.ok)
-        throw new Error(
-          t("Image upload failed; your original file is unchanged."),
+      if (!response.ok) {
+        const message = await apiMessage(
+          response,
+          t("Image upload was not confirmed."),
         );
+        if (response.status >= 500 || response.status === 429)
+          setUploadUncertain(true);
+        else {
+          uploadAttempt.current = null;
+          setUploadUncertain(false);
+        }
+        throw new Error(message);
+      }
+      const saved = (await response.json().catch(() => null)) as {
+        surveyReference?: string;
+      } | null;
+      if (!saved?.surveyReference) {
+        setUploadUncertain(true);
+        throw new Error(
+          t(
+            "The server response could not be read. Retry the same upload to confirm its saved reference.",
+          ),
+        );
+      }
+      uploadAttempt.current = null;
+      setUploadUncertain(false);
       formElement.reset();
-      setNotice(t("Original image saved for human review."));
-      const refreshed = await fetch(
-        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
-        { credentials: "same-origin" },
-      );
-      if (refreshed.ok)
-        setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
-    } catch (cause) {
       setNotice(
-        cause instanceof Error
-          ? cause.message
-          : t("Image upload failed; your original file is unchanged."),
+        t("Image saved on the server as {reference}; awaiting human review.", {
+          reference: saved.surveyReference,
+        }),
+      );
+      try {
+        const refreshed = await fetch(
+          `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
+          { credentials: "same-origin" },
+        );
+        if (refreshed.ok)
+          setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+      } catch {
+        // The confirmed save remains successful if a subsequent list refresh fails.
+      }
+    } catch (cause) {
+      if (
+        cause instanceof TypeError ||
+        (cause instanceof Error &&
+          /fetch|network|load failed/i.test(cause.message))
+      )
+        setUploadUncertain(true);
+      setNotice(
+        uploadAttempt.current
+          ? t(
+              "Connection lost before confirmation. Your original file and details are held; retry the same upload safely.",
+            )
+          : cause instanceof Error
+            ? cause.message
+            : t("Image upload failed; your original file is unchanged."),
       );
     } finally {
       setBusy(false);
@@ -137,12 +191,14 @@ export function EnvironmentalWorkspace() {
       if (!response.ok)
         throw new Error(t("Referral package could not be prepared."));
       setNotice(t("Referral package prepared. No message was sent."));
-      const refreshed = await fetch(
-        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
-        { credentials: "same-origin" },
-      );
-      if (refreshed.ok)
-        setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+      void fetch(`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`, {
+        credentials: "same-origin",
+      })
+        .then(async (refreshed) => {
+          if (refreshed.ok)
+            setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+        })
+        .catch(() => undefined);
     } catch (cause) {
       setNotice(
         cause instanceof Error
@@ -174,12 +230,14 @@ export function EnvironmentalWorkspace() {
       );
       if (!response.ok) throw new Error(t("Review could not be saved."));
       setNotice(t("Human review saved."));
-      const refreshed = await fetch(
-        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
-        { credentials: "same-origin" },
-      );
-      if (refreshed.ok)
-        setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+      void fetch(`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`, {
+        credentials: "same-origin",
+      })
+        .then(async (refreshed) => {
+          if (refreshed.ok)
+            setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+        })
+        .catch(() => undefined);
     } catch (cause) {
       setNotice(
         cause instanceof Error
@@ -235,6 +293,7 @@ export function EnvironmentalWorkspace() {
             <select
               className="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-3"
               value={siteId}
+              disabled={busy || uploadUncertain}
               onChange={(event) => setSiteId(event.target.value)}
             >
               {sites.map((site) => (
@@ -247,112 +306,126 @@ export function EnvironmentalWorkspace() {
 
           {canUpload && (
             <form
-              className="grid gap-4 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-2 sm:p-7"
+              className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-7"
               onSubmit={upload}
             >
               <h2 className="text-xl font-semibold text-ocean-deep sm:col-span-2">
                 {t("Import original image")}
               </h2>
-              <label className="text-sm font-medium">
-                {t("Image file (JPEG, PNG, or WebP; max 10 MiB)")}
-                <input
-                  className="mt-2 block w-full text-sm"
-                  name="photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  required
-                />
-              </label>
-              <label className="text-sm font-medium">
-                {t("Survey reference (optional)")}
-                <input
-                  className="mt-2 min-h-11 w-full rounded-lg border border-border px-3"
-                  name="surveyReference"
-                  maxLength={120}
-                />
-              </label>
-              <label className="text-sm font-medium">
-                {t("Capture time (optional)")}
-                <input
-                  className="mt-2 min-h-11 w-full rounded-lg border border-border px-3"
-                  name="capturedAt"
-                  type="datetime-local"
-                />
-              </label>
-              <fieldset className="grid grid-cols-2 gap-3 sm:col-span-2">
-                <legend className="text-sm font-semibold">
-                  {t("Camera GPS (not waste location)")}
-                </legend>
-                <input
-                  aria-label={t("Camera latitude")}
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="cameraLatitude"
-                  placeholder={t("Camera latitude")}
-                  type="number"
-                  step="any"
-                  min="-90"
-                  max="90"
-                />
-                <input
-                  aria-label={t("Camera longitude")}
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="cameraLongitude"
-                  placeholder={t("Camera longitude")}
-                  type="number"
-                  step="any"
-                  min="-180"
-                  max="180"
-                />
-              </fieldset>
-              <fieldset className="grid grid-cols-2 gap-3 sm:col-span-2">
-                <legend className="text-sm font-semibold">
-                  {t("Observed waste position (optional)")}
-                </legend>
-                <input
-                  aria-label={t("Observation latitude")}
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="observationLatitude"
-                  placeholder={t("Observation latitude")}
-                  type="number"
-                  step="any"
-                  min="-90"
-                  max="90"
-                />
-                <input
-                  aria-label={t("Observation longitude")}
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="observationLongitude"
-                  placeholder={t("Observation longitude")}
-                  type="number"
-                  step="any"
-                  min="-180"
-                  max="180"
-                />
-                <input
-                  aria-label={t("Observation accuracy in metres")}
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="observationAccuracyMeters"
-                  placeholder={t("Accuracy (m)")}
-                  type="number"
-                  step="any"
-                  min="0"
-                />
-                <select
-                  className="min-h-11 rounded-lg border border-border px-3"
-                  name="observationPositionStatus"
-                  defaultValue="unknown"
-                >
-                  <option value="unknown">{t("Unknown")}</option>
-                  <option value="estimated">{t("Estimated")}</option>
-                  <option value="confirmed">{t("Confirmed")}</option>
-                </select>
+              <p className="text-sm text-ink-muted">
+                {t(
+                  "Manual image import completes this workflow without GPS, AI or a drone service. Unknown location stays unknown; a human reviewer still decides.",
+                )}
+              </p>
+              <fieldset
+                disabled={busy || uploadUncertain}
+                className="grid gap-4 border-0 p-0 sm:grid-cols-2"
+              >
+                <label className="text-sm font-medium">
+                  {t("Image file (JPEG, PNG, or WebP; max 10 MiB)")}
+                  <input
+                    className="mt-2 block w-full text-sm"
+                    name="photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  {t("Survey reference (optional)")}
+                  <input
+                    className="mt-2 min-h-11 w-full rounded-lg border border-border px-3"
+                    name="surveyReference"
+                    maxLength={120}
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  {t("Capture time (optional)")}
+                  <input
+                    className="mt-2 min-h-11 w-full rounded-lg border border-border px-3"
+                    name="capturedAt"
+                    type="datetime-local"
+                  />
+                </label>
+                <fieldset className="grid grid-cols-2 gap-3 sm:col-span-2">
+                  <legend className="text-sm font-semibold">
+                    {t("Camera GPS (not waste location)")}
+                  </legend>
+                  <input
+                    aria-label={t("Camera latitude")}
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="cameraLatitude"
+                    placeholder={t("Camera latitude")}
+                    type="number"
+                    step="any"
+                    min="-90"
+                    max="90"
+                  />
+                  <input
+                    aria-label={t("Camera longitude")}
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="cameraLongitude"
+                    placeholder={t("Camera longitude")}
+                    type="number"
+                    step="any"
+                    min="-180"
+                    max="180"
+                  />
+                </fieldset>
+                <fieldset className="grid grid-cols-2 gap-3 sm:col-span-2">
+                  <legend className="text-sm font-semibold">
+                    {t("Observed waste position (optional)")}
+                  </legend>
+                  <input
+                    aria-label={t("Observation latitude")}
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="observationLatitude"
+                    placeholder={t("Observation latitude")}
+                    type="number"
+                    step="any"
+                    min="-90"
+                    max="90"
+                  />
+                  <input
+                    aria-label={t("Observation longitude")}
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="observationLongitude"
+                    placeholder={t("Observation longitude")}
+                    type="number"
+                    step="any"
+                    min="-180"
+                    max="180"
+                  />
+                  <input
+                    aria-label={t("Observation accuracy in metres")}
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="observationAccuracyMeters"
+                    placeholder={t("Accuracy (m)")}
+                    type="number"
+                    step="any"
+                    min="0"
+                  />
+                  <select
+                    className="min-h-11 rounded-lg border border-border px-3"
+                    name="observationPositionStatus"
+                    defaultValue="unknown"
+                  >
+                    <option value="unknown">{t("Unknown")}</option>
+                    <option value="estimated">{t("Estimated")}</option>
+                    <option value="confirmed">{t("Confirmed")}</option>
+                  </select>
+                </fieldset>
               </fieldset>
               <button
                 className="min-h-12 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
                 disabled={busy}
                 type="submit"
               >
-                {busy ? t("Saving…") : t("Save original image")}
+                {busy
+                  ? t("Saving…")
+                  : uploadUncertain
+                    ? t("Retry same upload")
+                    : t("Save original image")}
               </button>
             </form>
           )}
@@ -375,22 +448,48 @@ export function EnvironmentalWorkspace() {
             >
               {t("Environmental evidence")}
             </h2>
-            {surveys.length === 0 ? (
-              <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
-                {t("No image evidence has been uploaded for this site.")}
-              </p>
-            ) : (
-              surveys.map((survey) => (
-                <SurveyCard
-                  key={survey.id}
-                  siteId={siteId}
-                  survey={survey}
-                  canReview={canReview}
-                  busy={busy}
-                  onReview={review}
-                  onPrepareReferral={prepareReferral}
-                />
-              ))
+            {(["pending", "reviewed", "dismissed"] as const).map(
+              (reviewStatus) => {
+                const items = surveys.filter(
+                  (survey) => survey.reviewStatus === reviewStatus,
+                );
+                const heading =
+                  reviewStatus === "pending"
+                    ? t("Pending review")
+                    : reviewStatus === "reviewed"
+                      ? t("Reviewed")
+                      : t("Dismissed");
+                return (
+                  <section
+                    key={reviewStatus}
+                    className="space-y-3 rounded-xl bg-canvas p-3 sm:p-4"
+                    aria-label={heading}
+                  >
+                    <h3 className="text-lg font-semibold text-ocean-deep">
+                      {heading} ({items.length})
+                    </h3>
+                    {items.length === 0 ? (
+                      <p className="text-sm text-ink-muted">
+                        {reviewStatus === "pending"
+                          ? t("No records are waiting for review.")
+                          : t("No records in this status yet.")}
+                      </p>
+                    ) : (
+                      items.map((survey) => (
+                        <SurveyCard
+                          key={survey.id}
+                          siteId={siteId}
+                          survey={survey}
+                          canReview={canReview}
+                          busy={busy}
+                          onReview={review}
+                          onPrepareReferral={prepareReferral}
+                        />
+                      ))
+                    )}
+                  </section>
+                );
+              },
             )}
           </section>
         </>
@@ -481,12 +580,18 @@ function SurveyCard({
         )}
         {survey.referral && (
           <div className="space-y-2 rounded-xl border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
-            <p className="font-semibold">
-              {t("Referral package prepared — not sent")}
+            <p className="font-semibold">{t("Prepared—not sent")}</p>
+            <p>
+              <strong>{t("Intended recipient")}:</strong>{" "}
+              {recipientLabel(survey.referral.recipientCategory, t)}
+            </p>
+            <p>
+              <strong>{t("Referral summary")}:</strong>{" "}
+              {survey.referral.summary}
             </p>
             <p>
               {t(
-                "Preparing or downloading this package does not contact the selected organisation.",
+                "Preparing or downloading this package does not contact the selected organisation. Status remains prepared—not sent.",
               )}
             </p>
             <a
@@ -578,4 +683,18 @@ function SurveyCard({
       </div>
     </article>
   );
+}
+
+function recipientLabel(value: string, t: (key: MessageKey) => string) {
+  if (value === "site_partner") return t("Site partner");
+  if (value === "local_authority") return t("Local authority");
+  if (value === "environmental_agency") return t("Environmental agency");
+  return value;
+}
+
+async function apiMessage(response: Response, fallback: string) {
+  const body = (await response.json().catch(() => null)) as {
+    error?: { message?: string };
+  } | null;
+  return body?.error?.message ?? fallback;
 }

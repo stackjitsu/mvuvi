@@ -18,6 +18,7 @@ export async function GET(request: Request): Promise<Response> {
         include: {
           site: { select: { name: true } },
           batches: {
+            where: { isCurrent: true },
             orderBy: { createdAt: "asc" },
             select: {
               id: true,
@@ -41,7 +42,7 @@ export async function GET(request: Request): Promise<Response> {
         },
       }),
       prisma.landingBatch.findMany({
-        where: { landing: where },
+        where: { landing: where, isCurrent: true },
         select: {
           netKg: true,
           saleAmountCents: true,

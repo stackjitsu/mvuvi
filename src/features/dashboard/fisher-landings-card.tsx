@@ -160,7 +160,7 @@ export function FisherLandingsCard() {
               value={`${money.verifiedKg.toLocaleString(locale)} kg`}
             />
             <Metric
-              label={t("Sale money received")}
+              label={t("Money you marked received")}
               value={kes(money.saleReceived, locale)}
             />
             <Metric
@@ -175,7 +175,7 @@ export function FisherLandingsCard() {
                   : t("Not enough data yet")
               }
               detail={t(
-                "We show net only after you confirm the money came in and all catch costs are entered.",
+                "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.",
               )}
             />
           </div>
@@ -242,8 +242,12 @@ export function FisherLandingsCard() {
                       <span className="flex shrink-0 items-center gap-2">
                         <span className="rounded-full border border-border px-3 py-1.5 text-sm font-medium">
                           {landing.status === "verified"
-                            ? t("Verified")
-                            : t("Pending verification")}
+                            ? t("BMU weight check: verified")
+                            : landing.status === "correction_requested"
+                              ? t("Correction awaiting a separate check")
+                              : landing.status === "returned"
+                                ? t("BMU returned this for correction")
+                                : t("BMU weight check: pending")}
                         </span>
                         <span
                           aria-hidden="true"
@@ -377,6 +381,16 @@ function CatchFinance({
               source: batch.measurementSource,
             })}
           </p>
+          <p className="mt-1 text-xs font-medium text-ink-muted">
+            {t("Sale/cost record")}:{" "}
+            {(batch.saleStatus === "not_sold" ||
+              ((batch.saleStatus === "agreed" ||
+                batch.saleStatus === "received") &&
+                batch.saleAmountCents !== null)) &&
+            batch.costsComplete
+              ? t("Complete — fisher entered")
+              : t("Incomplete — fisher entries missing")}
+          </p>
         </div>
         <p className="text-sm font-semibold">
           {calculated === null ? (
@@ -392,7 +406,7 @@ function CatchFinance({
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium">
-          {t("Was this catch sold?")}
+          {t("Sale status you report")}
           <select
             className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-2"
             value={saleStatus}
@@ -401,11 +415,11 @@ function CatchFinance({
             <option value="unknown">{t("Unknown")}</option>
             <option value="not_sold">{t("Not sold")}</option>
             <option value="agreed">{t("Sale agreed, not yet received")}</option>
-            <option value="received">{t("Money received")}</option>
+            <option value="received">{t("I report money received")}</option>
           </select>
         </label>
         <label className="text-sm font-medium">
-          {t("Money from this catch (KES)")}
+          {t("Sale amount you report (KES)")}
           <input
             className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-2"
             type="number"
@@ -512,7 +526,7 @@ function CatchFinance({
       </label>
       <p className="mt-2 text-xs text-ink-muted">
         {t(
-          "Net is calculated only for money received when you confirm all direct costs are entered.",
+          "You enter sale and cost details yourself. Payment is not independently confirmed; net is shown only when you report money received and confirm all direct costs are entered.",
         )}
       </p>
       {error && (

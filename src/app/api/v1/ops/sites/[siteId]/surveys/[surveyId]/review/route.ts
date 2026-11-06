@@ -52,10 +52,35 @@ export async function POST(request: Request, context: RouteContext) {
       },
     });
     if (updated.count !== 1) {
+      const existing = await prisma.environmentalSurvey.findFirst({
+        where: { id: surveyId, siteId },
+        select: {
+          reviewStatus: true,
+          reviewedById: true,
+          reviewedAt: true,
+          reviewSummary: true,
+        },
+      });
+      if (
+        existing &&
+        existing.reviewStatus === body.decision &&
+        existing.reviewedById === actor.userId &&
+        existing.reviewSummary === summary
+      ) {
+        return Response.json(
+          {
+            id: surveyId,
+            reviewStatus: existing.reviewStatus,
+            reviewedAt: existing.reviewedAt,
+            replay: true,
+          },
+          { headers: privateHeaders },
+        );
+      }
       return error(
         409,
         "SURVEY_ALREADY_REVIEWED",
-        "This survey was already reviewed or is unavailable.",
+        "This survey was already reviewed or is unavailable; refresh to see its current status.",
       );
     }
     return Response.json(

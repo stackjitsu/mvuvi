@@ -1579,6 +1579,141 @@ const englishMessages = {
   "Satellite imagery — not connected": "Satellite imagery — not connected",
   "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.":
     "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.",
+  "{reference} updated: {status}.": "{reference} updated: {status}.",
+  "Participant saved. Account link status is shown explicitly; membership and licence remain unverified.":
+    "Participant saved. Account link status is shown explicitly; membership and licence remain unverified.",
+  "Correction awaiting check": "Correction awaiting check",
+  "Checked and verified": "Checked and verified",
+  "Corrected and resubmitted": "Corrected and resubmitted",
+  "Correction requested": "Correction requested",
+  "Correction approved and checked": "Correction approved and checked",
+  "Correction rejected; original kept": "Correction rejected; original kept",
+  "Checked — weight verified": "Checked — weight verified",
+  "Returned for correction": "Returned for correction",
+  "Correction decision recorded": "Correction decision recorded",
+  "Checking action could not be saved.": "Checking action could not be saved.",
+  "{reference} was resubmitted. A separate checker acts next.":
+    "{reference} was resubmitted. A separate checker acts next.",
+  "Correction for {reference} was saved. The original checked values remain active until a separate checker decides.":
+    "Correction for {reference} was saved. The original checked values remain active until a separate checker decides.",
+  "{reference} saved on the server and added to Needs checking.":
+    "{reference} saved on the server and added to Needs checking.",
+  "Needs checking": "Needs checking",
+  "A separate checker should verify or return each entry with a reason. Corrections after verification also return here.":
+    "A separate checker should verify or return each entry with a reason. Corrections after verification also return here.",
+  "No records are waiting for a checker.":
+    "No records are waiting for a checker.",
+  "Needs correction": "Needs correction",
+  "The attendant who entered the record should correct it and resubmit; the checker’s reason remains in history.":
+    "The attendant who entered the record should correct it and resubmit; the checker’s reason remains in history.",
+  "A Mvuvi account email is optional. Leave it blank for assisted service; the unlinked landing remains site-only and cannot appear in another fisher’s account.":
+    "A Mvuvi account email is optional. Leave it blank for assisted service; the unlinked landing remains site-only and cannot appear in another fisher’s account.",
+  "Participant link": "Participant link",
+  "Unlinked — assisted service": "Unlinked — assisted service",
+  "Checker’s reason": "Checker’s reason",
+  "Proposed correction — original checked values remain active":
+    "Proposed correction — original checked values remain active",
+  "Attendant’s reason": "Attendant’s reason",
+  "Change and checking history": "Change and checking history",
+  "Saved version": "Saved version",
+  "Submitted version": "Submitted version",
+  Original: "Original",
+  "Return reason (required only when returning)":
+    "Return reason (required only when returning)",
+  "Return for correction": "Return for correction",
+  "Checker note (required to reject)": "Checker note (required to reject)",
+  "Approve correction and verify": "Approve correction and verify",
+  "Reject correction; keep original": "Reject correction; keep original",
+  "A different authorised checker must verify or return this landing with a reason.":
+    "A different authorised checker must verify or return this landing with a reason.",
+  "Correct and resubmit": "Correct and resubmit",
+  "Request a correction": "Request a correction",
+  "Choose a participant before continuing.":
+    "Choose a participant before continuing.",
+  "Check each species name and weight. Keep net weight or enter both gross and tare.":
+    "Check each species name and weight. Keep net weight or enter both gross and tare.",
+  "Check each species name and weight. Your entered values are still here.":
+    "Check each species name and weight. Your entered values are still here.",
+  "Explain what needs correcting in at least four characters.":
+    "Explain what needs correcting in at least four characters.",
+  "The landing was not confirmed as saved.":
+    "The landing was not confirmed as saved.",
+  "Saved landing": "Saved landing",
+  "Connection lost before confirmation. Your entry is held here; retry the same save to safely check whether the server stored it.":
+    "Connection lost before confirmation. Your entry is held here; retry the same save to safely check whether the server stored it.",
+  "Correct and resubmit landing": "Correct and resubmit landing",
+  "Request a correction to checked landing":
+    "Request a correction to checked landing",
+  "The existing entry stays unchanged until a separate checker reviews your correction.":
+    "The existing entry stays unchanged until a separate checker reviews your correction.",
+  "Landing entry steps": "Landing entry steps",
+  Participant: "Participant",
+  Trip: "Trip",
+  "Review and save": "Review and save",
+  "Choose participant": "Choose participant",
+  "Linked to a fisher account": "Linked to a fisher account",
+  "Assisted service — no fisher account link":
+    "Assisted service — no fisher account link",
+  "Only this linked fisher account can see this participant’s landing records.":
+    "Only this linked fisher account can see this participant’s landing records.",
+  "This participant can receive assisted service. These records will not appear in another fisher’s account.":
+    "This participant can receive assisted service. These records will not appear in another fisher’s account.",
+  "BMU membership and licence details are recorded as supplied, not officially verified.":
+    "BMU membership and licence details are recorded as supplied, not officially verified.",
+  "Leave unknown trip details blank; do not enter zero unless zero was measured or reported.":
+    "Leave unknown trip details blank; do not enter zero unless zero was measured or reported.",
+  "Manual entry is not a connected scale. Device readings are optional and not field-ready here.":
+    "Manual entry is not a connected scale. Device readings are optional and not field-ready here.",
+  "Review before saving": "Review before saving",
+  "manual entry": "manual entry",
+  gross: "gross",
+  tare: "tare",
+  unknown: "unknown",
+  "Unknown details remain blank. Weights are manually entered and require a separate check.":
+    "Unknown details remain blank. Weights are manually entered and require a separate check.",
+  "Why does this record need correction?":
+    "Why does this record need correction?",
+  "The checked values remain active until the checker approves. The old version and this proposal are kept in history.":
+    "The checked values remain active until the checker approves. The old version and this proposal are kept in history.",
+  "Not yet confirmed by server. Do not change this draft; retry the same save safely.":
+    "Not yet confirmed by server. Do not change this draft; retry the same save safely.",
+  Back: "Back",
+  "Cancel correction": "Cancel correction",
+  "Retry same save": "Retry same save",
+  "Resubmit for checking": "Resubmit for checking",
+  "Submit correction for checking": "Submit correction for checking",
+  "Money you marked received": "Money you marked received",
+  "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.":
+    "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.",
+  "BMU weight check: verified": "BMU weight check: verified",
+  "Correction awaiting a separate check":
+    "Correction awaiting a separate check",
+  "BMU returned this for correction": "BMU returned this for correction",
+  "BMU weight check: pending": "BMU weight check: pending",
+  "Sale/cost record": "Sale/cost record",
+  "Complete — fisher entered": "Complete — fisher entered",
+  "Incomplete — fisher entries missing": "Incomplete — fisher entries missing",
+  "Sale status you report": "Sale status you report",
+  "I report money received": "I report money received",
+  "Sale amount you report (KES)": "Sale amount you report (KES)",
+  "You enter sale and cost details yourself. Payment is not independently confirmed; net is shown only when you report money received and confirm all direct costs are entered.":
+    "You enter sale and cost details yourself. Payment is not independently confirmed; net is shown only when you report money received and confirm all direct costs are entered.",
+  "Image upload was not confirmed.": "Image upload was not confirmed.",
+  "The server response could not be read. Retry the same upload to confirm its saved reference.":
+    "The server response could not be read. Retry the same upload to confirm its saved reference.",
+  "Image saved on the server as {reference}; awaiting human review.":
+    "Image saved on the server as {reference}; awaiting human review.",
+  "Connection lost before confirmation. Your original file and details are held; retry the same upload safely.":
+    "Connection lost before confirmation. Your original file and details are held; retry the same upload safely.",
+  "Manual image import completes this workflow without GPS, AI or a drone service. Unknown location stays unknown; a human reviewer still decides.":
+    "Manual image import completes this workflow without GPS, AI or a drone service. Unknown location stays unknown; a human reviewer still decides.",
+  "Retry same upload": "Retry same upload",
+  "No records are waiting for review.": "No records are waiting for review.",
+  "No records in this status yet.": "No records in this status yet.",
+  "Prepared—not sent": "Prepared—not sent",
+  "Intended recipient": "Intended recipient",
+  "Preparing or downloading this package does not contact the selected organisation. Status remains prepared—not sent.":
+    "Preparing or downloading this package does not contact the selected organisation. Status remains prepared—not sent.",
   buckets: "buckets",
   crates: "crates",
   kg: "kg",
@@ -3188,6 +3323,145 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Satellite imagery — not connected": "Picha za satelaiti — hazijaunganishwa",
   "Satellite imagery needs an approved Google Earth Engine project and source, or a separately approved imagery provider. No satellite scenes are shown or substituted here.":
     "Picha za satelaiti zinahitaji mradi/chanzo cha Google Earth Engine kilichoidhinishwa, au mtoa picha aliyeidhinishwa kando. Hakuna picha ya satelaiti inayoonyeshwa au kubadilishwa hapa.",
+  "{reference} updated: {status}.": "{reference} imesasishwa: {status}.",
+  "Participant saved. Account link status is shown explicitly; membership and licence remain unverified.":
+    "Mshiriki amehifadhiwa. Hali ya muunganisho wa akaunti inaonyeshwa; uanachama na leseni bado havijathibitishwa.",
+  "Correction awaiting check": "Marekebisho yanasubiri ukaguzi",
+  "Checked and verified": "Imekaguliwa na kuthibitishwa",
+  "Corrected and resubmitted": "Imerekebishwa na kuwasilishwa tena",
+  "Correction requested": "Marekebisho yameombwa",
+  "Correction approved and checked": "Marekebisho yameidhinishwa na kukaguliwa",
+  "Correction rejected; original kept":
+    "Marekebisho yamekataliwa; ya awali yamehifadhiwa",
+  "Checked — weight verified": "Imekaguliwa — uzito umethibitishwa",
+  "Returned for correction": "Imerejeshwa ili irekebishwe",
+  "Correction decision recorded": "Uamuzi wa marekebisho umehifadhiwa",
+  "Checking action could not be saved.":
+    "Hatua ya ukaguzi haikuweza kuhifadhiwa.",
+  "{reference} was resubmitted. A separate checker acts next.":
+    "{reference} imewasilishwa tena. Mkaguzi tofauti atafuata.",
+  "Correction for {reference} was saved. The original checked values remain active until a separate checker decides.":
+    "Marekebisho ya {reference} yamehifadhiwa. Thamani zilizokaguliwa zitaendelea kutumika hadi mkaguzi tofauti aamue.",
+  "{reference} saved on the server and added to Needs checking.":
+    "{reference} imehifadhiwa kwenye seva na kuwekwa kwenye Inahitaji kukaguliwa.",
+  "Needs checking": "Inahitaji kukaguliwa",
+  "A separate checker should verify or return each entry with a reason. Corrections after verification also return here.":
+    "Mkaguzi tofauti athibitishe au arejeshe kila rekodi akiwa na sababu. Marekebisho ya rekodi zilizothibitishwa pia hurudi hapa.",
+  "No records are waiting for a checker.": "Hakuna rekodi inayosubiri mkaguzi.",
+  "Needs correction": "Inahitaji marekebisho",
+  "The attendant who entered the record should correct it and resubmit; the checker’s reason remains in history.":
+    "Mhudumu aliyeingiza rekodi airekebishe na kuiwasilisha tena; sababu ya mkaguzi itabaki kwenye historia.",
+  "A Mvuvi account email is optional. Leave it blank for assisted service; the unlinked landing remains site-only and cannot appear in another fisher’s account.":
+    "Barua pepe ya akaunti ya Mvuvi si lazima. Iache wazi kwa huduma ya kusaidiwa; rekodi isiyounganishwa hubaki kwenye kituo na haitaonekana kwenye akaunti ya mvuvi mwingine.",
+  "Participant link": "Muunganisho wa mshiriki",
+  "Unlinked — assisted service": "Haijaunganishwa — huduma ya kusaidiwa",
+  "Checker’s reason": "Sababu ya mkaguzi",
+  "Proposed correction — original checked values remain active":
+    "Marekebisho yaliyopendekezwa — thamani za awali zilizokaguliwa bado zinatumika",
+  "Attendant’s reason": "Sababu ya mhudumu",
+  "Change and checking history": "Historia ya mabadiliko na ukaguzi",
+  "Saved version": "Toleo lililohifadhiwa",
+  "Submitted version": "Toleo lililowasilishwa",
+  Original: "Asili",
+  "Return reason (required only when returning)":
+    "Sababu ya kurejesha (inahitajika ukirejesha)",
+  "Return for correction": "Rejesha ili irekebishwe",
+  "Checker note (required to reject)":
+    "Maelezo ya mkaguzi (yanahitajika kukataa)",
+  "Approve correction and verify": "Idhinisha marekebisho na uthibitishe",
+  "Reject correction; keep original": "Kataa marekebisho; hifadhi ya awali",
+  "A different authorised checker must verify or return this landing with a reason.":
+    "Mkaguzi mwingine aliyeidhinishwa athibitishe au arejeshe rekodi hii akiwa na sababu.",
+  "Correct and resubmit": "Rekebisha na uwasilishe tena",
+  "Request a correction": "Omba marekebisho",
+  "Choose a participant before continuing.":
+    "Chagua mshiriki kabla ya kuendelea.",
+  "Check each species name and weight. Keep net weight or enter both gross and tare.":
+    "Kagua jina la kila aina na uzito. Weka uzito halisi au ingiza uzito ghafi pamoja na wa chombo.",
+  "Check each species name and weight. Your entered values are still here.":
+    "Kagua jina la kila aina na uzito. Ulichoweka bado kipo hapa.",
+  "Explain what needs correcting in at least four characters.":
+    "Eleza kinachohitaji kurekebishwa kwa angalau herufi nne.",
+  "The landing was not confirmed as saved.":
+    "Kuhifadhi rekodi ya kutua hakujathibitishwa.",
+  "Saved landing": "Rekodi ya kutua iliyohifadhiwa",
+  "Connection lost before confirmation. Your entry is held here; retry the same save to safely check whether the server stored it.":
+    "Muunganisho umekatika kabla ya uthibitisho. Ulichoweka kimehifadhiwa hapa; jaribu tena uhifadhi huohuo ili kuthibitisha kwa usalama kama seva iliupokea.",
+  "Correct and resubmit landing":
+    "Rekebisha na uwasilishe tena rekodi ya kutua",
+  "Request a correction to checked landing":
+    "Omba marekebisho ya rekodi iliyokaguliwa",
+  "The existing entry stays unchanged until a separate checker reviews your correction.":
+    "Rekodi iliyopo haitabadilika hadi mkaguzi tofauti akague marekebisho yako.",
+  "Landing entry steps": "Hatua za kuingiza rekodi ya kutua",
+  Participant: "Mshiriki",
+  Trip: "Safari ya uvuvi",
+  "Review and save": "Kagua na uhifadhi",
+  "Choose participant": "Chagua mshiriki",
+  "Linked to a fisher account": "Imeunganishwa na akaunti ya mvuvi",
+  "Assisted service — no fisher account link":
+    "Huduma ya kusaidiwa — hakuna muunganisho wa akaunti ya mvuvi",
+  "Only this linked fisher account can see this participant’s landing records.":
+    "Akaunti hii ya mvuvi iliyounganishwa pekee ndiyo inayoweza kuona rekodi za kutua za mshiriki huyu.",
+  "This participant can receive assisted service. These records will not appear in another fisher’s account.":
+    "Mshiriki huyu anaweza kuhudumiwa kwa kusaidiwa. Rekodi hizi hazitaonekana kwenye akaunti ya mvuvi mwingine.",
+  "BMU membership and licence details are recorded as supplied, not officially verified.":
+    "Maelezo ya uanachama wa BMU na leseni yameandikwa kama yalivyotolewa, hayajathibitishwa rasmi.",
+  "Leave unknown trip details blank; do not enter zero unless zero was measured or reported.":
+    "Acha maelezo ya safari yasiyojulikana wazi; usiweke sifuri isipokuwa sifuri ilipimwa au kuripotiwa.",
+  "Manual entry is not a connected scale. Device readings are optional and not field-ready here.":
+    "Uingizaji wa mkono si mizani iliyounganishwa. Vipimo vya kifaa ni vya hiari na bado havijathibitishwa kwa matumizi ya uwandani.",
+  "Review before saving": "Kagua kabla ya kuhifadhi",
+  "manual entry": "uingizaji wa mkono",
+  gross: "ghafi",
+  tare: "uzito wa chombo",
+  unknown: "haijulikani",
+  "Unknown details remain blank. Weights are manually entered and require a separate check.":
+    "Maelezo yasiyojulikana hubaki wazi. Uzito huingizwa kwa mkono na unahitaji ukaguzi tofauti.",
+  "Why does this record need correction?":
+    "Kwa nini rekodi hii inahitaji kurekebishwa?",
+  "The checked values remain active until the checker approves. The old version and this proposal are kept in history.":
+    "Thamani zilizokaguliwa zitaendelea kutumika hadi mkaguzi aidhinishe. Toleo la awali na pendekezo hili vitahifadhiwa kwenye historia.",
+  "Not yet confirmed by server. Do not change this draft; retry the same save safely.":
+    "Bado seva haijathibitisha. Usibadilishe rasimu hii; jaribu tena kuihifadhi kwa usalama.",
+  Back: "Rudi",
+  "Cancel correction": "Ghairi marekebisho",
+  "Retry same save": "Jaribu kuhifadhi tena",
+  "Resubmit for checking": "Wasilisha tena ikaguliwe",
+  "Submit correction for checking": "Wasilisha marekebisho yakaguliwe",
+  "Money you marked received": "Pesa ulizoweka kuwa zimepokelewa",
+  "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.":
+    "Jumla hii hutumia taarifa zako za mauzo na gharama; Mvuvi haijathibitisha malipo kwa kujitegemea. Salio huonyeshwa tu ukisema umepokea pesa na umeingiza gharama zote.",
+  "BMU weight check: verified": "Ukaguzi wa uzito wa BMU: umethibitishwa",
+  "Correction awaiting a separate check":
+    "Marekebisho yanasubiri ukaguzi tofauti",
+  "BMU returned this for correction": "BMU imerejesha hii irekebishwe",
+  "BMU weight check: pending": "Ukaguzi wa uzito wa BMU: unasubiri",
+  "Sale/cost record": "Rekodi ya mauzo/gharama",
+  "Complete — fisher entered": "Imekamilika — imeingizwa na mvuvi",
+  "Incomplete — fisher entries missing":
+    "Haijakamilika — taarifa za mvuvi zinakosekana",
+  "Sale status you report": "Hali ya mauzo unayoripoti",
+  "I report money received": "Ninaripoti kuwa nimepokea pesa",
+  "Sale amount you report (KES)": "Kiasi cha mauzo unachoripoti (KES)",
+  "You enter sale and cost details yourself. Payment is not independently confirmed; net is shown only when you report money received and confirm all direct costs are entered.":
+    "Unaingiza mwenyewe maelezo ya mauzo na gharama. Malipo hayajathibitishwa kwa kujitegemea; salio huonyeshwa tu ukiripoti kupokea pesa na kuthibitisha kuwa gharama zote zimeingizwa.",
+  "Image upload was not confirmed.": "Upakiaji wa picha haujathibitishwa.",
+  "The server response could not be read. Retry the same upload to confirm its saved reference.":
+    "Jibu la seva halikuweza kusomwa. Jaribu tena upakiaji huohuo ili kuthibitisha kumbukumbu iliyohifadhiwa.",
+  "Image saved on the server as {reference}; awaiting human review.":
+    "Picha imehifadhiwa kwenye seva kama {reference}; inasubiri ukaguzi wa mtu.",
+  "Connection lost before confirmation. Your original file and details are held; retry the same upload safely.":
+    "Muunganisho umekatika kabla ya uthibitisho. Faili na maelezo yako ya awali yamehifadhiwa hapa; jaribu tena upakiaji huohuo kwa usalama.",
+  "Manual image import completes this workflow without GPS, AI or a drone service. Unknown location stays unknown; a human reviewer still decides.":
+    "Kuingiza picha kwa mkono kunakamilisha hatua hii bila GPS, AI au huduma ya ndege isiyo na rubani. Eneo lisilojulikana hubaki hivyo; mkaguzi wa mtu bado ndiye anayeamua.",
+  "Retry same upload": "Jaribu kupakia tena",
+  "No records are waiting for review.": "Hakuna rekodi inayosubiri ukaguzi.",
+  "No records in this status yet.": "Bado hakuna rekodi katika hali hii.",
+  "Prepared—not sent": "Imeandaliwa—haijatumwa",
+  "Intended recipient": "Mpokeaji aliyekusudiwa",
+  "Preparing or downloading this package does not contact the selected organisation. Status remains prepared—not sent.":
+    "Kuandaa au kupakua kifurushi hiki hakuwasiliani na shirika lililochaguliwa. Hali hubaki imeandaliwa—haijatumwa.",
   buckets: "ndoo",
   crates: "makreti",
   kg: "kg",

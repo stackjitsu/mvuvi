@@ -8,32 +8,33 @@ datasource db {
 }
 
 model User {
-  id                String                   @id
-  name              String
-  email             String                   @unique
-  emailVerified     Boolean                  @default(false)
-  image             String?
-  role              String                   @default("reporter")
-  createdAt         DateTime                 @default(now())
-  updatedAt         DateTime                 @updatedAt
-  sessions          Session[]
-  accounts          Account[]
-  reports           Report[]
-  reportReviews     LegacyReportReview[]     @relation("ReportReviews")
-  reviewEvents      ReviewEvent[]
-  roleAudits        ReviewerProvisionAudit[]
-  fieldObservations FieldObservation[]
-  catchRecords      CatchRecord[]
-  siteAssignments   SiteAssignment[]
-  fisherProfiles    LandingParticipant[]
-  recordedLandings  Landing[]                @relation("LandingRecorder")
-  verifiedLandings  Landing[]                @relation("LandingVerifier")
-  landingBatches    LandingBatch[]
-  landingBatchCosts LandingBatchCost[]
-  fisherProfile     FisherProfile?
-  uploadedSurveys   EnvironmentalSurvey[]    @relation("SurveyUploader")
-  reviewedSurveys   EnvironmentalSurvey[]    @relation("SurveyReviewer")
-  preparedReferrals EnvironmentalReferral[]
+  id                  String                   @id
+  name                String
+  email               String                   @unique
+  emailVerified       Boolean                  @default(false)
+  image               String?
+  role                String                   @default("reporter")
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  reports             Report[]
+  reportReviews       LegacyReportReview[]     @relation("ReportReviews")
+  reviewEvents        ReviewEvent[]
+  roleAudits          ReviewerProvisionAudit[]
+  fieldObservations   FieldObservation[]
+  catchRecords        CatchRecord[]
+  siteAssignments     SiteAssignment[]
+  fisherProfiles      LandingParticipant[]
+  recordedLandings    Landing[]                @relation("LandingRecorder")
+  verifiedLandings    Landing[]                @relation("LandingVerifier")
+  landingBatches      LandingBatch[]
+  landingBatchCosts   LandingBatchCost[]
+  fisherProfile       FisherProfile?
+  uploadedSurveys     EnvironmentalSurvey[]    @relation("SurveyUploader")
+  reviewedSurveys     EnvironmentalSurvey[]    @relation("SurveyReviewer")
+  preparedReferrals   EnvironmentalReferral[]
+  landingReviewEvents LandingReviewEvent[]
 
   @@map("user")
 }
@@ -378,33 +379,34 @@ model LandingParticipant {
 }
 
 model Landing {
-  id                       String             @id @default(uuid())
+  id                       String               @id @default(uuid())
   siteId                   String
-  site                     LandingSite        @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  site                     LandingSite          @relation(fields: [siteId], references: [id], onDelete: Restrict)
   participantId            String
-  participant              LandingParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
-  occurredAt               DateTime           @db.Timestamptz(3)
-  recordedAt               DateTime           @default(now()) @db.Timestamptz(3)
-  reportedLate             Boolean            @default(false)
+  participant              LandingParticipant   @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  occurredAt               DateTime             @db.Timestamptz(3)
+  recordedAt               DateTime             @default(now()) @db.Timestamptz(3)
+  reportedLate             Boolean              @default(false)
   vesselType               String?
-  vesselLengthM            Decimal?           @db.Decimal(8, 2)
+  vesselLengthM            Decimal?             @db.Decimal(8, 2)
   registrationRef          String?
   crewSize                 Int?
   gearType                 String?
   gearCount                Int?
   fishingGround            String?
   vesselOwnershipReference String?
-  durationHours            Decimal?           @db.Decimal(8, 2)
+  durationHours            Decimal?             @db.Decimal(8, 2)
   recorderId               String
-  recorder                 User               @relation("LandingRecorder", fields: [recorderId], references: [id], onDelete: Restrict)
+  recorder                 User                 @relation("LandingRecorder", fields: [recorderId], references: [id], onDelete: Restrict)
   verifierId               String?
-  verifier                 User?              @relation("LandingVerifier", fields: [verifierId], references: [id], onDelete: Restrict)
-  status                   String             @default("pending")
-  revision                 Int                @default(0)
+  verifier                 User?                @relation("LandingVerifier", fields: [verifierId], references: [id], onDelete: Restrict)
+  status                   String               @default("pending")
+  revision                 Int                  @default(0)
   idempotencyKey           String
   requestHash              String
   batches                  LandingBatch[]
-  createdAt                DateTime           @default(now()) @db.Timestamptz(3)
+  reviewEvents             LandingReviewEvent[]
+  createdAt                DateTime             @default(now()) @db.Timestamptz(3)
 
   @@unique([recorderId, idempotencyKey])
   @@index([participantId, occurredAt(sort: Desc)])
@@ -420,6 +422,8 @@ model EnvironmentalSurvey {
   uploaderId                String
   uploader                  User                   @relation("SurveyUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
   originalStorageKey        String                 @unique
+  idempotencyKey            String
+  requestHash               String
   mediaType                 String
   sha256                    String
   capturedAt                DateTime?              @db.Timestamptz(3)
@@ -437,9 +441,29 @@ model EnvironmentalSurvey {
   referral                  EnvironmentalReferral?
   createdAt                 DateTime               @default(now()) @db.Timestamptz(3)
 
+  @@unique([uploaderId, idempotencyKey])
   @@index([siteId, createdAt(sort: Desc)])
   @@index([uploaderId, createdAt(sort: Desc)])
   @@map("environmental_survey")
+}
+
+model LandingReviewEvent {
+  id             String   @id @default(uuid())
+  landingId      String
+  landing        Landing  @relation(fields: [landingId], references: [id], onDelete: Restrict)
+  actorId        String
+  actor          User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action         String
+  fromStatus     String
+  toStatus       String
+  revision       Int
+  reason         String?
+  beforeSnapshot Json?
+  afterSnapshot  Json?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([landingId, createdAt(sort: Desc)])
+  @@map("landing_review_event")
 }
 
 model EnvironmentalReferral {
@@ -468,6 +492,7 @@ model LandingBatch {
   measurementSource String             @default("manual")
   eventId           String?            @unique
   eventPayloadHash  String?
+  isCurrent         Boolean            @default(true)
   recordedById      String
   recordedBy        User               @relation(fields: [recordedById], references: [id], onDelete: Restrict)
   pricePerKgCents   BigInt?

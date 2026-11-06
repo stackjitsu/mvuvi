@@ -8,6 +8,11 @@ import {
   type FormEvent,
 } from "react";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import type { MessageKey } from "@/features/locale/messages";
+import {
+  LandingCaptureWizard,
+  type LandingToCorrect,
+} from "./landing-capture-wizard";
 
 type Site = { id: string; name: string; capabilities: string[] };
 type Participant = {
@@ -29,30 +34,21 @@ type Participant = {
   defaultGearCount: number | null;
   linkedToAccount: boolean;
 };
-type Batch = {
-  id: string;
-  speciesName: string;
-  grossKg: number | null;
-  tareKg: number | null;
-  netKg: number;
-  measurementSource: string;
+type ReviewEvent = {
+  action: string;
+  fromStatus: string;
+  toStatus: string;
+  revision: number;
+  reason: string | null;
+  actorName: string;
+  createdAt: string;
+  beforeSnapshot: unknown;
+  afterSnapshot: unknown;
 };
-type Landing = {
-  id: string;
-  participant: Pick<
-    Participant,
-    | "id"
-    | "displayName"
-    | "externalReference"
-    | "bmuMemberReference"
-    | "kefsFisherReference"
-    | "fishingLicenceReference"
-    | "membershipState"
-  >;
-  occurredAt: string;
+type Landing = LandingToCorrect & {
+  reference: string;
+  participant: LandingToCorrect["participant"] & { linkedToAccount: boolean };
   recordedAt: string;
-  reportedLate: boolean;
-  vesselType: string | null;
   vesselLengthM: number | null;
   registrationRef: string | null;
   crewSize: number | null;
@@ -61,18 +57,12 @@ type Landing = {
   fishingGround: string | null;
   vesselOwnershipReference: string | null;
   durationHours: number | null;
-  status: string;
-  revision: number;
   canVerify: boolean;
-  batches: Batch[];
+  canCorrect: boolean;
+  reviewEvents: ReviewEvent[];
 };
-type BatchDraft = {
-  key: string;
-  speciesName: string;
-  netKg: string;
-  grossKg: string;
-  tareKg: string;
-};
+type ReviewDecision =
+  "verify" | "return" | "approve_correction" | "reject_correction";
 
 export function BmuWorkspace() {
   const { locale, t } = useReporterLocale();
@@ -80,8 +70,8 @@ export function BmuWorkspace() {
   const [siteId, setSiteId] = useState("");
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [landings, setLandings] = useState<Landing[]>([]);
-  const [participantId, setParticipantId] = useState("");
-  const [batches, setBatches] = useState<BatchDraft[]>([newBatchDraft()]);
+  const [preferredParticipantId, setPreferredParticipantId] = useState("");
+  const [editingLanding, setEditingLanding] = useState<Landing | null>(null);
   const [loadingSites, setLoadingSites] = useState(true);
   const [loadingData, setLoadingData] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -111,7 +101,7 @@ export function BmuWorkspace() {
         ]);
         setParticipants(participantResult.items);
         setLandings(landingResult.items);
-        setParticipantId((current) =>
+        setPreferredParticipantId((current) =>
           current &&
           participantResult.items.some((person) => person.id === current)
             ? current
@@ -170,11 +160,15 @@ export function BmuWorkspace() {
 
   const site = sites.find((item) => item.id === siteId);
   const canRecord = site?.capabilities.includes("landing_attendant") ?? false;
-  const selectedParticipant = participants.find(
-    (person) => person.id === participantId,
+  const needsChecking = useMemo(
+    () =>
+      landings.filter((landing) =>
+        ["pending", "correction_requested"].includes(landing.status),
+      ),
+    [landings],
   );
-  const pendingCount = useMemo(
-    () => landings.filter((landing) => landing.status === "pending").length,
+  const needsCorrection = useMemo(
+    () => landings.filter((landing) => landing.status === "returned"),
     [landings],
   );
 
@@ -185,8 +179,7 @@ export function BmuWorkspace() {
     setError("");
     setNotice("");
     const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const body = Object.fromEntries(form.entries());
+    const body = Object.fromEntries(new FormData(formElement).entries());
     try {
       const response = await fetch(
         `/api/v1/ops/sites/${encodeURIComponent(siteId)}/participants`,
@@ -203,11 +196,13 @@ export function BmuWorkspace() {
         );
       const result = (await response.json()) as { participant: Participant };
       formElement.reset();
+      setPreferredParticipantId(result.participant.id);
       setNotice(
-        t("Participant added. Membership and licence remain unverified."),
+        t(
+          "Participant saved. Account link status is shown explicitly; membership and licence remain unverified.",
+        ),
       );
       await loadSiteData(siteId);
-      setParticipantId(result.participant.id);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -219,81 +214,11 @@ export function BmuWorkspace() {
     }
   }
 
-  async function recordLanding(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!siteId || !participantId) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const occurredAt = String(form.get("occurredAt") ?? "");
-    const landingBatches = batches.map((batch) => {
-      const grossKg = optionalNumber(batch.grossKg);
-      const tareKg = optionalNumber(batch.tareKg);
-      const netKg =
-        grossKg !== null && tareKg !== null
-          ? grossKg - tareKg
-          : batch.netKg.trim()
-            ? Number(batch.netKg)
-            : Number.NaN;
-      return {
-        speciesName: batch.speciesName.trim(),
-        netKg,
-        ...(grossKg === null ? {} : { grossKg }),
-        ...(tareKg === null ? {} : { tareKg }),
-      };
-    });
-    const body = {
-      participantId,
-      occurredAt: Number.isFinite(new Date(occurredAt).getTime())
-        ? new Date(occurredAt).toISOString()
-        : "",
-      reportedLate: form.get("reportedLate") === "on",
-      vesselType: textValue(form, "vesselType"),
-      vesselLengthM: optionalNumber(form.get("vesselLengthM")),
-      registrationRef: textValue(form, "registrationRef"),
-      crewSize: optionalNumber(form.get("crewSize")),
-      gearType: textValue(form, "gearType"),
-      gearCount: optionalNumber(form.get("gearCount")),
-      fishingGround: textValue(form, "fishingGround"),
-      vesselOwnershipReference: textValue(form, "vesselOwnershipReference"),
-      durationHours: optionalNumber(form.get("durationHours")),
-      batches: landingBatches,
-    };
-    try {
-      const response = await fetch(
-        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/landings`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "Idempotency-Key": crypto.randomUUID(),
-          },
-          body: JSON.stringify(body),
-        },
-      );
-      if (!response.ok)
-        throw new Error(
-          await apiMessage(response, t("Landing could not be saved.")),
-        );
-      formElement.reset();
-      setBatches([newBatchDraft()]);
-      setNotice(t("Landing saved as pending verification."));
-      await loadSiteData(siteId);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("Landing could not be saved."),
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verifyLanding(landing: Landing) {
+  async function reviewLanding(
+    landing: Landing,
+    decision: ReviewDecision,
+    reason: string,
+  ) {
     if (!siteId) return;
     setBusy(true);
     setError("");
@@ -305,24 +230,77 @@ export function BmuWorkspace() {
           method: "POST",
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ revision: landing.revision }),
+          body: JSON.stringify({
+            revision: landing.revision,
+            decision,
+            reason,
+          }),
         },
       );
       if (!response.ok)
         throw new Error(
-          await apiMessage(response, t("Landing could not be verified.")),
+          await apiMessage(response, t("Checking action could not be saved.")),
         );
-      setNotice(t("Landing verified by a separate checker."));
+      const result = (await response.json()) as {
+        reference?: string;
+        status: string;
+      };
+      setNotice(
+        t("{reference} updated: {status}.", {
+          reference: result.reference ?? landing.reference,
+          status:
+            result.status === "verified"
+              ? t("Checked — weight verified")
+              : result.status === "returned"
+                ? t("Returned for correction")
+                : t("Correction decision recorded"),
+        }),
+      );
       await loadSiteData(siteId);
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : t("Landing could not be verified."),
+          : t("Checking action could not be saved."),
       );
+      if (siteId) await loadSiteData(siteId);
     } finally {
       setBusy(false);
     }
+  }
+
+  function captureSaved(result: { reference: string; status: string }) {
+    const wasCorrection = editingLanding !== null;
+    setEditingLanding(null);
+    setNotice(
+      wasCorrection
+        ? result.status === "pending"
+          ? t("{reference} was resubmitted. A separate checker acts next.", {
+              reference: result.reference,
+            })
+          : t(
+              "Correction for {reference} was saved. The original checked values remain active until a separate checker decides.",
+              { reference: result.reference },
+            )
+        : t("{reference} saved on the server and added to Needs checking.", {
+            reference: result.reference,
+          }),
+    );
+    if (siteId) void loadSiteData(siteId);
+  }
+
+  function startCorrection(landing: Landing) {
+    setEditingLanding(landing);
+    setPreferredParticipantId(landing.participant.id);
+    setNotice("");
+    setError("");
+    window.setTimeout(
+      () =>
+        document
+          .getElementById("new-landing-heading")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      0,
+    );
   }
 
   const dateLocale = locale === "sw" ? "sw-KE" : "en-KE";
@@ -365,7 +343,11 @@ export function BmuWorkspace() {
             <select
               className="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-3"
               value={siteId}
-              onChange={(event) => setSiteId(event.target.value)}
+              onChange={(event) => {
+                setSiteId(event.target.value);
+                setEditingLanding(null);
+                setNotice("");
+              }}
             >
               {sites.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -380,8 +362,8 @@ export function BmuWorkspace() {
               value={participants.length.toLocaleString(locale)}
             />
             <Stat
-              label={t("Pending verification")}
-              value={pendingCount.toLocaleString(locale)}
+              label={t("Needs checking")}
+              value={needsChecking.length.toLocaleString(locale)}
             />
             <Stat
               label={t("Recent landing records")}
@@ -406,243 +388,88 @@ export function BmuWorkspace() {
                 <ParticipantForm busy={busy} onSubmit={addParticipant} />
               )}
               {canRecord && participants.length > 0 && (
+                <LandingCaptureWizard
+                  key={`${siteId}:${preferredParticipantId}:${editingLanding?.id ?? "new"}:${editingLanding?.revision ?? 0}`}
+                  siteId={siteId}
+                  participants={participants}
+                  preferredParticipantId={preferredParticipantId}
+                  editingLanding={editingLanding}
+                  onSaved={captureSaved}
+                  onCancelEdit={() => setEditingLanding(null)}
+                />
+              )}
+              {needsChecking.length > 0 && (
                 <section
                   className="space-y-3"
-                  aria-labelledby="new-landing-heading"
+                  aria-labelledby="needs-checking-heading"
                 >
                   <div>
                     <h2
+                      id="needs-checking-heading"
                       className="text-2xl font-semibold text-ocean-deep"
-                      id="new-landing-heading"
                     >
-                      {t("Record a landing")}
+                      {t("Needs checking")}
                     </h2>
-                    <p className="mt-1 text-sm text-ink-muted">
+                    <p className="text-sm text-ink-muted">
                       {t(
-                        "Use manual station entry unless a separately authorised measurement device is connected.",
+                        "A separate checker should verify or return each entry with a reason. Corrections after verification also return here.",
                       )}
                     </p>
                   </div>
-                  <form
-                    key={participantId}
-                    className="space-y-5 rounded-2xl border border-border bg-surface p-4 sm:p-6"
-                    onSubmit={(event) => void recordLanding(event)}
-                  >
-                    <label className="block text-sm font-medium">
-                      {t("Fisher participant")}
-                      <select
-                        className="mt-1 min-h-11 w-full rounded-lg border border-border bg-canvas px-3"
-                        value={participantId}
-                        onChange={(event) =>
-                          setParticipantId(event.target.value)
-                        }
-                      >
-                        {participants.map((person) => (
-                          <option key={person.id} value={person.id}>
-                            {person.displayName}
-                            {person.externalReference
-                              ? ` · ${person.externalReference}`
-                              : ""}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {selectedParticipant && (
-                      <div className="space-y-2 rounded-lg bg-canvas p-3 text-xs text-ink-muted">
-                        <p>
-                          {t(
-                            "Participant references are recorded as supplied; BMU membership and licence are not verified by this screen.",
-                          )}{" "}
-                          ·{" "}
-                          {selectedParticipant.membershipState === "unverified"
-                            ? t("Unverified")
-                            : selectedParticipant.membershipState}
-                        </p>
-                        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                          <Metadata
-                            label={t("BMU member reference")}
-                            value={selectedParticipant.bmuMemberReference}
-                          />
-                          <Metadata
-                            label={t("KeFS fisher reference")}
-                            value={selectedParticipant.kefsFisherReference}
-                          />
-                          <Metadata
-                            label={t("Fishing licence reference")}
-                            value={selectedParticipant.fishingLicenceReference}
-                          />
-                          <Metadata
-                            label={t("Vessel type")}
-                            value={selectedParticipant.defaultVesselType}
-                          />
-                          <Metadata
-                            label={t("Vessel length (m)")}
-                            value={
-                              selectedParticipant.defaultVesselLengthM === null
-                                ? null
-                                : `${selectedParticipant.defaultVesselLengthM}`
-                            }
-                          />
-                          <Metadata
-                            label={t("Default gear type")}
-                            value={selectedParticipant.defaultGearType}
-                          />
-                          <Metadata
-                            label={t("Default gear count")}
-                            value={
-                              selectedParticipant.defaultGearCount === null
-                                ? null
-                                : `${selectedParticipant.defaultGearCount}`
-                            }
-                          />
-                          <Metadata
-                            label={t("Mvuvi account link")}
-                            value={
-                              selectedParticipant.linkedToAccount
-                                ? t("Linked")
-                                : t("No account link")
-                            }
-                          />
-                        </dl>
-                      </div>
-                    )}
-                    <p className="text-xs text-ink-muted">
-                      {t(
-                        "Leave missing trip details blank; do not turn unknown values into zero.",
-                      )}
-                    </p>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      <Field
-                        label={t("Landing date and time")}
-                        name="occurredAt"
-                        type="datetime-local"
-                        required
-                        defaultValue={localDateTimeNow()}
-                      />
-                      <Field
-                        label={t("Vessel type")}
-                        name="vesselType"
-                        defaultValue={
-                          selectedParticipant?.defaultVesselType ?? ""
-                        }
-                      />
-                      <Field
-                        label={t("Vessel length (m)")}
-                        name="vesselLengthM"
-                        type="number"
-                        min="0"
-                        step="any"
-                        defaultValue={
-                          selectedParticipant?.defaultVesselLengthM ?? ""
-                        }
-                      />
-                      <Field
-                        label={t("Registration reference")}
-                        name="registrationRef"
-                        defaultValue={
-                          selectedParticipant?.defaultVesselRegistrationRef ??
-                          ""
-                        }
-                      />
-                      <Field
-                        label={t("Vessel ownership reference")}
-                        name="vesselOwnershipReference"
-                        defaultValue={
-                          selectedParticipant?.defaultVesselOwnershipReference ??
-                          ""
-                        }
-                      />
-                      <Field
-                        label={t("Crew size")}
-                        name="crewSize"
-                        type="number"
-                        min="0"
-                        step="1"
-                      />
-                      <Field
-                        label={t("Gear type")}
-                        name="gearType"
-                        defaultValue={
-                          selectedParticipant?.defaultGearType ?? ""
-                        }
-                      />
-                      <Field
-                        label={t("Gear count")}
-                        name="gearCount"
-                        type="number"
-                        min="0"
-                        step="1"
-                        defaultValue={
-                          selectedParticipant?.defaultGearCount ?? ""
-                        }
-                      />
-                      <Field label={t("Fishing ground")} name="fishingGround" />
-                      <Field
-                        label={t("Duration (hours)")}
-                        name="durationHours"
-                        type="number"
-                        min="0"
-                        step="any"
-                      />
-                    </div>
-                    <label className="flex items-start gap-2 text-sm">
-                      <input
-                        className="mt-1"
-                        name="reportedLate"
-                        type="checkbox"
-                      />
-                      {t("This landing is being entered later than the trip")}
-                    </label>
-                    <div className="space-y-3">
-                      <h3 className="text-lg font-semibold">
-                        {t("Species and weights")}
-                      </h3>
-                      {batches.map((batch, index) => (
-                        <BatchEditor
-                          key={batch.key}
-                          batch={batch}
-                          index={index}
-                          onChange={(next) =>
-                            setBatches((current) =>
-                              current.map((item) =>
-                                item.key === batch.key ? next : item,
-                              ),
-                            )
-                          }
-                          onRemove={() =>
-                            setBatches((current) =>
-                              current.length > 1
-                                ? current.filter(
-                                    (item) => item.key !== batch.key,
-                                  )
-                                : current,
-                            )
-                          }
-                        />
-                      ))}
-                      <button
-                        className="min-h-11 rounded-lg border border-border px-3 text-sm font-semibold"
-                        onClick={() =>
-                          setBatches((current) => [...current, newBatchDraft()])
-                        }
-                        type="button"
-                      >
-                        {t("Add species batch")}
-                      </button>
-                    </div>
-                    <p className="text-xs leading-5 text-ink-muted">
-                      {t(
-                        "Manual entry is not a connected scale. Simulated or physical device readings are not represented as field-ready here.",
-                      )}
-                    </p>
-                    <button
-                      className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
-                      disabled={busy || !participantId}
-                      type="submit"
+                  {needsChecking.map((landing) => (
+                    <LandingCard
+                      key={landing.id}
+                      landing={landing}
+                      busy={busy}
+                      dateLocale={dateLocale}
+                      onReview={(decision, reason) =>
+                        void reviewLanding(landing, decision, reason)
+                      }
+                      onCorrect={() => startCorrection(landing)}
+                    />
+                  ))}
+                </section>
+              )}
+              {needsChecking.length === 0 && (
+                <section className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+                  <h2 className="font-semibold text-ink">
+                    {t("Needs checking")}
+                  </h2>
+                  <p className="mt-1">
+                    {t("No records are waiting for a checker.")}
+                  </p>
+                </section>
+              )}
+              {needsCorrection.length > 0 && (
+                <section
+                  className="space-y-3"
+                  aria-labelledby="needs-correction-heading"
+                >
+                  <div>
+                    <h2
+                      id="needs-correction-heading"
+                      className="text-2xl font-semibold text-ocean-deep"
                     >
-                      {busy ? t("Saving…") : t("Save landing for checking")}
-                    </button>
-                  </form>
+                      {t("Needs correction")}
+                    </h2>
+                    <p className="text-sm text-ink-muted">
+                      {t(
+                        "The attendant who entered the record should correct it and resubmit; the checker’s reason remains in history.",
+                      )}
+                    </p>
+                  </div>
+                  {needsCorrection.map((landing) => (
+                    <LandingCard
+                      key={landing.id}
+                      landing={landing}
+                      busy={busy}
+                      dateLocale={dateLocale}
+                      onReview={(decision, reason) =>
+                        void reviewLanding(landing, decision, reason)
+                      }
+                      onCorrect={() => startCorrection(landing)}
+                    />
+                  ))}
                 </section>
               )}
               <section
@@ -653,7 +480,7 @@ export function BmuWorkspace() {
                   className="text-2xl font-semibold text-ocean-deep"
                   id="landing-list-heading"
                 >
-                  {t("Site landings")}
+                  {t("Recent landing records")}
                 </h2>
                 {landings.length === 0 ? (
                   <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
@@ -664,10 +491,13 @@ export function BmuWorkspace() {
                     <LandingCard
                       key={landing.id}
                       landing={landing}
-                      canVerify={landing.canVerify}
                       busy={busy}
-                      onVerify={() => void verifyLanding(landing)}
                       dateLocale={dateLocale}
+                      onReview={(decision, reason) =>
+                        void reviewLanding(landing, decision, reason)
+                      }
+                      onCorrect={() => startCorrection(landing)}
+                      compact
                     />
                   ))
                 )}
@@ -695,7 +525,7 @@ function ParticipantForm({
       </summary>
       <p className="mt-2 text-sm text-ink-muted">
         {t(
-          "References and licence details remain unverified until an authorised process checks them.",
+          "A Mvuvi account email is optional. Leave it blank for assisted service; the unlinked landing remains site-only and cannot appear in another fisher’s account.",
         )}
       </p>
       <form
@@ -759,87 +589,47 @@ function ParticipantForm({
   );
 }
 
-function BatchEditor({
-  batch,
-  index,
-  onChange,
-  onRemove,
-}: {
-  batch: BatchDraft;
-  index: number;
-  onChange: (batch: BatchDraft) => void;
-  onRemove: () => void;
-}) {
-  const { t } = useReporterLocale();
-  return (
-    <fieldset className="grid gap-3 rounded-xl bg-canvas p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
-      <legend className="px-1 text-sm font-semibold">
-        {t("Species batch {number}", { number: index + 1 })}
-      </legend>
-      <Field
-        label={t("Species name or local fish type")}
-        name={`species-${batch.key}`}
-        value={batch.speciesName}
-        onChange={(value) => onChange({ ...batch, speciesName: value })}
-        required
-      />
-      <Field
-        label={t("Net weight (kg)")}
-        name={`net-${batch.key}`}
-        type="number"
-        min="0"
-        step="0.001"
-        value={batch.netKg}
-        onChange={(value) => onChange({ ...batch, netKg: value })}
-      />
-      <Field
-        label={t("Gross weight (kg; optional)")}
-        name={`gross-${batch.key}`}
-        type="number"
-        min="0"
-        step="0.001"
-        value={batch.grossKg}
-        onChange={(value) => onChange({ ...batch, grossKg: value })}
-      />
-      <Field
-        label={t("Tare weight (kg; optional)")}
-        name={`tare-${batch.key}`}
-        type="number"
-        min="0"
-        step="0.001"
-        value={batch.tareKg}
-        onChange={(value) => onChange({ ...batch, tareKg: value })}
-      />
-      <button
-        className="min-h-11 self-end rounded-lg border border-border px-3 text-sm"
-        onClick={onRemove}
-        type="button"
-      >
-        {t("Remove")}
-      </button>
-    </fieldset>
-  );
-}
-
 function LandingCard({
   landing,
-  canVerify,
   busy,
-  onVerify,
   dateLocale,
+  onReview,
+  onCorrect,
+  compact = false,
 }: {
   landing: Landing;
-  canVerify: boolean;
   busy: boolean;
-  onVerify: () => void;
   dateLocale: string;
+  onReview: (decision: ReviewDecision, reason: string) => void;
+  onCorrect: () => void;
+  compact?: boolean;
 }) {
   const { t } = useReporterLocale();
+  const [reason, setReason] = useState("");
+  const latestEvent = landing.reviewEvents[0];
+  const statusText =
+    landing.status === "verified"
+      ? t("Checked — weight verified")
+      : landing.status === "returned"
+        ? t("Returned for correction")
+        : landing.status === "correction_requested"
+          ? t("Correction awaiting check")
+          : t("Needs checking");
+  const proposal =
+    latestEvent?.action === "correction_requested"
+      ? snapshotBatches(latestEvent.afterSnapshot)
+      : [];
   return (
     <article className="space-y-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold">{landing.participant.displayName}</h3>
+          <p className="mt-1 text-xs text-ink-muted">
+            {landing.reference} · {t("Participant link")}:{" "}
+            {landing.participant.linkedToAccount
+              ? t("Linked")
+              : t("Unlinked — assisted service")}
+          </p>
           <p className="mt-1 text-sm text-ink-muted">
             {new Intl.DateTimeFormat(dateLocale, {
               dateStyle: "medium",
@@ -849,40 +639,40 @@ function LandingCard({
           </p>
         </div>
         <span className="rounded-full border border-border px-3 py-1 text-sm">
-          {landing.status === "verified"
-            ? t("Verified")
-            : t("Pending verification")}
+          {statusText}
         </span>
       </header>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-        {landing.vesselType && (
-          <span>
-            {t("Vessel type")}: {landing.vesselType}
-            {landing.vesselLengthM ? ` · ${landing.vesselLengthM} m` : ""}
-          </span>
-        )}
-        {landing.crewSize !== null && (
-          <span>
-            {t("Crew size")}: {landing.crewSize}
-          </span>
-        )}
-        {landing.gearType && (
-          <span>
-            {t("Gear type")}: {landing.gearType}
-            {landing.gearCount !== null ? ` (${landing.gearCount})` : ""}
-          </span>
-        )}
-        {landing.fishingGround && (
-          <span>
-            {t("Fishing ground")}: {landing.fishingGround}
-          </span>
-        )}
-        {landing.durationHours !== null && (
-          <span>
-            {t("Duration (hours)")}: {landing.durationHours}
-          </span>
-        )}
-      </div>
+      {!compact && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+          {landing.vesselType && (
+            <span>
+              {t("Vessel type")}: {landing.vesselType}
+              {landing.vesselLengthM ? ` · ${landing.vesselLengthM} m` : ""}
+            </span>
+          )}
+          {landing.crewSize !== null && (
+            <span>
+              {t("Crew size")}: {landing.crewSize}
+            </span>
+          )}
+          {landing.gearType && (
+            <span>
+              {t("Gear type")}: {landing.gearType}
+              {landing.gearCount !== null ? ` (${landing.gearCount})` : ""}
+            </span>
+          )}
+          {landing.fishingGround && (
+            <span>
+              {t("Fishing ground")}: {landing.fishingGround}
+            </span>
+          )}
+          {landing.durationHours !== null && (
+            <span>
+              {t("Duration (hours)")}: {landing.durationHours}
+            </span>
+          )}
+        </div>
+      )}
       <ul className="grid gap-2 sm:grid-cols-2">
         {landing.batches.map((batch) => (
           <li className="rounded-lg bg-canvas p-3 text-sm" key={batch.id}>
@@ -898,54 +688,216 @@ function LandingCard({
           </li>
         ))}
       </ul>
-      {canVerify ? (
+      {landing.status === "returned" && latestEvent?.reason && (
+        <p className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
+          <strong>{t("Checker’s reason")}:</strong> {latestEvent.reason}
+        </p>
+      )}
+      {landing.status === "correction_requested" && (
+        <div className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
+          <p className="font-semibold">
+            {t("Proposed correction — original checked values remain active")}
+          </p>
+          {latestEvent?.reason && (
+            <p className="mt-1">
+              {t("Attendant’s reason")}: {latestEvent.reason}
+            </p>
+          )}
+          {proposal.length > 0 && (
+            <ul className="mt-2 list-disc pl-5">
+              {proposal.map((batch, index) => (
+                <li key={`${batch.speciesName}-${index}`}>
+                  {batch.speciesName}: {batch.netKg} kg
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {!compact && landing.reviewEvents.length > 0 && (
+        <details className="rounded-lg bg-canvas p-3">
+          <summary className="cursor-pointer text-sm font-semibold">
+            {t("Change and checking history")}
+          </summary>
+          <ol className="mt-2 space-y-2">
+            {landing.reviewEvents.map((event, index) => {
+              const before = snapshotBatches(event.beforeSnapshot);
+              const after = snapshotBatches(event.afterSnapshot);
+              const changed = JSON.stringify(before) !== JSON.stringify(after);
+              const listBatches = (
+                items: Array<{ speciesName: string; netKg: number }>,
+              ) =>
+                items
+                  .map((batch) => `${batch.speciesName} ${batch.netKg} kg`)
+                  .join(", ");
+              return (
+                <li
+                  key={`${event.revision}-${index}`}
+                  className="border-l-2 border-border pl-3 text-xs"
+                >
+                  <p className="font-semibold">
+                    {eventLabel(event.action, t)} · {event.actorName} ·{" "}
+                    {new Date(event.createdAt).toLocaleString(dateLocale)}
+                  </p>
+                  {event.reason && <p>{event.reason}</p>}
+                  {before.length > 0 && changed && (
+                    <p>
+                      {t("Saved version")}: {listBatches(before)}
+                    </p>
+                  )}
+                  {after.length > 0 && changed && (
+                    <p>
+                      {t("Submitted version")}: {listBatches(after)}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </details>
+      )}
+      {!compact && landing.canVerify && landing.status === "pending" && (
+        <div className="space-y-2">
+          <label className="block text-sm font-medium">
+            {t("Return reason (required only when returning)")}
+            <textarea
+              className="mt-1 min-h-16 w-full rounded-lg border border-border p-2"
+              maxLength={1000}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+              disabled={busy}
+              onClick={() => onReview("verify", "")}
+              type="button"
+            >
+              {t("Verify this landing")}
+            </button>
+            <button
+              className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold disabled:opacity-60"
+              disabled={busy || reason.trim().length < 4}
+              onClick={() => onReview("return", reason)}
+              type="button"
+            >
+              {t("Return for correction")}
+            </button>
+          </div>
+        </div>
+      )}
+      {!compact &&
+        landing.canVerify &&
+        landing.status === "correction_requested" && (
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">
+              {t("Checker note (required to reject)")}
+              <textarea
+                className="mt-1 min-h-16 w-full rounded-lg border border-border p-2"
+                maxLength={1000}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+                disabled={busy}
+                onClick={() => onReview("approve_correction", reason)}
+                type="button"
+              >
+                {t("Approve correction and verify")}
+              </button>
+              <button
+                className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold disabled:opacity-60"
+                disabled={busy || reason.trim().length < 4}
+                onClick={() => onReview("reject_correction", reason)}
+                type="button"
+              >
+                {t("Reject correction; keep original")}
+              </button>
+            </div>
+          </div>
+        )}
+      {!compact && landing.status === "pending" && !landing.canVerify && (
+        <p className="text-xs text-ink-muted">
+          {t(
+            "A different authorised checker must verify or return this landing with a reason.",
+          )}
+        </p>
+      )}
+      {!compact && landing.status === "returned" && landing.canCorrect && (
         <button
-          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong"
           disabled={busy}
-          onClick={onVerify}
+          onClick={onCorrect}
           type="button"
         >
-          {t("Verify this landing")}
+          {t("Correct and resubmit")}
         </button>
-      ) : landing.status === "pending" ? (
-        <p className="text-xs text-ink-muted">
-          {t("A different authorised checker must verify this landing.")}
-        </p>
-      ) : null}
+      )}
+      {landing.status === "verified" && landing.canCorrect && (
+        <button
+          className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold"
+          disabled={busy}
+          onClick={onCorrect}
+          type="button"
+        >
+          {t("Request a correction")}
+        </button>
+      )}
     </article>
   );
 }
 
-function Metadata({ label, value }: { label: string; value: string | null }) {
-  const { t } = useReporterLocale();
-  return (
-    <div>
-      <dt className="font-semibold text-ink">{label}</dt>
-      <dd>{value ?? t("Not recorded")}</dd>
-    </div>
+function snapshotBatches(
+  value: unknown,
+): Array<{ speciesName: string; netKg: number }> {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("batches" in value) ||
+    !Array.isArray(value.batches)
+  )
+    return [];
+  return value.batches.filter(
+    (batch): batch is { speciesName: string; netKg: number } =>
+      typeof batch === "object" &&
+      batch !== null &&
+      "speciesName" in batch &&
+      typeof batch.speciesName === "string" &&
+      "netKg" in batch &&
+      typeof batch.netKg === "number",
   );
 }
-
+function eventLabel(action: string, t: (key: MessageKey) => string) {
+  const labels: Record<string, MessageKey> = {
+    verified: "Checked and verified",
+    returned_for_correction: "Returned for correction",
+    resubmitted_for_check: "Corrected and resubmitted",
+    correction_requested: "Correction requested",
+    correction_approved: "Correction approved and checked",
+    correction_rejected: "Correction rejected; original kept",
+  };
+  return labels[action] ? t(labels[action]) : action;
+}
 function Field({
   label,
   name,
   type = "text",
   required,
-  value,
   defaultValue,
   min,
   step,
-  onChange,
 }: {
   label: string;
   name: string;
   type?: string;
   required?: boolean;
-  value?: string;
   defaultValue?: string | number;
   min?: string;
   step?: string;
-  onChange?: (value: string) => void;
 }) {
   return (
     <label className="block text-sm font-medium text-ink">
@@ -955,18 +907,13 @@ function Field({
         name={name}
         type={type}
         required={required}
-        value={value}
-        defaultValue={value === undefined ? defaultValue : undefined}
-        onChange={
-          onChange ? (event) => onChange(event.target.value) : undefined
-        }
+        defaultValue={defaultValue}
         min={min}
         step={step}
       />
     </label>
   );
 }
-
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
@@ -974,33 +921,6 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-2xl font-semibold text-ocean-deep">{value}</p>
     </div>
   );
-}
-
-function newBatchDraft(): BatchDraft {
-  return {
-    key: crypto.randomUUID(),
-    speciesName: "",
-    netKg: "",
-    grossKg: "",
-    tareKg: "",
-  };
-}
-function optionalNumber(
-  value: FormDataEntryValue | string | null,
-): number | null {
-  if (value === null || typeof value !== "string" || value.trim() === "")
-    return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-function textValue(form: FormData, name: string): string | null {
-  const value = form.get(name);
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-function localDateTimeNow() {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return now.toISOString().slice(0, 16);
 }
 async function apiMessage(response: Response, fallback: string) {
   const body = (await response.json().catch(() => null)) as {

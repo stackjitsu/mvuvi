@@ -35,7 +35,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
 
     const batch = await prisma.landingBatch.findFirst({
-      where: { id: batchId, landing: { siteId } },
+      where: { id: batchId, isCurrent: true, landing: { siteId } },
       include: { landing: { select: { id: true, status: true } } },
     });
     if (!batch)
@@ -92,6 +92,7 @@ export async function POST(request: Request, context: RouteContext) {
     const updated = await prisma.landingBatch.updateMany({
       where: {
         id: batchId,
+        isCurrent: true,
         eventId: null,
         landing: { siteId, status: "pending" },
       },

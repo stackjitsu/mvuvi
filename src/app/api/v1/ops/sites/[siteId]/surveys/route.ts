@@ -48,7 +48,15 @@ export async function GET(request: Request, context: RouteContext) {
         reviewSummary: true,
         createdAt: true,
         uploaderId: true,
-        referral: { select: { id: true, status: true } },
+        referral: {
+          select: {
+            id: true,
+            status: true,
+            recipientCategory: true,
+            summary: true,
+            createdAt: true,
+          },
+        },
       },
     });
     return Response.json({ items: surveys }, { headers: privateHeaders });
@@ -81,6 +89,15 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
+    if (!idempotencyKey || idempotencyKey.length > 128) {
+      return error(
+        400,
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "A valid Idempotency-Key is required.",
+      );
+    }
+
     const form = await request.formData();
     const file = form.get("photo");
     if (
@@ -103,8 +120,7 @@ export async function POST(request: Request, context: RouteContext) {
         "The file must be a valid JPEG, PNG, or WebP image.",
       );
 
-    const surveyReference =
-      readText(form, "surveyReference", 120) || randomUUID();
+    const requestedSurveyReference = readText(form, "surveyReference", 120);
     const capturedAt = readDate(form, "capturedAt");
     if (capturedAt === false)
       return error(
@@ -177,6 +193,57 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const requestHash = createHash("sha256")
+      .update(
+        JSON.stringify({
+          siteId,
+          sha256,
+          requestedSurveyReference,
+          capturedAt: capturedAt ? capturedAt.toISOString() : null,
+          cameraLatitude,
+          cameraLongitude,
+          observationLatitude,
+          observationLongitude,
+          positionStatus,
+          accuracyMeters,
+        }),
+      )
+      .digest("hex");
+    const existing = await prisma.environmentalSurvey.findUnique({
+      where: {
+        uploaderId_idempotencyKey: { uploaderId: actor.userId, idempotencyKey },
+      },
+      select: {
+        id: true,
+        surveyReference: true,
+        sha256: true,
+        reviewStatus: true,
+        createdAt: true,
+        requestHash: true,
+      },
+    });
+    if (existing) {
+      if (existing.requestHash !== requestHash)
+        return error(
+          409,
+          "IDEMPOTENCY_CONFLICT",
+          "This key was already used for different image details.",
+        );
+      return Response.json(
+        {
+          id: existing.id,
+          surveyReference: existing.surveyReference,
+          sha256: existing.sha256,
+          reviewStatus: existing.reviewStatus,
+          createdAt: existing.createdAt,
+          replay: true,
+        },
+        { headers: privateHeaders },
+      );
+    }
+
+    const surveyReference = requestedSurveyReference || randomUUID();
     storageKey = await getRuntimePhotoStorage().write({ bytes, mediaType });
     const survey = await prisma.environmentalSurvey.create({
       data: {
@@ -184,8 +251,10 @@ export async function POST(request: Request, context: RouteContext) {
         surveyReference,
         uploaderId: actor.userId,
         originalStorageKey: storageKey,
+        idempotencyKey,
+        requestHash,
         mediaType,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
+        sha256,
         capturedAt: capturedAt || null,
         cameraLatitude:
           typeof cameraLatitude === "number" ? cameraLatitude : null,
