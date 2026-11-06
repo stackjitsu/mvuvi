@@ -4,10 +4,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Mvuvi",
+    default: "Mvuvi | Coastal fisheries",
     template: "%s | Mvuvi",
   },
-  description: "Private community waste reporting for coastal communities.",
+  description:
+    "BMU-assisted fish landing records for Kenya’s coastal communities, alongside a separate coastal waste evidence workflow.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

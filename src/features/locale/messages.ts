@@ -19,6 +19,7 @@ const englishMessages = {
     "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.",
   "Select language": "Select language",
   Language: "Language",
+  "Mvuvi account": "Mvuvi account",
   "Mvuvi reporter": "Mvuvi reporter",
   "Please wait…": "Please wait…",
   "Mvuvi home": "Mvuvi home",
@@ -65,6 +66,17 @@ const englishMessages = {
     "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.",
   "We could not create the account. Check your connection and try again.":
     "We could not create the account. Check your connection and try again.",
+  "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.":
+    "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.",
+  "Create Mvuvi account": "Create Mvuvi account",
+  "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.":
+    "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.",
+  "Sign in to open your fishing, BMU or coastal-waste workspace.":
+    "Sign in to open your fishing, BMU or coastal-waste workspace.",
+  "Choose a new password for your Mvuvi account.":
+    "Choose a new password for your Mvuvi account.",
+  "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.":
+    "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.",
   "Welcome back": "Welcome back",
   "Sign in to continue to your private reporter space.":
     "Sign in to continue to your private reporter space.",
@@ -368,6 +380,317 @@ const englishMessages = {
   "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.":
     "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.",
   "Your personal records": "Your personal records",
+  "Field operations": "Field operations",
+  "BMU station": "BMU station",
+  "Waste workspace": "Waste workspace",
+  "Fisher account": "Fisher account",
+  "BMU operations": "BMU operations",
+  "BMU landing station": "BMU landing station",
+  "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
+    "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.",
+  "Loading BMU sites…": "Loading BMU sites…",
+  "Assigned BMU site": "Assigned BMU site",
+  "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.":
+    "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.",
+  "BMU station data could not be loaded.":
+    "BMU station data could not be loaded.",
+  "Assigned BMU sites could not be loaded.":
+    "Assigned BMU sites could not be loaded.",
+  "Loading BMU station records…": "Loading BMU station records…",
+  "Fisher participants": "Fisher participants",
+  "Registered participants": "Registered participants",
+  "Mvuvi account link": "Mvuvi account link",
+  Linked: "Linked",
+  "No account link": "No account link",
+  Unverified: "Unverified",
+  "Not recorded": "Not recorded",
+  "Leave missing trip details blank; do not turn unknown values into zero.":
+    "Leave missing trip details blank; do not turn unknown values into zero.",
+  "Recent landing records": "Recent landing records",
+  "Add fisher participant": "Add fisher participant",
+  "Participant added. Membership and licence remain unverified.":
+    "Participant added. Membership and licence remain unverified.",
+  "Participant could not be added.": "Participant could not be added.",
+  "Fisher participant": "Fisher participant",
+  "Participant references are recorded as supplied; BMU membership and licence are not verified by this screen.":
+    "Participant references are recorded as supplied; BMU membership and licence are not verified by this screen.",
+  "Use manual station entry unless a separately authorised measurement device is connected.":
+    "Use manual station entry unless a separately authorised measurement device is connected.",
+  "Landing date and time": "Landing date and time",
+  "This landing is being entered later than the trip":
+    "This landing is being entered later than the trip",
+  "Species and weights": "Species and weights",
+  "Species batch {number}": "Species batch {number}",
+  "Species name or local fish type": "Species name or local fish type",
+  "Net weight (kg)": "Net weight (kg)",
+  "Gross weight (kg; optional)": "Gross weight (kg; optional)",
+  "Tare weight (kg; optional)": "Tare weight (kg; optional)",
+  "Add species batch": "Add species batch",
+  "Manual entry is not a connected scale. Simulated or physical device readings are not represented as field-ready here.":
+    "Manual entry is not a connected scale. Simulated or physical device readings are not represented as field-ready here.",
+  "Save landing for checking": "Save landing for checking",
+  "Landing saved as pending verification.":
+    "Landing saved as pending verification.",
+  "No landings have been recorded for this site yet.":
+    "No landings have been recorded for this site yet.",
+  "References and licence details remain unverified until an authorised process checks them.":
+    "References and licence details remain unverified until an authorised process checks them.",
+  "Mvuvi account email (optional link)": "Mvuvi account email (optional link)",
+  "Local participant reference": "Local participant reference",
+  "Fisher name": "Fisher name",
+  "Default vessel type": "Default vessel type",
+  "Default vessel length (m)": "Default vessel length (m)",
+  "Vessel registration reference": "Vessel registration reference",
+  "Default gear type": "Default gear type",
+  "Default gear count": "Default gear count",
+  "Add participant": "Add participant",
+  "Landing could not be saved.": "Landing could not be saved.",
+  "Landing could not be verified.": "Landing could not be verified.",
+  "Landing verified by a separate checker.":
+    "Landing verified by a separate checker.",
+  "A different authorised checker must verify this landing.":
+    "A different authorised checker must verify this landing.",
+  "Verify this landing": "Verify this landing",
+  "Site landings": "Site landings",
+  "Record a landing": "Record a landing",
+  "Gear type": "Gear type",
+  "Gear count": "Gear count",
+  "Manual entry": "Manual entry",
+  Gross: "Gross",
+  Tare: "Tare",
+  "Mvuvi workspace": "Mvuvi workspace",
+  "Mvuvi coastal operations": "Mvuvi coastal operations",
+  "Mvuvi coastal fisheries and environment":
+    "Mvuvi coastal fisheries and environment",
+  "Landing records and coastal evidence, with separate access.":
+    "Landing records and coastal evidence, with separate access.",
+  "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.":
+    "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.",
+  "Built around Kenya’s coastal fishing communities.":
+    "Built around Kenya’s coastal fishing communities.",
+  "Choose your workspace": "Choose your workspace",
+  "Open the work area assigned to you. Each workspace shows only the records and actions you are allowed to use.":
+    "Open the work area assigned to you. Each workspace shows only the records and actions you are allowed to use.",
+  "Record fish landings, trip details and weights.":
+    "Record fish landings, trip details and weights.",
+  "Review assigned images and prepare evidence referrals.":
+    "Review assigned images and prepare evidence referrals.",
+  "See your linked landings, catch weights and sale details.":
+    "See your linked landings, catch weights and sale details.",
+  "Open workspace": "Open workspace",
+  "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.":
+    "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.",
+  "BMU-assisted fish landings": "BMU-assisted fish landings",
+  "Coastal waste evidence": "Coastal waste evidence",
+  "Coastal waste": "Coastal waste",
+  "My fishing records": "My fishing records",
+  "Fisher dashboard": "Fisher dashboard",
+  "My fishing dashboard": "My fishing dashboard",
+  "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.":
+    "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.",
+  "For Kenya’s coastal fishers": "For Kenya’s coastal fishers",
+  "See the landings your BMU has linked to you, update sale and trip costs, and keep your fisher details together.":
+    "See the landings your BMU has linked to you, update sale and trip costs, and keep your fisher details together.",
+  "Check my landings and money": "Check my landings and money",
+  "Add a personal catch note": "Add a personal catch note",
+  "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.":
+    "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.",
+  "Value of this catch (KES)": "Value of this catch (KES)",
+  "My fisher details": "My fisher details",
+  "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
+    "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.",
+  "Edit my fisher details": "Edit my fisher details",
+  "Fisher profile": "Fisher profile",
+  "My details": "My details",
+  "Signed in as {email}": "Signed in as {email}",
+  "Your account": "Your account",
+  "Loading fisher details…": "Loading fisher details…",
+  "Your BMU and KeFS details": "Your BMU and KeFS details",
+  "Keep your BMU membership, fishing licence and vessel references together. These details do not verify or register you with KeFS.":
+    "Keep your BMU membership, fishing licence and vessel references together. These details do not verify or register you with KeFS.",
+  "Profile source: self-reported. No KeFS registry connection is active.":
+    "Profile source: self-reported. No KeFS registry connection is active.",
+  "BMU name": "BMU name",
+  "BMU member reference": "BMU member reference",
+  "KeFS fisher reference": "KeFS fisher reference",
+  "Fishing licence reference": "Fishing licence reference",
+  "Licence valid until": "Licence valid until",
+  "Vessel registration": "Vessel registration",
+  "Vessel type": "Vessel type",
+  "Vessel length (m)": "Vessel length (m)",
+  "Vessel ownership reference": "Vessel ownership reference",
+  "Trip details": "Trip details",
+  "Registration reference": "Registration reference",
+  "Crew size": "Crew size",
+  "Fishing ground": "Fishing ground",
+  "Duration (hours)": "Duration (hours)",
+  "Usual fishing gear": "Usual fishing gear",
+  "Usual gear count": "Usual gear count",
+  "Save fisher details": "Save fisher details",
+  "Fisher details saved. Their source remains self-reported until checked by an authorised officer.":
+    "Fisher details saved. Their source remains self-reported until checked by an authorised officer.",
+  "Fisher details could not be saved.": "Fisher details could not be saved.",
+  "Fisher details could not be loaded.": "Fisher details could not be loaded.",
+  "Your fishing account": "Your fishing account",
+  "My BMU landings and money": "My BMU landings and money",
+  "See the landing records your BMU linked to you. Add sale and trip-cost details for your personal running total.":
+    "See the landing records your BMU linked to you. Add sale and trip-cost details for your personal running total.",
+  "Landings and finances": "Landings and finances",
+  "Check your BMU and KeFS references, landing weights, sale money, costs and net result. Your records are private to your account.":
+    "Check your BMU and KeFS references, landing weights, sale money, costs and net result. Your records are private to your account.",
+  "Your catches, sale money, recorded costs and net result—only for landings linked to your fisher account.":
+    "Your catches, sale money, recorded costs and net result—only for landings linked to your fisher account.",
+  "Catch weight checked by BMU": "Catch weight checked by BMU",
+  "Sale money received": "Sale money received",
+  "Costs recorded": "Costs recorded",
+  "Net so far": "Net so far",
+  "We show net only after you confirm the money came in and all catch costs are entered.":
+    "We show net only after you confirm the money came in and all catch costs are entered.",
+  "{count} catches still need sale or cost details, so net is not shown for them.":
+    "{count} catches still need sale or cost details, so net is not shown for them.",
+  "Was this catch sold?": "Was this catch sold?",
+  "Money from this catch (KES)": "Money from this catch (KES)",
+  "Costs for this catch": "Costs for this catch",
+  "I have entered all costs I know for this catch":
+    "I have entered all costs I know for this catch",
+  "Save sale and costs": "Save sale and costs",
+  "BMU landing records will appear here when the station links them to your account.":
+    "BMU landing records will appear here when the station links them to your account.",
+  "Verified catch weight": "Verified catch weight",
+  "Sales received": "Sales received",
+  "Recorded catch costs": "Recorded catch costs",
+  "Net on complete catches": "Net on complete catches",
+  "Not enough data yet": "Not enough data yet",
+  "Calculated only when sale is received and all direct costs are marked complete.":
+    "Calculated only when sale is received and all direct costs are marked complete.",
+  "{count} catches have incomplete sale or cost details; they are excluded from net totals.":
+    "{count} catches have incomplete sale or cost details; they are excluded from net totals.",
+  "Showing your most recent 50 landings; financial totals include all linked catches.":
+    "Showing your most recent 50 landings; financial totals include all linked catches.",
+  "Money totals use only values you record. Unknown or incomplete costs are not treated as zero; this is not BMU accounting or a payment receipt.":
+    "Money totals use only values you record. Unknown or incomplete costs are not treated as zero; this is not BMU accounting or a payment receipt.",
+  "Sale status": "Sale status",
+  "Sale amount (KES)": "Sale amount (KES)",
+  "Not sold": "Not sold",
+  "Sale agreed, not yet received": "Sale agreed, not yet received",
+  "Money received": "Money received",
+  "I have entered all costs for this catch":
+    "I have entered all costs for this catch",
+  "Direct costs for this catch": "Direct costs for this catch",
+  "Cost category": "Cost category",
+  Fuel: "Fuel",
+  Ice: "Ice",
+  Gear: "Gear",
+  Transport: "Transport",
+  "Market fee": "Market fee",
+  "Other cost": "Other cost",
+  "Cost amount in KES": "Cost amount in KES",
+  "Cost note": "Cost note",
+  "Amount KES": "Amount KES",
+  "Optional note": "Optional note",
+  Remove: "Remove",
+  "Add a cost": "Add a cost",
+  "I have entered all direct costs for this catch":
+    "I have entered all direct costs for this catch",
+  "Net is calculated only for money received when you confirm all direct costs are entered.":
+    "Net is calculated only for money received when you confirm all direct costs are entered.",
+  "Save catch finances": "Save catch finances",
+  "Could not save this catch's finances.":
+    "Could not save this catch's finances.",
+  "Catch finances saved.": "Catch finances saved.",
+  "Net result not complete": "Net result not complete",
+  "Measurement source: {source}": "Measurement source: {source}",
+  "catch finances": "catch finances",
+  Loss: "Loss",
+  Net: "Net",
+  "Coastal waste workspace": "Coastal waste workspace",
+  "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.":
+    "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.",
+  "Partner environmental workspace": "Partner environmental workspace",
+  "Coastal evidence review": "Coastal evidence review",
+  "Import original drone or field images, preserve location provenance, and review evidence. Image export does not send a referral.":
+    "Import original drone or field images, preserve location provenance, and review evidence. Image export does not send a referral.",
+  "Loading assigned sites…": "Loading assigned sites…",
+  "Assigned sites could not be loaded.": "Assigned sites could not be loaded.",
+  "No environmental sites are assigned to your account.":
+    "No environmental sites are assigned to your account.",
+  "Assigned site": "Assigned site",
+  "Import original image": "Import original image",
+  "Image file (JPEG, PNG, or WebP; max 10 MiB)":
+    "Image file (JPEG, PNG, or WebP; max 10 MiB)",
+  "Survey reference (optional)": "Survey reference (optional)",
+  "Capture time (optional)": "Capture time (optional)",
+  "Camera GPS (not waste location)": "Camera GPS (not waste location)",
+  "Camera latitude": "Camera latitude",
+  "Camera longitude": "Camera longitude",
+  "Observed waste position (optional)": "Observed waste position (optional)",
+  "Observation latitude": "Observation latitude",
+  "Observation longitude": "Observation longitude",
+  "Observation accuracy in metres": "Observation accuracy in metres",
+  "Accuracy (m)": "Accuracy (m)",
+  Estimated: "Estimated",
+  Confirmed: "Confirmed",
+  "Saving…": "Saving…",
+  "Save original image": "Save original image",
+  "Environmental records could not be loaded.":
+    "Environmental records could not be loaded.",
+  "Image upload failed; your original file is unchanged.":
+    "Image upload failed; your original file is unchanged.",
+  "Original image saved for human review.":
+    "Original image saved for human review.",
+  "Review could not be saved.": "Review could not be saved.",
+  "Human review saved.": "Human review saved.",
+  "Environmental evidence": "Environmental evidence",
+  "Referral package prepared — not sent":
+    "Referral package prepared — not sent",
+  "Preparing or downloading this package does not contact the selected organisation.":
+    "Preparing or downloading this package does not contact the selected organisation.",
+  "Download prepared referral package": "Download prepared referral package",
+  "Prepare referral package": "Prepare referral package",
+  "This is a restricted evidence export only; nothing will be sent.":
+    "This is a restricted evidence export only; nothing will be sent.",
+  "Recipient category": "Recipient category",
+  "Site partner": "Site partner",
+  "Local authority": "Local authority",
+  "Environmental agency": "Environmental agency",
+  "Referral summary": "Referral summary",
+  "Preparing…": "Preparing…",
+  "Referral package could not be prepared.":
+    "Referral package could not be prepared.",
+  "Referral package prepared. No message was sent.":
+    "Referral package prepared. No message was sent.",
+  "No image evidence has been uploaded for this site.":
+    "No image evidence has been uploaded for this site.",
+  "Original uploaded coastal evidence": "Original uploaded coastal evidence",
+  Captured: "Captured",
+  "Camera position": "Camera position",
+  "Waste position": "Waste position",
+  "Review status": "Review status",
+  "Pending review": "Pending review",
+  Reviewed: "Reviewed",
+  Dismissed: "Dismissed",
+  "Human review note": "Human review note",
+  "Mark reviewed": "Mark reviewed",
+  Dismiss: "Dismiss",
+  "Fisher activity": "Fisher activity",
+  "Your BMU landings": "Your BMU landings",
+  "Only landings linked to your fisher account appear here.":
+    "Only landings linked to your fisher account appear here.",
+  "Loading your landing records…": "Loading your landing records…",
+  "Your landing records could not be loaded.":
+    "Your landing records could not be loaded.",
+  "No BMU landing records are linked to your account yet.":
+    "No BMU landing records are linked to your account yet.",
+  "Reported later": "Reported later",
+  "Pending verification": "Pending verification",
+  "Personal catch entries are not BMU-verified landings.":
+    "Personal catch entries are not BMU-verified landings.",
+  "Loading your catch records…": "Loading your catch records…",
+  "Your catch records could not be loaded.":
+    "Your catch records could not be loaded.",
+  "Most recent personal catch entry": "Most recent personal catch entry",
+  "Recent records shown": "Recent records shown: {count}",
+  "Add a catch entry": "Add a catch entry",
   "Field logbook": "Field logbook",
   "Keep your own observations and catch notes together.":
     "Keep your own observations and catch notes together.",
@@ -571,6 +894,23 @@ const englishMessages = {
   "{count} synthetic submissions": "{count} synthetic submissions",
 
   "Your reports": "Your reports",
+  "Built for Kenya’s coastal fishing communities":
+    "Built for Kenya’s coastal fishing communities",
+  "Simpler fish landings. Better coastal waste evidence.":
+    "Simpler fish landings. Better coastal waste evidence.",
+  "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.":
+    "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.",
+  "Sign in to my Mvuvi workspace": "Sign in to my Mvuvi workspace",
+  "Report coastal waste": "Report coastal waste",
+  "Fishers can use BMU-assisted landing records without collecting coastal-waste evidence. Staff and partners use separate, assigned workspaces.":
+    "Fishers can use BMU-assisted landing records without collecting coastal-waste evidence. Staff and partners use separate, assigned workspaces.",
+  "Two workflows. One coastal focus.": "Two workflows. One coastal focus.",
+  "A shared station records the fisher, trip and catch weight. The fisher can later check linked landing and sale details.":
+    "A shared station records the fisher, trip and catch weight. The fisher can later check linked landing and sale details.",
+  "Assigned teams preserve original images, review observations and prepare referral files. Preparation does not send them.":
+    "Assigned teams preserve original images, review observations and prepare referral files. Preparation does not send them.",
+  "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.":
+    "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.",
   "Private community waste reporting": "Private community waste reporting",
   "Share what you observe. Keep your reports private.":
     "Share what you observe. Keep your reports private.",
@@ -1259,6 +1599,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Bofya ramani kuchagua eneo, au tumia sehemu za latitudo na longitudo hapa chini kwa kibodi yako. Thibitisha viwianishi kabla ya kuwasilisha.",
   "Select language": "Chagua lugha",
   Language: "Lugha",
+  "Mvuvi account": "Akaunti ya Mvuvi",
   "Mvuvi reporter": "Mtoa taarifa wa Mvuvi",
   "Please wait…": "Tafadhali subiri…",
   "Mvuvi home": "Ukurasa wa mwanzo wa Mvuvi",
@@ -1305,6 +1646,17 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Ikiwa anwani hii ya barua pepe inaweza kusajiliwa, kiungo cha uthibitisho kinatumwa. Kifungue ili kuamilisha akaunti yako ya mtoa taarifa, kisha ingia.",
   "We could not create the account. Check your connection and try again.":
     "Hatukuweza kufungua akaunti. Kagua muunganisho wako kisha ujaribu tena.",
+  "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.":
+    "Tengeneza akaunti yako binafsi ya Mvuvi. Ruhusa za wafanyakazi wa BMU au mazingira lazima zitolewe kando.",
+  "Create Mvuvi account": "Tengeneza akaunti ya Mvuvi",
+  "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.":
+    "Ikiwa barua pepe hii inaweza kusajiliwa, kiungo cha uthibitisho kitatumwa. Fungua kiungo hicho ili uwashe akaunti yako ya Mvuvi, kisha uingie. Ruhusa za wafanyakazi wa BMU au mazingira hutolewa kando.",
+  "Sign in to open your fishing, BMU or coastal-waste workspace.":
+    "Ingia ili kufungua eneo lako la uvuvi, BMU au ushahidi wa taka za pwani.",
+  "Choose a new password for your Mvuvi account.":
+    "Chagua nenosiri jipya la akaunti yako ya Mvuvi.",
+  "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.":
+    "Fungua kiungo cha mara moja kilichotumwa kwenye barua pepe yako. Baada ya kuthibitisha, rudi hapa uingie kwenye Mvuvi.",
   "Welcome back": "Karibu tena",
   "Sign in to continue to your private reporter space.":
     "Ingia ili uendelee kwenye sehemu yako ya faragha ya mtoa taarifa.",
@@ -1615,6 +1967,327 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Forecasts open on KMD. Check the issue time and local guidance; Mvuvi does not issue safety alerts.":
     "Utabiri hufunguka kwenye KMD. Angalia muda uliotolewa na mwongozo wa eneo lako; Mvuvi haitoi tahadhari za usalama.",
   "Your personal records": "Kumbukumbu zako binafsi",
+  "Field operations": "Shughuli za uwanjani",
+  "BMU station": "Kituo cha BMU",
+  "Waste workspace": "Eneo la kazi la taka",
+  "Fisher account": "Akaunti ya mvuvi",
+  "BMU operations": "Shughuli za BMU",
+  "BMU landing station": "Kituo cha BMU cha kupokea samaki",
+  "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
+    "Rekodi maelezo ya safari na uzito wa kila aina ya samaki mara moja kituoni. Mkaguzi mwingine aliyeidhinishwa huthibitisha rekodi; kituo hiki hakitoi risiti za fedha.",
+  "Loading BMU sites…": "Inapakia vituo vya BMU…",
+  "Assigned BMU site": "Kituo cha BMU ulipokabidhiwa",
+  "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.":
+    "Hakuna kituo cha BMU kilichokabidhiwa akaunti yako. Omba msimamizi wa kituo akupe ufikiaji wa mhudumu au mkaguzi.",
+  "BMU station data could not be loaded.":
+    "Data ya kituo cha BMU haikuweza kupakiwa.",
+  "Assigned BMU sites could not be loaded.":
+    "Vituo vya BMU ulivyokabidhiwa havikuweza kupakiwa.",
+  "Loading BMU station records…": "Inapakia rekodi za kituo cha BMU…",
+  "Fisher participants": "Washiriki wavuvi",
+  "Registered participants": "Washiriki waliosajiliwa kwenye kituo",
+  "Mvuvi account link": "Kiungo cha akaunti ya Mvuvi",
+  Linked: "Imeunganishwa",
+  "No account link": "Hakuna akaunti iliyounganishwa",
+  Unverified: "Haijathibitishwa",
+  "Not recorded": "Haijarekodiwa",
+  "Leave missing trip details blank; do not turn unknown values into zero.":
+    "Acha maelezo ya safari yasiyojulikana wazi; usiandike sifuri badala yake.",
+  "Recent landing records": "Rekodi za hivi karibuni za samaki waliotua",
+  "Add fisher participant": "Ongeza mshiriki mvuvi",
+  "Participant added. Membership and licence remain unverified.":
+    "Mshiriki ameongezwa. Uanachama na leseni bado havijathibitishwa.",
+  "Participant could not be added.": "Mshiriki hakuweza kuongezwa.",
+  "Fisher participant": "Mshiriki mvuvi",
+  "Participant references are recorded as supplied; BMU membership and licence are not verified by this screen.":
+    "Marejeleo ya mshiriki yanarekodiwa kama yalivyotolewa; skrini hii haithibitishi uanachama wa BMU wala leseni.",
+  "Use manual station entry unless a separately authorised measurement device is connected.":
+    "Tumia uingizaji wa kituoni kwa mkono isipokuwa kifaa cha kupima kilichoidhinishwa tofauti kimeunganishwa.",
+  "Landing date and time": "Tarehe na saa ya kutua kwa samaki",
+  "This landing is being entered later than the trip":
+    "Taarifa hii inaingizwa baada ya safari",
+  "Species and weights": "Aina na uzito wa samaki",
+  "Species batch {number}": "Kundi la aina ya samaki {number}",
+  "Species name or local fish type": "Jina la spishi au aina ya samaki ya eneo",
+  "Net weight (kg)": "Uzito halisi (kg)",
+  "Gross weight (kg; optional)": "Uzito ghafi (kg; hiari)",
+  "Tare weight (kg; optional)": "Uzito wa chombo tupu (kg; hiari)",
+  "Add species batch": "Ongeza kundi la aina nyingine ya samaki",
+  "Manual entry is not a connected scale. Simulated or physical device readings are not represented as field-ready here.":
+    "Uingizaji wa mkono si mizani iliyounganishwa. Vipimo vya kuigiza au kifaa halisi havijaonyeshwa hapa kuwa tayari kutumika kazini.",
+  "Save landing for checking": "Hifadhi rekodi ya kutua ikaguliwe",
+  "Landing saved as pending verification.":
+    "Rekodi imehifadhiwa ikisubiri uthibitisho.",
+  "No landings have been recorded for this site yet.":
+    "Bado hakuna rekodi za samaki waliotua kwenye kituo hiki.",
+  "References and licence details remain unverified until an authorised process checks them.":
+    "Marejeleo na maelezo ya leseni hayajathibitishwa hadi yakaguliwe kwa utaratibu ulioidhinishwa.",
+  "Mvuvi account email (optional link)":
+    "Barua pepe ya akaunti ya Mvuvi (kiungo cha hiari)",
+  "Local participant reference": "Nambari ya mshiriki ya eneo",
+  "Fisher name": "Jina la mvuvi",
+  "Default vessel type": "Aina ya kawaida ya chombo",
+  "Default vessel length (m)": "Urefu wa kawaida wa chombo (m)",
+  "Vessel registration reference": "Nambari ya usajili wa chombo",
+  "Default gear type": "Aina ya kawaida ya zana",
+  "Default gear count": "Idadi ya kawaida ya zana",
+  "Add participant": "Ongeza mshiriki",
+  "Landing could not be saved.":
+    "Rekodi ya kutua kwa samaki haikuweza kuhifadhiwa.",
+  "Landing could not be verified.":
+    "Rekodi ya kutua kwa samaki haikuweza kuthibitishwa.",
+  "Landing verified by a separate checker.":
+    "Rekodi ya kutua imethibitishwa na mkaguzi tofauti.",
+  "A different authorised checker must verify this landing.":
+    "Mkaguzi mwingine aliyeidhinishwa lazima athibitishe rekodi hii.",
+  "Verify this landing": "Thibitisha rekodi hii ya kutua",
+  "Site landings": "Rekodi za kituo cha kutua",
+  "Record a landing": "Rekodi samaki waliotua",
+  "Gear type": "Aina ya zana",
+  "Gear count": "Idadi ya zana",
+  "Manual entry": "Uingizaji wa mkono",
+  Gross: "Ghafi",
+  Tare: "Chombo tupu",
+  "Mvuvi workspace": "Eneo la kazi la Mvuvi",
+  "Mvuvi coastal operations": "Shughuli za pwani za Mvuvi",
+  "Mvuvi coastal fisheries and environment":
+    "Uvuvi wa pwani na mazingira wa Mvuvi",
+  "Landing records and coastal evidence, with separate access.":
+    "Rekodi za kutua kwa samaki na ushahidi wa pwani, zikiwa na ruhusa tofauti.",
+  "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.":
+    "Wavuvi huangalia rekodi zao za kutua kwa samaki na mauzo. Timu zilizopewa ruhusa hutumia maeneo tofauti ya BMU au taka za pwani.",
+  "Built around Kenya’s coastal fishing communities.":
+    "Imejengwa kwa ajili ya jamii za wavuvi wa pwani ya Kenya.",
+  "Choose your workspace": "Chagua eneo lako la kazi",
+  "Open the work area assigned to you. Each workspace shows only the records and actions you are allowed to use.":
+    "Fungua eneo la kazi ulilopewa. Kila eneo linaonyesha rekodi na vitendo unavyoruhusiwa kutumia.",
+  "Record fish landings, trip details and weights.":
+    "Rekodi kutua kwa samaki, maelezo ya safari na uzito.",
+  "Review assigned images and prepare evidence referrals.":
+    "Kagua picha ulizopewa na uandae rufaa za ushahidi.",
+  "See your linked landings, catch weights and sale details.":
+    "Angalia rekodi zako zilizounganishwa za kutua, uzito wa samaki na mauzo.",
+  "Open workspace": "Fungua eneo la kazi",
+  "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.":
+    "Maelezo ya uanachama wa BMU na KeFS katika Mvuvi si usajili wala uthibitisho rasmi.",
+  "BMU-assisted fish landings": "Kutua kwa samaki kwa usaidizi wa BMU",
+  "Coastal waste evidence": "Ushahidi wa taka za pwani",
+  "Coastal waste": "Taka za pwani",
+  "My fishing records": "Rekodi zangu za uvuvi",
+  "Fisher dashboard": "Dashibodi ya mvuvi",
+  "My fishing dashboard": "Dashibodi yangu ya uvuvi",
+  "For Kenya’s coastal fishers": "Kwa wavuvi wa pwani ya Kenya",
+  "See the landings your BMU has linked to you, update sale and trip costs, and keep your fisher details together.":
+    "Angalia rekodi za kutua ambazo BMU imekuunganisha nazo, sasisha mauzo na gharama za safari, na uhifadhi maelezo yako ya uvuvi pamoja.",
+  "Check my landings and money": "Angalia samaki waliotua na fedha zangu",
+  "Add a personal catch note": "Ongeza kumbukumbu yangu ya uvuvi",
+  "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.":
+    "Hifadhi kumbukumbu yako ya hiari ya uvuvi hapa. Rekodi za kituo cha BMU huingizwa tofauti; ukurasa huu hautengenezi wala kubadilisha rekodi ya BMU.",
+  "Value of this catch (KES)": "Thamani ya samaki hawa (KES)",
+  "My fisher details": "Maelezo yangu ya uvuvi",
+  "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
+    "Maelezo yako ya BMU, KeFS na leseni ni taarifa binafsi. Si usajili wala uthibitisho rasmi.",
+  "Edit my fisher details": "Badili maelezo yangu ya uvuvi",
+  "Fisher profile": "Wasifu wa mvuvi",
+  "My details": "Maelezo yangu",
+  "Signed in as {email}": "Umeingia kama {email}",
+  "Your account": "Akaunti yako",
+  "Loading fisher details…": "Inapakia maelezo ya mvuvi…",
+  "Your BMU and KeFS details": "Maelezo yako ya BMU na KeFS",
+  "Keep your BMU membership, fishing licence and vessel references together. These details do not verify or register you with KeFS.":
+    "Hifadhi pamoja uanachama wako wa BMU, leseni ya uvuvi na marejeleo ya chombo. Maelezo haya hayathibitishi wala kukuandikisha KeFS.",
+  "Profile source: self-reported. No KeFS registry connection is active.":
+    "Chanzo cha wasifu: umejiripoti. Hakuna muunganisho wa sajili ya KeFS unaotumika.",
+  "BMU name": "Jina la BMU",
+  "BMU member reference": "Nambari ya uanachama wa BMU",
+  "KeFS fisher reference": "Nambari ya mvuvi ya KeFS",
+  "Fishing licence reference": "Nambari ya leseni ya uvuvi",
+  "Licence valid until": "Leseni inaisha tarehe",
+  "Vessel registration": "Usajili wa chombo",
+  "Vessel type": "Aina ya chombo",
+  "Vessel length (m)": "Urefu wa chombo (m)",
+  "Vessel ownership reference": "Marejeleo ya umiliki wa chombo",
+  "Trip details": "Maelezo ya safari ya uvuvi",
+  "Registration reference": "Nambari ya usajili",
+  "Crew size": "Idadi ya wafanyakazi",
+  "Fishing ground": "Eneo la uvuvi",
+  "Duration (hours)": "Muda (saa)",
+  "Usual fishing gear": "Zana ya kawaida ya uvuvi",
+  "Usual gear count": "Idadi ya zana za kawaida",
+  "Save fisher details": "Hifadhi maelezo ya mvuvi",
+  "Fisher details saved. Their source remains self-reported until checked by an authorised officer.":
+    "Maelezo ya mvuvi yamehifadhiwa. Chanzo kitabaki kuwa taarifa binafsi hadi yakaguliwe na afisa aliyeidhinishwa.",
+  "Fisher details could not be saved.":
+    "Maelezo ya mvuvi hayakuweza kuhifadhiwa.",
+  "Fisher details could not be loaded.":
+    "Maelezo ya mvuvi hayakuweza kupakiwa.",
+  "Your fishing account": "Akaunti yako ya uvuvi",
+  "My BMU landings and money": "Rekodi zangu za kutua kwa samaki na fedha",
+  "See the landing records your BMU linked to you. Add sale and trip-cost details for your personal running total.":
+    "Angalia rekodi ambazo BMU imekuunganisha nazo. Ongeza mauzo na gharama za safari ili kuona jumla yako binafsi.",
+  "Landings and finances": "Taarifa za kutua kwa samaki na fedha",
+  "Check your BMU and KeFS references, landing weights, sale money, costs and net result. Your records are private to your account.":
+    "Angalia marejeleo yako ya BMU na KeFS, uzito wa samaki waliotua, mapato ya mauzo, gharama na matokeo halisi. Rekodi ni za faragha kwenye akaunti yako.",
+  "Your catches, sale money, recorded costs and net result—only for landings linked to your fisher account.":
+    "Samaki uliovua, mapato ya mauzo, gharama zilizorekodiwa na matokeo halisi—kwa landing zilizounganishwa na akaunti yako pekee.",
+  "Catch weight checked by BMU": "Uzito wa samaki uliokaguliwa na BMU",
+  "Sale money received": "Pesa za mauzo zilizopokelewa",
+  "Costs recorded": "Gharama zilizorekodiwa",
+  "Net so far": "Salio hadi sasa",
+  "We show net only after you confirm the money came in and all catch costs are entered.":
+    "Tunaonyesha salio baada tu ya kuthibitisha kuwa malipo yamepokelewa na gharama zote za samaki zimeingizwa.",
+  "{count} catches still need sale or cost details, so net is not shown for them.":
+    "Samaki {count} bado wanahitaji maelezo ya mauzo au gharama, kwa hiyo salio lao halijaonyeshwa.",
+  "Was this catch sold?": "Samaki hawa wameuzwa?",
+  "Money from this catch (KES)": "Pesa za samaki hawa (KES)",
+  "Costs for this catch": "Gharama za samaki hawa",
+  "I have entered all costs for this catch":
+    "Nimeingiza gharama zote za samaki hawa",
+  "I have entered all costs I know for this catch":
+    "Nimeingiza gharama zote ninazojua za samaki hawa",
+  "Save sale and costs": "Hifadhi mauzo na gharama",
+  "BMU landing records will appear here when the station links them to your account.":
+    "Rekodi za kutua kwa samaki za BMU zitaonekana hapa kituo kitakapounganisha na akaunti yako.",
+  "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.":
+    "Hizi ni rekodi zako binafsi, si hesabu rasmi ya BMU wala risiti ya malipo. Gharama zisizorekodiwa hazihesabiwi kama sifuri.",
+  "Verified catch weight": "Uzito wa samaki uliothibitishwa",
+  "Sales received": "Mapato ya mauzo yaliyopokelewa",
+  "Recorded catch costs": "Gharama za samaki zilizorekodiwa",
+  "Net on complete catches":
+    "Matokeo halisi ya samaki waliorekodiwa kikamilifu",
+  "Not enough data yet": "Bado hakuna data ya kutosha",
+  "Calculated only when sale is received and all direct costs are marked complete.":
+    "Hesabu hufanywa tu baada ya malipo ya mauzo kupokelewa na gharama zote za moja kwa moja kuonyeshwa kuwa zimekamilika.",
+  "{count} catches have incomplete sale or cost details; they are excluded from net totals.":
+    "Samaki {count} wana maelezo yasiyokamilika ya mauzo au gharama; hawajajumuishwa kwenye jumla halisi.",
+  "Showing your most recent 50 landings; financial totals include all linked catches.":
+    "Inaonyesha landing zako 50 za hivi karibuni; jumla za fedha zinajumuisha samaki wote waliounganishwa na akaunti yako.",
+  "Money totals use only values you record. Unknown or incomplete costs are not treated as zero; this is not BMU accounting or a payment receipt.":
+    "Jumla za fedha hutumia tu thamani ulizorekodi. Gharama zisizojulikana hazihesabiwi kama sifuri; hii si hesabu ya fedha za BMU wala risiti ya malipo.",
+  "Sale status": "Hali ya mauzo",
+  "Sale amount (KES)": "Kiasi cha mauzo (KES)",
+  "Not sold": "Haijauzwa",
+  "Sale agreed, not yet received": "Mauzo yamekubaliwa, malipo hayajapokelewa",
+  "Money received": "Malipo yamepokelewa",
+  "Direct costs for this catch": "Gharama za moja kwa moja za samaki hawa",
+  "Cost category": "Aina ya gharama",
+  Fuel: "Mafuta",
+  Ice: "Barafu",
+  Gear: "Zana",
+  Transport: "Usafiri",
+  "Market fee": "Ada ya soko",
+  "Other cost": "Gharama nyingine",
+  "Cost amount in KES": "Kiasi cha gharama kwa KES",
+  "Cost note": "Maelezo ya gharama",
+  "Amount KES": "Kiasi KES",
+  "Optional note": "Maelezo ya hiari",
+  Remove: "Ondoa",
+  "Add a cost": "Ongeza gharama",
+  "I have entered all direct costs for this catch":
+    "Nimeweka gharama zote za moja kwa moja za samaki hawa",
+  "Net is calculated only for money received when you confirm all direct costs are entered.":
+    "Matokeo halisi huhesabiwa tu baada ya kupokea malipo na kuthibitisha kuwa gharama zote za moja kwa moja zimeingizwa.",
+  "Save catch finances": "Hifadhi fedha za samaki hawa",
+  "Could not save this catch's finances.":
+    "Fedha za samaki hawa hazikuweza kuhifadhiwa.",
+  "Catch finances saved.": "Fedha za samaki zimehifadhiwa.",
+  "Net result not complete": "Matokeo halisi hayajakamilika",
+  "Measurement source: {source}": "Chanzo cha kipimo: {source}",
+  "catch finances": "fedha za samaki",
+  Loss: "Hasara",
+  Net: "Halisi",
+  "Coastal waste workspace": "Eneo la kazi la taka za pwani",
+  "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.":
+    "Pakia picha asili ya pwani kutoka kwenye kifaa hiki, hifadhi maelezo ya eneo yanayojulikana, kisha mtu aliyeidhinishwa aikague. Hakuna muunganisho wa moja kwa moja wa droni; kuandaa rufaa hakuitumi.",
+  "Partner environmental workspace": "Eneo la kazi la mazingira la mshirika",
+  "Coastal evidence review": "Ukaguzi wa ushahidi wa pwani",
+  "Import original drone or field images, preserve location provenance, and review evidence. Image export does not send a referral.":
+    "Ingiza picha halisi za droni au za eneo, hifadhi chanzo cha taarifa za eneo, na kagua ushahidi. Kuhamisha picha hakutumii rufaa.",
+  "Loading assigned sites…": "Inapakia maeneo uliyopewa…",
+  "Assigned sites could not be loaded.":
+    "Maeneo uliyopewa hayakuweza kupakiwa.",
+  "No environmental sites are assigned to your account.":
+    "Hakuna maeneo ya mazingira yaliyopewa akaunti yako.",
+  "Assigned site": "Eneo ulilopewa",
+  "Import original image": "Ingiza picha halisi",
+  "Image file (JPEG, PNG, or WebP; max 10 MiB)":
+    "Faili ya picha (JPEG, PNG au WebP; hadi MiB 10)",
+  "Survey reference (optional)": "Nambari ya uchunguzi (si lazima)",
+  "Capture time (optional)": "Muda wa kupiga picha (si lazima)",
+  "Camera GPS (not waste location)": "GPS ya kamera (si eneo la taka)",
+  "Camera latitude": "Latitudo ya kamera",
+  "Camera longitude": "Longitudo ya kamera",
+  "Observed waste position (optional)":
+    "Eneo la taka lililoonekana (si lazima)",
+  "Observation latitude": "Latitudo ya uchunguzi",
+  "Observation longitude": "Longitudo ya uchunguzi",
+  "Observation accuracy in metres": "Usahihi wa uchunguzi kwa mita",
+  "Accuracy (m)": "Usahihi (m)",
+  Estimated: "Imekadiriwa",
+  Confirmed: "Imethibitishwa",
+  "Saving…": "Inahifadhi…",
+  "Save original image": "Hifadhi picha halisi",
+  "Environmental records could not be loaded.":
+    "Rekodi za mazingira hazikuweza kupakiwa.",
+  "Image upload failed; your original file is unchanged.":
+    "Upakiaji wa picha umeshindwa; faili yako halisi haijabadilishwa.",
+  "Original image saved for human review.":
+    "Picha halisi imehifadhiwa kwa ukaguzi wa binadamu.",
+  "Review could not be saved.": "Ukaguzi haukuweza kuhifadhiwa.",
+  "Human review saved.": "Ukaguzi wa binadamu umehifadhiwa.",
+  "Environmental evidence": "Ushahidi wa mazingira",
+  "Referral package prepared — not sent":
+    "Kifurushi cha rufaa kimetayarishwa — hakijatumwa",
+  "Preparing or downloading this package does not contact the selected organisation.":
+    "Kutayarisha au kupakua kifurushi hiki hakutawasiliana na shirika lililochaguliwa.",
+  "Download prepared referral package":
+    "Pakua kifurushi cha rufaa kilichotayarishwa",
+  "Prepare referral package": "Tayarisha kifurushi cha rufaa",
+  "This is a restricted evidence export only; nothing will be sent.":
+    "Huu ni uhamishaji wa ushahidi wenye ufikiaji mdogo pekee; hakuna kitakachotumwa.",
+  "Recipient category": "Aina ya mpokeaji",
+  "Site partner": "Mshirika wa eneo",
+  "Local authority": "Mamlaka ya eneo",
+  "Environmental agency": "Shirika la mazingira",
+  "Referral summary": "Muhtasari wa rufaa",
+  "Preparing…": "Inatayarisha…",
+  "Referral package could not be prepared.":
+    "Kifurushi cha rufaa hakikuweza kutayarishwa.",
+  "Referral package prepared. No message was sent.":
+    "Kifurushi cha rufaa kimetayarishwa. Hakuna ujumbe uliotumwa.",
+  "No image evidence has been uploaded for this site.":
+    "Hakuna ushahidi wa picha uliopakiwa kwa eneo hili.",
+  "Original uploaded coastal evidence": "Ushahidi halisi wa pwani uliopakiwa",
+  Captured: "Imepigwa",
+  "Camera position": "Eneo la kamera",
+  "Waste position": "Eneo la taka",
+  "Review status": "Hali ya ukaguzi",
+  "Pending review": "Inasubiri ukaguzi",
+  Reviewed: "Imekaguliwa",
+  Dismissed: "Imeondolewa",
+  "Human review note": "Maelezo ya ukaguzi wa binadamu",
+  "Mark reviewed": "Weka kuwa imekaguliwa",
+  Dismiss: "Ondoa",
+  "Fisher activity": "Shughuli za mvuvi",
+  "Your BMU landings": "Landing zako za BMU",
+  "Only landings linked to your fisher account appear here.":
+    "Landing zilizounganishwa na akaunti yako pekee ndizo zinaonekana hapa.",
+  "Loading your landing records…": "Inapakia rekodi zako za landing…",
+  "Your landing records could not be loaded.":
+    "Rekodi zako za landing hazikuweza kupakiwa.",
+  "No BMU landing records are linked to your account yet.":
+    "Bado hakuna rekodi za landing za BMU zilizounganishwa na akaunti yako.",
+  "Reported later": "Imeripotiwa baadaye",
+  "Pending verification": "Inasubiri uthibitishaji",
+  "Personal catch entries are not BMU-verified landings.":
+    "Rekodi binafsi za samaki si landing zilizothibitishwa na BMU.",
+  "Loading your catch records…": "Inapakia kumbukumbu zako za samaki…",
+  "Your catch records could not be loaded.":
+    "Kumbukumbu zako za samaki hazikuweza kupakiwa.",
+  "Most recent personal catch entry":
+    "Rekodi ya hivi karibuni ya samaki binafsi",
+  "Recent records shown": "Rekodi za hivi karibuni zinazoonyeshwa: {count}",
+  "Add a catch entry": "Ongeza rekodi ya samaki",
   "Field logbook": "Daftari la pwani",
   "Keep your own observations and catch notes together.":
     "Hifadhi pamoja uchunguzi wako na kumbukumbu za samaki uliovua.",
@@ -1822,6 +2495,24 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "{count} synthetic submissions": "Mawasilisho {count} ya uigaji",
 
   "Your reports": "Taarifa zako",
+  "Built for Kenya’s coastal fishing communities":
+    "Imetengenezwa kwa jamii za wavuvi wa pwani ya Kenya",
+  "Simpler fish landings. Better coastal waste evidence.":
+    "Rekodi rahisi za kutua kwa samaki. Ushahidi bora wa taka za pwani.",
+  "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.":
+    "Mvuvi huunganisha rekodi za kutua kwa samaki kwa usaidizi wa BMU na eneo tofauti la kazi la ushahidi wa taka za pwani kwa timu za mazingira.",
+  "Sign in to my Mvuvi workspace": "Ingia kwenye eneo langu la kazi la Mvuvi",
+  "Report coastal waste": "Ripoti taka za pwani",
+  "Fishers can use BMU-assisted landing records without collecting coastal-waste evidence. Staff and partners use separate, assigned workspaces.":
+    "Wavuvi wanaweza kutumia rekodi za kutua kwa samaki za BMU bila kukusanya ushahidi wa taka za pwani. Wafanyakazi na washirika hutumia maeneo tofauti waliyopewa.",
+  "Two workflows. One coastal focus.":
+    "Njia mbili za kazi. Lengo moja la pwani.",
+  "A shared station records the fisher, trip and catch weight. The fisher can later check linked landing and sale details.":
+    "Kituo cha pamoja hurekodi mvuvi, safari na uzito wa samaki. Baadaye mvuvi anaweza kuangalia rekodi za kutua na mauzo zilizounganishwa.",
+  "Assigned teams preserve original images, review observations and prepare referral files. Preparation does not send them.":
+    "Timu zilizopewa ruhusa huhifadhi picha asili, hukagua uchunguzi na kuandaa faili za rufaa. Kuandaa hakutumi rufaa.",
+  "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.":
+    "Rekodi za Mvuvi husaidia kazi za eneo husika; hazichukui nafasi ya usajili wa KeFS, risiti rasmi au maamuzi ya mamlaka za eneo.",
   "Private community waste reporting": "Taarifa za kibinafsi za taka za jamii",
   "Share what you observe. Keep your reports private.":
     "Shiriki unachokiona. Hifadhi taarifa zako kwa faragha.",

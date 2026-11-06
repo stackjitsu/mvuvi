@@ -15,6 +15,10 @@ Evidence record: task, commit/tree or changed-file identity, environment/DB targ
 - Application flow: EN/SW mobile/desktop, real persistence and separately stubbed service errors. Build/start from instructions.
 - Monday freeze: no unexplained critical defect; exact unsupported scopes disclosed.
 
+## Local-only role and workflow preview
+
+For local synthetic BMU and environmental workflows, migrate only the disposable `mvuvi-next-disposable` database and run `npm run field-ops:seed-local` with `DATABASE_URL` explicitly set to `postgresql://mvuvi_test:mvuvi_local_test_only@127.0.0.1:55432/mvuvi_next_test` and `ALLOW_LOCAL_FIELD_OPS_DEMO=1`. The script refuses any other host, port or database. It creates separate attendant, checker, environmental-operator and environmental-reviewer demo accounts and one clearly labelled synthetic site/participant/landing. The script prints local-only passwords. Open `/bmu` for BMU station operations and `/environment` for the waste-evidence workspace. Do not copy these credentials, records, sample image or database URL into a deployed environment. They do not establish official registration or field readiness.
+
 ## Tuesday actual devices
 
 Phone/network/app/DB save-reload; intended HTTPS/camera/GPS permissions; ML live service latency/error; actual scale connector if available; original drone image export/import; network loss and recovery; battery/data limits.

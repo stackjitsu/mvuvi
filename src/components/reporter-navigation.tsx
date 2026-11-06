@@ -37,9 +37,7 @@ export function ReporterNavigation({
     return (
       <div className="mt-auto space-y-4 border-t border-border pt-5">
         <p className="break-words text-sm leading-6 text-ink-muted">
-          {email
-            ? t("Private reports for {email}", { email })
-            : t("Your private reports")}
+          {email ? t("Signed in as {email}", { email }) : t("Your account")}
         </p>
         <SignOutButton userId={userId} />
       </div>
@@ -51,7 +49,7 @@ export function ReporterNavigation({
       <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 lg:hidden">
         <Link
           className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ocean-deep"
-          href="/dashboard"
+          href="/fisher"
         >
           <MvuviMark className="text-brand" size={26} />
           Mvuvi
@@ -104,7 +102,7 @@ export function ReporterNavigation({
             {desktopOpen ? (
               <Link
                 className="flex items-center gap-2 pl-2 text-lg font-semibold"
-                href="/dashboard"
+                href="/fisher"
               >
                 <MvuviMark size={28} /> Mvuvi
               </Link>
@@ -155,27 +153,21 @@ function MobileBottomNavigation({
   const { t } = useReporterLocale();
   const items = [
     {
-      href: "/dashboard",
+      href: "/fisher",
       label: "Home" as const,
       visible: "Home" as const,
       icon: "reports" as const,
     },
     {
-      href: "/reports/new",
-      label: "New report" as const,
-      visible: "Report" as const,
-      icon: "plus" as const,
-    },
-    {
-      href: "/observations",
-      label: "Field observations" as const,
-      visible: "Observe" as const,
-      icon: "observation" as const,
-    },
-    {
       href: "/catches",
-      label: "Catch log" as const,
+      label: "Catch & sales" as const,
       visible: "Catch" as const,
+      icon: "catch" as const,
+    },
+    {
+      href: "/fisher#fisher-profile-heading",
+      label: "My details" as const,
+      visible: "My details" as const,
       icon: "catch" as const,
     },
   ];
@@ -185,12 +177,9 @@ function MobileBottomNavigation({
       aria-label={t("Primary navigation")}
       className="mobile-bottom-navigation fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pt-1 shadow-[0_-8px_24px_rgba(10,60,75,0.08)] backdrop-blur lg:hidden"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+      <div className="mx-auto grid max-w-xl grid-cols-4 gap-1">
         {items.map((item) => {
-          const active =
-            pathname === item.href ||
-            (item.href === "/reports/new" &&
-              Boolean(pathname?.startsWith("/reports/")));
+          const active = pathname === item.href;
           return (
             <Link
               aria-current={active ? "page" : undefined}
@@ -222,52 +211,21 @@ function MobileBottomNavigation({
 }
 
 function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const { t, locale } = useReporterLocale();
+  const { t } = useReporterLocale();
   const pathname = usePathname();
   const links = [
-    { href: "/dashboard", label: t("Home"), icon: "reports" as const },
-    { href: "/reports/new", label: t("New report"), icon: "plus" as const },
+    { href: "/fisher", label: t("Home"), icon: "reports" as const },
     {
-      href: "/observations",
-      label: t("Field observations"),
-      icon: "observation" as const,
-    },
-    { href: "/catches", label: t("Catch log"), icon: "catch" as const },
-    {
-      href: "/rewards",
-      label: locale === "sw" ? "Majaribio ya zawadi" : "Rewards demo",
-      icon: "shield" as const,
-    },
-    {
-      href: "/offline",
-      label: t("Offline workspace"),
-      icon: "offline" as const,
-    },
-  ];
-  const demoLinks = [
-    {
-      href: "/species-demo",
-      label: t("Fish species demo"),
-      icon: "observation" as const,
-    },
-    {
-      href: "/image-analysis-demo",
-      label: t("Two-model demo"),
-      icon: "reports" as const,
-    },
-    {
-      href: "/concept-sandbox",
-      label: t("Blue Economy sandbox"),
+      href: "/fisher#fisher-profile-heading",
+      label: t("My details"),
       icon: "catch" as const,
     },
+    { href: "/catches", label: t("Catch & sales"), icon: "catch" as const },
   ];
 
-  function renderLinks(items: typeof links | typeof demoLinks) {
+  function renderLinks(items: typeof links) {
     return items.map((link) => {
-      const active =
-        pathname === link.href ||
-        (link.href === "/reports/new" &&
-          Boolean(pathname?.startsWith("/reports/")));
+      const active = pathname === link.href;
       return (
         <Link
           aria-current={active ? "page" : undefined}
@@ -289,12 +247,6 @@ function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
       className="my-6 min-h-0 flex-1 overflow-y-auto text-sm"
     >
       <div className="grid gap-1">{renderLinks(links)}</div>
-      <div className="mt-5 border-t border-border pt-4">
-        <p className="px-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          {t("Prototype demos")}
-        </p>
-        <div className="mt-2 grid gap-1">{renderLinks(demoLinks)}</div>
-      </div>
     </nav>
   );
 }

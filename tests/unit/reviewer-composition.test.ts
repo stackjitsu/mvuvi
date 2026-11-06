@@ -157,20 +157,14 @@ describe("reviewer frontend composition", () => {
     expect(dictionaries).toBe(2);
   });
 
-  it("composes observations/catches/rewards navigation and independent owner review panel", () => {
+  it("keeps fisher navigation focused on personal details and catch finances while preserving owner review", () => {
     const navigation = source("src/components/reporter-navigation.tsx");
-    for (const route of [
-      "/dashboard",
-      "/reports/new",
-      "/observations",
-      "/catches",
-      "/rewards",
-      "/offline",
-    ])
-      expect(navigation).toContain(`href: "${route}"`);
-    expect(navigation).toContain(
-      'locale === "sw" ? "Majaribio ya zawadi" : "Rewards demo"',
-    );
+    expect(navigation).toContain('href: "/fisher"');
+    expect(navigation).toContain('href: "/fisher#fisher-profile-heading"');
+    expect(navigation).toContain('href: "/catches"');
+    expect(navigation).toContain('t("Catch & sales")');
+    expect(navigation).not.toContain('href: "/reports/new"');
+    expect(navigation).not.toContain('href: "/observations"');
     const detail = source("src/features/reports/report-detail.tsx");
     expect(detail).toContain("<OwnHumanReview key={id} reportId={id} />");
     expect(source("src/features/reviews/human-review-panel.tsx")).toContain(

@@ -109,15 +109,43 @@ const syntheticPhoto = Buffer.from(
 
 for (const locale of ["en", "sw"] as const) {
   const t = (key: MessageKey) => translate(locale, key);
-  test(`${locale}: coastal forecast card stays attributed and responsive (API fixture)`, async ({
+  test(`${locale}: fisher dashboard stays responsive (API fixture)`, async ({
     page,
     api,
   }) => {
-    const selectedAreas: string[] = [];
+    api.set("GET /api/v1/fisher/profile", async (route) => {
+      await route.fulfill({ json: { name: "Preview Fisher", profile: null } });
+    });
+    api.set("GET /api/v1/landings", async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set("GET /api/v1/catches", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "synthetic-catch-1",
+              occurredAt: "2026-10-29T09:00:00.000Z",
+              submittedAt: "2026-10-29T09:10:00.000Z",
+              speciesName: "Tuna",
+              quantity: 12,
+              unit: "kg",
+              totalValueCents: null,
+              currency: "KES",
+              fishingArea: null,
+              notes: null,
+              location: null,
+              submission: { status: "submitted" },
+            },
+          ],
+          nextCursor: null,
+        },
+      });
+    });
     api.set("GET /api/v1/coastal-brief", async (route) => {
       const url = new URL(route.request().url());
       const area = url.searchParams.get("area") ?? "mombasa";
-      selectedAreas.push(area);
+      void area;
       await route.fulfill({
         json: {
           area,
@@ -146,31 +174,38 @@ for (const locale of ["en", "sw"] as const) {
       });
     });
 
-    await page.goto("/coastal-fixture");
+    await page.goto("/fisher-dashboard-fixture");
     await language(page, locale);
     await expect(
-      page.getByRole("heading", { name: t("Your coastal workspace") }),
+      page.getByRole("heading", { name: t("My fishing dashboard") }),
+    ).toBeVisible();
+    await expect(page.getByText(t("Your BMU and KeFS details"))).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: t("My BMU landings and money") }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: t("Report marine waste") }),
+      page.getByText(
+        t(
+          "BMU landing records will appear here when the station links them to your account.",
+        ),
+      ),
     ).toBeVisible();
+    await page.getByText(t("Edit my fisher details")).click();
     await expect(
-      page.getByRole("heading", { name: t("Weather and sea conditions") }),
+      page.getByText(
+        t(
+          "Profile source: self-reported. No KeFS registry connection is active.",
+        ),
+      ),
     ).toBeVisible();
-    await expect(page.getByText(t("ECMWF WAM waves"))).toBeVisible();
-    await expect(page.getByText(t("Data served by Open-Meteo"))).toBeVisible();
+    await expect(page.getByText(t("Not enough data yet"))).toBeVisible();
     await expect(
-      page.getByRole("link", { name: t("KMD daily marine forecast") }),
+      page.getByText(
+        t(
+          "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.",
+        ),
+      ),
     ).toBeVisible();
-    await expect(page.locator("ol li")).toHaveCount(6);
-    await expect(
-      page.getByText(t("No GPS used; area is selected manually.")),
-    ).toBeVisible();
-
-    await page
-      .getByRole("combobox", { name: t("Choose a broad coast area") })
-      .selectOption("kilifi");
-    await expect.poll(() => selectedAreas.at(-1)).toBe("kilifi");
 
     for (const width of [390, 768, 1440, 1920]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -181,8 +216,399 @@ for (const locale of ["en", "sw"] as const) {
           ),
         )
         .toBe(true);
-      await evidence(page, `${locale}-coastal-brief-${width}`);
+      await evidence(page, `${locale}-fisher-dashboard-${width}`);
     }
+  });
+  test(`${locale}: catch finance marks incomplete costs and saves a net result`, async ({
+    page,
+    api,
+  }) => {
+    let savedPayload: Record<string, unknown> | null = null;
+    const batch = {
+      id: "batch-preview-1",
+      speciesName: "Demo mullet",
+      netKg: 10,
+      measurementSource: "manual",
+      saleAmountCents: 150000,
+      saleStatus: "received",
+      costsComplete: false,
+      costs: [] as Array<{
+        id: string;
+        category: string;
+        amountCents: number;
+        currency: string;
+        note: string | null;
+      }>,
+      totalCostsCents: 0,
+    };
+    api.set("GET /api/v1/fisher/profile", async (route) => {
+      await route.fulfill({ json: { name: "Preview Fisher", profile: null } });
+    });
+    api.set("GET /api/v1/landings", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "landing-preview-1",
+              siteName: "Local demo station",
+              occurredAt: "2026-11-05T02:50:00.000Z",
+              reportedLate: false,
+              status: "verified",
+              vesselType: "Dhow",
+              vesselLengthM: 7.5,
+              registrationRef: "DEMO-VESSEL-001",
+              crewSize: 3,
+              gearType: "Gillnet",
+              gearCount: 2,
+              fishingGround: "Demo area",
+              vesselOwnershipReference: "Demo fisher-owned",
+              durationHours: 4.25,
+              batches: [batch],
+            },
+          ],
+        },
+      });
+    });
+    api.set(
+      "POST /api/v1/landings/landing-preview-1/batches/batch-preview-1/finance",
+      async (route) => {
+        savedPayload = route.request().postDataJSON() as Record<
+          string,
+          unknown
+        >;
+        batch.costsComplete = savedPayload.costsComplete === true;
+        batch.costs = (
+          savedPayload.costs as Array<{
+            category: string;
+            amountKes: number;
+            note: string | null;
+          }>
+        ).map((cost, index) => ({
+          id: `cost-${index}`,
+          category: cost.category,
+          amountCents: Math.round(cost.amountKes * 100),
+          currency: "KES",
+          note: cost.note,
+        }));
+        batch.totalCostsCents = batch.costs.reduce(
+          (total, cost) => total + cost.amountCents,
+          0,
+        );
+        await route.fulfill({ json: { ok: true } });
+      },
+    );
+
+    await page.goto("/fisher-dashboard-fixture");
+    await language(page, locale);
+    await expect(page.getByText(t("Trip details"))).toBeVisible();
+    await expect(
+      page.getByText(`${t("Fishing ground")}: Demo area`),
+    ).toBeVisible();
+    await expect(page.getByText(t("Net result not complete"))).toBeVisible();
+    await page.getByRole("button", { name: t("Add a cost") }).click();
+    await page.getByLabel(t("Cost amount in KES")).fill("500");
+    await page.getByLabel(t("I have entered all costs for this catch")).check();
+    await page.getByRole("button", { name: t("Save sale and costs") }).click();
+    await expect(page.getByText(t("Catch finances saved."))).toBeVisible();
+    await expect
+      .poll(() => savedPayload)
+      .toMatchObject({
+        saleStatus: "received",
+        saleAmountKes: 1500,
+        costsComplete: true,
+      });
+    await expect(page.getByText(/1,000\.00/).first()).toBeVisible();
+    await evidence(page, `${locale}-catch-finance-after-save`);
+  });
+  test(`${locale}: BMU station records participant metadata, trip context, and pending catch weights`, async ({
+    page,
+    api,
+  }) => {
+    const participants: Array<Record<string, unknown>> = [];
+    const landings: Array<Record<string, unknown>> = [];
+    let participantPayload: Record<string, unknown> | null = null;
+    let landingPayload: Record<string, unknown> | null = null;
+    api.set("GET /api/v1/bmu/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "site-demo",
+              name: "Demo BMU station",
+              capabilities: ["landing_attendant"],
+            },
+          ],
+        },
+      });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/participants", async (route) => {
+      await route.fulfill({ json: { items: participants } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/landings", async (route) => {
+      await route.fulfill({
+        json: { items: landings, capabilities: ["landing_attendant"] },
+      });
+    });
+    api.set("POST /api/v1/ops/sites/site-demo/participants", async (route) => {
+      participantPayload = route.request().postDataJSON() as Record<
+        string,
+        unknown
+      >;
+      const participant = {
+        id: "participant-demo",
+        displayName: participantPayload.displayName,
+        externalReference: "LOCAL-01",
+        membershipState: "unverified",
+        bmuMemberReference: participantPayload.bmuMemberReference,
+        kefsFisherReference: participantPayload.kefsFisherReference,
+        fishingLicenceReference: null,
+        fishingLicenceState: "unknown",
+        fishingLicenceValidUntil: null,
+        profileSource: "bmu_station_entry_unverified",
+        defaultVesselType: "Dhow",
+        defaultVesselLengthM: 7.5,
+        defaultVesselRegistrationRef: "DEMO-REG",
+        defaultVesselOwnershipReference: "Demo fisher owned",
+        defaultGearType: "Gillnet",
+        defaultGearCount: 2,
+        linkedToAccount: true,
+      };
+      participants.push(participant);
+      await route.fulfill({ status: 201, json: { participant } });
+    });
+    api.set("POST /api/v1/ops/sites/site-demo/landings", async (route) => {
+      landingPayload = route.request().postDataJSON() as Record<
+        string,
+        unknown
+      >;
+      const batches = landingPayload.batches as Array<Record<string, unknown>>;
+      landings.unshift({
+        id: "landing-demo",
+        participant: {
+          id: "participant-demo",
+          displayName: "Demo Fisher",
+          externalReference: "LOCAL-01",
+          bmuMemberReference: "BMU-01",
+          kefsFisherReference: "KEFS-01",
+          fishingLicenceReference: null,
+          membershipState: "unverified",
+        },
+        occurredAt: landingPayload.occurredAt,
+        recordedAt: "2026-11-06T07:00:00.000Z",
+        reportedLate: landingPayload.reportedLate,
+        vesselType: landingPayload.vesselType,
+        vesselLengthM: landingPayload.vesselLengthM,
+        registrationRef: landingPayload.registrationRef,
+        crewSize: landingPayload.crewSize,
+        gearType: landingPayload.gearType,
+        gearCount: landingPayload.gearCount,
+        fishingGround: landingPayload.fishingGround,
+        vesselOwnershipReference: landingPayload.vesselOwnershipReference,
+        durationHours: landingPayload.durationHours,
+        status: "pending",
+        revision: 0,
+        canVerify: false,
+        batches: batches.map((batch, index) => ({
+          id: `batch-${index}`,
+          ...batch,
+          measurementSource: "manual",
+        })),
+      });
+      await route.fulfill({
+        status: 201,
+        json: { id: "landing-demo", status: "pending" },
+      });
+    });
+
+    await page.goto("/bmu-fixture");
+    await language(page, locale);
+    await expect(
+      page.getByRole("heading", { name: t("BMU landing station") }),
+    ).toBeVisible();
+    await page.getByText(t("Add fisher participant")).click();
+    await page.getByLabel(t("Fisher name")).fill("Demo Fisher");
+    await page
+      .getByLabel(t("Mvuvi account email (optional link)"))
+      .fill("demo-fisher@example.test");
+    await page.getByLabel(t("BMU member reference")).fill("BMU-01");
+    await page.getByLabel(t("KeFS fisher reference")).fill("KEFS-01");
+    await page.getByRole("button", { name: t("Add participant") }).click();
+    await expect(
+      page.getByText(
+        t("Participant added. Membership and licence remain unverified."),
+      ),
+    ).toBeVisible();
+    await expect
+      .poll(() => participantPayload)
+      .toMatchObject({
+        displayName: "Demo Fisher",
+        bmuMemberReference: "BMU-01",
+        kefsFisherReference: "KEFS-01",
+      });
+    await expect(page.getByText("BMU-01")).toBeVisible();
+    await expect(
+      page.getByText(
+        t(
+          "Leave missing trip details blank; do not turn unknown values into zero.",
+        ),
+      ),
+    ).toBeVisible();
+
+    await page.getByLabel(t("Landing date and time")).fill("2026-11-06T10:00");
+    await page.getByLabel(t("Crew size")).fill("3");
+    await page.getByLabel(t("Fishing ground")).fill("Demo fishing ground");
+    await page.getByLabel(t("Duration (hours)")).fill("4.5");
+    await page
+      .getByLabel(t("Species name or local fish type"))
+      .fill("Demo reef fish");
+    await page.getByLabel(t("Gross weight (kg; optional)")).fill("13");
+    await page.getByLabel(t("Tare weight (kg; optional)")).fill("0.5");
+    await page
+      .getByRole("button", { name: t("Save landing for checking") })
+      .click();
+    await expect(
+      page.getByText(t("Landing saved as pending verification.")),
+    ).toBeVisible();
+    await expect
+      .poll(() => landingPayload)
+      .toMatchObject({
+        crewSize: 3,
+        fishingGround: "Demo fishing ground",
+        durationHours: 4.5,
+        batches: [
+          {
+            speciesName: "Demo reef fish",
+            grossKg: 13,
+            tareKg: 0.5,
+            netKg: 12.5,
+          },
+        ],
+      });
+    await expect(page.getByText("Demo reef fish")).toBeVisible();
+    await expect(
+      page.getByText(
+        t("A different authorised checker must verify this landing."),
+      ),
+    ).toBeVisible();
+  });
+  test(`${locale}: human-reviewed waste evidence can prepare and download a referral without sending it`, async ({
+    page,
+    api,
+  }) => {
+    let prepared = false;
+    let referralPosts = 0;
+    const survey = {
+      id: "survey-demo",
+      surveyReference: "DEMO-WASTE-01",
+      sha256: "a".repeat(64),
+      capturedAt: null,
+      cameraLatitude: null,
+      cameraLongitude: null,
+      observationLatitude: -4.05,
+      observationLongitude: 39.67,
+      observationPositionStatus: "estimated",
+      observationAccuracyMeters: 25,
+      reviewStatus: "reviewed",
+      reviewedAt: "2026-11-06T07:00:00.000Z",
+      reviewSummary: "Synthetic human review note.",
+      createdAt: "2026-11-06T06:00:00.000Z",
+      uploaderId: "synthetic-uploader",
+      referral: null as { id: string; status: string } | null,
+    };
+    api.set("GET /api/v1/ops/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "site-environment",
+              name: "Demo coastal site",
+              capabilities: ["environment_operator", "environment_reviewer"],
+            },
+          ],
+        },
+      });
+    });
+    api.set("GET /api/v1/ops/sites/site-environment/surveys", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              ...survey,
+              referral: prepared
+                ? { id: "referral-demo", status: "prepared" }
+                : null,
+            },
+          ],
+        },
+      });
+    });
+    api.set(
+      "GET /api/v1/ops/sites/site-environment/surveys/survey-demo/photo",
+      async (route) => {
+        await route.fulfill({ body: syntheticPhoto, contentType: "image/png" });
+      },
+    );
+    api.set(
+      "POST /api/v1/ops/sites/site-environment/surveys/survey-demo/referral",
+      async (route) => {
+        referralPosts += 1;
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        expect(body).toMatchObject({
+          recipientCategory: "local_authority",
+          summary: "Reviewed synthetic waste evidence for local follow-up.",
+        });
+        prepared = true;
+        await route.fulfill({
+          status: 201,
+          json: { id: "referral-demo", status: "prepared" },
+        });
+      },
+    );
+    api.set(
+      "GET /api/v1/ops/sites/site-environment/surveys/survey-demo/referral",
+      async (route) => {
+        await route.fulfill({
+          body: JSON.stringify({
+            schemaVersion: "mvuvi-referral-v1",
+            referral: { status: "prepared_only_not_sent" },
+          }),
+          headers: {
+            "Content-Type": "application/json",
+            "Content-Disposition": "attachment; filename=demo-referral.json",
+          },
+        });
+      },
+    );
+
+    await page.goto("/environment-fixture");
+    await language(page, locale);
+    await expect(page.getByText("DEMO-WASTE-01")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: t("Prepare referral package") }),
+    ).toBeVisible();
+    await page
+      .getByLabel(t("Recipient category"))
+      .selectOption("local_authority");
+    await page
+      .getByLabel(t("Referral summary"))
+      .fill("Reviewed synthetic waste evidence for local follow-up.");
+    await page
+      .getByRole("button", { name: t("Prepare referral package") })
+      .click();
+    await expect(
+      page.getByText(t("Referral package prepared. No message was sent.")),
+    ).toBeVisible();
+    await expect(
+      page.getByText(t("Referral package prepared — not sent")),
+    ).toBeVisible();
+    await expect.poll(() => referralPosts).toBe(1);
+    const downloadPromise = page.waitForEvent("download");
+    await page
+      .getByRole("link", { name: t("Download prepared referral package") })
+      .click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("demo-referral.json");
+    expect(referralPosts).toBe(1);
   });
   test(`${locale}: USSD and fisheries concept simulations stay local and responsive`, async ({
     page,
@@ -264,16 +690,20 @@ for (const locale of ["en", "sw"] as const) {
     await page.goto("/");
     await language(page, locale);
     await expect(
-      page.getByRole("heading", { name: t("Report a waste observation") }),
+      page.getByRole("heading", {
+        name: t("Simpler fish landings. Better coastal waste evidence."),
+      }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: t("Start a report"), exact: true }),
+      page.getByRole("link", { name: t("Report coastal waste"), exact: true }),
     ).toBeVisible();
 
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(
-        page.getByRole("heading", { name: t("Report a waste observation") }),
+        page.getByRole("heading", {
+          name: t("Simpler fish landings. Better coastal waste evidence."),
+        }),
       ).toBeVisible();
       await evidence(page, `${locale}-public-entry-${width}`);
     }
@@ -319,7 +749,7 @@ for (const locale of ["en", "sw"] as const) {
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: t("Create reporter account"), exact: true })
+      .getByRole("button", { name: t("Create Mvuvi account"), exact: true })
       .click();
     await expect(page.locator("#register-email")).toHaveAttribute(
       "aria-invalid",
@@ -330,11 +760,11 @@ for (const locale of ["en", "sw"] as const) {
     await page.locator("#register-email").fill("reporter@example.test");
     await page.locator("#register-password").fill("synthetic-browser-password");
     await page
-      .getByRole("button", { name: t("Create reporter account"), exact: true })
+      .getByRole("button", { name: t("Create Mvuvi account"), exact: true })
       .click();
     await expect(page.getByRole("status")).toHaveText(
       t(
-        "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.",
+        "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.",
       ),
     );
     expect(registration).toMatchObject({

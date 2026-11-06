@@ -160,11 +160,11 @@ export function CatchLog() {
           className="mt-2 text-2xl font-semibold tracking-tight text-ink"
           id="catch-form-heading"
         >
-          {t("Keep a voluntary catch and sales record")}
+          {t("Add a personal catch note")}
         </h1>
         <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
           {t(
-            "Record what you caught and sold so the app can accept fisheries and economic data when reporting and analysis are connected. These records are private to you.",
+            "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.",
           )}
         </p>
 
@@ -265,7 +265,7 @@ export function CatchLog() {
             </div>
             <div>
               <label className={labelClassName} htmlFor="catch-value">
-                {t("Total value (KES)")}{" "}
+                {t("Value of this catch (KES)")}{" "}
                 <span className="font-normal text-slate-500">
                   {t("(optional)")}
                 </span>

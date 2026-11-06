@@ -30,19 +30,19 @@ export function AuthPanel({
           </div>
           <div className="mb-20 max-w-xl">
             <p className="text-sm font-semibold text-seafoam">
-              {t("Private community waste reporting")}
+              {t("Mvuvi coastal fisheries and environment")}
             </p>
             <h2 className="mt-4 text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-              {t("Share what you observe. Keep your reports private.")}
+              {t("Landing records and coastal evidence, with separate access.")}
             </h2>
             <p className="mt-5 max-w-md text-lg leading-8 text-white/80">
               {t(
-                "A simple way to record what you see along the coast and manage your own reports.",
+                "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.",
               )}
             </p>
           </div>
           <p className="text-sm text-white/75">
-            {t("For people and communities living and working by the ocean.")}
+            {t("Built around Kenya’s coastal fishing communities.")}
           </p>
         </div>
       </aside>

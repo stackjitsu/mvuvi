@@ -1,6 +1,6 @@
 # Current BMU manual alignment
 
-Before new implementation, read [manual aligned handoff](docs/handoffs/next-phase/09-bmu-manual-alignment.md) and [.harness/START-HERE.md](.harness/START-HERE.md). The prototype supports BMU-led landings with trip context, nonfinancial weighing slips and reviewable summaries; Mvuvi/partners monitor environmental evidence. Full BMU accounting, banking, automatic levies and enforcement remain deferred. Historical content below does not override this scope.
+For current scope, read the [manual-aligned handoff](docs/handoffs/next-phase/09-bmu-manual-alignment.md), [implementation status](docs/handoffs/next-phase/08-work-packages.md), and [.harness/START-HERE.md](.harness/START-HERE.md). The local prototype supports BMU-assisted manual landings with trip context and separate-checker verification, plus fisher-linked landing and personal sale/cost views. It does not yet generate formal weighing slips or quarterly summaries. Environmental teams have a separate human-review and prepared-referral workflow; preparing a package does not send it. Full BMU accounting, banking, automatic levies and enforcement remain deferred. Historical content below does not override this scope.
 
 # November field operations phase
 
@@ -10,7 +10,11 @@ Start at [.harness/START-HERE.md](.harness/START-HERE.md). Current specification
 
 Mvuvi is a community fisheries and environmental information product for selected coastal communities in Mombasa, Kenya. This workspace coordinates AI-assisted, specification-driven development of the Mvuvi frontend, backend, and ML integration boundary. A separate team owns the ML stack. The reusable harness starter remains stack-agnostic; the Mvuvi configuration and local workflow documents are tailored here.
 
-## Pinned delivery goal
+## Current product focus
+
+Make BMU-assisted fish landing records easier for fishers and attendants, while giving assigned environmental teams a distinct coastal-waste evidence workflow. Fishers can check linked landing weights and their own sale/cost entries without being assigned waste-monitoring work. BMU and environmental dashboards are selected from site capabilities after sign-in; the local prototype is not KeFS registration, official accounting, a live scale/drone connection, or referral dispatch.
+
+## Original delivery baseline
 
 Deliver a mobile-first, installable PWA for private waste-observation reporting. Slice 1 lets authenticated community reporters save offline drafts, submit a photo and confirmed location, and receive an asynchronous AI classification suggestion. Slice 2 adds human review and auditable verification. Classification suggestions and human verification remain distinct states.
 

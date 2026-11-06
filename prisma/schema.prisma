@@ -24,6 +24,16 @@ model User {
   roleAudits        ReviewerProvisionAudit[]
   fieldObservations FieldObservation[]
   catchRecords      CatchRecord[]
+  siteAssignments   SiteAssignment[]
+  fisherProfiles    LandingParticipant[]
+  recordedLandings  Landing[]                @relation("LandingRecorder")
+  verifiedLandings  Landing[]                @relation("LandingVerifier")
+  landingBatches    LandingBatch[]
+  landingBatchCosts LandingBatchCost[]
+  fisherProfile     FisherProfile?
+  uploadedSurveys   EnvironmentalSurvey[]    @relation("SurveyUploader")
+  reviewedSurveys   EnvironmentalSurvey[]    @relation("SurveyReviewer")
+  preparedReferrals EnvironmentalReferral[]
 
   @@map("user")
 }
@@ -289,4 +299,203 @@ model ReviewerProvisionAudit {
   schemaVersion Int      @default(1)
 
   @@map("reviewer_provision_audit")
+}
+
+model FisherProfile {
+  userId                      String    @id
+  user                        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bmuName                     String?
+  bmuMemberReference          String?
+  kefsFisherReference         String?
+  fishingLicenceReference     String?
+  fishingLicenceValidUntil    DateTime? @db.Date
+  vesselRegistrationReference String?
+  vesselType                  String?
+  vesselLengthM               Decimal?  @db.Decimal(8, 2)
+  vesselOwnershipReference    String?
+  defaultGearType             String?
+  defaultGearCount            Int?
+  source                      String    @default("self_reported")
+  updatedAt                   DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("fisher_profile")
+}
+
+model LandingSite {
+  id           String                @id @default(uuid())
+  name         String
+  createdAt    DateTime              @default(now()) @db.Timestamptz(3)
+  assignments  SiteAssignment[]
+  participants LandingParticipant[]
+  landings     Landing[]
+  surveys      EnvironmentalSurvey[]
+
+  @@map("landing_site")
+}
+
+model SiteAssignment {
+  siteId       String
+  site         LandingSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  capabilities String[]    @default([])
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@id([siteId, userId])
+  @@index([userId])
+  @@map("site_assignment")
+}
+
+model LandingParticipant {
+  id                              String      @id @default(uuid())
+  siteId                          String
+  site                            LandingSite @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  userId                          String?
+  user                            User?       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  displayName                     String
+  externalReference               String?
+  membershipState                 String      @default("unverified")
+  bmuMemberReference              String?
+  kefsFisherReference             String?
+  fishingLicenceReference         String?
+  fishingLicenceState             String      @default("unknown")
+  fishingLicenceValidUntil        DateTime?   @db.Date
+  profileSource                   String      @default("local_entry")
+  profileCheckedAt                DateTime?   @db.Timestamptz(3)
+  defaultVesselType               String?
+  defaultVesselLengthM            Decimal?    @db.Decimal(8, 2)
+  defaultVesselRegistrationRef    String?
+  defaultVesselOwnershipReference String?
+  defaultGearType                 String?
+  defaultGearCount                Int?
+  createdAt                       DateTime    @default(now()) @db.Timestamptz(3)
+  landings                        Landing[]
+
+  @@unique([siteId, userId])
+  @@unique([siteId, externalReference])
+  @@index([siteId, displayName])
+  @@map("landing_participant")
+}
+
+model Landing {
+  id                       String             @id @default(uuid())
+  siteId                   String
+  site                     LandingSite        @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  participantId            String
+  participant              LandingParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  occurredAt               DateTime           @db.Timestamptz(3)
+  recordedAt               DateTime           @default(now()) @db.Timestamptz(3)
+  reportedLate             Boolean            @default(false)
+  vesselType               String?
+  vesselLengthM            Decimal?           @db.Decimal(8, 2)
+  registrationRef          String?
+  crewSize                 Int?
+  gearType                 String?
+  gearCount                Int?
+  fishingGround            String?
+  vesselOwnershipReference String?
+  durationHours            Decimal?           @db.Decimal(8, 2)
+  recorderId               String
+  recorder                 User               @relation("LandingRecorder", fields: [recorderId], references: [id], onDelete: Restrict)
+  verifierId               String?
+  verifier                 User?              @relation("LandingVerifier", fields: [verifierId], references: [id], onDelete: Restrict)
+  status                   String             @default("pending")
+  revision                 Int                @default(0)
+  idempotencyKey           String
+  requestHash              String
+  batches                  LandingBatch[]
+  createdAt                DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@unique([recorderId, idempotencyKey])
+  @@index([participantId, occurredAt(sort: Desc)])
+  @@index([siteId, occurredAt(sort: Desc)])
+  @@map("landing")
+}
+
+model EnvironmentalSurvey {
+  id                        String                 @id @default(uuid())
+  siteId                    String
+  site                      LandingSite            @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  surveyReference           String
+  uploaderId                String
+  uploader                  User                   @relation("SurveyUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  originalStorageKey        String                 @unique
+  mediaType                 String
+  sha256                    String
+  capturedAt                DateTime?              @db.Timestamptz(3)
+  cameraLatitude            Float?
+  cameraLongitude           Float?
+  observationLatitude       Float?
+  observationLongitude      Float?
+  observationPositionStatus String                 @default("unknown")
+  observationAccuracyMeters Float?
+  reviewStatus              String                 @default("pending")
+  reviewedById              String?
+  reviewer                  User?                  @relation("SurveyReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedAt                DateTime?              @db.Timestamptz(3)
+  reviewSummary             String?
+  referral                  EnvironmentalReferral?
+  createdAt                 DateTime               @default(now()) @db.Timestamptz(3)
+
+  @@index([siteId, createdAt(sort: Desc)])
+  @@index([uploaderId, createdAt(sort: Desc)])
+  @@map("environmental_survey")
+}
+
+model EnvironmentalReferral {
+  id                String              @id @default(uuid())
+  surveyId          String              @unique
+  survey            EnvironmentalSurvey @relation(fields: [surveyId], references: [id], onDelete: Restrict)
+  preparedById      String
+  preparedBy        User                @relation(fields: [preparedById], references: [id], onDelete: Restrict)
+  recipientCategory String
+  summary           String
+  status            String              @default("prepared")
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+
+  @@index([preparedById, createdAt(sort: Desc)])
+  @@map("environmental_referral")
+}
+
+model LandingBatch {
+  id                String             @id @default(uuid())
+  landingId         String
+  landing           Landing            @relation(fields: [landingId], references: [id], onDelete: Restrict)
+  speciesName       String
+  grossKg           Decimal?           @db.Decimal(12, 3)
+  tareKg            Decimal?           @db.Decimal(12, 3)
+  netKg             Decimal            @db.Decimal(12, 3)
+  measurementSource String             @default("manual")
+  eventId           String?            @unique
+  eventPayloadHash  String?
+  recordedById      String
+  recordedBy        User               @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  pricePerKgCents   BigInt?
+  currency          String?
+  priceSource       String?
+  priceObservedAt   DateTime?          @db.Timestamptz(3)
+  saleAmountCents   BigInt?
+  saleStatus        String             @default("unknown")
+  costsComplete     Boolean            @default(false)
+  costs             LandingBatchCost[]
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([landingId])
+  @@map("landing_batch")
+}
+
+model LandingBatchCost {
+  id           String       @id @default(uuid())
+  batchId      String
+  batch        LandingBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  category     String
+  amountCents  BigInt
+  currency     String       @default("KES")
+  note         String?
+  recordedById String
+  recordedBy   User         @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([batchId, createdAt])
+  @@map("landing_batch_cost")
 }

@@ -33,6 +33,16 @@ GIS owner provides GeoJSON/coordinate fixtures; app owner owns map rendering and
 
 Choose demonstrated roles and scope enforcement; target DB and migration procedure; private storage and phone network topology; endpoint/payload fixtures; allowed referral transitions and export fields; measurement limits/rounding; original image limits; actor-owned field visibility. Log each in .harness/decisions/field-ops-v1.md. Unresolved decisions are blockers, not silent defaults.
 
+### Fisher dashboard
+
+The fisher dashboard is the fisher's private, phone-friendly home for their own landing history and weighing slips, status/correction follow-up, and clearly labelled period summaries. It must not require a fisher phone during a BMU-assisted landing. Personal voluntary CatchRecord entries stay visibly distinct from BMU-recorded, checked landings; neither is silently converted into the other. BMU membership/licence evidence status is informational and not official registration or approval. Environmental records/actions are not required on this screen. USSD is deferred; a later gateway must use the same ownership and site-scope rules.
+
+Fisher BMU/KeFS references, licence details, and default vessel/gear metadata are stored on a private account-linked profile, separately from the BMU's participant record. Profile input is explicitly self-reported until an authorised verification process is designed; it does not assert KeFS lookup or registration. Landing records retain the actual trip context (vessel, ownership/registration, crew, grounds, gear/count and duration), while per-species batches retain measured weight and source. Per-batch sale status, amount and direct cost categories are fisher-entered financial records. Report received sales and recorded costs separately; calculate a net result only when payment is marked received and the fisher has marked direct costs complete. Incomplete values are not zero, and summaries are not receipts, official BMU accounts or verified profit.
+
+### Local prototype topology
+
+Local application development and software acceptance use a dedicated Docker PostgreSQL test container (`mvuvi-next-disposable`, loopback port 55432) and the existing private filesystem adapter under its local-only loopback restriction. Never target the production-linked database for tests. The container proves local schema/persistence only; it is not a selected hosted server, phone-reachable upload topology, physical-device acceptance, or field readiness. Keep media local and private until a supported deployed storage/network target is separately selected.
+
 ## Revised actor and connector agreement
 
 NEXT-CONTRACTS must define site/capability grants for landing attendants, Mvuvi Net environmental operators and environmental reviewers. Existing reporter/reviewer roles do not automatically grant all new capabilities. Partner environmental scope must not expose private catches/income; fisher participation does not require environmental reporting.

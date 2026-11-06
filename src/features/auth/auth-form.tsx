@@ -49,7 +49,7 @@ function AuthFormFrame({
     <form className="space-y-5" noValidate onSubmit={onSubmit}>
       <div>
         <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-          {t("Mvuvi reporter")}
+          {t("Mvuvi account")}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
           {t(title)}
@@ -136,7 +136,7 @@ export function RegistrationForm() {
 
       setStatus({
         success:
-          "If this email can be registered, a verification link is on its way. Open it to activate your reporter account, then sign in.",
+          "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.",
       });
     } catch {
       setStatus({
@@ -151,10 +151,10 @@ export function RegistrationForm() {
   return (
     <AuthFormFrame
       busy={busy}
-      description="Create an account to keep your community reports linked to you."
+      description="Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately."
       onSubmit={submit}
       status={status}
-      submitLabel="Create reporter account"
+      submitLabel="Create Mvuvi account"
       title="Join Mvuvi"
     >
       <label
@@ -287,7 +287,7 @@ export function SignInForm({
   return (
     <AuthFormFrame
       busy={busy}
-      description="Sign in to continue to your private reporter space."
+      description="Sign in to open your fishing, BMU or coastal-waste workspace."
       onSubmit={submit}
       status={status}
       notice={
@@ -488,7 +488,7 @@ export function ResetPasswordForm({
   return (
     <AuthFormFrame
       busy={busy}
-      description="Choose a new password for your reporter account."
+      description="Choose a new password for your Mvuvi account."
       onSubmit={submit}
       status={status}
       notice={
@@ -568,7 +568,7 @@ export function EmailVerificationInstructions() {
       </h1>
       <p className="leading-7 text-slate-600">
         {t(
-          "Open the one-time link sent to your email address. Once verified, come back here to sign in to your reporter account.",
+          "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.",
         )}
       </p>
     </div>

@@ -1,6 +1,16 @@
 # Implementation work packages
 
-Authority: user clarification, 5 November 2026. Planning and handoff only; implementation has not started. Start with MVUVI-NEXT-BASELINE-01, then MVUVI-NEXT-CONTRACTS-01. This document refines the existing task queue rather than creating competing implementation tasks.
+Authority: user clarification, 5 November 2026. This document is the planning baseline plus a status handoff; the local prototype has started, but its flows are not contract, field, or production acceptance. The remaining package criteria below are not implied complete. This document refines the existing task queue rather than creating competing implementation tasks.
+
+## Local prototype status (6 November 2026)
+
+- `/fisher` shows the signed-in fisher’s own profile, BMU-linked landings and personal sale/cost entries. Self-entered identity details are not KeFS verification; incomplete costs are not zero.
+- `/bmu` provides assigned-site participant entry, trip context, manual species weights, landing history and separate-checker verification. It does not yet generate an official weighing slip, correction history or quarterly report.
+- `/environment` supports assigned-site image upload, human review, and referral preparation/download. The package is not sent. Upload is a file workflow, not a live drone connection.
+- After sign-in, `/dashboard` routes a user with one field assignment to that workspace; users with both field workspaces can choose. Unassigned direct access returns to the appropriate home. The shell only offers assigned staff workspaces.
+- `npm run field-ops:seed-local` creates synthetic roles and records only for the guarded disposable Docker database. It is not production account/site provisioning. No official KeFS connection, external referral dispatch, scale acceptance, or field deployment is claimed.
+
+The prototype currently uses provisional interface choices. Contract acceptance, hosted/phone-reachable media topology, local forms/delegations, slip/reporting requirements, and field validation remain open.
 
 ## Product boundary
 

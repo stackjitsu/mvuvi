@@ -73,13 +73,31 @@ import { LocaleSwitcher } from '@/features/locale/locale-switcher';
 export default function ConceptFixture() { return <main className="mx-auto max-w-5xl p-4 sm:p-8"><div className="mb-4 flex justify-end"><LocaleSwitcher /></div><CommunityChannelSimulations /></main>; }
 `,
   );
-  const coastalFixture = join(app, "src/app/coastal-fixture");
-  await mkdir(coastalFixture, { recursive: true });
+  const fisherDashboardFixture = join(app, "src/app/fisher-dashboard-fixture");
+  await mkdir(fisherDashboardFixture, { recursive: true });
   await writeFile(
-    join(coastalFixture, "page.tsx"),
+    join(fisherDashboardFixture, "page.tsx"),
     `import { ReporterHomeOverview } from '@/features/dashboard/reporter-home-overview';
 import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-export default function CoastalFixture() { return <main className="mx-auto min-h-screen w-full max-w-[1536px] px-4 py-6 sm:px-8 sm:py-8"><div className="mb-5 flex justify-end"><LocaleSwitcher /></div><ReporterHomeOverview /></main>; }
+export default function FisherDashboardFixture() { return <main className="mx-auto min-h-screen w-full max-w-[1536px] px-4 py-6 sm:px-8 sm:py-8"><div className="mb-5 flex justify-end"><LocaleSwitcher /></div><ReporterHomeOverview /></main>; }
+`,
+  );
+  const bmuFixture = join(app, "src/app/bmu-fixture");
+  await mkdir(bmuFixture, { recursive: true });
+  await writeFile(
+    join(bmuFixture, "page.tsx"),
+    `import { BmuWorkspace } from '@/features/bmu/bmu-workspace';
+import { LocaleSwitcher } from '@/features/locale/locale-switcher';
+export default function BmuFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><BmuWorkspace /></main>; }
+`,
+  );
+  const environmentFixture = join(app, "src/app/environment-fixture");
+  await mkdir(environmentFixture, { recursive: true });
+  await writeFile(
+    join(environmentFixture, "page.tsx"),
+    `import { EnvironmentalWorkspace } from '@/features/environment/environmental-workspace';
+import { LocaleSwitcher } from '@/features/locale/locale-switcher';
+export default function EnvironmentFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><EnvironmentalWorkspace /></main>; }
 `,
   );
   const reviewerMapFixture = join(
