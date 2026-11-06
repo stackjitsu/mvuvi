@@ -46,7 +46,7 @@ export function WorkspaceChooser({
   return (
     <main className="mx-auto min-h-[calc(100dvh-5rem)] max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
       <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-strong">
+        <p className="text-sm font-semibold text-brand-strong">
           {t("Mvuvi coastal operations")}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ocean-deep sm:text-4xl">
@@ -61,7 +61,7 @@ export function WorkspaceChooser({
       <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {workspaces.map((workspace) => (
           <Link
-            className="group flex min-h-52 flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className="group flex min-h-52 flex-col rounded-2xl border border-border bg-surface p-6 transition hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
             href={workspace.href}
             key={workspace.href}
           >

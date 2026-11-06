@@ -9,7 +9,7 @@ export function ReporterHomeOverview() {
   const { t } = useReporterLocale();
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-4">
-      <header className="rounded-[1.75rem] bg-ocean-deep p-6 text-white shadow-[0_18px_55px_rgba(10,60,75,0.17)] sm:p-9">
+      <header className="rounded-[1.75rem] bg-ocean-deep p-6 text-white sm:p-9">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-seafoam">
           {t("For Kenya’s coastal fishers")}
         </p>

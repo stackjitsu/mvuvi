@@ -246,6 +246,14 @@ The shape language uses soft, grounded geometries (`roundedness: 1`). Corner rad
 - Background `#ffffff`, border 1px solid `#cbd8d3`, border-radius 8px, padding 16px.
 - No hover floating; hover state changes border to `#086b62` for clickable items.
 
+### Inverse Workspace Hero
+
+- Used once per workspace home (`/fisher`, `/environment`, `/bmu`) as the single brand-emphasis surface.
+- Background `#0a3c4b` (ocean-deep), primary text `#ffffff`, supporting text `#d2f9f0`.
+- Flat surface: no diffuse drop shadow; the hero sits directly on the canvas.
+- Holds one primary action and at most one secondary action; the primary action uses the inverse (seafoam/white) treatment.
+- The workspace chooser does not use a hero — it is navigation, not a destination.
+
 ### Lists & Incident Rows
 
 - Minimum row height 56px.
