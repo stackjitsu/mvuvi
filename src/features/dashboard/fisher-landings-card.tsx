@@ -63,6 +63,7 @@ export function FisherLandingsCard() {
   const [hasMore, setHasMore] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
   const load = useCallback(async () => {
     const response = await fetch("/api/v1/landings", {
       credentials: "same-origin",
@@ -141,13 +142,13 @@ export function FisherLandingsCard() {
         </p>
       </div>
       {state === "loading" ? (
-        <p className="rounded-xl bg-canvas p-4 text-sm text-ink-muted">
+        <p className="rounded-xl border border-border bg-surface p-4 text-sm text-ink-muted">
           {t("Loading your landing records…")}
         </p>
       ) : state === "error" ? (
         <p
           role="alert"
-          className="rounded-xl bg-canvas p-4 text-sm text-ink-muted"
+          className="rounded-xl border border-danger/40 bg-surface p-4 text-sm text-danger"
         >
           {t("Your landing records could not be loaded.")}
         </p>
@@ -179,7 +180,7 @@ export function FisherLandingsCard() {
             />
           </div>
           {money.incompleteCount > 0 && (
-            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            <p className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
               {t(
                 "{count} catches still need sale or cost details, so net is not shown for them.",
                 { count: money.incompleteCount },
@@ -196,7 +197,7 @@ export function FisherLandingsCard() {
           {notice && (
             <p
               aria-live="polite"
-              className="rounded-lg bg-brand-soft p-3 text-sm"
+              className={`rounded-lg p-3 text-sm ${noticeError ? "border border-danger/40 bg-surface text-danger" : "bg-brand-soft"}`}
             >
               {notice}
             </p>
@@ -264,12 +265,14 @@ export function FisherLandingsCard() {
                               try {
                                 await load();
                                 setNotice(t("Catch finances saved."));
+                                setNoticeError(false);
                               } catch {
                                 setNotice(
                                   t(
                                     "Your landing records could not be loaded.",
                                   ),
                                 );
+                                setNoticeError(true);
                               }
                             }}
                           />
@@ -380,7 +383,7 @@ function CatchFinance({
             t("Net result not complete")
           ) : (
             <span
-              className={calculated < 0 ? "text-red-700" : "text-emerald-800"}
+              className={calculated < 0 ? "text-danger" : "text-brand-strong"}
             >
               {calculated < 0 ? t("Loss") : t("Net")} {kes(calculated, locale)}
             </span>
@@ -391,7 +394,7 @@ function CatchFinance({
         <label className="text-sm font-medium">
           {t("Was this catch sold?")}
           <select
-            className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-2"
+            className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-2"
             value={saleStatus}
             onChange={(event) => setSaleStatus(event.target.value)}
           >
@@ -404,7 +407,7 @@ function CatchFinance({
         <label className="text-sm font-medium">
           {t("Money from this catch (KES)")}
           <input
-            className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-2"
+            className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-2"
             type="number"
             min="0"
             step="0.01"
@@ -423,7 +426,7 @@ function CatchFinance({
           >
             <select
               aria-label={t("Cost category")}
-              className="min-h-10 rounded-lg border border-border bg-surface px-2"
+              className="min-h-11 rounded-lg border border-border bg-surface px-2"
               value={cost.category}
               onChange={(event) =>
                 setCosts((current) =>
@@ -444,7 +447,7 @@ function CatchFinance({
             </select>
             <input
               aria-label={t("Cost amount in KES")}
-              className="min-h-10 rounded-lg border border-border bg-surface px-2"
+              className="min-h-11 rounded-lg border border-border bg-surface px-2"
               type="number"
               min="0"
               step="0.01"
@@ -462,7 +465,7 @@ function CatchFinance({
             />
             <input
               aria-label={t("Cost note")}
-              className="min-h-10 rounded-lg border border-border bg-surface px-2"
+              className="min-h-11 rounded-lg border border-border bg-surface px-2"
               maxLength={240}
               placeholder={t("Optional note")}
               value={cost.note}
@@ -475,7 +478,7 @@ function CatchFinance({
               }
             />
             <button
-              className="min-h-10 rounded-lg border border-border px-3 text-sm"
+              className="min-h-11 rounded-lg border border-border px-3 text-sm"
               onClick={() =>
                 setCosts((current) => current.filter((_, i) => i !== index))
               }
@@ -486,7 +489,7 @@ function CatchFinance({
           </div>
         ))}
         <button
-          className="min-h-10 rounded-lg border border-border px-3 text-sm font-medium"
+          className="min-h-11 rounded-lg border border-border px-3 text-sm font-medium"
           onClick={() =>
             setCosts((current) => [
               ...current,
@@ -513,12 +516,12 @@ function CatchFinance({
         )}
       </p>
       {error && (
-        <p className="mt-2 text-sm text-red-700" role="alert">
+        <p className="mt-2 text-sm text-danger" role="alert">
           {error}
         </p>
       )}
       <button
-        className="mt-3 min-h-10 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+        className="mt-3 min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
         disabled={busy}
         onClick={() => void save()}
         type="button"

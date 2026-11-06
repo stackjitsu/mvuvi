@@ -40,6 +40,7 @@ export function FisherProfileCard() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -88,6 +89,7 @@ export function FisherProfileCard() {
     event.preventDefault();
     setSaving(true);
     setNotice("");
+    setNoticeError(false);
     try {
       const response = await fetch("/api/v1/fisher/profile", {
         method: "PUT",
@@ -108,6 +110,7 @@ export function FisherProfileCard() {
           ? cause.message
           : t("Fisher details could not be saved."),
       );
+      setNoticeError(true);
     } finally {
       setSaving(false);
     }
@@ -130,7 +133,7 @@ export function FisherProfileCard() {
   return (
     <section
       aria-labelledby="fisher-profile-heading"
-      className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7"
+      className="rounded-2xl border border-border bg-surface p-5 sm:p-7"
     >
       <p className="text-sm font-semibold text-brand-strong">
         {t("Your BMU and KeFS details")}
@@ -155,11 +158,11 @@ export function FisherProfileCard() {
         </summary>
         <div className="border-t border-border p-4 sm:p-5">
           {state === "loading" ? (
-            <p className="mt-4 text-sm text-ink-muted">
+            <p className="mt-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-muted">
               {t("Loading fisher details…")}
             </p>
           ) : state === "error" ? (
-            <p className="mt-4 text-sm text-ink-muted">
+            <p className="mt-4 rounded-lg border border-danger/40 bg-surface p-3 text-sm text-danger">
               {t("Fisher details could not be loaded.")}
             </p>
           ) : (
@@ -196,7 +199,7 @@ export function FisherProfileCard() {
               {notice && (
                 <p
                   aria-live="polite"
-                  className="rounded-lg bg-brand-soft p-3 text-sm sm:col-span-2"
+                  className={`rounded-lg p-3 text-sm sm:col-span-2 ${noticeError ? "border border-danger/40 bg-surface text-danger" : "bg-brand-soft"}`}
                 >
                   {notice}
                 </p>

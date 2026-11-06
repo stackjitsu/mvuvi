@@ -1,7 +1,7 @@
 # Role-aware reporter home dashboard — component design pass
 
-Status: design in progress — Batch 1 (shell / chooser / hero), Batch 2 (environmental workspace) and Batch 3 (BMU workspace) complete; fisher landings/profile cards next.
-Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`, `bmu-workspace.tsx`).
+Status: design in progress — Batch 1 (shell / chooser / hero), Batch 2 (environmental workspace), Batch 3 (BMU workspace) and Batch 4 (fisher landings/profile cards) complete; two system-wide decisions open.
+Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`, `bmu-workspace.tsx`, `fisher-landings-card.tsx`, `fisher-profile-card.tsx`).
 Updated: 2026-11-06
 
 ## Dashboard purpose
@@ -26,7 +26,7 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 3. Inverse workspace hero — **reviewed: aligned (documented in DESIGN.md)**
 4. Environmental workspace — **reviewed: fixes applied**
 5. BMU workspace — **reviewed: fixes applied**
-6. Fisher landings/profile cards — pending review
+6. Fisher landings/profile cards — **reviewed: fixes applied**
 
 ## Batch 1 — shell, chooser, inverse hero
 
@@ -100,9 +100,33 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - ⚠️ Primary actions use ocean-deep instead of sea-green `#086b62` — same system-wide decision as Batch 2.
 - ⚠️ Card radius `rounded-2xl` (16px) versus 8px in DESIGN.md — same system-wide decision.
 
-## Next batches
+## Batch 4 — Fisher landings and profile cards (`/fisher`)
 
-- Batch 4: Fisher landings/profile cards (linked landings, sale and trip costs).
+**Question:** What did my BMU link to me, and what money have I actually received?
+
+### Components
+
+1. **Landings header** — eyebrow "Your fishing account" / h2 "My BMU landings and money" plus a scope sentence.
+2. **Finance metrics** — four paper metric cards: checked catch weight, sale money received, costs recorded, net-so-far (with "not enough data yet" honesty).
+3. **Incomplete-data warning** — catches needing sale or cost details; net is not shown for them.
+4. **Landing disclosures** — paper cards: site, date, late-entry marker, total kg, species, status pill, trip details, per-catch finance editor (sale status, amount, costs, costs-complete confirmation), save action.
+5. **Profile card** — private BMU/KeFS/licence/vessel/gear details in a disclosure; self-reported source note; save action.
+
+### Findings
+
+- ✅ Paper cards, status pills, metric cards, disclosures and honesty rules (no zero for unknown, net only when complete) align with the design system and product boundaries.
+- ✅ Loading and error states now use paper/alert surfaces.
+- ✅ Error notices now use the `danger` tone instead of success `brand-soft`.
+- ✅ Raw Tailwind amber warning now uses `signal` / `sand` tokens.
+- ✅ Raw `red-700` / `emerald-800` net-result colors now use `danger` / `brand-strong` tokens.
+- ✅ All inputs and action controls raised to 44px (`min-h-11`).
+- ✅ Decorative `shadow-sm` removed from the profile card.
+- ⚠️ Primary actions use ocean-deep instead of sea-green `#086b62` — system-wide decision.
+- ⚠️ Card radius `rounded-2xl` (16px) versus 8px in DESIGN.md — system-wide decision.
+
+### Design pass status
+
+All four batches are complete. Remaining work is the two system-wide decisions (primary action color, card radius) plus Kiswahili copy review.
 
 ## Acceptance (design)
 
