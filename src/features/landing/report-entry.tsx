@@ -73,7 +73,7 @@ export function ReportEntry() {
           </p>
         </section>
 
-        <aside className="rounded-[1.75rem] bg-ocean-deep p-5 text-white shadow-[0_24px_60px_rgba(10,60,75,0.16)] sm:p-8">
+        <aside className="rounded-[1.75rem] bg-ocean-deep p-5 text-white sm:p-8">
           <div className="flex items-center gap-3">
             <MvuviMark className="text-seafoam" size={38} />
             <div>

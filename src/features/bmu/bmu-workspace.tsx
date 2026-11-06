@@ -887,11 +887,13 @@ function LandingCard({
         {landing.batches.map((batch) => (
           <li className="rounded-lg bg-canvas p-3 text-sm" key={batch.id}>
             <span className="font-semibold">{batch.speciesName}</span>
-            <span className="ml-2">{batch.netKg} kg</span>
+            <span className="ml-2">
+              {batch.netKg} {t("kg")}
+            </span>
             <span className="block text-xs text-ink-muted">
               {batch.grossKg === null
                 ? t("Manual entry")
-                : `${t("Gross")}: ${batch.grossKg} kg · ${t("Tare")}: ${batch.tareKg} kg`}
+                : `${t("Gross")}: ${batch.grossKg} ${t("kg")} · ${t("Tare")}: ${batch.tareKg} ${t("kg")}`}
             </span>
           </li>
         ))}

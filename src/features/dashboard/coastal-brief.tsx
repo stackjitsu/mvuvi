@@ -113,7 +113,7 @@ export function CoastalBrief() {
   return (
     <section
       aria-labelledby="marine-brief-heading"
-      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_10px_30px_rgba(10,60,75,0.055)]"
+      className="overflow-hidden rounded-2xl border border-border bg-surface"
     >
       <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#e7f6f5] via-[#f7fbf9] to-[#eaf1e9] px-5 py-6 sm:px-7 sm:py-7">
         <div
@@ -139,7 +139,7 @@ export function CoastalBrief() {
           <label className="grid min-w-48 gap-1.5 text-sm font-semibold text-ink">
             <span>{t("Choose a broad coast area")}</span>
             <select
-              className="min-h-12 rounded-xl border border-border bg-white px-3 text-base text-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="min-h-12 rounded-xl border border-border bg-white px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus"
               onChange={(event) => setArea(event.target.value as CoastalAreaId)}
               value={area}
             >

@@ -48,7 +48,7 @@ export function AuthPanel({
       </aside>
 
       <div className="flex min-h-screen min-w-0 items-center justify-center px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
-        <section className="motion-enter w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-[0_20px_60px_rgba(10,60,75,0.10)] sm:p-10">
+        <section className="motion-enter w-full max-w-lg rounded-2xl border border-border bg-surface p-6 sm:p-10">
           <div className="mb-8 flex items-center justify-between gap-4">
             <Link
               className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ocean-deep"

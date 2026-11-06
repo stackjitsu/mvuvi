@@ -35,7 +35,7 @@ export function JudgeDemoHub() {
         <div className="flex justify-end">
           <LocaleSwitcher />
         </div>
-        <header className="rounded-[1.75rem] bg-ocean-deep p-6 text-white shadow-sm sm:p-9">
+        <header className="rounded-[1.75rem] bg-ocean-deep p-6 text-white sm:p-9">
           <p className="text-sm font-semibold uppercase tracking-wide text-seafoam">
             {t("Open interactive demo")}
           </p>

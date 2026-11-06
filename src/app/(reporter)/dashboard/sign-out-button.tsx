@@ -124,10 +124,10 @@ export function SignOutButton({ userId }: { userId: string }) {
         <div
           aria-labelledby="discard-drafts-heading"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ocean-deep/60 p-4 text-left backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ocean-deep/60 p-4 text-left"
           role="dialog"
         >
-          <section className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+          <section className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-[0_2px_8px_rgba(23,59,53,0.08)]">
             <h2
               className="text-xl font-bold text-ink"
               id="discard-drafts-heading"

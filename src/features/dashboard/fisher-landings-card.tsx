@@ -370,7 +370,7 @@ function CatchFinance({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="font-semibold text-ink">
-            {batch.speciesName} · {batch.netKg} kg
+            {batch.speciesName} · {batch.netKg} {t("kg")}
           </h4>
           <p className="mt-1 text-xs text-ink-muted">
             {t("Measurement source: {source}", {

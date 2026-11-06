@@ -124,9 +124,14 @@ The reporter home is role-aware. `/dashboard` resolves the reporter's field-work
 - ✅ Primary actions migrated to brand sea-green (`bg-brand` / `bg-brand-strong`).
 - ✅ Card radius documented as 16px for workspace surfaces (8px controls, 4px badges).
 
-### Design pass status
+## System-wide follow-ups
 
-All four batches are complete and both system-wide decisions are resolved (brand primary actions, 16px workspace card radius). Remaining work is Kiswahili copy review (native).
+- ✅ Elevation sweep: decorative shadows removed from product surfaces — landing hero, demo hub hero, auth card, coastal brief card and select, reviewer hero CTA, and the mobile bottom navigation. The sign-out modal now uses the documented structural shadow (`0 2px 8px rgba(23,59,53,0.08)`) with no backdrop blur.
+- ✅ Kiswahili coverage audit: 200 `t()` keys across the new workspaces, 0 missing from `englishMessages`, 0 untranslated (only `kg`, which is intentionally identical). Remaining raw strings are the brand name "Mvuvi" and the technical "SHA-256:" prefix. Native copy review still recommended.
+
+## Design pass status
+
+All four batches are complete, both system-wide decisions are resolved (brand primary actions, 16px workspace card radius), and the elevation and Kiswahili coverage sweeps are done. Remaining work is native Kiswahili copy review.
 
 ## Acceptance (design)
 

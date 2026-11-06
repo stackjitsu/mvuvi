@@ -98,7 +98,7 @@ export function ReviewerDashboard() {
             </p>
           </div>
           <Link
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-white px-5 py-3 text-base font-bold text-ocean-deep shadow-sm transition-colors hover:bg-seafoam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-white px-5 py-3 text-base font-bold text-ocean-deep transition-colors hover:bg-seafoam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
             href="/review/queue"
           >
             <MvuviIcon aria-hidden="true" name="reports" size={20} />
