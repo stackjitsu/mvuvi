@@ -214,9 +214,16 @@ export function EnvironmentalWorkspace() {
       </header>
 
       {status === "loading" ? (
-        <p>{t("Loading assigned sites…")}</p>
+        <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+          {t("Loading assigned sites…")}
+        </p>
       ) : status === "error" ? (
-        <p role="alert">{t("Assigned sites could not be loaded.")}</p>
+        <p
+          className="rounded-xl border border-danger/40 bg-surface p-5 text-sm text-danger"
+          role="alert"
+        >
+          {t("Assigned sites could not be loaded.")}
+        </p>
       ) : sites.length === 0 ? (
         <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
           {t("No environmental sites are assigned to your account.")}
@@ -473,7 +480,7 @@ function SurveyCard({
           <p className="text-sm">{survey.reviewSummary}</p>
         )}
         {survey.referral && (
-          <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <div className="space-y-2 rounded-xl border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
             <p className="font-semibold">
               {t("Referral package prepared — not sent")}
             </p>
@@ -483,7 +490,7 @@ function SurveyCard({
               )}
             </p>
             <a
-              className="inline-flex min-h-10 items-center rounded-lg bg-ocean-deep px-4 font-semibold text-white"
+              className="inline-flex min-h-11 items-center rounded-lg bg-ocean-deep px-4 font-semibold text-white"
               href={`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys/${encodeURIComponent(survey.id)}/referral`}
             >
               {t("Download prepared referral package")}
@@ -503,7 +510,7 @@ function SurveyCard({
               <label className="block text-sm font-medium">
                 {t("Recipient category")}
                 <select
-                  className="mt-1 min-h-10 w-full rounded-lg border border-border bg-surface px-2"
+                  className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-2"
                   value={recipientCategory}
                   onChange={(event) => setRecipientCategory(event.target.value)}
                 >
@@ -526,7 +533,7 @@ function SurveyCard({
                 />
               </label>
               <button
-                className="min-h-10 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
                 disabled={busy || !summary.trim()}
                 onClick={() =>
                   onPrepareReferral(survey.id, recipientCategory, summary)
@@ -550,7 +557,7 @@ function SurveyCard({
             </label>
             <div className="flex flex-wrap gap-2">
               <button
-                className="min-h-10 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-ocean-deep px-4 text-sm font-semibold text-white disabled:opacity-60"
                 disabled={busy || !summary.trim()}
                 onClick={() => onReview(survey.id, "reviewed", summary)}
                 type="button"
@@ -558,7 +565,7 @@ function SurveyCard({
                 {t("Mark reviewed")}
               </button>
               <button
-                className="min-h-10 rounded-lg border border-border px-4 text-sm font-semibold disabled:opacity-60"
+                className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold disabled:opacity-60"
                 disabled={busy || !summary.trim()}
                 onClick={() => onReview(survey.id, "dismissed", summary)}
                 type="button"

@@ -1,70 +1,89 @@
 # Role-aware reporter home dashboard — component design pass
 
-Status: design in progress — Batch 1 aligned to the role-aware workspaces introduced upstream (`92b1028`).
-Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`).
+Status: design in progress — Batch 1 (shell / chooser / hero) and Batch 2 (environmental workspace) complete; BMU workspace next.
+Authority context: `docs/design/DESIGN.md` (design system), `docs/design/dashboard-wireframes.md`, and the current role-aware implementation (`workspace-chooser.tsx`, `reporter-home-overview.tsx`, `field-operations-shell.tsx`, `environmental-workspace.tsx`).
 Updated: 2026-11-06
 
 ## Dashboard purpose
 
 **Question:** Which workspace am I in, and what can I do now?
 
-The reporter home is now role-aware. `/dashboard` resolves the reporter's field-workspace access: a single permitted workspace redirects there, no field access redirects to `/fisher`, and a reporter with both BMU and environmental access sees a **workspace chooser**.
+The reporter home is role-aware. `/dashboard` resolves the reporter's field-workspace access: a single permitted workspace redirects there, no field access redirects to `/fisher`, and a reporter with both BMU and environmental access sees a **workspace chooser**.
 
 ## Routing and shells (as implemented)
 
-| Route | Shell | Content |
-|---|---|---|
-| `/dashboard` | `FieldOperationsShell` | `WorkspaceChooser` (multi-role) or redirect |
-| `/fisher` | `ReporterShell` | `ReporterHomeOverview` (fishing dashboard) |
-| `/environment` | `FieldOperationsShell` | `EnvironmentalWorkspace` (access-gated) |
-| `/bmu` | `FieldOperationsShell` | BMU workspace (access-gated) |
+| Route          | Shell                  | Content                                     |
+| -------------- | ---------------------- | ------------------------------------------- |
+| `/dashboard`   | `FieldOperationsShell` | `WorkspaceChooser` (multi-role) or redirect |
+| `/fisher`      | `ReporterShell`        | `ReporterHomeOverview` (fishing dashboard)  |
+| `/environment` | `FieldOperationsShell` | `EnvironmentalWorkspace` (access-gated)     |
+| `/bmu`         | `FieldOperationsShell` | BMU workspace (access-gated)                |
 
 ## Component sequence
 
 1. Field operations shell — **reviewed: aligned**
-2. Workspace chooser — **reviewed: divergences noted**
-3. Fisher home hero — **reviewed: divergences noted**
-4. Environmental workspace — pending review
+2. Workspace chooser — **reviewed: aligned (flat paper rule)**
+3. Inverse workspace hero — **reviewed: aligned (documented in DESIGN.md)**
+4. Environmental workspace — **reviewed: fixes applied**
 5. BMU workspace — pending review
 6. Fisher landings/profile cards — pending review
 
-## Batch 1 findings — alignment review
+## Batch 1 — shell, chooser, inverse hero
 
-### 1. Shell (`FieldOperationsShell`) — aligned
+### Shell (`FieldOperationsShell`) — aligned
 
 - Paper header (`bg-surface`) on canvas body; Mvuvi mark links to `/dashboard`.
 - Workspace nav is access-gated: BMU station, Coastal waste, My fishing records.
 - Compact locale switcher + sign-out in the header.
 - Consistent with DESIGN.md paper/ink hierarchy and 44px-class touch targets.
 
-### 2. Workspace chooser — paper cards, with divergences
+### Workspace chooser — resolved
 
-- Cards use paper surface (`bg-surface`), 1px border, icon tile, title, description, and an "Open workspace" affordance.
-- **Divergence — shadows/hover lift:** `shadow-sm` plus `hover:-translate-y-0.5 hover:shadow-lg`. DESIGN.md excludes decorative shadows and hover floating; its rule is "No hover floating; hover state changes border to `#086b62`".
-- **Divergence — uppercase eyebrow:** "Mvuvi coastal operations" is rendered uppercase; DESIGN.md requires sentence case for interface copy.
-- Advisory note (sand/signal left border) is consistent with the signal palette and the "not official registration" boundary.
+- Flat paper cards (`bg-surface`, 1px border); no decorative shadow and no hover lift.
+- Hover changes the border to brand, per the DESIGN.md rule.
+- Eyebrow copy is sentence case (uppercase styling removed).
+- Advisory note (sand/signal left border) keeps the "not official registration" boundary.
 
-### 3. Fisher home hero — divergence to decide
+### Inverse workspace hero — resolved
 
-- Ocean-deep (`#0a3c4b`) hero card, white text, `shadow-[0_18px_55px_rgba(10,60,75,0.17)]`, two actions:
-  - Primary: "Check my landings and money" (seafoam fill)
-  - Secondary: "Add a personal catch note" (outlined)
-- DESIGN.md favors flat paper surfaces; heavy diffuse shadows are excluded except for modal sheets. The dark hero introduces a second visual language next to the paper shell.
-- **Decision needed:** keep the ocean-deep hero as a documented fisher-brand exception, or restyle it to the paper/ink system.
+- The ocean-deep hero is now a documented component — **Inverse Workspace Hero** in `DESIGN.md`.
+- Used once per workspace home (`/fisher`, `/environment`, `/bmu`): ocean-deep `#0a3c4b`, white/seafoam text, flat (no diffuse shadow), one primary and at most one secondary action.
+- Fisher hero shadow removed so all three workspaces match; the chooser deliberately has no hero.
 
-### Open questions — Batch 1
+## Batch 2 — Environmental workspace (`/environment`)
 
-- Should fisher, environment and BMU homes share one hero treatment?
-- Do we bring chooser cards back to the flat paper rule (remove shadow/lift, use border-change hover)?
-- Kiswahili labels for the new workspace copy (native review required).
+**Question:** Which assigned image needs evidence review, and what referral should I prepare?
+
+### Components
+
+1. **Inverse hero** — "Coastal waste workspace" / "Coastal evidence review" plus a scope sentence (original image upload, authorised review, no live drone connection, referral does not send).
+2. **Assigned-site selector** — labelled select on paper surface, 48px height.
+3. **Import original image form** (`environment_operator` only) — file, survey reference, capture time, camera GPS, observed waste position, save action.
+4. **Notice** — `aria-live="polite"` on `brand-soft`.
+5. **Environmental evidence list** — paper survey cards: private photo, survey reference, SHA-256, capture and position details, review status; referral-prepared notice with download; prepare-referral form and human-review controls for `environment_reviewer`.
+
+### Findings
+
+- ✅ Hero, cards and forms follow the paper/ink hierarchy; capability gates (operator vs reviewer) are explicit.
+- ✅ Empty states are first-class paper cards; the private photo route rechecks site capability.
+- ✅ Loading and error states now use paper/alert surfaces (previously bare text).
+- ✅ Referral-prepared warning now uses `signal`/`sand` tokens (previously raw Tailwind amber).
+- ✅ Action controls raised from 40px (`min-h-10`) to 44px (`min-h-11`).
+- ⚠️ Primary actions use ocean-deep (`bg-ocean-deep`) instead of the design-system sea-green `#086b62`. The pattern is consistent across fisher / BMU / environment, so it is one system decision, not a local fix.
+- ⚠️ Card radius is `rounded-2xl` (16px) across the new workspaces versus 8px in DESIGN.md.
+
+### Open decisions (system-wide)
+
+- Primary action color: ocean-deep vs sea-green `#086b62`.
+- Card radius standard: keep 16px for workspace surfaces or return to 8px.
+- Kiswahili copy review for the new workspace strings (native review required).
 
 ## Next batches
 
-- Batch 2: Environmental workspace components (assigned image review, referral preparation).
 - Batch 3: BMU workspace components (landings, trip details, weights).
 - Batch 4: Fisher landings/profile cards (linked landings, sale and trip costs).
 
-## Acceptance for Batch 1 (design)
+## Acceptance (design)
 
 - Role-aware routing is reflected in the design, not the older single-screen home.
 - Paper/ink hierarchy and access boundaries are explicit.
