@@ -1,0 +1,12 @@
+Wokwi components:
+- ESP32 DevKit C v4 (board-esp32-devkit-c-v4)
+- HC-SR04 ultrasonic distance sensor (wokwi-hc-sr04)
+- 1 kOhm resistor and 2 kOhm resistor for the ESP32 ECHO voltage divider
+- Momentary pushbutton for capture
+
+Firmware platform:
+- ESP32 Arduino core (installed through Arduino CLI or PlatformIO; Wokwi does not compile the firmware)
+- Arduino.h and esp_system.h (included with the ESP32 Arduino core)
+- External Arduino libraries: none
+
+The HC-SR04 is a generic simulator proxy, not a Milesight sensor. The Wokwi project emits synthetic serial telemetry only; it does not include LoRaWAN, a gateway, or an application backend.

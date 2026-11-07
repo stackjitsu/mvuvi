@@ -14,10 +14,10 @@ import {
 
 const inputClassName =
   "min-h-12 w-full rounded border border-border bg-surface px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const labelClassName = "block space-y-2 text-sm font-semibold text-slate-900";
+const labelClassName = "block space-y-2 text-sm font-semibold text-ink";
 const UNITS = ["kg", "piece", "crate", "bucket"] as const;
 
-export function CatchLog() {
+export function CatchLog({ readOnly = true }: { readOnly?: boolean }) {
   const { t, locale } = useReporterLocale();
   const [items, setItems] = useState<CatchRecord[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -152,171 +152,182 @@ export function CatchLog() {
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="catch-form-heading">
-        <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-          {t("Catch & sales")}
-        </p>
-        <h1
-          className="mt-2 text-2xl font-semibold tracking-tight text-ink"
-          id="catch-form-heading"
-        >
-          {t("Add a personal catch note")}
-        </h1>
-        <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
+      {!readOnly && (
+        <section aria-labelledby="catch-form-heading">
+          <p className="text-sm font-medium text-[var(--color-ink-muted)]">
+            {t("Catch & sales")}
+          </p>
+          <h1
+            className="mt-2 text-2xl font-semibold tracking-tight text-ink"
+            id="catch-form-heading"
+          >
+            {t("Add a personal catch note")}
+          </h1>
+          <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
+            {t(
+              "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.",
+            )}
+          </p>
+
+          <form
+            className="mt-6 space-y-6 border border-border bg-surface p-5 sm:p-6"
+            onSubmit={(event) => void handleSubmit(event)}
+          >
+            <div>
+              <label className={labelClassName} htmlFor="catch-occurred-at">
+                {t("Date and time of catch")}
+                <input
+                  className={inputClassName}
+                  id="catch-occurred-at"
+                  onChange={(event) => setOccurredAt(event.currentTarget.value)}
+                  required
+                  type="datetime-local"
+                  value={occurredAt}
+                />
+              </label>
+              <FieldError errors={fieldErrors} name="occurredAt" />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className={labelClassName} htmlFor="catch-species">
+                  {t("Species or catch name")}
+                  <input
+                    className={inputClassName}
+                    id="catch-species"
+                    maxLength={120}
+                    onChange={(event) =>
+                      setSpeciesName(event.currentTarget.value)
+                    }
+                    required
+                    type="text"
+                    value={speciesName}
+                  />
+                </label>
+                <FieldError errors={fieldErrors} name="speciesName" />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="catch-area">
+                  {t("Fishing area")}{" "}
+                  <span className="font-normal text-ink-muted">
+                    {t("(optional)")}
+                  </span>
+                  <input
+                    className={inputClassName}
+                    id="catch-area"
+                    maxLength={120}
+                    onChange={(event) =>
+                      setFishingArea(event.currentTarget.value)
+                    }
+                    type="text"
+                    value={fishingArea}
+                  />
+                </label>
+                <FieldError errors={fieldErrors} name="fishingArea" />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className={labelClassName} htmlFor="catch-quantity">
+                  {t("Quantity")}
+                  <input
+                    className={inputClassName}
+                    id="catch-quantity"
+                    min="0"
+                    onChange={(event) => setQuantity(event.currentTarget.value)}
+                    required
+                    step="0.001"
+                    type="number"
+                    value={quantity}
+                  />
+                </label>
+                <FieldError errors={fieldErrors} name="quantity" />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="catch-unit">
+                  {t("Unit")}
+                  <select
+                    className={inputClassName}
+                    id="catch-unit"
+                    onChange={(event) =>
+                      setUnit(
+                        event.currentTarget.value as (typeof UNITS)[number],
+                      )
+                    }
+                    value={unit}
+                  >
+                    {UNITS.map((option) => (
+                      <option key={option} value={option}>
+                        {unitLabel(option, t)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <FieldError errors={fieldErrors} name="unit" />
+              </div>
+              <div>
+                <label className={labelClassName} htmlFor="catch-value">
+                  {t("Value of this catch (KES)")}{" "}
+                  <span className="font-normal text-ink-muted">
+                    {t("(optional)")}
+                  </span>
+                  <input
+                    className={inputClassName}
+                    id="catch-value"
+                    min="0"
+                    onChange={(event) => setValue(event.currentTarget.value)}
+                    step="0.01"
+                    type="number"
+                    value={value}
+                  />
+                </label>
+                <FieldError errors={fieldErrors} name="totalValueCents" />
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClassName} htmlFor="catch-notes">
+                {t("Notes")}{" "}
+                <span className="font-normal text-ink-muted">
+                  {t("(optional)")}
+                </span>
+                <textarea
+                  className={`${inputClassName} min-h-24 resize-y`}
+                  id="catch-notes"
+                  maxLength={1_000}
+                  onChange={(event) => setNotes(event.currentTarget.value)}
+                  rows={3}
+                  value={notes}
+                />
+              </label>
+              <FieldError errors={fieldErrors} name="notes" />
+            </div>
+
+            {formError ? (
+              <p className="text-sm font-medium text-danger" role="alert">
+                {formError}
+              </p>
+            ) : null}
+            {saved ? (
+              <p className="text-sm font-medium text-brand-strong" role="status">
+                {t("Catch record saved.")}
+              </p>
+            ) : null}
+
+            <Button disabled={submitting} type="submit">
+              {submitting ? t("Saving catch record…") : t("Save catch record")}
+            </Button>
+          </form>
+        </section>
+      )}
+      {readOnly && (
+        <p className="rounded-xl border border-border bg-surface p-4 text-sm text-ink-muted">
           {t(
-            "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.",
+            "Historical records remain available. Ask Mvuvi for help with new records or corrections.",
           )}
         </p>
-
-        <form
-          className="mt-6 space-y-6 border border-border bg-surface p-5 sm:p-6"
-          onSubmit={(event) => void handleSubmit(event)}
-        >
-          <div>
-            <label className={labelClassName} htmlFor="catch-occurred-at">
-              {t("Date and time of catch")}
-              <input
-                className={inputClassName}
-                id="catch-occurred-at"
-                onChange={(event) => setOccurredAt(event.currentTarget.value)}
-                required
-                type="datetime-local"
-                value={occurredAt}
-              />
-            </label>
-            <FieldError errors={fieldErrors} name="occurredAt" />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClassName} htmlFor="catch-species">
-                {t("Species or catch name")}
-                <input
-                  className={inputClassName}
-                  id="catch-species"
-                  maxLength={120}
-                  onChange={(event) =>
-                    setSpeciesName(event.currentTarget.value)
-                  }
-                  required
-                  type="text"
-                  value={speciesName}
-                />
-              </label>
-              <FieldError errors={fieldErrors} name="speciesName" />
-            </div>
-            <div>
-              <label className={labelClassName} htmlFor="catch-area">
-                {t("Fishing area")}{" "}
-                <span className="font-normal text-slate-500">
-                  {t("(optional)")}
-                </span>
-                <input
-                  className={inputClassName}
-                  id="catch-area"
-                  maxLength={120}
-                  onChange={(event) =>
-                    setFishingArea(event.currentTarget.value)
-                  }
-                  type="text"
-                  value={fishingArea}
-                />
-              </label>
-              <FieldError errors={fieldErrors} name="fishingArea" />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className={labelClassName} htmlFor="catch-quantity">
-                {t("Quantity")}
-                <input
-                  className={inputClassName}
-                  id="catch-quantity"
-                  min="0"
-                  onChange={(event) => setQuantity(event.currentTarget.value)}
-                  required
-                  step="0.001"
-                  type="number"
-                  value={quantity}
-                />
-              </label>
-              <FieldError errors={fieldErrors} name="quantity" />
-            </div>
-            <div>
-              <label className={labelClassName} htmlFor="catch-unit">
-                {t("Unit")}
-                <select
-                  className={inputClassName}
-                  id="catch-unit"
-                  onChange={(event) =>
-                    setUnit(event.currentTarget.value as (typeof UNITS)[number])
-                  }
-                  value={unit}
-                >
-                  {UNITS.map((option) => (
-                    <option key={option} value={option}>
-                      {unitLabel(option, t)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <FieldError errors={fieldErrors} name="unit" />
-            </div>
-            <div>
-              <label className={labelClassName} htmlFor="catch-value">
-                {t("Value of this catch (KES)")}{" "}
-                <span className="font-normal text-slate-500">
-                  {t("(optional)")}
-                </span>
-                <input
-                  className={inputClassName}
-                  id="catch-value"
-                  min="0"
-                  onChange={(event) => setValue(event.currentTarget.value)}
-                  step="0.01"
-                  type="number"
-                  value={value}
-                />
-              </label>
-              <FieldError errors={fieldErrors} name="totalValueCents" />
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClassName} htmlFor="catch-notes">
-              {t("Notes")}{" "}
-              <span className="font-normal text-slate-500">
-                {t("(optional)")}
-              </span>
-              <textarea
-                className={`${inputClassName} min-h-24 resize-y`}
-                id="catch-notes"
-                maxLength={1_000}
-                onChange={(event) => setNotes(event.currentTarget.value)}
-                rows={3}
-                value={notes}
-              />
-            </label>
-            <FieldError errors={fieldErrors} name="notes" />
-          </div>
-
-          {formError ? (
-            <p className="text-sm font-medium text-red-800" role="alert">
-              {formError}
-            </p>
-          ) : null}
-          {saved ? (
-            <p className="text-sm font-medium text-emerald-800" role="status">
-              {t("Catch record saved.")}
-            </p>
-          ) : null}
-
-          <Button disabled={submitting} type="submit">
-            {submitting ? t("Saving catch record…") : t("Save catch record")}
-          </Button>
-        </form>
-      </section>
+      )}
 
       <section aria-labelledby="catch-history-heading">
         <h2
@@ -326,7 +337,7 @@ export function CatchLog() {
           {t("Your catch records")}
         </h2>
         {listError ? (
-          <p className="mt-4 text-sm font-medium text-red-800" role="alert">
+          <p className="mt-4 text-sm font-medium text-danger" role="alert">
             {listError}
           </p>
         ) : null}
@@ -355,7 +366,7 @@ export function CatchLog() {
                     {formatQuantity(item.quantity, item.unit, locale, t)}
                   </p>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted">
                   {item.totalValueCents !== null ? (
                     <span>
                       {t("Total value")}:{" "}
@@ -373,7 +384,7 @@ export function CatchLog() {
                   ) : null}
                 </div>
                 {item.notes ? (
-                  <p className="mt-2 text-sm leading-6 text-slate-700">
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">
                     {item.notes}
                   </p>
                 ) : null}
@@ -407,7 +418,7 @@ function FieldError({
 }) {
   const message = errors[name]?.[0];
   return message ? (
-    <p className="mt-1 text-sm font-medium text-red-800" role="alert">
+    <p className="mt-1 text-sm font-medium text-danger" role="alert">
       {message}
     </p>
   ) : null;

@@ -24,6 +24,13 @@ export async function POST(request: Request, context: RouteContext) {
         "Landing attendant access is required for this site.",
       );
     }
+    if (process.env.NODE_ENV === "production") {
+      return error(
+        403,
+        "LOCAL_SIMULATOR_DISABLED",
+        "Local simulated readings are disabled in production.",
+      );
+    }
 
     const input: unknown = await request.json().catch(() => null);
     const reading = parseReading(input);

@@ -1,5 +1,9 @@
 import { prisma } from "@/db/client";
 import {
+  retiredSelfServiceResponse,
+  selfServiceRetired,
+} from "@/server/application/retired-self-service";
+import {
   getReporterIdentity,
   ReporterAuthorizationError,
 } from "@/server/auth/reporter-identity";
@@ -16,6 +20,7 @@ const costCategories = [
 ] as const;
 
 export async function POST(request: Request, context: RouteContext) {
+  if (selfServiceRetired()) return retiredSelfServiceResponse();
   try {
     const fisher = await getReporterIdentity(request.headers);
     const { landingId, batchId } = await context.params;

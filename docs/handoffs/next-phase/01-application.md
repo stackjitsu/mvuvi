@@ -1,23 +1,11 @@
-# Application owner handoff
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
 
-Tasks: NEXT-BASELINE, NEXT-CONTRACTS, NEXT-LANDINGS, NEXT-REFERRALS, NEXT-INTEGRATE (full IDs in ledger).
-One accountable frontend/backend writer. Reuse current auth/reviews/validation and data; inspect installed Next docs before code changes per AGENTS.
-Own Next.js UI/API, Prisma/migrations, app tests, storage/auth/network topology and map rendering. Project owner supplies ML/GIS/device contracts, not direct database writes.
-First reproduce startup, commands and failures without printing .env; name disposable DB before migration tests. Resolve phone storage access: loopback photo-storage exception is not a hosted/phone solution.
-Implement additive landing + batch + measurement + verification/history with minimum role scope. Build referral preparation and attributed manual external-event records; no agency dispatch. Do not build recovery/payment workflows.
-Consume simulator events through agreed ingress; verify session/device trust; keep synthetic provenance. Accept GIS fixtures without changing issue-grid privacy thresholds.
-Evidence: changed paths, exact checks/targets, saved/reloaded flows, denied cross-scope actions, migration behaviour, retry/revision conflicts, screenshots EN/SW, known limits. No partial UI masquerading as persisted workflow.
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
 
-## Concrete changes and joins
+# Application owner — interactive product delivery
 
-Read 08-work-packages.md for acceptance and boundaries. Define site/capability assignments, landing station context, additive landing/batch/measurement history and weighing slip. Add partner/operator survey intake and source-linked review/referral; partner scope must not expose private catch/income. Preserve voluntary existing reporting.
+Read 10-delivery-reset.md and 11-interactive-integrations.md. Own Next UI/API, auth, private storage, persistence, additive schema, shared tests and browser/phone topology. Reuse existing work.
 
-Own both connection receivers: authenticated measurement ingress/binding/confirmation, and original-image upload/private media/provenance persistence. GIS supplies coordinates; IoT supplies transport; ML supplies suggestions. Species result attachment to the selected batch is app-owned and covered by NEXT-INTEGRATE with coordinated ML interfaces. Failures must preserve manual species entry and human review.
+Implement focused reference-aligned screens; real species results linked to selected batch; real waste results linked to saved survey; authorised station/device ingestion; nonfinancial outputs and private fisher summaries. Device/ML owners supply actual protocols, runtime and samples, not direct DB writes. Existing transient demo endpoints alone do not satisfy record integration.
 
-Implementation order: baseline -> contracts -> landings -> referrals -> integration. Include supported phone/device topology and private storage before claiming field readiness. No direct device-to-database or browser-to-privileged-ML path.
-
-## BMU procedures to implement
-
-Apply 09-bmu-manual-alignment.md. NEXT-LANDINGS includes compact reusable vessel/trip/effort context, per-type weights and optional sourced price/kg, occurred versus recorded times and measured versus reported-later provenance. Attribute collection/weighing/checking; enforce agreed capabilities and separation. Output a weighing slip that cannot imply payment.
-
-Provide period totals by fish type, completeness/price coverage and a reviewable quarterly summary/export for authorised reporting capabilities. Distinguish prepared/reviewed/exported from external submission. Support unknown fields without fake zero values; no automatic CPUE, official-form compatibility claim or financial ledger. Keep existing CatchRecord semantics and private records.
+Use actual mode/status in UI. Preserve manual entry, model-failure review, original media, idempotency, correction lineage and separate checking. No silently mocked output, physical-source flag trust, fictitious financial values or official authority claims. Evidence includes populated full-shell EN/SW phone/desktop comparison plus saved/reloaded authenticated journeys. Read installed Next guides before code.

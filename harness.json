@@ -4,7 +4,7 @@
   "status": "active",
   "project": {
     "name": "Mvuvi",
-    "goal": "Deliver BMU-led assisted landings with trip context, manual/simulated weighing, nonfinancial weighing slips and reviewable summaries, plus partner/operator-reviewed pollution and imported aerial evidence by 9 November 2026; preserve private records and test actual devices on 10 November. Full accounting/enforcement is deferred."
+    "goal": "Deliver assisted checked fisheries records and reviewed coastal waste evidence with bounded one-site/one-waste-point collection coordination. Preserve private fisher information and real model/device provenance. Species/weight integration availability needs evidence linkage; waste Wokwi is deferred. Use current concept and source-qualified defence pack; no unmeasured environmental or revenue claims."
   },
   "architecture": {
     "contextMap": "docs/architecture/context-map.md",

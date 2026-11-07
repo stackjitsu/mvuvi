@@ -1,18 +1,10 @@
-import { ReporterShell } from "@/components/reporter-shell";
-import { CorrectionForm } from "@/features/reports/correction-form";
-import { requireReporter } from "@/features/reports/require-reporter";
+import { redirect } from "next/navigation";
 
-export default async function CorrectReportPage({
+export default async function RetiredCorrectionPage({
   params,
 }: {
   params: Promise<{ reportId: string }>;
 }) {
-  const identity = await requireReporter();
   const { reportId } = await params;
-
-  return (
-    <ReporterShell userId={identity.userId}>
-      <CorrectionForm reportId={reportId} />
-    </ReporterShell>
-  );
+  redirect(`/reports/${encodeURIComponent(reportId)}`);
 }

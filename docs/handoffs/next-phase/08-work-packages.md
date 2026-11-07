@@ -1,3 +1,9 @@
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
+
+> Current integration amendment (6 November): read `docs/handoffs/next-phase/11-interactive-integrations.md` together with `10-delivery-reset.md`. Target real species/waste inference inside operational records and confirmed hardware interaction; simulation is a labelled fallback/test aid. Unknown hardware blocks only its physical acceptance.
+
+> Dispatch update (6 November): read `10-delivery-reset.md` in this directory first. Its ALIGN queue, visual references and scoped local authority supersede conflicting sequencing/blanket holds below. This file supplies domain detail, not a competing plan.
+
 # Implementation work packages
 
 Authority: user clarification, 5 November 2026. This document is the planning baseline plus a status handoff; the local prototype has started, but its flows are not contract, field, or production acceptance. The remaining package criteria below are not implied complete. This document refines the existing task queue rather than creating competing implementation tasks.

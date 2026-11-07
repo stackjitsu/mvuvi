@@ -692,7 +692,7 @@ export function ReportForm({
   if (isDraft && accountStatus !== "ready") {
     return (
       <section
-        className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+        className="rounded-2xl border border-border bg-white p-6 text-ink-muted"
         role="status"
       >
         {accountStatus === "checking" ? (
@@ -718,7 +718,7 @@ export function ReportForm({
 
   if (isDraft && (!draftReady || !draftRouteReady)) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">
+      <section className="rounded-2xl border border-border bg-white p-6 text-ink-muted">
         {draftStorageError ? (
           <p role="alert">
             {translateKnownOrFallback(
@@ -732,7 +732,7 @@ export function ReportForm({
         )}
         {draftStorageError && backHref ? (
           <a
-            className="mt-3 inline-block font-semibold text-teal-900 underline"
+            className="mt-3 inline-block font-semibold text-brand-strong underline"
             href={backHref}
           >
             {t("Back to saved drafts")}
@@ -759,7 +759,7 @@ export function ReportForm({
           )}
         </p>
         {correctionOf ? (
-          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+          <p className="mt-3 rounded-xl border border-sand bg-sand px-4 py-3 text-sm leading-6 text-ink">
             {t(
               "This creates a new report linked to the original. The original report and its photo remain unchanged. A new photo is required.",
             )}
@@ -791,14 +791,14 @@ export function ReportForm({
         {isDraft && backHref ? (
           backHref === "/offline" ? (
             <a
-              className="mt-3 inline-block font-semibold text-teal-900 underline"
+              className="mt-3 inline-block font-semibold text-brand-strong underline"
               href={backHref}
             >
               {t("Back to saved drafts")}
             </a>
           ) : (
             <Link
-              className="mt-3 inline-block font-semibold text-teal-900 underline"
+              className="mt-3 inline-block font-semibold text-brand-strong underline"
               href={backHref}
             >
               {t("Back to saved drafts")}
@@ -809,7 +809,7 @@ export function ReportForm({
 
       {draftStorageError ? (
         <div
-          className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950"
+          className="mb-4 rounded-xl border border-sand bg-sand px-4 py-3 text-sm leading-6 text-ink"
           role="alert"
         >
           {translateKnownOrFallback(
@@ -825,7 +825,7 @@ export function ReportForm({
 
       {requestError ? (
         <div
-          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
+          className="mb-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-6 text-danger"
           role="alert"
         >
           {translateKnownOrFallback(
@@ -850,7 +850,7 @@ export function ReportForm({
       >
         <div>
           <label
-            className="block space-y-2 text-sm font-semibold text-slate-900"
+            className="block space-y-2 text-sm font-semibold text-ink"
             htmlFor="report-photo"
           >
             {t("Photo")}
@@ -869,7 +869,7 @@ export function ReportForm({
             />
           </label>
           <p
-            className="mt-2 text-sm font-normal leading-5 text-slate-600"
+            className="mt-2 text-sm font-normal leading-5 text-ink-muted"
             id="photo-help"
           >
             {t(
@@ -888,11 +888,11 @@ export function ReportForm({
                   src={previewUrl}
                 />
               ) : null}
-              <p className="mt-2 break-all text-sm text-slate-700">
+              <p className="mt-2 break-all text-sm text-ink-muted">
                 {photo.name} · {formatBytes(photo.size)}
               </p>
               <button
-                className="mt-2 rounded-lg px-2 py-1 text-sm font-semibold text-teal-900 underline"
+                className="mt-2 rounded-lg px-2 py-1 text-sm font-semibold text-brand-strong underline"
                 onClick={() => {
                   photoInput.current?.click();
                 }}
@@ -906,7 +906,7 @@ export function ReportForm({
 
         <div>
           <label
-            className="block space-y-2 text-sm font-semibold text-slate-900"
+            className="block space-y-2 text-sm font-semibold text-ink"
             htmlFor="observed-at"
           >
             {t("Date and time observed")}
@@ -953,7 +953,7 @@ export function ReportForm({
               : t("Use my current location")}
           </button>
           {locationError ? (
-            <p className="text-sm font-medium text-amber-900" role="alert">
+            <p className="text-sm font-medium text-signal" role="alert">
               {translateKnownOrFallback(
                 locale,
                 locationError,
@@ -963,7 +963,7 @@ export function ReportForm({
           ) : null}
           {locationSource === "browser_geolocation" &&
           locationAccuracyMeters !== null ? (
-            <p className="text-sm leading-5 text-slate-600" role="status">
+            <p className="text-sm leading-5 text-ink-muted" role="status">
               {t("Approximate GPS accuracy")}: ±
               {formatAccuracy(locationAccuracyMeters, locale)} m.{" "}
               {t(
@@ -974,7 +974,7 @@ export function ReportForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
-                className="block space-y-2 text-sm font-medium text-slate-800"
+                className="block space-y-2 text-sm font-medium text-ink"
                 htmlFor="latitude"
               >
                 {t("Latitude")}
@@ -1004,14 +1004,14 @@ export function ReportForm({
                   value={latitude}
                 />
               </label>
-              <p className="mt-1 text-xs text-slate-500" id="latitude-help">
+              <p className="mt-1 text-xs text-ink-muted" id="latitude-help">
                 {t("WGS84, from −90 to 90")}
               </p>
               <FieldError error={fieldErrors.latitude} id="latitude-error" />
             </div>
             <div>
               <label
-                className="block space-y-2 text-sm font-medium text-slate-800"
+                className="block space-y-2 text-sm font-medium text-ink"
                 htmlFor="longitude"
               >
                 {t("Longitude")}
@@ -1041,7 +1041,7 @@ export function ReportForm({
                   value={longitude}
                 />
               </label>
-              <p className="mt-1 text-xs text-slate-500" id="longitude-help">
+              <p className="mt-1 text-xs text-ink-muted" id="longitude-help">
                 {t("WGS84, from −180 to 180")}
               </p>
               <FieldError error={fieldErrors.longitude} id="longitude-error" />
@@ -1080,11 +1080,11 @@ export function ReportForm({
 
         <div>
           <label
-            className="block space-y-2 text-sm font-semibold text-slate-900"
+            className="block space-y-2 text-sm font-semibold text-ink"
             htmlFor="description"
           >
             {t("Description")}{" "}
-            <span className="font-normal text-slate-500">
+            <span className="font-normal text-ink-muted">
               {t("(optional)")}
             </span>
             <textarea
@@ -1099,7 +1099,7 @@ export function ReportForm({
               value={description}
             />
           </label>
-          <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-xs text-slate-500">
+          <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-xs text-ink-muted">
             <span id="description-help">
               {t("Maximum 1,000 Unicode code points.")}
             </span>
@@ -1150,7 +1150,7 @@ export function ReportForm({
                 ? t("Submit correction")
                 : t("Submit report")}
         </Button>
-        <p className="text-center text-xs leading-5 text-slate-500">
+        <p className="text-center text-xs leading-5 text-ink-muted">
           {t(
             "Your report and photo are private to your account. Submission is always explicit; this form does not submit in the background.",
           )}
@@ -1159,16 +1159,16 @@ export function ReportForm({
 
       {submittedSuccessfully ? (
         <div
-          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-950"
+          className="mt-4 rounded-xl border border-brand-soft bg-brand-soft px-4 py-3 text-sm leading-6 text-brand-strong"
           role="status"
         >
           <p className="font-semibold">{t("Your report was submitted.")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold">
+            <span className="rounded-full bg-brand-soft px-3 py-1 font-semibold">
               {t("Submission")}:{" "}
               {formatReportStatus(successStatuses.submission, locale)}
             </span>
-            <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold">
+            <span className="rounded-full bg-seafoam px-3 py-1 font-semibold">
               {t("Classification")}:{" "}
               {formatReportStatus(successStatuses.classification, locale)}
             </span>
@@ -1193,7 +1193,7 @@ export function ReportForm({
 function FieldError({ error, id }: { error: string | undefined; id: string }) {
   const { locale } = useReporterLocale();
   return error ? (
-    <p className="mt-1 text-sm font-medium text-red-800" id={id} role="alert">
+    <p className="mt-1 text-sm font-medium text-danger" id={id} role="alert">
       {translateKnownOrFallback(
         locale,
         error,

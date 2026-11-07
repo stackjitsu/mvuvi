@@ -10,9 +10,10 @@ describe("reporter PWA manifest and icons", () => {
     expect(result.display).toBe("standalone");
     expect(result.scope).toBe("/");
     expect(result.start_url).toBe("/");
-    expect(result.icons?.map(({ sizes }) => sizes)).toEqual([
-      "192x192",
-      "512x512",
+    expect(result.icons?.map(({ sizes, purpose }) => [sizes, purpose])).toEqual([
+      ["192x192", "any"],
+      ["512x512", "any"],
+      ["512x512", "maskable"],
     ]);
   });
 

@@ -19,6 +19,9 @@ type LandingSnapshotSource = {
     grossKg: { toNumber(): number } | number | null;
     tareKg: { toNumber(): number } | number | null;
     netKg: { toNumber(): number } | number;
+    measurementSource: string;
+    eventId: string | null;
+    eventPayloadHash: string | null;
   }>;
 };
 
@@ -49,6 +52,9 @@ export function snapshotLanding(
       grossKg: numberValue(batch.grossKg),
       tareKg: numberValue(batch.tareKg),
       netKg: numberValue(batch.netKg),
+      measurementSource: batch.measurementSource,
+      eventId: batch.eventId,
+      eventPayloadHash: batch.eventPayloadHash,
     })),
   };
 }
@@ -86,7 +92,7 @@ export async function replaceCurrentBatches(
       grossKg: batch.grossKg ?? null,
       tareKg: batch.tareKg ?? null,
       netKg: batch.netKg,
-      measurementSource: "manual",
+      measurementSource: batch.measurementSource,
       recordedById: actorId,
     })),
   });

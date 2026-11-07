@@ -1,3 +1,5 @@
+> Historical concept: current wording and scope are in `Mvuvi-Net-Concept-Note-2026-11-07.md`. Do not use this earlier version to dispatch work or restore retired features.
+
 # Mvuvi Net Concept Note
 
 ## Fisheries operations and coastal environmental monitoring

@@ -83,12 +83,9 @@ export function ReportDetail({ reportId }: { reportId: string }) {
             })}
           </p>
         </div>
-        <Link
-          className={buttonClassName("secondary", "compact")}
-          href={`/reports/${encodeURIComponent(id)}/correct`}
-        >
-          {t("Submit a correction")}
-        </Link>
+        <p className="rounded-lg border border-border bg-surface px-4 py-3 text-sm text-ink-muted">
+          {t("Ask the Mvuvi team for assistance with a correction.")}
+        </p>
       </div>
 
       <section
@@ -200,6 +197,9 @@ export function ReportDetail({ reportId }: { reportId: string }) {
 
 function PrivateReportPhoto({ href }: { href: string }) {
   const { t } = useReporterLocale();
+  const signInHref = `/sign-in?next=${encodeURIComponent(
+    typeof window !== "undefined" ? window.location.pathname : "/dashboard",
+  )}`;
   const [photo, setPhoto] = useState<{ href: string; url: string } | null>(
     null,
   );
@@ -243,7 +243,7 @@ function PrivateReportPhoto({ href }: { href: string }) {
         role="alert"
       >
         {t("Your session has ended.")}{" "}
-        <Link className="font-semibold underline" href="/sign-in">
+        <Link className="font-semibold underline" href={signInHref}>
           {t("Sign in")}
         </Link>{" "}
         {t("to view this private photo.")}
@@ -317,6 +317,9 @@ function ReportLoadError({ error }: { error: Error | null }) {
   const status = error instanceof ReportApiError ? error.status : undefined;
   const needsSignIn = status === 401;
   const notFound = status === 404;
+  const signInHref = `/sign-in?next=${encodeURIComponent(
+    typeof window !== "undefined" ? window.location.pathname : "/dashboard",
+  )}`;
 
   return (
     <div
@@ -341,10 +344,7 @@ function ReportLoadError({ error }: { error: Error | null }) {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {needsSignIn ? (
-          <Link
-            className={buttonClassName("secondary", "compact")}
-            href="/sign-in"
-          >
+          <Link className={buttonClassName("secondary", "compact")} href={signInHref}>
             {t("Sign in")}
           </Link>
         ) : null}

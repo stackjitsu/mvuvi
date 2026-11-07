@@ -79,13 +79,13 @@ export function FishSpeciesDemo() {
   return (
     <section className="mx-auto max-w-3xl">
       <header className="mb-5">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-strong">
           {t("Hackathon demo")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {t("Fish species suggestions")}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">
+        <p className="mt-2 leading-6 text-ink-muted">
           {t(
             "Use one clear photo with a single visible fish. The model returns up to three candidate species.",
           )}
@@ -93,23 +93,23 @@ export function FishSpeciesDemo() {
       </header>
 
       <form
-        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-5 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7"
         onSubmit={submit}
       >
         <label
-          className="block space-y-2 text-sm font-semibold text-slate-900"
+          className="block space-y-2 text-sm font-semibold text-ink"
           htmlFor="fish-demo-photo"
         >
           {t("Fish photo")}
           <input
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:font-semibold file:text-teal-900"
+            className="block w-full rounded-xl border border-border bg-white px-3 py-3 text-base font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand-strong"
             id="fish-demo-photo"
             onChange={(event) => selectPhoto(event.currentTarget.files?.[0])}
             type="file"
           />
         </label>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-muted">
           {t(
             "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.",
           )}
@@ -118,12 +118,12 @@ export function FishSpeciesDemo() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             alt={t("Selected fish photo preview")}
-            className="max-h-96 w-full rounded-xl bg-slate-100 object-contain"
+            className="max-h-96 w-full rounded-xl bg-surface-muted object-contain"
             src={preview}
           />
         ) : null}
         <button
-          className="rounded-xl bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
           disabled={!photo || busy}
           type="submit"
         >
@@ -133,7 +133,7 @@ export function FishSpeciesDemo() {
 
       {error ? (
         <p
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
+          className="mt-4 rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger"
           role="alert"
         >
           {error}
@@ -142,11 +142,11 @@ export function FishSpeciesDemo() {
       {result ? (
         <section
           aria-live="polite"
-          className="mt-5 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm"
+          className="mt-5 rounded-2xl border border-seafoam bg-white p-5 shadow-sm"
           aria-labelledby="fish-suggestions-heading"
         >
           <h2
-            className="text-lg font-bold text-slate-950"
+            className="text-lg font-bold text-ink"
             id="fish-suggestions-heading"
           >
             {t("Candidate species — confirm before relying on the result")}
@@ -156,29 +156,29 @@ export function FishSpeciesDemo() {
               const profile = getSpeciesProfile(suggestion.label);
               return (
                 <li
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                  className="rounded-xl border border-border bg-surface p-4"
                   key={`${suggestion.rank}-${suggestion.label}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <div>
-                      <span className="mr-2 font-bold text-teal-900">
+                      <span className="mr-2 font-bold text-brand-strong">
                         {suggestion.rank}.
                       </span>
-                      <span className="font-semibold text-slate-950">
+                      <span className="font-semibold text-ink">
                         {profile?.englishCommonName ?? suggestion.label}
                       </span>
-                      <span className="ml-2 text-sm text-slate-600">
+                      <span className="ml-2 text-sm text-ink-muted">
                         <i>{suggestion.label}</i>
                       </span>
                     </div>
-                    <span className="text-sm text-slate-600">
+                    <span className="text-sm text-ink-muted">
                       {t("ranking score")}: {suggestion.score.toFixed(3)}
                     </span>
                   </div>
                   {profile ? (
                     <SpeciesFacts profile={profile} />
                   ) : (
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p className="mt-2 text-sm text-ink-muted">
                       {t("No reference profile is available for this label.")}
                     </p>
                   )}
@@ -186,17 +186,17 @@ export function FishSpeciesDemo() {
               );
             })}
           </ol>
-          <p className="mt-4 text-sm leading-6 text-amber-900">
+          <p className="mt-4 text-sm leading-6 text-signal">
             {t(
               "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
             )}
           </p>
-          <p className="mt-3 text-sm leading-6 text-slate-700">
+          <p className="mt-3 text-sm leading-6 text-ink-muted">
             {t(
               "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.",
             )}{" "}
             <Link
-              className="font-semibold text-teal-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="font-semibold text-brand-strong underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               href="/observations"
             >
               {t("Open field observations")}
@@ -214,8 +214,8 @@ function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
   const lengthBasis = maxLength ? t(lengthBasisMessage(maxLength.basis)) : null;
 
   return (
-    <div className="mt-3 border-t border-slate-200 pt-3">
-      <p className="text-sm font-medium text-slate-800">
+    <div className="mt-3 border-t border-border pt-3">
+      <p className="text-sm font-medium text-ink">
         {t("Kiswahili names recorded in source")}:{" "}
         {profile.swahiliNames.length > 0 ? (
           profile.swahiliNames.map((name) => (
@@ -224,17 +224,17 @@ function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
               key={`${name.name}-${name.country}`}
             >
               {name.name}{" "}
-              <span className="text-slate-500">({name.country})</span>
+              <span className="text-ink-muted">({name.country})</span>
             </span>
           ))
         ) : (
-          <span className="font-normal text-slate-600">
+          <span className="font-normal text-ink-muted">
             {t("No Kiswahili name is recorded in these references.")}
           </span>
         )}
       </p>
       <details className="mt-3 rounded-lg bg-white p-3">
-        <summary className="cursor-pointer font-semibold text-teal-900">
+        <summary className="cursor-pointer font-semibold text-brand-strong">
           {t("Species facts and sources")}
         </summary>
         <dl className="mt-3 space-y-3 text-sm leading-6">
@@ -257,17 +257,17 @@ function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
             />
           ) : null}
         </dl>
-        <p className="mt-3 text-xs leading-5 text-slate-600">
+        <p className="mt-3 text-xs leading-5 text-ink-muted">
           {t(
             "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.",
           )}
         </p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-ink-muted">
           {t("Reference data snapshot")}: {speciesCatalogVersion}
         </p>
         <div className="mt-3 flex flex-wrap gap-4 text-sm font-medium">
           <a
-            className="text-teal-800 underline"
+            className="text-brand-strong underline"
             href={profile.fishBaseUrl}
             rel="noreferrer"
             target="_blank"
@@ -276,7 +276,7 @@ function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
           </a>
           {profile.iNaturalistUrl ? (
             <a
-              className="text-teal-800 underline"
+              className="text-brand-strong underline"
               href={profile.iNaturalistUrl}
               rel="noreferrer"
               target="_blank"
@@ -293,8 +293,8 @@ function SpeciesFacts({ profile }: { profile: SpeciesProfile }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-semibold text-slate-900">{label}</dt>
-      <dd className="text-slate-700">{value}</dd>
+      <dt className="font-semibold text-ink">{label}</dt>
+      <dd className="text-ink-muted">{value}</dd>
     </div>
   );
 }

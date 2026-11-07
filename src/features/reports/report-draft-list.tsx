@@ -141,7 +141,7 @@ export function ReportDraftList({
           >
             {t("Saved local drafts")}
           </h2>
-          <p className="mt-1 text-sm leading-5 text-slate-600">
+          <p className="mt-1 text-sm leading-5 text-ink-muted">
             {t(
               "Local drafts have not been received by Mvuvi. Only this signed-in account can open them.",
             )}
@@ -164,7 +164,7 @@ export function ReportDraftList({
       </div>
 
       {error ? (
-        <p className="mt-4 text-sm leading-6 text-red-800" role="alert">
+        <p className="mt-4 text-sm leading-6 text-danger" role="alert">
           {error}{" "}
           <button
             className="font-semibold underline"
@@ -177,7 +177,7 @@ export function ReportDraftList({
       ) : null}
 
       {loading ? (
-        <p className="mt-4 text-sm text-slate-600" role="status">
+        <p className="mt-4 text-sm text-ink-muted" role="status">
           {t("Loading local drafts…")}
         </p>
       ) : drafts.length === 0 && !error ? (
@@ -193,19 +193,19 @@ export function ReportDraftList({
             >
               <div>
                 <DraftLink
-                  className="font-semibold text-teal-900 underline"
+                  className="font-semibold text-brand-strong underline"
                   href={hrefFor(draft.draftId)}
                 >
                   {draft.description.trim() ||
                     t("Incomplete waste observation")}
                 </DraftLink>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-ink-muted">
                   {t("Local draft · not submitted")}
                   {draft.photoName
                     ? ` · ${draft.photoName}`
                     : t(" · photo not added")}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   {t("Last saved {date}", {
                     date: formatDraftDate(draft.updatedAt, locale, t),
                   })}
@@ -219,7 +219,7 @@ export function ReportDraftList({
                   {t("Reopen")}
                 </DraftLink>
                 <button
-                  className="rounded-lg px-2 py-2 text-sm font-semibold text-red-800 underline"
+                  className="rounded-lg px-2 py-2 text-sm font-semibold text-danger underline"
                   onClick={() => void removeDraft(draft.draftId)}
                   type="button"
                 >

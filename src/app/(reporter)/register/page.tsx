@@ -1,10 +1,5 @@
-import { AuthPanel } from "@/components/auth-panel";
-import { RegistrationForm } from "@/features/auth/auth-form";
+import { redirect } from "next/navigation";
 
-export default function RegisterPage() {
-  return (
-    <AuthPanel footerKind="register">
-      <RegistrationForm />
-    </AuthPanel>
-  );
+export default function AssistedRegistrationPage() {
+  redirect("/sign-in");
 }

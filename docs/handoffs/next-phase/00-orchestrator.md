@@ -1,14 +1,9 @@
-# Orchestrator handoff
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
 
-Read current goal, spec, ADR 0004, context map, task queue and decision log.
-First dispatch baseline, then contracts. ML audit and hardware inventory can run read-only in parallel; app feature coding waits for contracts. Application owner is one writer; ML, GIS and IoT agents stay in their allowed paths. Do not auto-start old pending tasks.
-Record evidence and current blockers; never mark test skips accepted. Request only missing decisions that block dependent work; continue independent tasks. No production DB/provisioning/deploy/push, flights, purchases or external messages from this handoff.
-Friday target landing vertical slice; Saturday referral; Sunday integration; Monday acceptance/freeze; Tuesday field outcomes. If behind, drop optional integrations first and disclose any simulated journey. Do not claim original scope met after cutting it.
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
 
-## Revised dispatch contract
+# Orchestrator — active dispatch
 
-Read 08-work-packages.md. Dispatch baseline first, then freeze both connection contracts. Landing and referral app tasks are sequential under the same writer. Environmental monitoring is performed by Mvuvi Net operators/partners; it is not a fisher onboarding obligation. Record task claims centrally and require evidence handoffs; do not auto-launch agents. The tested Wokwi station remains standalone, not an app-connected endpoint.
+Read 10-delivery-reset.md and 11-interactive-integrations.md. Dispatch the ALIGN queue; older NEXT task lists are historical. One app writer; orchestrator alone updates shared task state. Record local interface choices and existing permissions; escalate only actual unknown equipment, authority or access. Do not restart broad audits. Each slice ends with a visible working delta and exact evidence.
 
-## Manual alignment dispatch gate
-
-Read 09-bmu-manual-alignment.md. NEXT-CONTRACTS must resolve compact trip fields, missing values, late-entry provenance, officer capabilities/checker separation and quarterly summary export semantics. User has approved alignment of the harness, not an entire FM accounting or patrol build. Treat local forms, delegations and fee/rule validation as evidence gaps; they do not block synthetic baseline work. Never dispatch completed historical tasks to satisfy new requirements.
+Priorities: BMU composition, real model joins, confirmed scale transport, image-led environmental review, fisher/outputs, acceptance. Block only affected work. Preserve dirty source and current data. No automatic push/deployment.

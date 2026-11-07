@@ -1,6 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { AppRuntime } from "@/components/app-runtime";
 import "./globals.css";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
+
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: "#176943",
   colorScheme: "light",
 };
 
@@ -41,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geist.variable} ${display.variable} font-sans`}>
       <body>
         <AppRuntime>{children}</AppRuntime>
       </body>

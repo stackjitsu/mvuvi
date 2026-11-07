@@ -146,7 +146,7 @@ function LayerPreview({ layer }: { layer: Layer }) {
       <div className="flex flex-wrap items-end gap-3" aria-hidden="true">
         {demoCells.map((label, index) => (
           <div
-            className="grid size-20 place-items-center rounded-lg border-2 border-white bg-teal-600/70 text-center text-xs font-bold text-white shadow-sm"
+            className="grid size-20 place-items-center rounded-lg border-2 border-white bg-brand/70 text-center text-xs font-bold text-white shadow-sm"
             key={label}
             style={{ marginBottom: `${index * 0.6}rem` }}
           >

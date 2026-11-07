@@ -1,3 +1,5 @@
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
+
 # Coastal Brief API v1
 
 **Status:** Prototype implementation, approved for a non-commercial demo on 2026-10-29. Not a KMD integration, safety service, or production operational forecast.

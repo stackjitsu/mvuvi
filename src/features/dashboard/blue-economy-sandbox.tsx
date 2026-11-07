@@ -293,7 +293,7 @@ function MarineWeatherContractPreview() {
       className="space-y-5"
       id="weather-partner-contract"
     >
-      <div className="rounded-lg border-2 border-amber-500 bg-amber-50 p-5 text-amber-950 sm:p-6">
+      <div className="rounded-lg border-2 border-signal bg-sand p-5 text-ink sm:p-6">
         <p className="font-bold uppercase tracking-wide">
           {t("SIMULATION ONLY — NOT A FORECAST")}
         </p>
@@ -339,7 +339,7 @@ function MarineWeatherContractPreview() {
 function SampleValue({ label, value }: { label: MessageKey; value: string }) {
   const { t } = useReporterLocale();
   return (
-    <div className="rounded-md border border-amber-700/30 bg-white/70 p-3">
+    <div className="rounded-md border border-signal/30 bg-white/70 p-3">
       <dt className="text-xs font-semibold uppercase tracking-wide">
         {t(label)}
       </dt>
@@ -401,7 +401,7 @@ function PartnerDataExchangePreview() {
           </ul>
         </div>
       </div>
-      <p className="mt-5 border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
+      <p className="mt-5 border-l-4 border-signal bg-sand px-4 py-3 text-sm leading-6 text-ink">
         {t(
           "Open decisions: partner identity, permitted data fields and use, privacy/consent, delivery method, attribution, update schedule, and response expectations. No exact fisher locations or identities are included by default.",
         )}
@@ -418,7 +418,7 @@ function SyntheticCommunityPreview() {
       className="rounded-lg border border-border bg-surface p-5 sm:p-6"
       id="synthetic-community-trends"
     >
-      <p className="font-bold uppercase tracking-wide text-sky-900">
+      <p className="font-bold uppercase tracking-wide text-brand-strong">
         {t("SYNTHETIC COMMUNITY DATA — NOT REAL REPORTS")}
       </p>
       <h2
@@ -664,13 +664,13 @@ function ReadinessBadge({ readiness }: { readiness: Readiness }) {
   const { t } = useReporterLocale();
   const style =
     readiness === "Available in prototype"
-      ? "bg-emerald-50 text-emerald-900"
+      ? "bg-brand-soft text-brand-strong"
       : readiness === "Beta suggestion"
-        ? "bg-amber-50 text-amber-950"
+        ? "bg-sand text-ink"
         : readiness === "Demo only"
-          ? "bg-sky-50 text-sky-900"
+          ? "bg-seafoam text-brand-strong"
           : readiness === "Reviewer-only"
-            ? "bg-slate-100 text-slate-800"
+            ? "bg-surface-muted text-ink"
             : "bg-surface-muted text-ink-muted";
 
   return (

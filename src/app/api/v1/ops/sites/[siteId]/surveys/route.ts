@@ -48,6 +48,11 @@ export async function GET(request: Request, context: RouteContext) {
         reviewSummary: true,
         createdAt: true,
         uploaderId: true,
+        analyses: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { id: true, result: true, createdAt: true },
+        },
         referral: {
           select: {
             id: true,

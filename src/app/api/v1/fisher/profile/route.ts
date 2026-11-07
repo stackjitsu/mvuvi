@@ -1,5 +1,9 @@
 import { prisma } from "@/db/client";
 import {
+  retiredSelfServiceResponse,
+  selfServiceRetired,
+} from "@/server/application/retired-self-service";
+import {
   getReporterIdentity,
   ReporterAuthorizationError,
 } from "@/server/auth/reporter-identity";
@@ -31,6 +35,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (selfServiceRetired()) return retiredSelfServiceResponse();
   try {
     const fisher = await getReporterIdentity(request.headers);
     const body: unknown = await request.json().catch(() => null);

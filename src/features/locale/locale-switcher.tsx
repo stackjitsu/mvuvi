@@ -6,7 +6,7 @@ export function LocaleSwitcher({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useReporterLocale();
 
   return (
-    <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+    <label className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted">
       <span className={compact ? "sr-only" : undefined}>{t("Language")}</span>
       <select
         aria-label={t("Select language")}

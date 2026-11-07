@@ -14,6 +14,9 @@ type BatchInput = {
   netKg: number;
   grossKg?: number;
   tareKg?: number;
+  measurementSource: "manual" | "simulated";
+  eventId?: string;
+  eventPayloadHash?: string;
 };
 
 export async function GET(request: Request, context: RouteContext) {
@@ -113,6 +116,10 @@ export async function GET(request: Request, context: RouteContext) {
             capabilities.includes("landing_checker") &&
             landing.recorderId !== actor.userId &&
             ["pending", "correction_requested"].includes(landing.status),
+          canAnalyseSpecies:
+            capabilities.includes("landing_attendant") &&
+            landing.recorderId === actor.userId &&
+            landing.status === "pending",
           canCorrect:
             capabilities.includes("landing_attendant") &&
             landing.recorderId === actor.userId &&
@@ -177,6 +184,16 @@ export async function POST(request: Request, context: RouteContext) {
         "INVALID_LANDING",
         "Check the landing details and try again.",
       );
+    if (
+      process.env.NODE_ENV === "production" &&
+      parsed.batches.some((batch) => batch.measurementSource === "simulated")
+    ) {
+      return error(
+        403,
+        "LOCAL_SIMULATOR_DISABLED",
+        "Local simulated readings are disabled in production.",
+      );
+    }
 
     const assignment = await prisma.siteAssignment.findUnique({
       where: { siteId_userId: { siteId, userId: actor.userId } },
@@ -247,7 +264,9 @@ export async function POST(request: Request, context: RouteContext) {
             grossKg: batch.grossKg,
             tareKg: batch.tareKg,
             netKg: batch.netKg,
-            measurementSource: "manual",
+            measurementSource: batch.measurementSource,
+            eventId: batch.eventId,
+            eventPayloadHash: batch.eventPayloadHash,
             recordedById: actor.userId,
           })),
         },
@@ -275,16 +294,44 @@ function parseLanding(value: unknown) {
   for (const item of value.batches) {
     if (!isRecord(item) || typeof item.speciesName !== "string") return null;
     const speciesName = item.speciesName.trim();
+    const measurementSource =
+      item.measurementSource === undefined ? "manual" : item.measurementSource;
+    const eventId = item.eventId;
     const netKg = finiteNonNegative(item.netKg);
     const grossKg =
       item.grossKg === undefined ? undefined : finiteNonNegative(item.grossKg);
     const tareKg =
       item.tareKg === undefined ? undefined : finiteNonNegative(item.tareKg);
-    if (!speciesName || speciesName.length > 120 || netKg === null) return null;
+    if (
+      !speciesName ||
+      speciesName.length > 120 ||
+      netKg === null ||
+      (measurementSource !== "manual" && measurementSource !== "simulated")
+    )
+      return null;
     if (
       (item.grossKg !== undefined && grossKg === null) ||
       (item.tareKg !== undefined && tareKg === null)
     ) {
+      return null;
+    }
+    if (measurementSource === "simulated") {
+      if (
+        typeof eventId !== "string" ||
+        eventId.length < 8 ||
+        eventId.length > 128 ||
+        typeof grossKg !== "number" ||
+        typeof tareKg !== "number" ||
+        grossKg <= tareKg ||
+        grossKg > 1000 ||
+        !isRoundedKg(grossKg) ||
+        !isRoundedKg(tareKg) ||
+        !isRoundedKg(netKg) ||
+        Math.abs(grossKg - tareKg - netKg) > 0.001
+      ) {
+        return null;
+      }
+    } else if (eventId !== undefined) {
       return null;
     }
     if (
@@ -294,11 +341,30 @@ function parseLanding(value: unknown) {
     ) {
       return null;
     }
+    const eventPayloadHash =
+      measurementSource === "simulated"
+        ? createHash("sha256")
+            .update(
+              JSON.stringify({
+                eventId,
+                unit: "kg",
+                stable: true,
+                readingBasis: "gross_with_separate_tare",
+                grossKg,
+                tareKg,
+                netKg,
+              }),
+            )
+            .digest("hex")
+        : undefined;
     batches.push({
       speciesName,
       netKg,
       grossKg: typeof grossKg === "number" ? grossKg : undefined,
       tareKg: typeof tareKg === "number" ? tareKg : undefined,
+      measurementSource,
+      eventId: typeof eventId === "string" ? eventId : undefined,
+      eventPayloadHash,
     });
   }
   const reportedLate = value.reportedLate === true;
@@ -365,6 +431,10 @@ function finiteNonNegative(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0
     ? value
     : null;
+}
+
+function isRoundedKg(value: number) {
+  return Math.abs(value - Math.round(value * 1000) / 1000) < 0.000001;
 }
 
 function isValidDate(value: unknown): value is string {

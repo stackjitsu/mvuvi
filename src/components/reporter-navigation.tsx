@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
 import { MvuviIcon, MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { Button, buttonClassName } from "./ui/button";
+import { SecondaryNavigationLinks } from "./secondary-navigation-links";
 
 const toggleClass = buttonClassName("quiet", "icon", "shrink-0 text-ink-muted");
 
@@ -151,6 +152,7 @@ function MobileBottomNavigation({
   pathname: string | null;
 }) {
   const { t } = useReporterLocale();
+  const hash = useLocationHash();
   const items = [
     {
       href: "/fisher",
@@ -159,15 +161,15 @@ function MobileBottomNavigation({
       icon: "reports" as const,
     },
     {
-      href: "/catches",
-      label: "Catch & sales" as const,
-      visible: "Catch" as const,
+      href: "/fisher#fisher-landings-heading",
+      label: "My landings" as const,
+      visible: "My landings" as const,
       icon: "catch" as const,
     },
     {
-      href: "/fisher#fisher-profile-heading",
-      label: "My details" as const,
-      visible: "My details" as const,
+      href: "/fisher#coastal-conditions",
+      label: "Coastal outlook" as const,
+      visible: "Coastal outlook" as const,
       icon: "catch" as const,
     },
   ];
@@ -179,7 +181,7 @@ function MobileBottomNavigation({
     >
       <div className="mx-auto grid max-w-xl grid-cols-4 gap-1">
         {items.map((item) => {
-          const active = pathname === item.href;
+          const active = isCurrentLink(item.href, pathname, hash);
           return (
             <Link
               aria-current={active ? "page" : undefined}
@@ -210,22 +212,47 @@ function MobileBottomNavigation({
   );
 }
 
+function useLocationHash() {
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return hash;
+}
+
+function isCurrentLink(
+  href: string,
+  pathname: string | null,
+  currentHash: string,
+) {
+  const [basePath, anchor] = href.split("#");
+  return pathname === basePath && currentHash === (anchor ? `#${anchor}` : "");
+}
+
 function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useReporterLocale();
   const pathname = usePathname();
+  const hash = useLocationHash();
   const links = [
     { href: "/fisher", label: t("Home"), icon: "reports" as const },
     {
-      href: "/fisher#fisher-profile-heading",
-      label: t("My details"),
+      href: "/fisher#fisher-landings-heading",
+      label: t("My landings"),
       icon: "catch" as const,
     },
-    { href: "/catches", label: t("Catch & sales"), icon: "catch" as const },
+    {
+      href: "/fisher#coastal-conditions",
+      label: t("Coastal outlook"),
+      icon: "catch" as const,
+    },
   ];
 
   function renderLinks(items: typeof links) {
     return items.map((link) => {
-      const active = pathname === link.href;
+      const active = isCurrentLink(link.href, pathname, hash);
       return (
         <Link
           aria-current={active ? "page" : undefined}
@@ -247,6 +274,7 @@ function ReporterLinks({ onNavigate }: { onNavigate?: () => void }) {
       className="my-6 min-h-0 flex-1 overflow-y-auto text-sm"
     >
       <div className="grid gap-1">{renderLinks(links)}</div>
+      <SecondaryNavigationLinks onNavigate={onNavigate} />
     </nav>
   );
 }

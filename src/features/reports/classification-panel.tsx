@@ -141,29 +141,29 @@ export function ClassificationPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.1em] text-sky-900">
+          <p className="text-sm font-bold uppercase tracking-[0.1em] text-brand-strong">
             {t("AI suggestion — not a human verification decision")}
           </p>
           <h2
-            className="mt-1 text-xl font-bold text-slate-950"
+            className="mt-1 text-xl font-bold text-ink"
             id="classification-suggestion-heading"
           >
             {t("Classification details")}
           </h2>
         </div>
         {isMockFixture ? (
-          <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-950">
+          <span className="rounded-full border border-sand bg-sand px-3 py-1 text-xs font-bold text-ink">
             {t("Mock fixture only")}
           </span>
         ) : null}
       </div>
 
-      <p className="mt-3 leading-6 text-slate-700" aria-live="polite">
+      <p className="mt-3 leading-6 text-ink-muted" aria-live="polite">
         {classificationStatusSummary(status, locale)}
       </p>
 
       {status === "needs_review" ? (
-        <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold leading-6 text-amber-950">
+        <p className="mt-2 rounded-lg border border-sand bg-sand px-3 py-2 text-sm font-semibold leading-6 text-ink">
           {t(
             "This result needs review. This does not mean a person has reviewed this report.",
           )}
@@ -171,7 +171,7 @@ export function ClassificationPanel({
       ) : null}
 
       {status === "failed" ? (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-950">
+        <div className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-6 text-danger">
           <p>
             {failureCode ? (
               <>
@@ -182,7 +182,7 @@ export function ClassificationPanel({
               t("No safe failure code was provided.")
             )}
           </p>
-          <p className="mt-1 text-xs text-red-800">
+          <p className="mt-1 text-xs text-danger">
             {formatRetryability(lastError?.retryable, locale)}
             {attempts !== null
               ? ` · ${t("Classification attempts: {count}.", {
@@ -205,7 +205,7 @@ export function ClassificationPanel({
       ) : null}
 
       {suggestion ? (
-        <div className="mt-4 border-t border-slate-200 pt-4">
+        <div className="mt-4 border-t border-border pt-4">
           {labels.length > 0 ? (
             <>
               <ul
@@ -217,24 +217,24 @@ export function ClassificationPanel({
                     className="rounded bg-surface-muted p-4"
                     key={`${label.label ?? "label"}-${index}`}
                   >
-                    <p className="font-semibold text-slate-950">
+                    <p className="font-semibold text-ink">
                       {formatPredictionLabel(label.label, locale)}
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-slate-700">
+                    <p className="mt-1 text-sm leading-6 text-ink-muted">
                       {formatPredictionScore(label.score, locale)}
                       {formatRegionSuffix(label.detectionCount, locale)}
                     </p>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs leading-5 text-slate-600">
+              <p className="mt-2 text-xs leading-5 text-ink-muted">
                 {t(
                   "Scores are per-detection model confidence, not calibrated probabilities.",
                 )}
               </p>
             </>
           ) : (
-            <p className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+            <p className="rounded-xl bg-surface p-4 text-sm leading-6 text-ink-muted">
               {t(
                 "No waste was detected above the model threshold. You can still see the photo and description you submitted.",
               )}
@@ -279,7 +279,7 @@ export function ClassificationPanel({
           ) : null}
 
           {contractVersion || modelId ? (
-            <details className="mt-3 text-sm text-slate-600">
+            <details className="mt-3 text-sm text-ink-muted">
               <summary className="w-fit cursor-pointer font-medium underline">
                 {t("Technical suggestion details")}
               </summary>
@@ -309,7 +309,7 @@ export function ClassificationPanel({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm leading-6 text-red-900"
+          className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm leading-6 text-danger"
           role="alert"
         >
           {error instanceof ReportApiError && error.status === 401
@@ -323,14 +323,14 @@ export function ClassificationPanel({
       {isProcessing ? (
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-900 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
+            className="rounded-lg border border-border bg-white px-4 py-2 font-semibold text-ink hover:bg-surface disabled:cursor-wait disabled:opacity-60"
             disabled={refreshing}
             onClick={() => void refresh()}
             type="button"
           >
             {refreshing ? t("Checking") : t("Check status now")}
           </button>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-muted">
             {t("Automatically checks every 10 seconds for up to 2 minutes.")}
           </p>
         </div>
@@ -346,7 +346,7 @@ export function ClassificationPanel({
           >
             {classificationRetryButtonLabel(retrying, locale)}
           </button>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-muted">
             {t(
               "This retries classification for this existing report; it does not submit another report.",
             )}
@@ -360,8 +360,8 @@ export function ClassificationPanel({
 function MetadataField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="font-medium text-slate-500">{label}</dt>
-      <dd className="mt-0.5 break-all text-slate-900">{value}</dd>
+      <dt className="font-medium text-ink-muted">{label}</dt>
+      <dd className="mt-0.5 break-all text-ink">{value}</dd>
     </div>
   );
 }

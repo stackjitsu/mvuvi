@@ -1,40 +1,17 @@
-# Pinned goal
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
 
-Status: pinned
-Updated: 5 November 2026
+# Pinned goal — 7 November 2026
 
-Deliver a bounded Mvuvi Net hackathon prototype by Monday 9 November; reserve Tuesday 10 November for actual device/connectivity tests. Preserve existing private reporting, reviews, catch records and AI demonstrations while adding:
+Deliver Mvuvi-operated coastal service by Monday 9 November, then actual device/connectivity tests Tuesday 10 November. Authority: docs/handoffs/next-phase/12-mvuvi-operated-service.md.
 
-- BMU-assisted landings with reusable trip/effort context, batch weights, attributable human verification, nonfinancial weighing slips and reviewable period summaries.
-- Manual and explicitly simulated measurement ingestion with stable IDs and server authorisation.
-- Pollution observations, optional AI context, human review and referral preparation/manual external acknowledgement.
-- Imported aerial evidence with separate camera and observed-object positions.
+- Mvuvi-assisted participant/trip/species/weight records with separate checking/corrections, slips and bounded summaries.
+- Informational fisher dashboard with linked records, private financial status and assisted correction requests.
+- Real species/waste inference and confirmed device transport, with honest manual/replay fallback.
+- Mvuvi-led original coastal-image intake, provenance, human review and prepared-only referral.
+- Useful sourced weather/waves and a verified tide-source integration target; unavailable stays unavailable.
+- Reference-aligned responsive UI with approved shadcn/ui, Three.js and Motion used within brief 12.
+- Retired incentives, public self-report creation and unrelated demo simulations; preserve historical/private records.
 
-## Success gates
+Completion requires actual visual review and saved/reloaded scoped workflows. Fixture/model/device/phone/hosted/official acceptance remain distinct. No claims of stock recovery, juvenile certification, guaranteed safety or measured income gains. Full accounting, payments, live flight control, government mirroring and automated external sending remain outside scope.
 
-- [ ] Actual baseline build/check results recorded, including failures/skips and storage/network limits.
-- [ ] Landings and trip context save/reload; weights, late-entry provenance, verification/history and permissions pass.
-- [ ] Weighing slip is nonfinancial; period summaries disclose source/price coverage and export does not imply external submission.
-- [ ] Synthetic device messages exercise the agreed contract; no physical scale claim.
-- [ ] Reports can reach human review despite AI timeout/no_match; referral package persists and exports.
-- [ ] Prepared, manually reported sent, acknowledged, action reported and resolution evidence remain distinct.
-- [ ] Aerial evidence/provenance survives retrieval; no automatic aerial validation or public exact positions.
-- [ ] Both flows run from documented startup; repeatable synthetic demo and fallback exist.
-- [ ] Tuesday actual outcomes are pass/fail/not tested, separate from Monday software evidence.
-
-## Exclusions
-
-No new training requirement, fish counting/juvenile certification, autonomous oil diagnosis, live drone control/streaming, government registry mirroring, public fishing positions, automatic agency dispatch, payments/rewards, full FM accounting/banking/levies or patrol case management, automatic CPUE/stock assessments, full PostGIS upgrade or collection/facility recovery module.
-
-## Ownership and authority
-
-Application: one frontend/backend developer. Project owner: AI/ML, GIS meaning and IoT/device design. Agent roles assist these owners under bounded handoffs; they do not invent additional humans. Existing auth remains; platform access is not BMU membership or licensing.
-Manual demo setup is allowed only in an explicitly designated test environment. This harness authorises code/specification work within current scope, not production migration, real role grants, external messaging, purchases, flights, push or deployment.
-
-## Manual aligned requirements
-
-Read docs/handoffs/next-phase/09-bmu-manual-alignment.md. Preserve known/unknown trip and price values, measured versus late-reported provenance, scoped collection/check/report responsibilities and separate financial domains. Support BMU officers; do not replace authority, certify legal compliance or assume FIMS integration. Source examples are not local rates/baselines.
-
-## Next action
-
-Claim MVUVI-NEXT-BASELINE-01, reproduce the current application, and confirm a named disposable DB plus the phone-access/storage topology. Then complete MVUVI-NEXT-CONTRACTS-01 before new feature implementation.
+Next: reconcile current claimed writer, claim ALIGN-SCOPE, then finish domain slices and ALIGN-COAST per tasks.json. Do not restart completed baseline work. No deployment/push/data deletion or field access is implied.

@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { LocaleProvider } from "@/features/locale/locale-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 export function AppRuntime({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -27,5 +28,10 @@ export function AppRuntime({ children }: { children: ReactNode }) {
       .catch(() => undefined);
   }, []);
 
-  return <LocaleProvider>{children}</LocaleProvider>;
+  return (
+    <LocaleProvider>
+      {children}
+      <Toaster position="bottom-right" richColors closeButton />
+    </LocaleProvider>
+  );
 }

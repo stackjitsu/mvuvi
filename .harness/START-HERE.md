@@ -1,23 +1,16 @@
-# Field operations next phase
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
 
-Current authority: user decisions in this chat through 5 November 2026.
-Target: Monday 9 November software freeze, 18:00 EAT planning target; Tuesday 10 November field/connectivity tests, conditional on hardware and permissions.
+# Current delivery entry — 7 November 2026
 
 Read in order:
 
-1. AGENTS.md and .harness/goal.md.
-2. docs/next-phase/spec.md and docs/adr/0004-bmu-landings-and-pollution-referrals.md.
-3. docs/architecture/context-map.md and docs/handoffs/next-phase/09-bmu-manual-alignment.md.
-4. docs/contracts/field-operations-v1.md and the applicable existing application/ML contract.
-5. .harness/tasks.json: current queue is MVUVI-NEXT-* only.
-6. Your docs/handoffs/next-phase/ brief and docs/testing/field-operations-acceptance.md.
+1. AGENTS.md.
+2. docs/handoffs/next-phase/12-mvuvi-operated-service.md.
+3. 10-delivery-reset.md and 11-interactive-integrations.md in that handoff directory, only where compatible with 12.
+4. Applicable contracts and the active ALIGN task in .harness/tasks.json.
 
-Supersession: current scope is BMU-assisted landings with manual/simulated weighing; pollution evidence with optional AI, human review and prepared/manual referral; imported aerial evidence. Earlier full collection/batch/facility-receipt proposals are deferred. Do not build them by following an older brief.
-Historical tasks and evidence remain unchanged, including statuses; they are not an instruction to dispatch stale work. Prior plan is retained below the new section and snapshotted in archive/2026-11-05-before-field-ops.
-No background runtime, future execution, implementation worker or field booking is created by this documentation.
+Mvuvi-led service; informational fisher view; no incentives or public self-report creation. Use the V3 mockups with the scope overrides in their README. Real model/device integration, sourced coastal information, private assisted records and separate checking remain required. Approved UI tools: shadcn/ui, Three.js and Motion within brief 12.
 
-Latest clarification: fishers use the assisted landing service; Mvuvi Net/environmental partners perform pollution monitoring. Read docs/handoffs/next-phase/08-work-packages.md before implementation dispatch. NEXT-BASELINE remains the first coding-phase action; standalone Wokwi is completed but unconnected.
+Only one application writer. Orchestrator reconciles existing claimed tasks before dispatching ALIGN-SCOPE, then the existing domain tasks and ALIGN-COAST. Do not restart historical baseline/contract cycles or launch duplicate writers. Missing hardware, tide source or hosted topology blocks only corresponding acceptance. No file deletion, live DB, role grant, push, external sending or deployment is implied.
 
-Manual alignment now governs new work: BMU-led co-management, compact trip context, attributable officers, nonfinancial weighing slips and reviewable period exports. Full accounting and enforcement remain excluded; manuals are training sources, not verified local rules.
-
-The concept note dated 5 November predates this manual refinement; it is background reading and does not override 09-bmu-manual-alignment.md or pending task acceptance. Historical references to landing receipts mean weighing slips in current work.
+Software target Monday 9 November; actual equipment/connectivity tests Tuesday 10 November. Current briefing is documentation, not implementation acceptance. Earlier entry snapshot: .harness/evidence/field-ops/MVUVI-NEXT-OPERATED-BRIEF-01/START-HERE-before.md.

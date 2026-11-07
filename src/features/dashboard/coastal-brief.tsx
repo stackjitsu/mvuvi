@@ -18,7 +18,7 @@ const areaLabels: Record<CoastalAreaId, MessageKey> = {
   lamu: "Lamu coast",
 };
 
-export function CoastalBrief() {
+export function CoastalBrief({ compact = false }: { compact?: boolean }) {
   const { locale, t } = useReporterLocale();
   const [area, setArea] = useState<CoastalAreaId>("mombasa");
   const [requestState, setRequestState] = useState<{
@@ -35,6 +35,11 @@ export function CoastalBrief() {
     brief: null,
   });
   const [refreshCount, setRefreshCount] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -84,6 +89,11 @@ export function CoastalBrief() {
   const current = brief?.hours[0] ?? null;
   const hasMarine = brief?.models.marine.status === "available";
   const hasWeather = brief?.models.weather.status === "available";
+  const stale = Boolean(
+    brief &&
+    (now - new Date(brief.checkedAt).getTime() > 30 * 60_000 ||
+      (current && now > new Date(current.validAt).getTime() + 60 * 60_000)),
+  );
   const localeTag = locale === "sw" ? "sw-KE" : "en-KE";
   const formatValue = (value: number | null | undefined, digits = 1) =>
     value === null || value === undefined
@@ -109,6 +119,142 @@ export function CoastalBrief() {
       hour: "numeric",
       minute: "2-digit",
     }).format(new Date(value));
+
+  if (compact) {
+    return (
+      <section
+        aria-label={t("Coastal outlook")}
+        className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-tight text-ocean-deep">
+            {t("Weather and sea conditions")}
+          </h2>
+          <label className="text-sm font-medium text-ink-muted">
+            {t("Choose a broad coast area")}{" "}
+            <select
+              className="min-h-11 rounded-lg border border-border bg-surface px-2 text-ink"
+              onChange={(event) => setArea(event.target.value as CoastalAreaId)}
+              value={area}
+            >
+              {(Object.keys(areaLabels) as CoastalAreaId[]).map((areaId) => (
+                <option key={areaId} value={areaId}>
+                  {t(areaLabels[areaId])}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {loading ? (
+          <p className="mt-3 text-sm text-ink-muted" role="status">
+            {t("Loading forecast…")}
+          </p>
+        ) : error || !brief ? (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <p className="text-sm text-danger" role="status">
+              {t("Forecast unavailable")}
+            </p>
+            <button
+              className={buttonClassName("secondary", "compact")}
+              onClick={() => setRefreshCount((count) => count + 1)}
+              type="button"
+            >
+              {t("Try again")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-canvas p-3">
+                <dt className="text-xs text-ink-muted">
+                  {t("Significant wave height")}
+                </dt>
+                <dd className="font-semibold text-ocean-deep">
+                  {hasMarine ? formatValue(current?.marine?.waveHeightM) : "—"}{" "}
+                  m
+                </dd>
+              </div>
+              <div className="rounded-xl bg-canvas p-3">
+                <dt className="text-xs text-ink-muted">{t("Wind speed")}</dt>
+                <dd className="font-semibold text-ocean-deep">
+                  {hasWeather
+                    ? formatValue(current?.weather?.windSpeedKph)
+                    : "—"}{" "}
+                  km/h
+                </dd>
+              </div>
+              <div className="rounded-xl bg-canvas p-3">
+                <dt className="text-xs text-ink-muted">
+                  {t("Air temperature")}
+                </dt>
+                <dd className="font-semibold text-ocean-deep">
+                  {hasWeather
+                    ? formatValue(current?.weather?.airTemperatureC)
+                    : "—"}{" "}
+                  °C
+                </dd>
+              </div>
+            </dl>
+            {stale && (
+              <div
+                className="mt-3 flex flex-wrap items-center gap-3"
+                role="status"
+              >
+                <p className="text-sm font-semibold text-danger">
+                  {t(
+                    "This forecast may be stale. Refresh before relying on it.",
+                  )}
+                </p>
+                <button
+                  className={buttonClassName("secondary", "compact")}
+                  onClick={() => setRefreshCount((count) => count + 1)}
+                  type="button"
+                >
+                  {t("Refresh forecast")}
+                </button>
+              </div>
+            )}
+            {(!hasMarine || !hasWeather) && (
+              <p className="mt-2 text-sm text-ink-muted" role="status">
+                {t("Some forecast data is unavailable for this area.")}
+              </p>
+            )}
+            <p className="mt-3 text-xs leading-5 text-ink-muted">
+              {t("Forecast valid: {time}", {
+                time: current?.validAt ? formatCheckedAt(current.validAt) : "—",
+              })}{" "}
+              EAT ·{" "}
+              {t("Brief checked at {time}", {
+                time: formatCheckedAt(brief.checkedAt),
+              })}{" "}
+              EAT
+            </p>
+            <p className="text-xs leading-5 text-ink-muted">
+              {t("Wave model: ECMWF WAM · weather model: ECMWF IFS.")}{" "}
+              <ExternalLink href="https://open-meteo.com/">
+                {t("Data served by Open-Meteo")}
+              </ExternalLink>{" "}
+              ·{" "}
+              <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">
+                {t("CC BY 4.0 license")}
+              </ExternalLink>
+            </p>
+          </>
+        )}
+        <p className="mt-3 text-sm font-semibold text-ink-muted">
+          {t("Tides unavailable: no verified tide source is connected.")}
+        </p>
+        <p className="mt-2 text-xs leading-5 text-ink-muted">
+          {t("Forecast data may be cached for up to 30 minutes.")}{" "}
+          {t("No GPS used; area is selected manually.")}{" "}
+          {t("Forecasts do not guarantee safe conditions.")}{" "}
+          <ExternalLink href="https://meteo.go.ke/our-products/daily-marine-forecast/">
+            {t("KMD daily marine forecast")}
+          </ExternalLink>
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -156,7 +302,7 @@ export function CoastalBrief() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-white/75 px-3 py-1.5 text-brand-strong">
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${loading ? "animate-pulse bg-amber-500 motion-reduce:animate-none" : error ? "bg-rose-600" : "bg-emerald-600"}`}
+              className={`size-2 rounded-full ${loading ? "animate-pulse bg-signal motion-reduce:animate-none" : error ? "bg-danger" : "bg-brand"}`}
             />
             {loading
               ? t("Loading forecast…")
@@ -189,11 +335,11 @@ export function CoastalBrief() {
             </div>
           </div>
         ) : error || !brief ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-5">
-            <p className="font-semibold text-amber-950">
+          <div className="rounded-xl border border-sand bg-sand p-5">
+            <p className="font-semibold text-ink">
               {t("We could not load the coastal forecast.")}
             </p>
-            <p className="mt-1 text-sm leading-6 text-amber-900">
+            <p className="mt-1 text-sm leading-6 text-signal">
               {t(
                 "Check your connection, or use the official KMD forecast below.",
               )}
@@ -353,14 +499,14 @@ export function CoastalBrief() {
           </>
         )}
 
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm leading-6 text-amber-950">
+        <div className="mt-6 rounded-xl border border-sand bg-sand/80 px-4 py-3 text-sm leading-6 text-ink">
           <p className="font-semibold">{t("Use official safety guidance")}</p>
           <p className="mt-1">
             {t(
               "This is model guidance for a representative coastal grid area, not a measurement or a KMD forecast. It is not for navigation or safety decisions; check the official KMD marine bulletin.",
             )}
           </p>
-          <p className="mt-1 text-xs text-amber-900">
+          <p className="mt-1 text-xs text-signal">
             {t("Forecast data may be cached for up to 30 minutes.")}
           </p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-semibold">

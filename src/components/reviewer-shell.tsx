@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
 
 export function ReviewerShell({
   children,
@@ -20,7 +21,6 @@ export function ReviewerShell({
     { href: "/review", label: t("Dashboard") },
     { href: "/review/queue", label: t("Review queue") },
     { href: "/review/hotspots", label: t("Issue map") },
-    { href: "/review/response-sandbox", label: t("Agency response sandbox") },
   ];
 
   return (
@@ -41,11 +41,7 @@ export function ReviewerShell({
               const isReportDetail =
                 typeof pathname === "string" &&
                 pathname.startsWith("/review/") &&
-                ![
-                  "/review/queue",
-                  "/review/hotspots",
-                  "/review/response-sandbox",
-                ].includes(pathname);
+                !["/review/queue", "/review/hotspots"].includes(pathname);
               const active =
                 pathname === item.href ||
                 (item.href === "/review/queue" && isReportDetail);
@@ -67,7 +63,8 @@ export function ReviewerShell({
           >
             {userId}
           </span>
-          <div className="ml-auto shrink-0 rounded-lg bg-white px-2 py-1 text-ink sm:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-3 sm:ml-0">
+            <SignOutButton userId={userId} />
             <LocaleSwitcher compact />
           </div>
         </div>

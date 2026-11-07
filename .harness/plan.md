@@ -1,3 +1,31 @@
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
+
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
+
+> Current integration amendment (6 November): read `docs/handoffs/next-phase/11-interactive-integrations.md` together with `10-delivery-reset.md`. Target real species/waste inference inside operational records and confirmed hardware interaction; simulation is a labelled fallback/test aid. Unknown hardware blocks only its physical acceptance.
+
+# Active delivery authority — 6 November 2026
+
+Read `docs/handoffs/next-phase/10-delivery-reset.md`. The user has authorised local product reconciliation, reference-aligned UI and connected simulator/image workflows. Dispatch only `MVUVI-NEXT-ALIGN-*` tasks after REALIGN-01; older tasks remain traceability, not a second queue. Preserve product edits already in progress. No workers are launched by this documentation.
+
+## Operated-service checkpoint — 7 November 2026
+
+Brief 12 work is underway under one application writer. Scope retirement, generic assistance, coarse coastal context, saved live model suggestions and nonfinancial prototype exports were exercised locally; see `.harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md`. These are not full acceptance. Prioritise user visual/journey review, confirmed device transport, verified tides, assisted-finance authorisation, hosted private media and owner decisions. No push or deployment.
+
+## Current execution order
+
+1. ALIGN-BMU: reference-aligned shell, focused capture/checking views, full-shell screenshots.
+2. ALIGN-ML: run real species and waste inference and attach results to actual batch/survey workflows.
+3. ALIGN-CONNECT: reconcile pending/unmeasured batch lifecycle; external simulator connector to persisted reading with replay/denial tests.
+4. ALIGN-ENV: original-image intake/review, provenance and optional ML failure path.
+5. ALIGN-FISHER: compact overview and separate detail editing; preserve private finances.
+6. ALIGN-OUTPUTS: attributable nonfinancial slip and bounded summary/export.
+7. ALIGN-ACCEPT: visual comparison plus current build, permissions and saved/reloaded journeys.
+
+Each task implements and tests its slice. No repeated broad audit or rewrite. Current source and V2 screenshots show partial UI progress, not design or hardware acceptance.
+
+## Historical checkpoints below — not dispatch authority
+
 # Baseline reproduced 6 November 2026
 
 NEXT-BASELINE-01 complete: current application reproduced at `7c8903c`; all seven configured checks pass after a formatting-only fix to the referral route. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-BASELINE-01/README.md`. No database was contacted or mutated; the configured Neon target was not used. The disposable `mvuvi-next-disposable` target does not exist here (no Docker/Podman/PostgreSQL server binaries; port 55432 closed), so target approval remains open. Phone/device readiness remains blocked on hosted HTTPS plus private object storage; the loopback media exception is preserved.
@@ -30,21 +58,21 @@ Read docs/handoffs/next-phase/08-work-packages.md. Partner/operator-led pollutio
 
 User requested a draft pending evening hardware confirmation. See docs/handoffs/next-phase/07-connection-draft.md. Local synthetic weighing and exported drone-image import are proposed; actual endpoint/DTO approval still waits for baseline/contracts. No firmware, adapter, model evaluation or physical test completed.
 
-# Current plan as of 5 November 2026
+# Current plan as of 6 November 2026
 
 Current authority: `.harness/START-HERE.md`, `goal.md`, `docs/next-phase/spec.md`, ADR 0004 and current handoffs. Previous plan below is historical; its stale blockers/tasks must not be dispatched automatically.
 
 1. NEXT-HARNESS: reconciliation complete; NEXT-HANDOFF-02 aligns partner/operator responsibilities and connection work packages.
-2. NEXT-BASELINE: one app owner reproduces build/checks and names storage/network/test target.
-3. NEXT-CONTRACTS: both owners freeze actor scopes, payload fixtures and source-type review/referral rules.
-4. NEXT-LANDINGS + NEXT-REFERRALS: same app owner, sequential bounded slices; no full recovery module.
+2. NEXT-BASELINE: local code checks and source inventory reproduced; the named disposable Docker PostgreSQL target (`mvuvi-next-disposable`, loopback 55432) is now migrated and used for synthetic workflow persistence. Phone-reachable/hosted private-media topology remains unresolved, so local acceptance is not field or hosted acceptance.
+3. NEXT-CONTRACTS: formal actor-scope, payload, reporting and storage decisions remain pending; the local prototype uses provisional choices and must not be treated as contract acceptance.
+4. NEXT-LANDINGS + NEXT-REFERRALS: initial local BMU and environmental workflows exist under one application owner; remaining manual-alignment criteria, independent authorization tests and acceptance still need bounded follow-up.
 5. NEXT-ML / NEXT-GIS / NEXT-IOT: project owner and bounded agents prepare inputs independently; shared file changes coordinated.
 6. NEXT-INTEGRATE: app owner joins tested boundaries; no public/official authority claims.
 7. NEXT-RELEASE: independent review, documented real persistence, permissions and current checks by Monday 9 November.
 8. NEXT-FIELD: Tuesday 10 November actual test results; hardware/flight not assumed.
 9. NEXT-PITCH: Wednesday/Thursday evidence and rehearsal for Friday 13 November; theme source in handoff 06. User confirms event participation is go.
 
-Next dispatch after harness completion: NEXT-BASELINE-01. ML audit and equipment inventory may run read-only without contracts; feature changes wait for contracts. These handoffs do not automatically launch future workers.
+Next action: review and formally accept or revise NEXT-CONTRACTS using the current local prototype as a concrete draft. ML audit and equipment inventory may run read-only; physical and hosted acceptance remain blocked. This plan does not automatically launch future workers.
 
 ## Historical plan retained
 

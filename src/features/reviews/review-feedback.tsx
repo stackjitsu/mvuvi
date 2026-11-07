@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { useSignInHref } from "@/features/auth/use-sign-in-href";
 import { ReviewApiError } from "./review-api";
 import { reviewControl, reviewErrorMessage } from "./reviewer-presentation";
 export function ReviewerForbidden() {
   const { t } = useReporterLocale();
+  const signInHref = useSignInHref();
   return (
     <main className="mx-auto max-w-xl space-y-4 p-6 text-ink">
       <h1 className="text-2xl font-semibold">
         {t("Reviewer access is required.")}
       </h1>
-      <Link className={reviewControl} href="/sign-in">
+      <Link className={reviewControl} href={signInHref}>
         {t("Sign in")}
       </Link>
     </main>
@@ -24,6 +26,7 @@ export function ReviewFeedback({
   retry?: () => void;
 }) {
   const { t } = useReporterLocale();
+  const signInHref = useSignInHref();
   const expired = error instanceof ReviewApiError && error.status === 401;
   return (
     <div
@@ -32,7 +35,7 @@ export function ReviewFeedback({
     >
       <p>{t(reviewErrorMessage(error))}</p>
       {expired ? (
-        <Link href="/sign-in" className={reviewControl}>
+        <Link href={signInHref} className={reviewControl}>
           {t("Sign in")}
         </Link>
       ) : retry ? (

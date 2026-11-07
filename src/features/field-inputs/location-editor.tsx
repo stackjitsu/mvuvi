@@ -126,7 +126,7 @@ export function LocationEditor({
         {locationBusy ? t("Getting location…") : t("Use my current location")}
       </button>
       {locationError ? (
-        <p className="text-sm font-medium text-amber-900" role="alert">
+        <p className="text-sm font-medium text-signal" role="alert">
           {translateKnownOrFallback(
             locale,
             locationError,
@@ -136,7 +136,7 @@ export function LocationEditor({
       ) : null}
       {value.source === "browser_geolocation" &&
       value.accuracyMeters !== null ? (
-        <p className="text-sm leading-5 text-slate-600" role="status">
+        <p className="text-sm leading-5 text-ink-muted" role="status">
           {t("Approximate GPS accuracy")}: ±
           {new Intl.NumberFormat(locale, {
             maximumFractionDigits: 1,
@@ -150,7 +150,7 @@ export function LocationEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
-            className="block space-y-2 text-sm font-medium text-slate-800"
+            className="block space-y-2 text-sm font-medium text-ink"
             htmlFor={`${idPrefix}-latitude`}
           >
             {t("Latitude")}
@@ -178,18 +178,18 @@ export function LocationEditor({
               value={value.latitude}
             />
           </label>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-ink-muted">
             {t("WGS84, from −90 to 90")}
           </p>
           {errors.latitude?.[0] ? (
-            <p className="mt-1 text-sm font-medium text-red-800" role="alert">
+            <p className="mt-1 text-sm font-medium text-danger" role="alert">
               {errors.latitude[0]}
             </p>
           ) : null}
         </div>
         <div>
           <label
-            className="block space-y-2 text-sm font-medium text-slate-800"
+            className="block space-y-2 text-sm font-medium text-ink"
             htmlFor={`${idPrefix}-longitude`}
           >
             {t("Longitude")}
@@ -217,11 +217,11 @@ export function LocationEditor({
               value={value.longitude}
             />
           </label>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-ink-muted">
             {t("WGS84, from −180 to 180")}
           </p>
           {errors.longitude?.[0] ? (
-            <p className="mt-1 text-sm font-medium text-red-800" role="alert">
+            <p className="mt-1 text-sm font-medium text-danger" role="alert">
               {errors.longitude[0]}
             </p>
           ) : null}
@@ -247,7 +247,7 @@ export function LocationEditor({
           </span>
         </label>
         {errors.locationConfirmation?.[0] ? (
-          <p className="mt-1 text-sm font-medium text-red-800" role="alert">
+          <p className="mt-1 text-sm font-medium text-danger" role="alert">
             {errors.locationConfirmation[0]}
           </p>
         ) : null}

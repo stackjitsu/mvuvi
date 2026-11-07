@@ -157,12 +157,19 @@ describe("reviewer frontend composition", () => {
     expect(dictionaries).toBe(2);
   });
 
-  it("keeps fisher navigation focused on personal details and catch finances while preserving owner review", () => {
+  it("keeps assisted fisher navigation and historical reads while preserving owner review", () => {
     const navigation = source("src/components/reporter-navigation.tsx");
     expect(navigation).toContain('href: "/fisher"');
-    expect(navigation).toContain('href: "/fisher#fisher-profile-heading"');
-    expect(navigation).toContain('href: "/catches"');
-    expect(navigation).toContain('t("Catch & sales")');
+    expect(navigation).toContain('href: "/fisher#coastal-conditions"');
+    expect(navigation).not.toContain('href: "/fisher#fisher-profile-heading"');
+    expect(navigation).toContain("<SecondaryNavigationLinks");
+    const secondaryNavigation = source(
+      "src/components/secondary-navigation-links.tsx",
+    );
+    expect(secondaryNavigation).toContain('href: "/catches"');
+    expect(secondaryNavigation).toContain('label: "Historical catch notes"');
+    expect(secondaryNavigation).not.toContain('href: "/rewards"');
+    expect(secondaryNavigation).not.toContain('href: "/reports/new"');
     expect(navigation).not.toContain('href: "/reports/new"');
     expect(navigation).not.toContain('href: "/observations"');
     const detail = source("src/features/reports/report-detail.tsx");

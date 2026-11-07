@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { getReport, ReportApiError, type ReportRecord } from "./report-api";
 import { ReportForm } from "./report-form";
 import { useReporterLocale } from "@/features/locale/locale-provider";
+import { useSignInHref } from "@/features/auth/use-sign-in-href";
 
 export function CorrectionForm({ reportId }: { reportId: string }) {
   const { t } = useReporterLocale();
+  const signInHref = useSignInHref();
   const [original, setOriginal] = useState<ReportRecord | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
   if (loading) {
     return (
       <p
-        className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"
+        className="rounded-2xl border border-border bg-white p-6 text-ink-muted"
         role="status"
       >
         {t("Loading the original report…")}
@@ -50,15 +52,15 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
 
     return (
       <div
-        className="rounded-2xl border border-red-200 bg-white p-6"
+        className="rounded-2xl border border-danger/30 bg-white p-6"
         role="alert"
       >
-        <h1 className="text-xl font-bold text-slate-950">
+        <h1 className="text-xl font-bold text-ink">
           {needsSignIn
             ? t("Sign in to continue")
             : t("Original report unavailable")}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">
+        <p className="mt-2 leading-6 text-ink-muted">
           {needsSignIn
             ? t("Your session has ended. Sign in to view your report.")
             : status === 404
@@ -69,8 +71,8 @@ export function CorrectionForm({ reportId }: { reportId: string }) {
                   "We could not load the original report. Check your connection and try again.",
                 )}
         </p>
-        <div className="mt-4 flex flex-wrap gap-4 font-semibold text-teal-900">
-          {needsSignIn ? <Link href="/sign-in">{t("Sign in")}</Link> : null}
+        <div className="mt-4 flex flex-wrap gap-4 font-semibold text-brand-strong">
+          {needsSignIn ? <Link href={signInHref}>{t("Sign in")}</Link> : null}
           {!needsSignIn && status !== 404 ? (
             <button
               className="underline"

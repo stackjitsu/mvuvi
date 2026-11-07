@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MvuviIcon } from "@/components/mvuvi-mark";
-import { OceanHorizon } from "@/components/ocean-horizon";
+import { CoastalHorizonScene } from "@/components/coastal-horizon-scene";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { MotionReveal } from "@/components/ui/motion-reveal";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import {
@@ -77,35 +80,37 @@ export function ReviewerDashboard() {
 
   return (
     <div className="space-y-7 pb-2">
-      <header className="relative isolate overflow-hidden rounded-[1.75rem] bg-ocean-deep text-white">
-        <OceanHorizon className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-44 w-full opacity-60 sm:h-52" />
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 p-6 sm:p-9 lg:p-10">
-          <div className="max-w-2xl">
-            <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold tracking-wide text-seafoam">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-seafoam"
-              />
-              {t("Private reviewer workspace")}
-            </p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-              {t("Reviewer dashboard")}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
-              {t(
-                "Start with reports that need a human decision, then explore privacy-protected coastal signals.",
-              )}
-            </p>
+      <MotionReveal>
+        <header className="relative isolate overflow-hidden rounded-[1.75rem] bg-ocean-deep text-white">
+          <CoastalHorizonScene className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-44 w-full opacity-60 sm:h-52" />
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-6 p-6 sm:p-9 lg:p-10">
+            <div className="max-w-2xl">
+              <p className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold tracking-wide text-seafoam">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-seafoam"
+                />
+                {t("Private reviewer workspace")}
+              </p>
+              <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+                {t("Reviewer dashboard")}
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
+                {t(
+                  "Start with reports that need a human decision, then explore privacy-protected coastal signals.",
+                )}
+              </p>
+            </div>
+            <Link
+              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-white px-5 py-3 text-base font-bold text-ocean-deep transition-colors hover:bg-seafoam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+              href="/review/queue"
+            >
+              <MvuviIcon aria-hidden="true" name="reports" size={20} />
+              {t("Open review queue")}
+            </Link>
           </div>
-          <Link
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-white px-5 py-3 text-base font-bold text-ocean-deep transition-colors hover:bg-seafoam focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
-            href="/review/queue"
-          >
-            <MvuviIcon aria-hidden="true" name="reports" size={20} />
-            {t("Open review queue")}
-          </Link>
-        </div>
-      </header>
+        </header>
+      </MotionReveal>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
         <section
@@ -179,13 +184,13 @@ export function ReviewerDashboard() {
                       </span>
                     </span>
                     <span className="flex items-center justify-between gap-3 sm:justify-end">
-                      <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+                      <Badge variant="secondary">
                         {t("Classification")}:{" "}
                         {formatReportStatus(
                           report.classification.status,
                           locale,
                         )}
-                      </span>
+                      </Badge>
                       <MvuviIcon
                         aria-hidden="true"
                         className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -311,14 +316,6 @@ export function ReviewerDashboard() {
               "Explore eligible coarse cells and separate observation layers.",
             )}
           />
-          <WorkAreaLink
-            href="/review/response-sandbox"
-            icon="catch"
-            label={t("Response practice (simulation)")}
-            detail={t(
-              "A local-only demonstration; it does not contact an agency or change a real case.",
-            )}
-          />
         </div>
       </section>
 
@@ -359,14 +356,14 @@ export function ReviewerDashboard() {
 
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-xl bg-canvas p-3 sm:p-4">
+    <Card className="min-w-0 rounded-xl bg-canvas p-3 shadow-none sm:p-4">
       <dt className="min-h-10 text-xs font-medium leading-4 text-ink-muted sm:text-sm sm:leading-5">
         {label}
       </dt>
       <dd className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ocean-deep sm:text-3xl">
         {value}
       </dd>
-    </div>
+    </Card>
   );
 }
 

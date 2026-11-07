@@ -340,7 +340,7 @@ export function ReviewerIssueMap() {
 
       {hotspotNoticeCount > 0 ? (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-soft bg-brand-soft/70 px-4 py-3 text-sm text-ink"
           role="status"
         >
           <p>
@@ -362,7 +362,7 @@ export function ReviewerIssueMap() {
             size="compact"
             variant="secondary"
           >
-            {t("Cancel")}
+            {t("Dismiss")}
           </Button>
         </div>
       ) : null}
@@ -430,7 +430,7 @@ export function ReviewerIssueMap() {
                     </p>
                   </>
                 ) : (
-                  <p className="mt-3 text-sm text-amber-900">
+                  <p className="mt-3 text-sm text-signal">
                     {coastalLoading
                       ? t("Loading forecast…")
                       : t("Forecast unavailable")}
@@ -510,7 +510,7 @@ export function ReviewerIssueMap() {
           </p>
         ) : null}
         {mapError ? (
-          <p className="text-sm font-medium text-amber-900" role="alert">
+          <p className="text-sm font-medium text-signal" role="alert">
             {t(
               "Map tiles are unavailable. Use the aggregated cell list below.",
             )}
@@ -575,7 +575,7 @@ export function ReviewerIssueMap() {
       </section>
 
       {error ? (
-        <p className="text-sm font-medium text-red-800" role="alert">
+        <p className="text-sm font-medium text-danger" role="alert">
           {error}
         </p>
       ) : null}

@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { AssistanceRequest } from "@/features/dashboard/assistance-request";
+import { Card } from "@/components/ui/card";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 type Cost = {
@@ -64,6 +67,31 @@ export function FisherLandingsCard() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
+  const [requestedLandings, setRequestedLandings] = useState<string[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/v1/assistance", {
+      credentials: "same-origin",
+      signal: controller.signal,
+    })
+      .then(async (response) =>
+        response.ok
+          ? (response.json() as Promise<{
+              items: { landingId: string; status: string }[];
+            }>)
+          : null,
+      )
+      .then((result) => {
+        if (result)
+          setRequestedLandings(
+            result.items
+              .filter((item) => item.status === "requested")
+              .map((item) => item.landingId),
+          );
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const load = useCallback(async () => {
     const response = await fetch("/api/v1/landings", {
       credentials: "same-origin",
@@ -121,6 +149,22 @@ export function FisherLandingsCard() {
     }),
     [summary],
   );
+  const hasVerifiedWeights = money.verifiedKg > 0;
+  const hasReceivedSales =
+    money.saleReceived > 0 ||
+    items.some((landing) =>
+      landing.batches.some(
+        (batch) =>
+          batch.saleStatus === "received" && batch.saleAmountCents !== null,
+      ),
+    );
+  const hasCostData =
+    money.costs > 0 ||
+    items.some((landing) =>
+      landing.batches.some(
+        (batch) => batch.costs.length > 0 || batch.costsComplete,
+      ),
+    );
 
   const dateLocale = locale === "sw" ? "sw-KE" : "en-KE";
   return (
@@ -137,7 +181,7 @@ export function FisherLandingsCard() {
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-muted">
           {t(
-            "See the landing records your BMU linked to you. Add sale and trip-cost details for your personal running total.",
+            "See landing records linked to you and your private financial information. Ask Mvuvi for help with changes.",
           )}
         </p>
       </div>
@@ -157,15 +201,27 @@ export function FisherLandingsCard() {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Metric
               label={t("Catch weight checked by BMU")}
-              value={`${money.verifiedKg.toLocaleString(locale)} kg`}
+              value={
+                hasVerifiedWeights
+                  ? `${money.verifiedKg.toLocaleString(locale)} kg`
+                  : t("Not enough data yet")
+              }
             />
             <Metric
               label={t("Money you marked received")}
-              value={kes(money.saleReceived, locale)}
+              value={
+                hasReceivedSales
+                  ? kes(money.saleReceived, locale)
+                  : t("Not enough data yet")
+              }
             />
             <Metric
               label={t("Costs recorded")}
-              value={kes(money.costs, locale)}
+              value={
+                hasCostData
+                  ? kes(money.costs, locale)
+                  : t("Not enough data yet")
+              }
             />
             <Metric
               label={t("Net so far")}
@@ -202,7 +258,10 @@ export function FisherLandingsCard() {
               {notice}
             </p>
           )}
-          <div className="space-y-4" aria-live="polite">
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-ocean-deep">
+              {t("Recent landings")}
+            </h3>
             {items.length === 0 ? (
               <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                 {t(
@@ -210,16 +269,25 @@ export function FisherLandingsCard() {
                 )}
               </p>
             ) : (
-              items.map((landing, index) => {
+              items.map((landing) => {
                 const totalKg = landing.batches.reduce(
                   (total, batch) => total + batch.netKg,
                   0,
                 );
+                const financeComplete =
+                  landing.batches.length > 0 &&
+                  landing.batches.every(
+                    (batch) =>
+                      batch.costsComplete &&
+                      (batch.saleStatus === "not_sold" ||
+                        ((batch.saleStatus === "agreed" ||
+                          batch.saleStatus === "received") &&
+                          batch.saleAmountCents !== null)),
+                  );
                 return (
                   <details
-                    className="group rounded-2xl border border-border bg-surface p-4 sm:p-5"
+                    className="group rounded-2xl border border-border bg-surface p-5 sm:p-6"
                     key={landing.id}
-                    open={index === 0}
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 flex-1">
@@ -239,8 +307,16 @@ export function FisherLandingsCard() {
                             : ""}
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full border border-border px-3 py-1.5 text-sm font-medium">
+                      <span className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+                        <Badge
+                          variant={
+                            landing.status === "verified"
+                              ? "success"
+                              : landing.status === "pending"
+                                ? "outline"
+                                : "warning"
+                          }
+                        >
                           {landing.status === "verified"
                             ? t("BMU weight check: verified")
                             : landing.status === "correction_requested"
@@ -248,10 +324,17 @@ export function FisherLandingsCard() {
                               : landing.status === "returned"
                                 ? t("BMU returned this for correction")
                                 : t("BMU weight check: pending")}
-                        </span>
+                        </Badge>
+                        <Badge
+                          variant={financeComplete ? "success" : "warning"}
+                        >
+                          {financeComplete
+                            ? t("Finances complete")
+                            : t("Finances incomplete")}
+                        </Badge>
                         <span
                           aria-hidden="true"
-                          className="text-xl leading-none text-brand-strong transition-transform group-open:rotate-180"
+                          className="ml-auto text-xl leading-none text-brand-strong transition-transform group-open:rotate-180 sm:ml-0"
                         >
                           ⌄
                         </span>
@@ -259,6 +342,12 @@ export function FisherLandingsCard() {
                     </summary>
                     <div className="mt-4 border-t border-border pt-4">
                       <TripDetails landing={landing} />
+                      <a
+                        className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm font-semibold text-brand-strong hover:bg-surface-muted"
+                        href={`/api/v1/landings/${encodeURIComponent(landing.id)}/slip`}
+                      >
+                        {t("Download nonfinancial weighing record (JSON)")}
+                      </a>
                       <div className="mt-4 space-y-4">
                         {landing.batches.map((batch) => (
                           <CatchFinance
@@ -282,6 +371,12 @@ export function FisherLandingsCard() {
                           />
                         ))}
                       </div>
+                      <AssistanceRequest
+                        landingId={landing.id}
+                        alreadyRequested={requestedLandings.includes(
+                          landing.id,
+                        )}
+                      />
                     </div>
                   </details>
                 );
@@ -366,6 +461,75 @@ function CatchFinance({
     }
   }
 
+  if (selfServiceReadOnly()) {
+    return (
+      <section
+        className="rounded-xl bg-canvas p-4"
+        aria-label={`${batch.speciesName} ${t("catch finances")}`}
+      >
+        <h4 className="font-semibold text-ink">
+          {batch.speciesName} · {batch.netKg} {t("kg")}
+        </h4>
+        <p className="mt-1 text-xs text-ink-muted">
+          {t("Measurement source: {source}", {
+            source:
+              batch.measurementSource === "simulated"
+                ? t("Simulated reading")
+                : batch.measurementSource === "manual"
+                  ? t("Manual weight")
+                  : batch.measurementSource,
+          })}
+        </p>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-ink-muted">{t("Sale status")}</dt>
+            <dd className="font-semibold">
+              {batch.saleStatus === "received"
+                ? t("Received")
+                : batch.saleStatus === "agreed"
+                  ? t("Sale agreed, not yet received")
+                  : batch.saleStatus === "not_sold"
+                    ? t("Not sold")
+                    : t("Unknown")}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-muted">{t("Sale amount")}</dt>
+            <dd className="font-semibold">
+              {batch.saleAmountCents === null
+                ? t("Unknown")
+                : kes(batch.saleAmountCents, locale)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-muted">{t("Costs recorded")}</dt>
+            <dd className="font-semibold">
+              {batch.costs.length || batch.costsComplete
+                ? kes(batch.totalCostsCents, locale)
+                : t("Unknown")}
+            </dd>
+          </div>
+        </dl>
+        {batch.costs.length > 0 && (
+          <ul className="mt-3 space-y-1 text-xs text-ink-muted">
+            {batch.costs.map((cost) => (
+              <li key={cost.id}>
+                {cost.category}: {kes(cost.amountCents, locale)}
+                {cost.note ? ` · ${cost.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-3 text-xs text-ink-muted">
+          {batch.costsComplete
+            ? t("Finances complete")
+            : t("Finances incomplete")}{" "}
+          · {t("Staff transcription does not independently verify payment.")}
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
       className="rounded-xl bg-canvas p-4"
@@ -378,7 +542,12 @@ function CatchFinance({
           </h4>
           <p className="mt-1 text-xs text-ink-muted">
             {t("Measurement source: {source}", {
-              source: batch.measurementSource,
+              source:
+                batch.measurementSource === "simulated"
+                  ? t("Simulated reading")
+                  : batch.measurementSource === "manual"
+                    ? t("Manual weight")
+                    : batch.measurementSource,
             })}
           </p>
           <p className="mt-1 text-xs font-medium text-ink-muted">
@@ -592,14 +761,20 @@ function Metric({
   detail?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <Card className="rounded-xl p-4">
       <p className="text-sm text-ink-muted">{label}</p>
       <p className="mt-1 text-xl font-semibold text-ocean-deep">{value}</p>
       {detail && (
         <p className="mt-1 text-xs leading-5 text-ink-muted">{detail}</p>
       )}
-    </div>
+    </Card>
   );
+}
+
+// Legacy finance editing is intentionally unavailable until an authorised
+// assisted-finance workflow with separate access and confirmation exists.
+function selfServiceReadOnly(): boolean {
+  return true;
 }
 
 function kes(cents: number, locale: string) {

@@ -3,6 +3,7 @@ export type LandingBatchPayload = {
   netKg: number;
   grossKg?: number;
   tareKg?: number;
+  measurementSource: "manual";
 };
 
 export type LandingPayload = {
@@ -43,7 +44,14 @@ export function parseLandingPayload(
       item.tareKg === undefined || item.tareKg === null
         ? undefined
         : finiteNonNegative(item.tareKg);
-    if (!speciesName || speciesName.length > 120 || netKg === null) return null;
+    if (
+      !speciesName ||
+      speciesName.length > 120 ||
+      netKg === null ||
+      (item.measurementSource !== undefined &&
+        item.measurementSource !== "manual")
+    )
+      return null;
     if (
       (item.grossKg !== undefined &&
         item.grossKg !== null &&
@@ -64,6 +72,7 @@ export function parseLandingPayload(
       netKg,
       ...(typeof grossKg === "number" ? { grossKg } : {}),
       ...(typeof tareKg === "number" ? { tareKg } : {}),
+      measurementSource: "manual",
     });
   }
   const reportedLate = value.reportedLate === true;
@@ -145,6 +154,7 @@ export function landingPayloadSnapshot(payload: LandingPayload) {
       netKg: batch.netKg,
       grossKg: batch.grossKg ?? null,
       tareKg: batch.tareKg ?? null,
+      measurementSource: batch.measurementSource,
     })),
   };
 }

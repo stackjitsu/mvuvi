@@ -33,14 +33,6 @@ export function WorkspaceChooser({
           },
         ]
       : []),
-    {
-      href: "/fisher",
-      icon: "reports" as const,
-      title: t("Fisher account"),
-      description: t(
-        "See your linked landings, catch weights and sale details.",
-      ),
-    },
   ];
 
   return (
@@ -58,30 +50,62 @@ export function WorkspaceChooser({
           )}
         </p>
       </header>
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {workspaces.map((workspace) => (
-          <Link
-            className="group flex min-h-52 flex-col rounded-2xl border border-border bg-surface p-6 transition hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-            href={workspace.href}
-            key={workspace.href}
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
-              <MvuviIcon aria-hidden="true" name={workspace.icon} size={24} />
-            </span>
-            <h2 className="mt-5 text-xl font-semibold text-ocean-deep">
-              {workspace.title}
-            </h2>
-            <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted">
-              {workspace.description}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-strong">
-              {t("Open workspace")}
-              <MvuviIcon aria-hidden="true" name="arrow" size={16} />
-            </span>
-          </Link>
-        ))}
-      </div>
-      <p className="mt-8 max-w-3xl rounded-xl border-l-4 border-signal bg-sand/50 p-4 text-sm leading-6 text-ink-muted">
+      <section aria-labelledby="assigned-workspaces-heading" className="mt-8">
+        <h2
+          className="text-lg font-semibold text-ocean-deep"
+          id="assigned-workspaces-heading"
+        >
+          {t("Assigned workspaces")}
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {workspaces.map((workspace) => (
+            <Link
+              className="group flex min-h-52 flex-col rounded-2xl border border-border bg-surface p-6 transition hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+              href={workspace.href}
+              key={workspace.href}
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+                <MvuviIcon aria-hidden="true" name={workspace.icon} size={24} />
+              </span>
+              <h3 className="mt-5 text-xl font-semibold text-ocean-deep">
+                {workspace.title}
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-ink-muted">
+                {workspace.description}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-strong">
+                {t("Open workspace")}
+                <MvuviIcon aria-hidden="true" name="arrow" size={16} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <Link
+        className="mt-6 flex min-h-20 items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:p-5"
+        href="/fisher"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+          <MvuviIcon aria-hidden="true" name="reports" size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ocean-deep">
+            {t("My fisher records")}
+          </span>
+          <span className="mt-1 block text-sm leading-5 text-ink-muted">
+            {t(
+              "View landings linked to your account and your private sale and cost notes.",
+            )}
+          </span>
+        </span>
+        <MvuviIcon
+          aria-hidden="true"
+          className="shrink-0 text-brand-strong"
+          name="arrow"
+          size={18}
+        />
+      </Link>
+      <p className="mt-6 max-w-3xl rounded-xl border-l-4 border-signal bg-sand/50 p-4 text-sm leading-6 text-ink-muted">
         {t(
           "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.",
         )}

@@ -1,3 +1,27 @@
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
+
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
+
+> Current integration amendment (6 November): read `docs/handoffs/next-phase/11-interactive-integrations.md` together with `10-delivery-reset.md`. Target real species/waste inference inside operational records and confirmed hardware interaction; simulation is a labelled fallback/test aid. Unknown hardware blocks only its physical acceptance.
+
+# Current operated-service checkpoint — 7 November 2026
+
+- Scope, generic assistance, sourced weather/waves, local model linkage and nonfinancial prototype outputs are implemented; local evidence is `.harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md`. Existing ALIGN tasks remain claimed, not accepted.
+- Physical scale/Wokwi transport and calibration, actual drone export, verified tide source, hosted/phone-reachable private media, external dispatch, authorised assisted-finance transcription and both-owner contract decisions remain open. Species human selection is context and does not replace the saved batch species.
+- User screen/journey review and populated EN/SW desktop/phone evidence remain open. The local model smoke used training/validation samples, not field/aerial quality evaluation. No full Playwright suite, push or deployment.
+
+# Current blockers and scope — 6 November 2026
+
+Authority: docs/handoffs/next-phase/10-delivery-reset.md. Earlier entries below are time-stamped history and must be reproduced before reuse.
+
+- Visual acceptance remains open: V2 screenshots have partial palette/shell/measurement changes but still long forms, weak image hierarchy and mobile positioning needing viewport checks. Owner: application writer; action: ALIGN-BMU/ENV/FISHER screen criteria.
+- Software scale transport remains open: browser sample generation is not Wokwi delivery. Owner: application writer with IoT owner; action: ALIGN-CONNECT adapter, lifecycle and persistence proof. Equipment identity/protocol blocks physical acceptance only.
+- Disposable DB availability is contradictory in previous notes (plan says used; older blockers say absent). Owner: application writer; action: verify named local target and existing authorisation before DB work; no live Neon substitution. This edit performs no DB check and declares neither availability nor failure. Continue non-DB UI/fixture work if unavailable.
+- Private hosted media/HTTPS blocks hosted/phone acceptance; actual aerial samples and model evaluation block corresponding claims, not original-image software intake. Owners: application/project owners.
+- Official procedures, real device calibration, production deployment and external sending remain unvalidated; no general approval of D1–D12 is inferred. Scope any blocker to the actual decision.
+
+## Historical blocker entries
+
 # Baseline reproduction — 6 November 2026
 
 - Baseline complete at `7c8903c`; all seven configured checks pass after a formatting-only fix to the referral route. Evidence: `.harness/evidence/field-ops/MVUVI-NEXT-BASELINE-01/README.md`.
@@ -8,7 +32,7 @@
 # Contract acceptance — 6 November 2026
 
 - **NEXT-CONTRACTS-01 is blocked pending owner decisions.** A proposed package and 12 synthetic JSON fixtures are in `.harness/evidence/field-ops/MVUVI-NEXT-CONTRACTS-01/`. Required approvals cover D1–D12: disposable DB, hosted HTTPS/private media, current local procedures/delegations, final capabilities, trip context/missing states, occurrence/attribution, landing/slip states, connector authentication/limits, ML/GIS linkage, referral source/contact/events, reporting disclosure/retention, and the guarded synthetic single-operator exception.
-- **No feature implementation is authorized yet.** The canonical field-operations contract and decision log remain unchanged until both application/project owners and the relevant field/IoT/ML/GIS owners accept or amend the proposal.
+- **Contract acceptance remains pending.** The existing locally scoped prototype is not a signed contract, deployment, or field acceptance. Do not infer approval for remaining schema, capability, reporting, price-provenance, slip, or disclosure interfaces until both application/project owners and relevant field/IoT/ML/GIS owners accept or amend the proposal. The canonical contract and decision log remain unchanged.
 - **Next action:** record explicit decisions and evidence, amend canonical docs, then dispatch NEXT-LANDINGS-01 and NEXT-REFERRALS-01 in dependency order. Preserve current loopback media and no-Neon constraints.
 
 # Production rollout clarification — 6 November 2026
@@ -33,16 +57,19 @@
 - Project owner: confirm actual scale/drone/controller/interface and original image sample. This blocks physical adapter acceptance, not synthetic software work.
 - Model owner: aerial waste evaluation and supported-species fixtures remain to be recorded; no new training required for the existing supported-species demo.
 
-# Current phase blockers as of 5 November 2026
+# Current phase blockers as of 6 November 2026
 
 Current queue only: NEXT-*; older entries below are historical unless independently reproduced.
 
 - Baseline and topology: app owner must reproduce current build and select supported private evidence storage/phone access. Loopback filesystem opt-in does not establish phone/hosted acceptance.
-- Data target: no named disposable PostgreSQL environment selected for new acceptance/migration tests. Select target and obtain required approval before DB actions; do not silently reuse existing records.
+- Historical baseline result (5 November): lint, static, unit (374 passed/1 skipped), contract (29 passed), fuzz-smoke (6), fuzz-full (4), production build and formatting passed. At that point Docker and a named test DB were unavailable; that environment note is superseded below.
+- Local prototype checkpoint (6 November): Docker target `mvuvi-next-disposable` on `127.0.0.1:55432`, database `mvuvi_next_test`, is named and used for local migrations and synthetic persistence. It is disposable only; no production-linked database was used. Local checks now include the BMU, fisher, and environmental prototypes. This does not select phone-reachable/hosted private-media storage or establish field/device acceptance. Remaining baseline blocker is deployment/network/storage topology, not the local DB target.
+- Data target: a named disposable PostgreSQL database is selected for local tests only. A future hosted/phone-reachable data and private-media target is not selected; do not redirect local migrations or demo seeds to any production-linked database.
 - Actor model: platform accounts, membership evidence and licensing are distinct; minimum new scope/permissions need contract acceptance.
 - Pollution source: Report has review; FieldObservation does not. New authorised source-linked review/referral must be designed without broadening private visibility.
 - Equipment: exact scale/protocol and actual drone export are unconfirmed here. Simulation can proceed; physical integration remains not tested.
 - Agency/registry: no approved KeFS/FIMS mirror, agency API or automatic dispatch. Manual preparation is the supported plan.
+- Private image retrieval: the latest local synthetic image was retrieved by an assigned reviewer from the configured private root and matched its stored hash; the older `LOCAL-ENV-DEMO-01` image remains unavailable because its file is under the previous temporary root, not the current configured root. Keep the media-topology gate open and do not claim durable or complete image retrieval.
 - Event rubric: poster confirms Blue Economy topic and 13 November JKUAT event; scoring/duration/existing-code rules still need organiser information. User confirms acceptance/submission completed; eligibility is not an active blocker.
 
 ## Historical blocker record retained

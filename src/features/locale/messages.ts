@@ -386,6 +386,11 @@ const englishMessages = {
   "Fisher account": "Fisher account",
   "BMU operations": "BMU operations",
   "BMU landing station": "BMU landing station",
+  "BMU station sections": "BMU station sections",
+  "Capture landing": "Capture landing",
+  "Recorded at": "Recorded at",
+  "Pending approvals": "Pending approvals",
+  "Records and history": "Records and history",
   "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
     "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.",
   "Loading BMU sites…": "Loading BMU sites…",
@@ -433,6 +438,8 @@ const englishMessages = {
     "Landing saved as pending verification.",
   "No landings have been recorded for this site yet.":
     "No landings have been recorded for this site yet.",
+  "Checked entries will appear here after a checker acts.":
+    "Checked entries will appear here after a checker acts.",
   "References and licence details remain unverified until an authorised process checks them.":
     "References and licence details remain unverified until an authorised process checks them.",
   "Mvuvi account email (optional link)": "Mvuvi account email (optional link)",
@@ -453,6 +460,40 @@ const englishMessages = {
   "Verify this landing": "Verify this landing",
   "Site landings": "Site landings",
   "Record a landing": "Record a landing",
+  Participants: "Participants",
+  "Recent records": "Recent records",
+  "New landing": "New landing",
+  "Capture the trip once, add species weights, review, then save for a separate checker.":
+    "Capture the trip once, add species weights, review, then save for a separate checker.",
+  "Next action": "Next action",
+  "Close capture form": "Close capture form",
+  "Record a landing to start the next check.":
+    "Record a landing to start the next check.",
+  "Measurement source": "Measurement source",
+  "Simulated reading": "Simulated reading",
+  "Manual weight": "Manual weight",
+  "Operator-entered manual value": "Operator-entered manual value",
+  "Local synthetic sample": "Local synthetic sample",
+  "Local synthetic sample — not a device reading":
+    "Local synthetic sample — not a device reading",
+  "Entered by operator — scale not connected to Mvuvi":
+    "Entered by operator — scale not connected to Mvuvi",
+  "This operator-entered name is saved on the landing. Model suggestions never replace it.":
+    "This operator-entered name is saved on the landing. Model suggestions never replace it.",
+  "Not measured": "Not measured",
+  Saved: "Saved",
+  "Manual entry and the local simulator do not connect to a physical scale.":
+    "Manual entry and the local simulator do not connect to a physical scale.",
+  "A simulator-only sample is synthetic and must not be treated as a field scale reading.":
+    "A simulator-only sample is synthetic and must not be treated as a field scale reading.",
+  "Generate simulated reading": "Generate simulated reading",
+  "Regenerate simulated reading": "Regenerate simulated reading",
+  "Sample generated — ready to save": "Sample generated — ready to save",
+  "Generate a simulated sample before continuing.":
+    "Generate a simulated sample before continuing.",
+  "Gross weight must exceed tare weight.":
+    "Gross weight must exceed tare weight.",
+  "Local simulator only": "Local simulator only",
   "Gear type": "Gear type",
   "Gear count": "Gear count",
   "Manual entry": "Manual entry",
@@ -477,6 +518,9 @@ const englishMessages = {
     "Review assigned images and prepare evidence referrals.",
   "See your linked landings, catch weights and sale details.":
     "See your linked landings, catch weights and sale details.",
+  "My fisher records": "My fisher records",
+  "View landings linked to your account and your private sale and cost notes.":
+    "View landings linked to your account and your private sale and cost notes.",
   "Open workspace": "Open workspace",
   "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.":
     "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.",
@@ -486,6 +530,12 @@ const englishMessages = {
   "My fishing records": "My fishing records",
   "Fisher dashboard": "Fisher dashboard",
   "My fishing dashboard": "My fishing dashboard",
+  "My fishing overview": "My fishing overview",
+  "BMU-checked weights and your own sale and trip-cost notes.":
+    "BMU-checked weights and your own sale and trip-cost notes.",
+  "Recent landings": "Recent landings",
+  "Finances complete": "Finances complete",
+  "Finances incomplete": "Finances incomplete",
   "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.":
     "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.",
   "For Kenya’s coastal fishers": "For Kenya’s coastal fishers",
@@ -502,6 +552,16 @@ const englishMessages = {
   "Edit my fisher details": "Edit my fisher details",
   "Fisher profile": "Fisher profile",
   "My details": "My details",
+  "My landings": "My landings",
+  "More services": "More services",
+  "Community reporting": "Community reporting",
+  "My observations": "My observations",
+  "Personal catch notes": "Personal catch notes",
+  "Concept simulations": "Concept simulations",
+  "Interactive demo": "Interactive demo",
+  "Assigned workspaces": "Assigned workspaces",
+  "Choose workspace": "Choose workspace",
+  "Coastal operations": "Coastal operations",
   "Signed in as {email}": "Signed in as {email}",
   "Your account": "Your account",
   "Loading fisher details…": "Loading fisher details…",
@@ -603,9 +663,65 @@ const englishMessages = {
   "catch finances": "catch finances",
   Loss: "Loss",
   Net: "Net",
+  "Site operations": "Site operations",
+  "Bring site-level bin readings and reviewed image evidence into one view without treating them as the same observation.":
+    "Bring site-level bin readings and reviewed image evidence into one view without treating them as the same observation.",
+  "Recent image evidence": "Recent image evidence",
+  "Awaiting human review": "Awaiting human review",
+  "Prepared referral packages": "Prepared referral packages",
+  "A site view does not link a sensor reading to an individual fisher, landing, or image. Collection dispatch is not connected.":
+    "A site view does not link a sensor reading to an individual fisher, landing, or image. Collection dispatch is not connected.",
+  "Bin sensor rehearsal": "Bin sensor rehearsal",
+  "Paste one line from the Wokwi serial monitor. This local import stores synthetic readings only; it does not contact a collector.":
+    "Paste one line from the Wokwi serial monitor. This local import stores synthetic readings only; it does not contact a collector.",
+  "Synthetic only": "Synthetic only",
+  "Wokwi telemetry JSON": "Wokwi telemetry JSON",
+  "Bin readings could not be loaded.": "Bin readings could not be loaded.",
+  "Paste one complete Wokwi JSON event.":
+    "Paste one complete Wokwi JSON event.",
+  "Wokwi reading was not saved.": "Wokwi reading was not saved.",
+  "This synthetic event was already saved; no duplicate was added.":
+    "This synthetic event was already saved; no duplicate was added.",
+  "Synthetic Wokwi reading saved on the server.":
+    "Synthetic Wokwi reading saved on the server.",
+  "Load synthetic sample": "Load synthetic sample",
+  "Import simulated reading": "Import simulated reading",
+  "Recent bin readings": "Recent bin readings",
+  Refresh: "Refresh",
+  "Loading bin readings…": "Loading bin readings…",
+  "No bin readings have been imported for this site.":
+    "No bin readings have been imported for this site.",
+  "Wokwi simulated": "Wokwi simulated",
+  "Fill level unknown — insufficient sensor samples":
+    "Fill level unknown — insufficient sensor samples",
+  "estimated volume fill": "estimated volume fill",
+  Device: "Device",
+  Event: "Event",
+  Quality: "Quality",
+  "Estimated fill percentage": "Estimated fill percentage",
+  "Capture time": "Capture time",
+  "Fill is an estimate, not waste weight or proof of collection. This site-level reading is not automatically linked to any particular image.":
+    "Fill is an estimate, not waste weight or proof of collection. This site-level reading is not automatically linked to any particular image.",
   "Coastal waste workspace": "Coastal waste workspace",
+  "Review the original image, preserve unknown location details, and record human decisions. No live drone connection is included; preparing a referral does not send it.":
+    "Review the original image, preserve unknown location details, and record human decisions. No live drone connection is included; preparing a referral does not send it.",
+  "Keep the original coastal image, preserve unknown location details, and route it for human review. No live drone connection is included; preparing a referral does not send it.":
+    "Keep the original coastal image, preserve unknown location details, and route it for human review. No live drone connection is included; preparing a referral does not send it.",
+  "Upload evidence image": "Upload evidence image",
+  "Choose a coastal evidence image to preview it here.":
+    "Choose a coastal evidence image to preview it here.",
+  "Preview of the selected coastal evidence image":
+    "Preview of the selected coastal evidence image",
+  "The original file is stored privately. This preview does not change or enhance the image.":
+    "The original file is stored privately. This preview does not change or enhance the image.",
+  "Add known time, location, and reference (optional)":
+    "Add known time, location, and reference (optional)",
+  "Stored original image unavailable": "Stored original image unavailable",
+  "The saved metadata remains available for review.":
+    "The saved metadata remains available for review.",
   "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.":
     "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.",
+  "Loading environmental records…": "Loading environmental records…",
   "Partner environmental workspace": "Partner environmental workspace",
   "Coastal evidence review": "Coastal evidence review",
   "Import original drone or field images, preserve location provenance, and review evidence. Image export does not send a referral.":
@@ -616,6 +732,25 @@ const englishMessages = {
     "No environmental sites are assigned to your account.",
   "Assigned site": "Assigned site",
   "Import original image": "Import original image",
+  "Environmental evidence views": "Environmental evidence views",
+  "Review evidence": "Review evidence",
+  "Evidence records": "Evidence records",
+  "Human reviewers make the decision from the original image and known context.":
+    "Human reviewers make the decision from the original image and known context.",
+  "Original images, saved review decisions and referral preparation remain separate records.":
+    "Original images, saved review decisions and referral preparation remain separate records.",
+  "No environmental records are available for this site yet.":
+    "No environmental records are available for this site yet.",
+  "Open camera": "Open camera",
+  "On supported phones, this asks for the rear camera. The original image is kept unchanged.":
+    "On supported phones, this asks for the rear camera. The original image is kept unchanged.",
+  "Choose an image or use the camera before saving.":
+    "Choose an image or use the camera before saving.",
+  "Technical metadata": "Technical metadata",
+  "Capture and upload details": "Capture and upload details",
+  Uploaded: "Uploaded",
+  "Uploader ID": "Uploader ID",
+  "Observation accuracy": "Observation accuracy",
   "Image file (JPEG, PNG, or WebP; max 10 MiB)":
     "Image file (JPEG, PNG, or WebP; max 10 MiB)",
   "Survey reference (optional)": "Survey reference (optional)",
@@ -896,6 +1031,14 @@ const englishMessages = {
   "Your reports": "Your reports",
   "Built for Kenya’s coastal fishing communities":
     "Built for Kenya’s coastal fishing communities",
+  About: "About",
+  "Better landing records. Clearer coastal evidence.":
+    "Better landing records. Clearer coastal evidence.",
+  "Two separate workflows": "Two separate workflows",
+  "Access depends on your account and assigned site. The two workflows do not share private fisher finance or environmental review decisions.":
+    "Access depends on your account and assigned site. The two workflows do not share private fisher finance or environmental review decisions.",
+  "Illustrative coastal graphic; not field evidence.":
+    "Illustrative coastal graphic; not field evidence.",
   "Simpler fish landings. Better coastal waste evidence.":
     "Simpler fish landings. Better coastal waste evidence.",
   "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.":
@@ -1474,6 +1617,169 @@ const englishMessages = {
   "Fisheries station": "Fisheries station",
   "Agency workload": "Agency workload",
   "GIS layer explorer": "GIS layer explorer",
+  "For account access, ask the Mvuvi team for assistance.":
+    "For account access, ask the Mvuvi team for assistance.",
+  "Historical catch notes": "Historical catch notes",
+  "Historical observations": "Historical observations",
+  "Historical records remain available. Ask Mvuvi for help with new records or corrections.":
+    "Historical records remain available. Ask Mvuvi for help with new records or corrections.",
+  "Ask the Mvuvi team for assistance with a correction.":
+    "Ask the Mvuvi team for assistance with a correction.",
+  "Online assistance requests and assisted finance updates are not yet available. No message is sent from this screen.":
+    "Online assistance requests and assisted finance updates are not yet available. No message is sent from this screen.",
+  "Help with your records": "Help with your records",
+  "Export nonfinancial site summary": "Export nonfinancial site summary",
+  "Choose up to 366 days. Export separates record status, species and weight source; it does not include fisher finances or send data externally.":
+    "Choose up to 366 days. Export separates record status, species and weight source; it does not include fisher finances or send data externally.",
+  "From date": "From date",
+  "To date": "To date",
+  "Download CSV": "Download CSV",
+  "The summary could not be exported. Check the dates, use a shorter range, and try again.":
+    "The summary could not be exported. Check the dates, use a shorter range, and try again.",
+  "Download nonfinancial weighing record (JSON)":
+    "Download nonfinancial weighing record (JSON)",
+  "Species model assistance": "Species model assistance",
+  "Species suggestions — not the landing species":
+    "Species suggestions — not the landing species",
+  "Species recorded on landing": "Species recorded on landing",
+  "Suggestions and human selections below are context only; they do not replace this recorded species.":
+    "Suggestions and human selections below are context only; they do not replace this recorded species.",
+  "Human selection (context only)": "Human selection (context only)",
+  "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.":
+    "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.",
+  "Model suggestions are optional and remain separate from the saved species. A nonfinancial weighing slip is not yet available.":
+    "Model suggestions are optional and remain separate from the saved species. A nonfinancial weighing slip is not yet available.",
+  "Not run in this preview": "Not run in this preview",
+  "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.":
+    "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.",
+  "A selection is recorded as model context; it does not change the saved species or verify this landing.":
+    "A selection is recorded as model context; it does not change the saved species or verify this landing.",
+  "Species assistance is unavailable or could not be saved. Manual station work can continue.":
+    "Species assistance is unavailable or could not be saved. Manual station work can continue.",
+  "Choose one fish photo": "Choose one fish photo",
+  "Analyse fish image": "Analyse fish image",
+  "Uncalibrated ranking score": "Uncalibrated ranking score",
+  "Enter another name": "Enter another name",
+  "Save human selection": "Save human selection",
+  "Human selection": "Human selection",
+  "Analysing original image…": "Analysing original image…",
+  "Run model again": "Run model again",
+  "Analyse original image": "Analyse original image",
+  "A model suggestion is not human verification. Review can continue without the model.":
+    "A model suggestion is not human verification. Review can continue without the model.",
+  "Model analysis was unavailable or could not be saved. Retry or continue human review.":
+    "Model analysis was unavailable or could not be saved. Retry or continue human review.",
+  "No model match; this does not mean the area is clean.":
+    "No model match; this does not mean the area is clean.",
+  "Model suggests evidence needs review":
+    "Model suggests evidence needs review",
+  "Model suggestion available": "Model suggestion available",
+  "Maximum detection confidence": "Maximum detection confidence",
+  detections: "detections",
+  Analysed: "Analysed",
+  Landing: "Landing",
+  Source: "Source",
+  "Your fisher details could not be loaded.":
+    "Your fisher details could not be loaded.",
+  "Open a linked landing to save a generic assistance request. Assisted finance updates are not yet available; no message is sent.":
+    "Open a linked landing to save a generic assistance request. Assisted finance updates are not yet available; no message is sent.",
+  "Request assistance with this landing":
+    "Request assistance with this landing",
+  "Request saved": "Request saved",
+  "This saves a generic request for an authorised site coordinator. It does not send a message or change a record.":
+    "This saves a generic request for an authorised site coordinator. It does not send a message or change a record.",
+  "The request could not be confirmed. Try again, or ask Mvuvi directly.":
+    "The request could not be confirmed. Try again, or ask Mvuvi directly.",
+  "Request saved; external contact has not been sent.":
+    "Request saved; external contact has not been sent.",
+  "Assistance requests": "Assistance requests",
+  "Generic site requests only. No financial details are shared and no message has been sent.":
+    "Generic site requests only. No financial details are shared and no message has been sent.",
+  "Assistance requests could not be loaded.":
+    "Assistance requests could not be loaded.",
+  "No assistance requests at this site.":
+    "No assistance requests at this site.",
+  "Stored references are informational and are not official verification. Ask Mvuvi for help with corrections.":
+    "Stored references are informational and are not official verification. Ask Mvuvi for help with corrections.",
+  "See landing records linked to you and your private financial information. Ask Mvuvi for help with changes.":
+    "See landing records linked to you and your private financial information. Ask Mvuvi for help with changes.",
+  "Staff transcription does not independently verify payment.":
+    "Staff transcription does not independently verify payment.",
+  Received: "Received",
+  "Sale amount": "Sale amount",
+  "Mvuvi-operated coastal service": "Mvuvi-operated coastal service",
+  "Mvuvi supports fishers and assigned teams with landing records, coastal information, and reviewed environmental evidence.":
+    "Mvuvi supports fishers and assigned teams with landing records, coastal information, and reviewed environmental evidence.",
+  "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.":
+    "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.",
+  "Explore the service": "Explore the service",
+  "Assisted landing and separate checking":
+    "Assisted landing and separate checking",
+  "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.":
+    "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.",
+  "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.":
+    "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.",
+  "Species model linkage and nonfinancial slip are not yet available in this preview.":
+    "Species model linkage and nonfinancial slip are not yet available in this preview.",
+  "Open an assigned workspace": "Open an assigned workspace",
+  "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.":
+    "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.",
+  "Tides unavailable: no verified tide source is connected.":
+    "Tides unavailable: no verified tide source is connected.",
+  "Some forecast data is unavailable for this area.":
+    "Some forecast data is unavailable for this area.",
+  "Forecast valid: {time}": "Forecast valid: {time}",
+  "Forecasts do not guarantee safe conditions.":
+    "Forecasts do not guarantee safe conditions.",
+  "This forecast may be stale. Refresh before relying on it.":
+    "This forecast may be stale. Refresh before relying on it.",
+  "Fisher account snapshot": "Fisher account snapshot",
+  "Environmental review walkthrough": "Environmental review walkthrough",
+  "Product areas represented here": "Product areas represented here",
+  "Fisher records are personal; station weight checks and personal finances stay separate.":
+    "Fisher records are personal; station weight checks and personal finances stay separate.",
+  "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.":
+    "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.",
+  "Environmental intake and review are distinct. A prepared referral is not a sent referral.":
+    "Environmental intake and review are distinct. A prepared referral is not a sent referral.",
+  "Synthetic dashboard preview": "Synthetic dashboard preview",
+  "Example landing": "Example landing",
+  "Personal landing records": "Personal landing records",
+  "Fisher account only": "Fisher account only",
+  "BMU weight-check status": "BMU weight-check status",
+  "Separate from fisher finances": "Separate from fisher finances",
+  "Finance details are private": "Finance details are private",
+  "No financial amount is displayed in this public example.":
+    "No financial amount is displayed in this public example.",
+  "Missing financial details remain unknown; no totals are invented.":
+    "Missing financial details remain unknown; no totals are invented.",
+  "This is a synthetic interface example, not an account or a saved record.":
+    "This is a synthetic interface example, not an account or a saved record.",
+  "Environmental workflow preview": "Environmental workflow preview",
+  "Evidence source": "Evidence source",
+  "Synthetic placeholder": "Synthetic placeholder",
+  "Human review": "Human review",
+  "Awaiting demo step": "Awaiting demo step",
+  "Simulated in this page": "Simulated in this page",
+  "Referral status": "Referral status",
+  "Not prepared": "Not prepared",
+  "Prepared · not sent": "Prepared · not sent",
+  "Simulate human review": "Simulate human review",
+  "Prepare referral preview": "Prepare referral preview",
+  "Reset this example": "Reset this example",
+  "These controls update only this local demo state. No model runs, evidence is saved, official decision is made, or referral is dispatched.":
+    "These controls update only this local demo state. No model runs, evidence is saved, official decision is made, or referral is dispatched.",
+  "Coastal presentation scene": "Coastal presentation scene",
+  "Illustrative three-dimensional coastal scene, not a map or field image.":
+    "Illustrative three-dimensional coastal scene, not a map or field image.",
+  "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.":
+    "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.",
+  "Pause scene motion": "Pause scene motion",
+  "Resume scene motion": "Resume scene motion",
+  "Motion is paused by your system preference.":
+    "Motion is paused by your system preference.",
+  "Scene rendering unavailable; static illustration shown.":
+    "Scene rendering unavailable; static illustration shown.",
   "NO SIGN-IN": "NO SIGN-IN",
   "LOCAL ONLY": "LOCAL ONLY",
   "RESET ANYTIME": "RESET ANYTIME",
@@ -1671,10 +1977,12 @@ const englishMessages = {
   unknown: "unknown",
   "Unknown details remain blank. Weights are manually entered and require a separate check.":
     "Unknown details remain blank. Weights are manually entered and require a separate check.",
+  "Unknown details remain blank. A separate checker must verify this landing.":
+    "Unknown details remain blank. A separate checker must verify this landing.",
   "Why does this record need correction?":
     "Why does this record need correction?",
-  "The checked values remain active until the checker approves. The old version and this proposal are kept in history.":
-    "The checked values remain active until the checker approves. The old version and this proposal are kept in history.",
+  "The checked values remain active until a separate checker approves. This correction is a manual entry, not a new scale reading. The old source and version stay in history.":
+    "The checked values remain active until a separate checker approves. This correction is a manual entry, not a new scale reading. The old source and version stay in history.",
   "Not yet confirmed by server. Do not change this draft; retry the same save safely.":
     "Not yet confirmed by server. Do not change this draft; retry the same save safely.",
   Back: "Back",
@@ -2108,6 +2416,11 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Fisher account": "Akaunti ya mvuvi",
   "BMU operations": "Shughuli za BMU",
   "BMU landing station": "Kituo cha BMU cha kupokea samaki",
+  "BMU station sections": "Sehemu za kituo cha BMU",
+  "Capture landing": "Rekodi kutua kwa samaki",
+  "Recorded at": "Muda wa kurekodi",
+  "Pending approvals": "Uhakiki unaosubiri",
+  "Records and history": "Rekodi na historia",
   "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
     "Rekodi maelezo ya safari na uzito wa kila aina ya samaki mara moja kituoni. Mkaguzi mwingine aliyeidhinishwa huthibitisha rekodi; kituo hiki hakitoi risiti za fedha.",
   "Loading BMU sites…": "Inapakia vituo vya BMU…",
@@ -2155,6 +2468,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Rekodi imehifadhiwa ikisubiri uthibitisho.",
   "No landings have been recorded for this site yet.":
     "Bado hakuna rekodi za samaki waliotua kwenye kituo hiki.",
+  "Checked entries will appear here after a checker acts.":
+    "Rekodi zilizokaguliwa zitaonekana hapa baada ya mkaguzi kuchukua hatua.",
   "References and licence details remain unverified until an authorised process checks them.":
     "Marejeleo na maelezo ya leseni hayajathibitishwa hadi yakaguliwe kwa utaratibu ulioidhinishwa.",
   "Mvuvi account email (optional link)":
@@ -2178,6 +2493,41 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Verify this landing": "Thibitisha rekodi hii ya kutua",
   "Site landings": "Rekodi za kituo cha kutua",
   "Record a landing": "Rekodi samaki waliotua",
+  Participants: "Washiriki",
+  "Recent records": "Rekodi za hivi karibuni",
+  "New landing": "Rekodi mpya ya kutua",
+  "Capture the trip once, add species weights, review, then save for a separate checker.":
+    "Rekodi safari mara moja, ongeza uzito wa kila aina ya samaki, kagua, kisha hifadhi ili mkaguzi tofauti athibitishe.",
+  "Next action": "Hatua inayofuata",
+  "Close capture form": "Funga fomu ya kurekodi",
+  "Record a landing to start the next check.":
+    "Rekodi kutua ili kuanza ukaguzi unaofuata.",
+  "Measurement source": "Chanzo cha kipimo",
+  "Simulated reading": "Kipimo cha majaribio",
+  "Manual weight": "Uzito uliowekwa kwa mkono",
+  "Operator-entered manual value": "Thamani iliyowekwa na mhudumu",
+  "Local synthetic sample": "Sampuli ya kubuni ya ndani",
+  "Local synthetic sample — not a device reading":
+    "Sampuli ya kubuni ya ndani — si kipimo cha kifaa",
+  "Entered by operator — scale not connected to Mvuvi":
+    "Imeingizwa na mhudumu — mizani haijaunganishwa na Mvuvi",
+  "This operator-entered name is saved on the landing. Model suggestions never replace it.":
+    "Jina hili lililoingizwa na mhudumu huhifadhiwa kwenye rekodi. Mapendekezo ya modeli hayalibadilishi.",
+  "Not measured": "Haijapimwa",
+  Saved: "Imehifadhiwa",
+  "Manual entry and the local simulator do not connect to a physical scale.":
+    "Uingizaji wa mkono na kiigaji cha ndani havijaunganishwa na mizani halisi.",
+  "A simulator-only sample is synthetic and must not be treated as a field scale reading.":
+    "Kipimo cha kiigaji ni cha kubuni na hakipaswi kuchukuliwa kuwa kipimo cha mizani ya kazini.",
+  "Generate simulated reading": "Tengeneza kipimo cha majaribio",
+  "Regenerate simulated reading": "Tengeneza kipimo kingine cha majaribio",
+  "Sample generated — ready to save":
+    "Kipimo cha majaribio kimetengenezwa — tayari kuhifadhiwa",
+  "Generate a simulated sample before continuing.":
+    "Tengeneza kipimo cha majaribio kabla ya kuendelea.",
+  "Gross weight must exceed tare weight.":
+    "Uzito ghafi lazima uwe mkubwa kuliko uzito wa chombo tupu.",
+  "Local simulator only": "Kiigaji cha ndani pekee",
   "Gear type": "Aina ya zana",
   "Gear count": "Idadi ya zana",
   "Manual entry": "Uingizaji wa mkono",
@@ -2202,6 +2552,9 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Kagua picha ulizopewa na uandae rufaa za ushahidi.",
   "See your linked landings, catch weights and sale details.":
     "Angalia rekodi zako zilizounganishwa za kutua, uzito wa samaki na mauzo.",
+  "My fisher records": "Rekodi zangu za uvuvi",
+  "View landings linked to your account and your private sale and cost notes.":
+    "Tazama rekodi za kutua kwa samaki zilizounganishwa na akaunti yako na maelezo yako ya faragha ya mauzo na gharama.",
   "Open workspace": "Fungua eneo la kazi",
   "BMU membership and KeFS details shown in Mvuvi are not official registration or verification.":
     "Maelezo ya uanachama wa BMU na KeFS katika Mvuvi si usajili wala uthibitisho rasmi.",
@@ -2211,6 +2564,12 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "My fishing records": "Rekodi zangu za uvuvi",
   "Fisher dashboard": "Dashibodi ya mvuvi",
   "My fishing dashboard": "Dashibodi yangu ya uvuvi",
+  "My fishing overview": "Muhtasari wangu wa uvuvi",
+  "BMU-checked weights and your own sale and trip-cost notes.":
+    "Uzito uliokaguliwa na BMU pamoja na rekodi zako za mauzo na gharama za safari.",
+  "Recent landings": "Rekodi za hivi karibuni za kutua kwa samaki",
+  "Finances complete": "Taarifa za fedha zimekamilika",
+  "Finances incomplete": "Taarifa za fedha hazijakamilika",
   "For Kenya’s coastal fishers": "Kwa wavuvi wa pwani ya Kenya",
   "See the landings your BMU has linked to you, update sale and trip costs, and keep your fisher details together.":
     "Angalia rekodi za kutua ambazo BMU imekuunganisha nazo, sasisha mauzo na gharama za safari, na uhifadhi maelezo yako ya uvuvi pamoja.",
@@ -2225,6 +2584,16 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Edit my fisher details": "Badili maelezo yangu ya uvuvi",
   "Fisher profile": "Wasifu wa mvuvi",
   "My details": "Maelezo yangu",
+  "My landings": "Rekodi zangu za kutua samaki",
+  "More services": "Huduma nyingine",
+  "Community reporting": "Kuripoti kwa jamii",
+  "My observations": "Uchunguzi wangu",
+  "Personal catch notes": "Kumbukumbu zangu za mavuno",
+  "Concept simulations": "Majaribio ya dhana",
+  "Interactive demo": "Onyesho shirikishi",
+  "Assigned workspaces": "Maeneo ya kazi uliyopewa",
+  "Choose workspace": "Chagua eneo la kazi",
+  "Coastal operations": "Shughuli za pwani",
   "Signed in as {email}": "Umeingia kama {email}",
   "Your account": "Akaunti yako",
   "Loading fisher details…": "Inapakia maelezo ya mvuvi…",
@@ -2331,9 +2700,65 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "catch finances": "fedha za samaki",
   Loss: "Hasara",
   Net: "Halisi",
+  "Site operations": "Shughuli za eneo",
+  "Bring site-level bin readings and reviewed image evidence into one view without treating them as the same observation.":
+    "Leta vipimo vya pipa na ushahidi wa picha uliokaguliwa wa eneo moja pamoja bila kuvichukulia kama uchunguzi mmoja.",
+  "Recent image evidence": "Ushahidi wa picha wa hivi karibuni",
+  "Awaiting human review": "Inasubiri ukaguzi wa binadamu",
+  "Prepared referral packages": "Vifurushi vya rufaa vilivyoandaliwa",
+  "A site view does not link a sensor reading to an individual fisher, landing, or image. Collection dispatch is not connected.":
+    "Mwonekano wa eneo hauunganishi kipimo cha kihisi na mvuvi, samaki waliotua au picha. Kutuma ombi la ukusanyaji hakujauunganishwa.",
+  "Bin sensor rehearsal": "Majaribio ya kihisi cha pipa",
+  "Paste one line from the Wokwi serial monitor. This local import stores synthetic readings only; it does not contact a collector.":
+    "Bandika mstari mmoja kutoka kifuatiliaji cha mfululizo cha Wokwi. Uingizaji huu wa ndani huhifadhi vipimo vya kubuni pekee; hauwasiliani na mkusanyaji.",
+  "Synthetic only": "Data ya kubuni pekee",
+  "Wokwi telemetry JSON": "JSON ya vipimo vya Wokwi",
+  "Bin readings could not be loaded.": "Vipimo vya mapipa havikuweza kupakiwa.",
+  "Paste one complete Wokwi JSON event.":
+    "Bandika tukio moja kamili la JSON la Wokwi.",
+  "Wokwi reading was not saved.": "Kipimo cha Wokwi hakikuhifadhiwa.",
+  "This synthetic event was already saved; no duplicate was added.":
+    "Tukio hili la kubuni lilikuwa tayari limehifadhiwa; hakuna nakala iliyoongezwa.",
+  "Synthetic Wokwi reading saved on the server.":
+    "Kipimo cha kubuni cha Wokwi kimehifadhiwa kwenye seva.",
+  "Load synthetic sample": "Pakia mfano wa kubuni",
+  "Import simulated reading": "Ingiza kipimo cha kuigiza",
+  "Recent bin readings": "Vipimo vya hivi karibuni vya pipa",
+  Refresh: "Onyesha upya",
+  "Loading bin readings…": "Inapakia vipimo vya pipa…",
+  "No bin readings have been imported for this site.":
+    "Hakuna vipimo vya pipa vilivyoingizwa kwa eneo hili.",
+  "Wokwi simulated": "Kimeigizwa na Wokwi",
+  "Fill level unknown — insufficient sensor samples":
+    "Kiwango cha ujazo hakijulikani — vipimo vya kihisi havitoshi",
+  "estimated volume fill": "makadirio ya ujazo uliojaa",
+  Device: "Kifaa",
+  Event: "Tukio",
+  Quality: "Ubora wa kipimo",
+  "Estimated fill percentage": "Asilimia ya makadirio ya ujazo",
+  "Capture time": "Muda wa kunasa",
+  "Fill is an estimate, not waste weight or proof of collection. This site-level reading is not automatically linked to any particular image.":
+    "Ujazo ni makadirio, si uzito wa taka wala uthibitisho wa ukusanyaji. Kipimo cha eneo hili hakiunganishwi kiotomatiki na picha yoyote.",
   "Coastal waste workspace": "Eneo la kazi la taka za pwani",
+  "Review the original image, preserve unknown location details, and record human decisions. No live drone connection is included; preparing a referral does not send it.":
+    "Kagua picha halisi, hifadhi hali ya kutokujulikana kwa eneo, na rekodi maamuzi ya kibinadamu. Hakuna muunganisho wa moja kwa moja wa droni; kuandaa rufaa hakuitumi.",
+  "Keep the original coastal image, preserve unknown location details, and route it for human review. No live drone connection is included; preparing a referral does not send it.":
+    "Hifadhi picha asili ya pwani, acha maelezo ya eneo yasiyojulikana wazi, na ipeleke kwa ukaguzi wa binadamu. Hakuna muunganisho wa moja kwa moja wa droni; kuandaa rufaa hakuitumi.",
+  "Upload evidence image": "Pakia picha ya ushahidi",
+  "Choose a coastal evidence image to preview it here.":
+    "Chagua picha ya ushahidi wa pwani ili kuitazama hapa.",
+  "Preview of the selected coastal evidence image":
+    "Onyesho la awali la picha iliyochaguliwa ya ushahidi wa pwani",
+  "The original file is stored privately. This preview does not change or enhance the image.":
+    "Faili asili huhifadhiwa kwa faragha. Onyesho hili halibadilishi wala kuboresha picha.",
+  "Add known time, location, and reference (optional)":
+    "Ongeza muda, eneo na nambari inayojulikana (si lazima)",
+  "Stored original image unavailable": "Picha asili iliyohifadhiwa haipatikani",
+  "The saved metadata remains available for review.":
+    "Maelezo yaliyohifadhiwa bado yanapatikana kwa ukaguzi.",
   "Upload an original coastal image from this device, keep known location details, and have an authorised person review it. No live drone connection is included; preparing a referral does not send it.":
     "Pakia picha asili ya pwani kutoka kwenye kifaa hiki, hifadhi maelezo ya eneo yanayojulikana, kisha mtu aliyeidhinishwa aikague. Hakuna muunganisho wa moja kwa moja wa droni; kuandaa rufaa hakuitumi.",
+  "Loading environmental records…": "Inapakia rekodi za mazingira…",
   "Partner environmental workspace": "Eneo la kazi la mazingira la mshirika",
   "Coastal evidence review": "Ukaguzi wa ushahidi wa pwani",
   "Import original drone or field images, preserve location provenance, and review evidence. Image export does not send a referral.":
@@ -2345,6 +2770,25 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Hakuna maeneo ya mazingira yaliyopewa akaunti yako.",
   "Assigned site": "Eneo ulilopewa",
   "Import original image": "Ingiza picha halisi",
+  "Environmental evidence views": "Mwonekano wa ushahidi wa mazingira",
+  "Review evidence": "Kagua ushahidi",
+  "Evidence records": "Rekodi za ushahidi",
+  "Human reviewers make the decision from the original image and known context.":
+    "Wakaguzi hufanya uamuzi kwa kutumia picha halisi na taarifa zinazojulikana.",
+  "Original images, saved review decisions and referral preparation remain separate records.":
+    "Picha halisi, maamuzi ya ukaguzi yaliyohifadhiwa na maandalizi ya rufaa hubaki rekodi tofauti.",
+  "No environmental records are available for this site yet.":
+    "Bado hakuna rekodi za mazingira za eneo hili.",
+  "Open camera": "Fungua kamera",
+  "On supported phones, this asks for the rear camera. The original image is kept unchanged.":
+    "Kwenye simu zinazotumia kipengele hiki, kamera ya nyuma itafunguliwa. Picha halisi haibadilishwi.",
+  "Choose an image or use the camera before saving.":
+    "Chagua picha au tumia kamera kabla ya kuhifadhi.",
+  "Technical metadata": "Taarifa za kiufundi",
+  "Capture and upload details": "Maelezo ya kupiga picha na kupakia",
+  Uploaded: "Imepakiwa",
+  "Uploader ID": "Kitambulisho cha aliyepakia",
+  "Observation accuracy": "Usahihi wa eneo lililozingatiwa",
   "Image file (JPEG, PNG, or WebP; max 10 MiB)":
     "Faili ya picha (JPEG, PNG au WebP; hadi MiB 10)",
   "Survey reference (optional)": "Nambari ya uchunguzi (si lazima)",
@@ -2632,6 +3076,14 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Your reports": "Taarifa zako",
   "Built for Kenya’s coastal fishing communities":
     "Imetengenezwa kwa jamii za wavuvi wa pwani ya Kenya",
+  About: "Kuhusu",
+  "Better landing records. Clearer coastal evidence.":
+    "Rekodi bora za kutua kwa samaki. Ushahidi wa pwani ulio wazi zaidi.",
+  "Two separate workflows": "Mtiririko miwili tofauti ya kazi",
+  "Access depends on your account and assigned site. The two workflows do not share private fisher finance or environmental review decisions.":
+    "Ufikiaji hutegemea akaunti yako na eneo ulilopewa. Mitiririko hii miwili haishiriki taarifa za faragha za fedha za mvuvi wala maamuzi ya ukaguzi wa mazingira.",
+  "Illustrative coastal graphic; not field evidence.":
+    "Mchoro wa pwani kwa mfano tu; si ushahidi wa uwandani.",
   "Simpler fish landings. Better coastal waste evidence.":
     "Rekodi rahisi za kutua kwa samaki. Ushahidi bora wa taka za pwani.",
   "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.":
@@ -3219,6 +3671,168 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Fisheries station": "Kituo cha uvuvi",
   "Agency workload": "Kazi za taasisi",
   "GIS layer explorer": "Chunguza tabaka za GIS",
+  "For account access, ask the Mvuvi team for assistance.":
+    "Kwa ufikiaji wa akaunti, omba msaada kutoka kwa timu ya Mvuvi.",
+  "Historical catch notes": "Kumbukumbu za mavuno za awali",
+  "Historical observations": "Maoni ya awali",
+  "Historical records remain available. Ask Mvuvi for help with new records or corrections.":
+    "Rekodi za awali bado zinapatikana. Omba msaada wa Mvuvi kwa rekodi mpya au marekebisho.",
+  "Ask the Mvuvi team for assistance with a correction.":
+    "Omba msaada wa timu ya Mvuvi kufanya marekebisho.",
+  "Online assistance requests and assisted finance updates are not yet available. No message is sent from this screen.":
+    "Maombi ya msaada mtandaoni na masasisho ya fedha kwa kusaidiwa bado hayapatikani. Hakuna ujumbe unaotumwa kutoka hapa.",
+  "Help with your records": "Msaada kuhusu rekodi zako",
+  "Export nonfinancial site summary": "Pakua muhtasari wa kituo usio wa fedha",
+  "Choose up to 366 days. Export separates record status, species and weight source; it does not include fisher finances or send data externally.":
+    "Chagua hadi siku 366. Muhtasari unatenganisha hali ya rekodi, spishi na chanzo cha uzito; haujumuishi fedha za mvuvi wala kutuma data nje.",
+  "From date": "Kuanzia tarehe",
+  "To date": "Hadi tarehe",
+  "Download CSV": "Pakua CSV",
+  "The summary could not be exported. Check the dates, use a shorter range, and try again.":
+    "Muhtasari haukuweza kupakuliwa. Angalia tarehe, tumia kipindi kifupi na ujaribu tena.",
+  "Download nonfinancial weighing record (JSON)":
+    "Pakua rekodi ya uzito isiyo ya fedha (JSON)",
+  "Species model assistance": "Msaada wa modeli ya spishi",
+  "Species suggestions — not the landing species":
+    "Mapendekezo ya spishi — si spishi iliyo kwenye rekodi",
+  "Species recorded on landing": "Spishi iliyoandikwa kwenye rekodi",
+  "Suggestions and human selections below are context only; they do not replace this recorded species.":
+    "Mapendekezo na chaguo za binadamu hapa chini ni muktadha tu; hazibadilishi spishi iliyoandikwa kwenye rekodi.",
+  "Human selection (context only)": "Chaguo la binadamu (muktadha tu)",
+  "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.":
+    "Mapendekezo ya modeli ni ya hiari na hubaki tofauti na spishi iliyohifadhiwa. Sehemu ya kazi hutoa rekodi ya uzito isiyo ya fedha kwa JSON.",
+  "Model suggestions are optional and remain separate from the saved species. A nonfinancial weighing slip is not yet available.":
+    "Mapendekezo ya modeli ni ya hiari na hubaki tofauti na spishi iliyohifadhiwa. Hati ya uzito isiyo ya fedha bado haipatikani.",
+  "Not run in this preview": "Haijaendeshwa katika onyesho hili",
+  "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.":
+    "Tumia picha moja iliyo wazi ya samaki. Mapendekezo hayajapimwa kama uwezekano na si uthibitisho wa spishi; picha ya sampuli haihifadhiwi.",
+  "A selection is recorded as model context; it does not change the saved species or verify this landing.":
+    "Chaguo linarekodiwa kama muktadha wa modeli; halibadilishi spishi iliyohifadhiwa wala kuthibitisha rekodi hii.",
+  "Species assistance is unavailable or could not be saved. Manual station work can continue.":
+    "Msaada wa spishi haupatikani au haukuhifadhiwa. Kazi ya kituoni inaweza kuendelea kwa mkono.",
+  "Choose one fish photo": "Chagua picha moja ya samaki",
+  "Analyse fish image": "Changanua picha ya samaki",
+  "Uncalibrated ranking score": "Alama ya mpangilio isiyorekebishwa",
+  "Enter another name": "Ingiza jina jingine",
+  "Save human selection": "Hifadhi chaguo la binadamu",
+  "Human selection": "Chaguo la binadamu",
+  "Analysing original image…": "Inachanganua picha ya asili…",
+  "Run model again": "Endesha modeli tena",
+  "Analyse original image": "Changanua picha ya asili",
+  "A model suggestion is not human verification. Review can continue without the model.":
+    "Pendekezo la modeli si uthibitisho wa binadamu. Ukaguzi unaweza kuendelea bila modeli.",
+  "Model analysis was unavailable or could not be saved. Retry or continue human review.":
+    "Uchanganuzi wa modeli haukupatikana au haukuhifadhiwa. Jaribu tena au endelea na ukaguzi wa binadamu.",
+  "No model match; this does not mean the area is clean.":
+    "Modeli haikupata ulinganifu; hii haimaanishi kuwa eneo ni safi.",
+  "Model suggests evidence needs review":
+    "Modeli inapendekeza ushahidi ukaguliwe",
+  "Model suggestion available": "Pendekezo la modeli linapatikana",
+  "Maximum detection confidence": "Kiwango cha juu cha uhakika wa utambuzi",
+  detections: "vitambuzi",
+  Analysed: "Imechanganuliwa",
+  Landing: "Rekodi ya samaki waliotua",
+  Source: "Chanzo",
+  "Your fisher details could not be loaded.":
+    "Taarifa zako za mvuvi hazikuweza kupakiwa.",
+  "Open a linked landing to save a generic assistance request. Assisted finance updates are not yet available; no message is sent.":
+    "Fungua rekodi iliyounganishwa kuhifadhi ombi la jumla la msaada. Masasisho ya fedha kwa kusaidiwa bado hayapatikani; hakuna ujumbe unaotumwa.",
+  "Request assistance with this landing": "Omba msaada kuhusu rekodi hii",
+  "Request saved": "Ombi limehifadhiwa",
+  "This saves a generic request for an authorised site coordinator. It does not send a message or change a record.":
+    "Hii huhifadhi ombi la jumla kwa mratibu wa kituo aliyeidhinishwa. Haitumi ujumbe wala kubadilisha rekodi.",
+  "The request could not be confirmed. Try again, or ask Mvuvi directly.":
+    "Ombi halikuweza kuthibitishwa. Jaribu tena, au omba msaada moja kwa moja kwa Mvuvi.",
+  "Request saved; external contact has not been sent.":
+    "Ombi limehifadhiwa; hakuna ujumbe uliotumwa nje.",
+  "Assistance requests": "Maombi ya msaada",
+  "Generic site requests only. No financial details are shared and no message has been sent.":
+    "Maombi ya jumla ya kituo pekee. Hakuna taarifa za fedha zinazoshirikiwa wala ujumbe uliotumwa.",
+  "Assistance requests could not be loaded.":
+    "Maombi ya msaada hayakuweza kupakiwa.",
+  "No assistance requests at this site.":
+    "Hakuna maombi ya msaada katika kituo hiki.",
+  "Stored references are informational and are not official verification. Ask Mvuvi for help with corrections.":
+    "Marejeo yaliyohifadhiwa ni taarifa tu na si uthibitisho rasmi. Omba msaada wa Mvuvi kwa marekebisho.",
+  "See landing records linked to you and your private financial information. Ask Mvuvi for help with changes.":
+    "Angalia rekodi za samaki uliotua na taarifa zako binafsi za fedha. Omba msaada wa Mvuvi kwa mabadiliko.",
+  "Staff transcription does not independently verify payment.":
+    "Kuingiza taarifa kwa mhudumu hakuthibitishi malipo kwa kujitegemea.",
+  Received: "Imepokelewa",
+  "Sale amount": "Kiasi cha mauzo",
+  "Mvuvi-operated coastal service": "Huduma ya pwani inayoendeshwa na Mvuvi",
+  "Mvuvi supports fishers and assigned teams with landing records, coastal information, and reviewed environmental evidence.":
+    "Mvuvi huwasaidia wavuvi na timu zilizopewa majukumu kwa rekodi za samaki waliotua, taarifa za pwani na ushahidi wa mazingira uliokaguliwa.",
+  "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.":
+    "Onyesho hili ni la kubuni na halifungui, kuhifadhi wala kutuma rekodi halisi. Ingia kutumia sehemu uliyopewa.",
+  "Explore the service": "Chunguza huduma",
+  "Assisted landing and separate checking":
+    "Kurekodi samaki kwa kusaidiwa na ukaguzi tofauti",
+  "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.":
+    "Mhudumu wa Mvuvi hurekodi mshiriki, safari na uzito wa spishi; mkaguzi mwingine aliyeidhinishwa hukagua rekodi.",
+  "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.":
+    "Uingizaji wa mkono na sampuli za kivinjari zinapatikana hapa. Hakuna dai la mizani halisi au muunganisho wa kiigaji cha moja kwa moja.",
+  "Species model linkage and nonfinancial slip are not yet available in this preview.":
+    "Muunganisho wa modeli ya spishi na hati isiyo ya fedha bado havipatikani katika onyesho hili.",
+  "Open an assigned workspace": "Fungua sehemu uliyopewa",
+  "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.":
+    "Sehemu ya mvuvi hutoa utabiri wa hali ya hewa na mawimbi kwa eneo pana, pamoja na chanzo na muda wa kusasishwa. Utabiri hauhakikishi usalama.",
+  "Tides unavailable: no verified tide source is connected.":
+    "Taarifa za maji kujaa na kupwa hazipatikani: hakuna chanzo kilichothibitishwa kilichounganishwa.",
+  "Some forecast data is unavailable for this area.":
+    "Baadhi ya data za utabiri hazipatikani kwa eneo hili.",
+  "Forecast valid: {time}": "Utabiri unatumika: {time}",
+  "Forecasts do not guarantee safe conditions.":
+    "Utabiri hauhakikishi hali salama.",
+  "This forecast may be stale. Refresh before relying on it.":
+    "Utabiri huu unaweza kuwa umepitwa na wakati. Sasisha kabla ya kuutegemea.",
+  "Fisher account snapshot": "Muhtasari wa akaunti ya mvuvi",
+  "Environmental review walkthrough": "Mwongozo wa ukaguzi wa mazingira",
+  "Product areas represented here": "Sehemu za bidhaa zinazoonyeshwa hapa",
+  "Fisher records are personal; station weight checks and personal finances stay separate.":
+    "Rekodi za mvuvi ni za binafsi; ukaguzi wa uzito kituoni na fedha binafsi hutenganishwa.",
+  "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.":
+    "Kuingiza taarifa, uthibitishaji na historia ya marekebisho huonyeshwa kando; vipimo vya uigaji si vipimo vya shambani.",
+  "Environmental intake and review are distinct. A prepared referral is not a sent referral.":
+    "Kupokea taarifa za mazingira na kuzikagua ni hatua tofauti. Rufaa iliyoandaliwa haijatumwa.",
+  "Synthetic dashboard preview": "Muhtasari wa dashibodi ya majaribio",
+  "Example landing": "Mfano wa rekodi ya samaki waliotua",
+  "Personal landing records": "Rekodi binafsi za samaki waliotua",
+  "Fisher account only": "Akaunti ya mvuvi pekee",
+  "BMU weight-check status": "Hali ya ukaguzi wa uzito wa BMU",
+  "Separate from fisher finances": "Imetenganishwa na fedha za mvuvi",
+  "Finance details are private": "Maelezo ya fedha ni ya siri",
+  "No financial amount is displayed in this public example.":
+    "Kiasi chochote cha fedha hakionyeshwi katika mfano huu wa umma.",
+  "Missing financial details remain unknown; no totals are invented.":
+    "Maelezo ya fedha yasiyokuwepo hubaki hayajulikani; hakuna jumla zinazobuniwa.",
+  "This is a synthetic interface example, not an account or a saved record.":
+    "Huu ni mfano wa kiolesura cha majaribio, si akaunti wala rekodi iliyohifadhiwa.",
+  "Environmental workflow preview": "Muhtasari wa mtiririko wa mazingira",
+  "Evidence source": "Chanzo cha ushahidi",
+  "Synthetic placeholder": "Kibadala cha majaribio",
+  "Human review": "Uhakiki wa binadamu",
+  "Awaiting demo step": "Inasubiri hatua ya onyesho",
+  "Simulated in this page": "Imeigizwa kwenye ukurasa huu",
+  "Referral status": "Hali ya rufaa",
+  "Not prepared": "Haijaandaliwa",
+  "Prepared · not sent": "Imeandaliwa · haijatumwa",
+  "Simulate human review": "Onyesha ukaguzi wa binadamu wa mfano",
+  "Prepare referral preview": "Andaa muhtasari wa rufaa",
+  "Reset this example": "Weka mfano huu upya",
+  "These controls update only this local demo state. No model runs, evidence is saved, official decision is made, or referral is dispatched.":
+    "Vidhibiti hivi hubadilisha hali ya onyesho hili pekee. Hakuna modeli inayoendeshwa, ushahidi unaohifadhiwa, uamuzi rasmi unaofanywa wala rufaa inayotumwa.",
+  "Coastal presentation scene": "Mandhari ya pwani kwa uwasilishaji",
+  "Illustrative three-dimensional coastal scene, not a map or field image.":
+    "Mchoro wa pwani wa pande tatu; si ramani wala picha ya shambani.",
+  "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.":
+    "Mandhari haya ni ya mapambo na mfano; si GIS ya moja kwa moja, picha ya satelaiti wala kipimo cha shambani.",
+  "Pause scene motion": "Sitisha mwendo wa mandhari",
+  "Resume scene motion": "Endeleza mwendo wa mandhari",
+  "Motion is paused by your system preference.":
+    "Mwendo umesitishwa kulingana na mipangilio ya kifaa chako.",
+  "Scene rendering unavailable; static illustration shown.":
+    "Mandhari hayawezi kuonyeshwa kwa 3D; mchoro tuli unaonyeshwa.",
   "NO SIGN-IN": "HAIhitaji kuingia",
   "LOCAL ONLY": "NDANI YA UKURASA PEKEE",
   "RESET ANYTIME": "WEKA UPYA WAKATI WOWOTE",
@@ -3418,10 +4032,12 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   unknown: "haijulikani",
   "Unknown details remain blank. Weights are manually entered and require a separate check.":
     "Maelezo yasiyojulikana hubaki wazi. Uzito huingizwa kwa mkono na unahitaji ukaguzi tofauti.",
+  "Unknown details remain blank. A separate checker must verify this landing.":
+    "Maelezo yasiyojulikana hubaki wazi. Mkaguzi tofauti lazima athibitishe rekodi hii ya kutua.",
   "Why does this record need correction?":
     "Kwa nini rekodi hii inahitaji kurekebishwa?",
-  "The checked values remain active until the checker approves. The old version and this proposal are kept in history.":
-    "Thamani zilizokaguliwa zitaendelea kutumika hadi mkaguzi aidhinishe. Toleo la awali na pendekezo hili vitahifadhiwa kwenye historia.",
+  "The checked values remain active until a separate checker approves. This correction is a manual entry, not a new scale reading. The old source and version stay in history.":
+    "Thamani zilizokaguliwa zitaendelea kutumika hadi mkaguzi tofauti aidhinishe. Marekebisho haya ni ingizo la mkono, si usomaji mpya wa mizani. Chanzo na toleo la awali vitabaki kwenye historia.",
   "Not yet confirmed by server. Do not change this draft; retry the same save safely.":
     "Bado seva haijathibitisha. Usibadilishe rasimu hii; jaribu tena kuihifadhi kwa usalama.",
   Back: "Rudi",

@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mvuvi.example/schemas/bin-telemetry-draft-v1.schema.json",
+  "title": "Wokwi synthetic bin telemetry draft v1",
+  "description": "Local simulator contract only; not a production device API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "simulated",
+    "provenance",
+    "transport",
+    "deviceId",
+    "siteRef",
+    "assetRef",
+    "eventId",
+    "sequence",
+    "capturedAt",
+    "uptimeMs",
+    "measurement",
+    "calibration"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "bin-telemetry-draft-v1" },
+    "simulated": { "const": true },
+    "provenance": { "const": "wokwi_simulated" },
+    "transport": { "const": "wokwi_serial" },
+    "deviceId": { "const": "wokwi-bin-001" },
+    "siteRef": { "const": "demo-site-001" },
+    "assetRef": { "const": "demo-bin-001" },
+    "eventId": { "type": "string", "pattern": "^bin-[a-f0-9]{8}-[1-9][0-9]*$" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "capturedAt": { "type": "null" },
+    "uptimeMs": { "type": "integer", "minimum": 0 },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sensorType",
+        "distanceCm",
+        "fillPercent",
+        "validSamples",
+        "requestedSamples",
+        "quality"
+      ],
+      "properties": {
+        "sensorType": { "const": "generic_ultrasonic_distance_proxy" },
+        "distanceCm": {
+          "oneOf": [
+            { "type": "number", "minimum": 2, "maximum": 400 },
+            { "type": "null" }
+          ]
+        },
+        "fillPercent": {
+          "oneOf": [
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "null" }
+          ]
+        },
+        "validSamples": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "requestedSamples": { "const": 5 },
+        "quality": {
+          "enum": ["valid", "insufficient_valid_samples"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "quality": { "const": "valid" } },
+            "required": ["quality"]
+          },
+          "then": {
+            "properties": {
+              "distanceCm": { "type": "number" },
+              "fillPercent": { "type": "number" },
+              "validSamples": { "minimum": 3 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "quality": { "const": "insufficient_valid_samples" }
+            },
+            "required": ["quality"]
+          },
+          "then": {
+            "properties": {
+              "distanceCm": { "type": "null" },
+              "fillPercent": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emptyDistanceCm", "fullDistanceCm"],
+      "properties": {
+        "emptyDistanceCm": { "type": "number", "minimum": 2, "maximum": 400 },
+        "fullDistanceCm": { "type": "number", "minimum": 2, "maximum": 400 }
+      }
+    }
+  }
+}

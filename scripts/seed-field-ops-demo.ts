@@ -27,7 +27,7 @@ const accounts = [
     name: "Local demo BMU attendant",
     email: "bmu-operator@example.test",
     password: "BMUPreviewLocalOnly123!",
-    capabilities: ["landing_attendant"],
+    capabilities: ["landing_attendant", "assistance_coordinator"],
   },
   {
     id: "local-bmu-checker",

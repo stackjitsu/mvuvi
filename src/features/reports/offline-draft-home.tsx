@@ -11,11 +11,13 @@ import { MvuviMark } from "@/components/mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
 import { buttonClassName } from "@/components/ui/button";
+import { useSignInHref } from "@/features/auth/use-sign-in-href";
 
 type OfflineRoute = { draftId: string | null; creating: boolean };
 
 export function OfflineDraftHome() {
   const { t, locale } = useReporterLocale();
+  const signInHref = useSignInHref();
   const [userId, setUserId] = useState<string | null>(null);
   const [route, setRoute] = useState<OfflineRoute | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +123,7 @@ export function OfflineDraftHome() {
             </p>
             <Link
               className={buttonClassName("secondary", "regular", "mt-4")}
-              href="/sign-in"
+              href={signInHref}
             >
               {t("Sign in when online")}
             </Link>

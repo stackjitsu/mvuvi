@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "bin-telemetry-draft-v1",
+  "simulated": true,
+  "provenance": "wokwi_simulated",
+  "transport": "wokwi_serial",
+  "deviceId": "wokwi-bin-001",
+  "siteRef": "demo-site-001",
+  "assetRef": "demo-bin-001",
+  "eventId": "bin-1a2b3c4d-1",
+  "sequence": 1,
+  "capturedAt": null,
+  "uptimeMs": 12000,
+  "measurement": {
+    "sensorType": "generic_ultrasonic_distance_proxy",
+    "distanceCm": 42.0,
+    "fillPercent": 60.0,
+    "validSamples": 5,
+    "requestedSamples": 5,
+    "quality": "valid"
+  },
+  "calibration": {
+    "emptyDistanceCm": 90.0,
+    "fullDistanceCm": 10.0
+  }
+}

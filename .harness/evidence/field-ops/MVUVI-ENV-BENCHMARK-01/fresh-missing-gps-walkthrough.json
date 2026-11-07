@@ -1,0 +1,47 @@
+{
+  "executedAt": "2026-11-07T12:09:15.884Z",
+  "target": "127.0.0.1:3002 with disposable loopback database; synthetic local accounts and generated image",
+  "surveyId": "f493a9ed-0fff-46f2-9339-963eef28c21e",
+  "surveyReference": "BENCHMARK-SYNTHETIC-bfcd4096",
+  "imageSha256": "736e823bab67e446bcfc73fc5a3bdaa2d1644aff24044a4120e6c71f854ae156",
+  "uploadStatus": 201,
+  "originalRetrievalStatus": 200,
+  "originalHashMatched": true,
+  "capturedAt": null,
+  "cameraLatitude": null,
+  "cameraLongitude": null,
+  "observationLatitude": null,
+  "observationLongitude": null,
+  "observationPositionStatus": "unknown",
+  "analysis": {
+    "id": "49ce48bb-2fd1-4706-b7ac-c1bea32f8bae",
+    "status": 201,
+    "outcome": "completed",
+    "model": "mvuvi-v3-waste-ft",
+    "version": "2026-10-19+18dd7cfb85bb",
+    "labels": [
+      {
+        "label": "waste",
+        "score": 0.694978,
+        "detectionCount": 2,
+        "scoreSemantics": "max_detection_confidence"
+      }
+    ]
+  },
+  "humanReview": {
+    "status": 200,
+    "reviewStatus": "reviewed",
+    "summary": "Synthetic benchmark only: image is illustrative; no real site, litter event, or cleanup confirmed."
+  },
+  "referral": {
+    "status": 201,
+    "downloadStatus": 200,
+    "packageStatus": "prepared_only_not_sent",
+    "recipientCategory": "site_partner"
+  },
+  "limitations": [
+    "Illustrative computer-generated PNG, not a field sample or study site.",
+    "This proves a local saved workflow, not drone, hosted, phone or field acceptance.",
+    "Referral export does not include model suggestion/version or reviewer identity/time."
+  ]
+}

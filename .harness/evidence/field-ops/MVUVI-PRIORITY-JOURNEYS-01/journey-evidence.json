@@ -1,0 +1,169 @@
+{
+  "executedAt": "2026-11-07T13:11:09.457Z",
+  "target": "http://127.0.0.1:3010 and disposable local database only",
+  "syntheticAccounts": [
+    "bmu-operator@example.test",
+    "bmu-checker@example.test"
+  ],
+  "record": {
+    "id": "f48c20a2-de81-475c-92f9-a3b0411c100b",
+    "reference": "LAND-F48C20A2",
+    "participant": "local synthetic participant",
+    "enteredSpecies": "Synthetic demo fish — operator entry",
+    "netKg": "8.75",
+    "measurementSource": "manual",
+    "measurementProvenance": {
+      "source": "manual",
+      "description": "Value entered by station staff; Mvuvi did not receive a connected scale reading.",
+      "eventId": null,
+      "payloadSha256": null
+    },
+    "speciesProvenance": {
+      "source": "station_staff_entered",
+      "note": "Model suggestions and human selections are separate context and do not replace the species recorded on this landing."
+    },
+    "saveConfirmed": true,
+    "weighingRecordStatus": 200
+  },
+  "species": {
+    "suggestionLabels": [
+      "Choose one fish photo",
+      "Acanthocybium solandri · 0.499",
+      "Scomberomorus commerson · 0.072",
+      "Thunnus albacares · 0.071",
+      "Enter another name"
+    ],
+    "humanSelectionVisible": true,
+    "recordedSpeciesVisible": true,
+    "meaning": "The model suggestion and human selection remain context; the recorded landing species stays operator-entered."
+  },
+  "checker": "verified by separate assigned checker; server response confirmed and checked record visible in history",
+  "apiEvents": [
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/assistance",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/participants",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 201
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/participants",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 201
+    },
+    {
+      "actor": "attendant",
+      "method": "PATCH",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/assistance",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/participants",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 200
+    },
+    {
+      "actor": "attendant",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/participants",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/batches/dbbb38e3-7c35-4d45-8a11-40b46aa3e36a/species-analysis",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/landings/f48c20a2-de81-475c-92f9-a3b0411c100b/verify",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/participants",
+      "status": 200
+    },
+    {
+      "actor": "checker",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/landings",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "Synthetic local rehearsal, not real fisher data or a physical weighing device.",
+    "Species image is from the existing local model sample dataset, not this landing or field evidence.",
+    "Screenshots and videos are desktop Chrome only; no physical-phone, intended-user or field validation.",
+    "Model suggestion/selection are not accepted species truth and do not replace the species recorded on the landing."
+  ]
+}

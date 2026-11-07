@@ -158,7 +158,7 @@ export function RegistrationForm() {
       title="Join Mvuvi"
     >
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="register-name"
       >
         {t("Name")}
@@ -178,7 +178,7 @@ export function RegistrationForm() {
         <AuthFieldError error={fieldErrors.name} id="register-name-error" />
       </label>
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="register-email"
       >
         {t("Email address")}
@@ -198,7 +198,7 @@ export function RegistrationForm() {
         <AuthFieldError error={fieldErrors.email} id="register-email-error" />
       </label>
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="register-password"
       >
         {t("Password")}
@@ -216,7 +216,7 @@ export function RegistrationForm() {
           type="password"
         />
         <span
-          className="block font-normal text-slate-500"
+          className="block font-normal text-ink-muted"
           id="register-password-help"
         >
           {t("Use 8–128 characters.")}
@@ -232,8 +232,10 @@ export function RegistrationForm() {
 
 export function SignInForm({
   resetComplete = false,
+  next,
 }: {
   resetComplete?: boolean;
+  next?: string;
 }) {
   const [status, setStatus] = useState<FormStatus>({});
   const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
@@ -273,7 +275,9 @@ export function SignInForm({
         user?.emailVerified === true &&
         "role" in user &&
         user.role === "reviewer";
-      router.replace(reviewer ? "/review" : "/dashboard");
+      const safeNext =
+        next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+      router.replace(safeNext ?? (reviewer ? "/review" : "/dashboard"));
       router.refresh();
     } catch {
       setStatus({
@@ -299,7 +303,7 @@ export function SignInForm({
       title="Welcome back"
     >
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="sign-in-email"
       >
         {t("Email address")}
@@ -319,7 +323,7 @@ export function SignInForm({
         <AuthFieldError error={fieldErrors.email} id="sign-in-email-error" />
       </label>
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="sign-in-password"
       >
         {t("Password")}
@@ -400,7 +404,7 @@ export function RequestPasswordResetForm() {
       title="Reset your password"
     >
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="reset-request-email"
       >
         {t("Email address")}
@@ -500,7 +504,7 @@ export function ResetPasswordForm({
       title="Choose a new password"
     >
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="reset-password"
       >
         {t("New password")}
@@ -525,7 +529,7 @@ export function ResetPasswordForm({
         />
       </label>
       <label
-        className="block space-y-2 text-sm font-medium text-slate-800"
+        className="block space-y-2 text-sm font-medium text-ink"
         htmlFor="reset-password-confirmation"
       >
         {t("Confirm new password")}
@@ -560,13 +564,13 @@ export function EmailVerificationInstructions() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-800">
+      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-strong">
         {t("Check your inbox")}
       </p>
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
+      <h1 className="text-3xl font-semibold tracking-tight text-ink">
         {t("Verify your email")}
       </h1>
-      <p className="leading-7 text-slate-600">
+      <p className="leading-7 text-ink-muted">
         {t(
           "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.",
         )}
@@ -584,7 +588,7 @@ function AuthFieldError({
 }) {
   const { t } = useReporterLocale();
   return error ? (
-    <span className="block font-normal text-red-800" id={id} role="alert">
+    <span className="block font-normal text-danger" id={id} role="alert">
       {t(error)}
     </span>
   ) : null;
@@ -603,4 +607,4 @@ function clearAuthFieldError(
 }
 
 const inputClassName =
-  "min-h-12 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-base text-[var(--color-ink)] outline-none transition-colors placeholder:text-slate-400 focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-focus)]/20";
+  "min-h-12 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-base text-[var(--color-ink)] outline-none transition-colors placeholder:text-ink-muted focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-focus)]/20";

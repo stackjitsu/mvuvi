@@ -144,7 +144,7 @@ export function AgencyResponseSandbox({
 
       <aside
         aria-label={t("Simulation boundary")}
-        className="border-l-4 border-amber-500 bg-amber-50 px-4 py-4 text-amber-950"
+        className="border-l-4 border-signal bg-sand px-4 py-4 text-ink"
       >
         <p className="font-bold uppercase tracking-wide">
           {t("SIMULATION ONLY — NO REAL CASES OR PARTNER CONTACT")}

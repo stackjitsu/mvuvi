@@ -19,7 +19,7 @@ At reduced simulation speed a quick mouse click may be shorter than debounce tim
 
 ## Included files
 
-- sketch.ino: includes firmware.h.
+- wokwi.ino: includes firmware.h. Rename it to sketch.ino when copying to the online Wokwi editor.
 - firmware.h: ESP32/HX711/LCD/button runtime.
 - station.h: settling, tare, validation and batch state.
 - diagram.json: ESP32, 50 kg virtual HX711, I2C LCD and three buttons.
@@ -46,10 +46,16 @@ Uses Wokwi's 50 kg raw-reading mapping (21000 / 50 = 420 units/kg). Gross comes 
 Each reboot gets a new random demo boot ID; sequence increases per capture. Replays preserve payload; new batch/tare clears replay. Source labels are descriptive simulator metadata; future backend ingestion must independently determine trusted provenance.
 No real clock: capturedAt is null and uptimeMs is supplied. Site/batch references are synthetic. The fixed demo site and numbered batches are local stand-ins for future authenticated station/batch selection.
 
-## Reopen locally in Wokwi
+## Run locally in VS Code
 
-Project URL is simplest. To rebuild: create an ESP32 project; replace its sketch.ino and diagram.json with these contents; use the file menu Upload file(s) to add firmware.h, station.h and libraries.txt. Existing file names cannot be uploaded over a template in one operation, so replace those two through the editor.
-For VS Code, a compiled ESP32 firmware and a configured Wokwi extension are separate requirements; this package does not pretend to include a compiled local firmware or license.
+From this directory, install the ESP32 core and listed libraries if needed, then compile:
+
+```sh
+arduino-cli lib install HX711 "LiquidCrystal I2C"
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build .
+```
+
+Open this directory in VS Code and run **Wokwi: Start Simulator**. The project URL also works for the online simulator; copy `wokwi.ino` as `sketch.ino` there.
 
 ## Validation
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { MvuviMark } from "./mvuvi-mark";
 import { useReporterLocale } from "@/features/locale/locale-provider";
-import { OceanHorizon } from "./ocean-horizon";
+import { CoastalHorizonScene } from "./coastal-horizon-scene";
 
 export type AuthFooterKind =
   "register" | "sign-in" | "forgot" | "reset" | "verify";
@@ -22,7 +22,7 @@ export function AuthPanel({
   return (
     <main className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(28rem,0.95fr)]">
       <aside className="relative hidden min-h-screen overflow-hidden bg-ocean-deep text-white lg:flex">
-        <OceanHorizon className="pointer-events-none absolute inset-x-0 bottom-0 h-80 w-full" />
+        <CoastalHorizonScene className="pointer-events-none absolute inset-x-0 bottom-0 h-80 w-full" />
         <div className="relative z-10 flex w-full flex-col justify-between px-10 py-10 xl:px-16 xl:py-14">
           <div className="flex items-center gap-3 text-xl font-semibold tracking-tight">
             <MvuviMark className="text-seafoam" size={38} />
@@ -65,7 +65,7 @@ export function AuthPanel({
           </div>
           <p className="mt-7 text-center text-xs text-ink-muted">
             <Link
-              className="font-semibold text-teal-800 hover:underline"
+              className="font-semibold text-brand-strong hover:underline"
               href="/"
             >
               {t("Mvuvi home")}
@@ -86,7 +86,7 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
         <>
           {t("Already registered?")}{" "}
           <Link
-            className="font-semibold text-teal-800 hover:underline"
+            className="font-semibold text-brand-strong hover:underline"
             href="/sign-in"
           >
             {t("Sign in")}
@@ -97,16 +97,10 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
       return (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>
-            {t("New to Mvuvi?")}{" "}
-            <Link
-              className="font-semibold text-teal-800 hover:underline"
-              href="/register"
-            >
-              {t("Create an account")}
-            </Link>
+            {t("For account access, ask the Mvuvi team for assistance.")}
           </span>
           <Link
-            className="font-semibold text-teal-800 hover:underline"
+            className="font-semibold text-brand-strong hover:underline"
             href="/forgot-password"
           >
             {t("Forgot password?")}
@@ -116,7 +110,7 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
     case "forgot":
       return (
         <Link
-          className="font-semibold text-teal-800 hover:underline"
+          className="font-semibold text-brand-strong hover:underline"
           href="/sign-in"
         >
           {t("Back to sign in")}
@@ -125,7 +119,7 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
     case "reset":
       return (
         <Link
-          className="font-semibold text-teal-800 hover:underline"
+          className="font-semibold text-brand-strong hover:underline"
           href="/forgot-password"
         >
           {t("Request another reset link")}
@@ -134,7 +128,7 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
     case "verify":
       return (
         <Link
-          className="font-semibold text-teal-800 hover:underline"
+          className="font-semibold text-brand-strong hover:underline"
           href="/sign-in"
         >
           {t("Continue to sign in")}

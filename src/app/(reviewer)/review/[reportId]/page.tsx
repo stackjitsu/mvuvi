@@ -7,7 +7,7 @@ export default async function ReviewDetailPage({
 }: {
   params: Promise<{ reportId: string }>;
 }) {
-  const identity = await requireReviewer();
+  const identity = await requireReviewer(`/review/${(await params).reportId}`);
   if (!identity) return <ReviewerForbidden />;
   const { reportId } = await params;
   return (

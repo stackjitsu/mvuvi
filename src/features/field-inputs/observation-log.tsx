@@ -34,7 +34,7 @@ const KINDS: ObservationKind[] = [
 
 const SEVERITIES: ObservedSeverity[] = ["low", "medium", "high"];
 
-export function ObservationLog() {
+export function ObservationLog({ readOnly = true }: { readOnly?: boolean }) {
   const { t, locale } = useReporterLocale();
   const [items, setItems] = useState<FieldObservationRecord[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -177,179 +177,199 @@ export function ObservationLog() {
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="observation-form-heading">
-        <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-          {t("Field observations")}
-        </p>
-        <h1
-          className="mt-2 text-2xl font-semibold tracking-tight text-ink"
-          id="observation-form-heading"
-        >
-          {t("What did you notice?")}
-        </h1>
-        <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
-          {t(
-            "Choose what you observed, add when and where, and save a private record.",
-          )}
-        </p>
+      {!readOnly && (
+        <section aria-labelledby="observation-form-heading">
+          <p className="text-sm font-medium text-[var(--color-ink-muted)]">
+            {t("Field observations")}
+          </p>
+          <h1
+            className="mt-2 text-2xl font-semibold tracking-tight text-ink"
+            id="observation-form-heading"
+          >
+            {t("What did you notice?")}
+          </h1>
+          <p className="mt-3 max-w-2xl leading-7 text-[var(--color-ink-muted)]">
+            {t(
+              "Choose what you observed, add when and where, and save a private record.",
+            )}
+          </p>
 
-        <form
-          className="mt-6 space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6"
-          onSubmit={(event) => void handleSubmit(event)}
-        >
-          <div>
-            <label className={labelClassName} htmlFor="observation-kind">
-              {t("Observation type")}
-              <select
-                className={inputClassName}
-                id="observation-kind"
-                onChange={(event) =>
-                  setKind(event.currentTarget.value as ObservationKind)
-                }
-                value={kind}
-              >
-                {KINDS.map((option) => (
-                  <option key={option} value={option}>
-                    {kindLabel(option, t)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div>
-            <label className={labelClassName} htmlFor="observation-observed-at">
-              {t("Date and time observed")}
-              <input
-                className={inputClassName}
-                id="observation-observed-at"
-                onChange={(event) => setObservedAt(event.currentTarget.value)}
-                required
-                type="datetime-local"
-                value={observedAt}
-              />
-            </label>
-            <FieldError errors={fieldErrors} name="observedAt" />
-          </div>
-
-          {kind === "species_sighting" ? (
+          <form
+            className="mt-6 space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+            onSubmit={(event) => void handleSubmit(event)}
+          >
             <div>
-              <label className={labelClassName} htmlFor="observation-species">
-                {t("Common/local name")}
-                <input
-                  className={inputClassName}
-                  id="observation-species"
-                  maxLength={120}
-                  onChange={(event) =>
-                    setSpeciesName(event.currentTarget.value)
-                  }
-                  required
-                  type="text"
-                  value={speciesName}
-                />
-                <span className="block text-sm font-normal leading-6 text-ink-muted">
-                  {t(
-                    "Use the name people use in your area. A scientific name is not needed.",
-                  )}
-                </span>
-              </label>
-              <FieldError errors={fieldErrors} name="speciesName" />
-            </div>
-          ) : null}
-
-          {kind === "pollution" || kind === "hazard" ? (
-            <div>
-              <label className={labelClassName} htmlFor="observation-severity">
-                {t("Severity")}{" "}
-                <span className="font-normal text-slate-500">
-                  {t("(optional)")}
-                </span>
+              <label className={labelClassName} htmlFor="observation-kind">
+                {t("Observation type")}
                 <select
                   className={inputClassName}
-                  id="observation-severity"
+                  id="observation-kind"
                   onChange={(event) =>
-                    setSeverity(
-                      event.currentTarget.value as ObservedSeverity | "",
-                    )
+                    setKind(event.currentTarget.value as ObservationKind)
                   }
-                  value={severity}
+                  value={kind}
                 >
-                  <option value="">{t("Not specified")}</option>
-                  {SEVERITIES.map((option) => (
+                  {KINDS.map((option) => (
                     <option key={option} value={option}>
-                      {severityLabel(option, t)}
+                      {kindLabel(option, t)}
                     </option>
                   ))}
                 </select>
               </label>
-              <FieldError errors={fieldErrors} name="severity" />
             </div>
-          ) : null}
 
-          <div>
-            <label className={labelClassName} htmlFor="observation-photo">
-              {t("Photo")}{" "}
-              <span className="font-normal text-slate-500">
-                {t("(optional)")}
-              </span>
-              <input
-                accept="image/jpeg,image/png,image/webp"
-                className={inputClassName}
-                id="observation-photo"
-                onChange={(event) =>
-                  setPhoto(event.currentTarget.files?.[0] ?? null)
-                }
-                type="file"
-              />
-            </label>
-            <p className="mt-1 text-xs text-slate-500">
-              {t("JPEG, PNG, or WebP, up to 10 MiB.")}
-            </p>
-            <FieldError errors={fieldErrors} name="photo" />
-          </div>
+            <div>
+              <label
+                className={labelClassName}
+                htmlFor="observation-observed-at"
+              >
+                {t("Date and time observed")}
+                <input
+                  className={inputClassName}
+                  id="observation-observed-at"
+                  onChange={(event) => setObservedAt(event.currentTarget.value)}
+                  required
+                  type="datetime-local"
+                  value={observedAt}
+                />
+              </label>
+              <FieldError errors={fieldErrors} name="observedAt" />
+            </div>
 
-          <LocationEditor
-            disabled={submitting}
-            errors={fieldErrors}
-            idPrefix="observation"
-            onChange={setLocation}
-            value={location}
-          />
+            {kind === "species_sighting" ? (
+              <div>
+                <label className={labelClassName} htmlFor="observation-species">
+                  {t("Common/local name")}
+                  <input
+                    className={inputClassName}
+                    id="observation-species"
+                    maxLength={120}
+                    onChange={(event) =>
+                      setSpeciesName(event.currentTarget.value)
+                    }
+                    required
+                    type="text"
+                    value={speciesName}
+                  />
+                  <span className="block text-sm font-normal leading-6 text-ink-muted">
+                    {t(
+                      "Use the name people use in your area. A scientific name is not needed.",
+                    )}
+                  </span>
+                </label>
+                <FieldError errors={fieldErrors} name="speciesName" />
+              </div>
+            ) : null}
 
-          <div>
-            <label className={labelClassName} htmlFor="observation-description">
-              {t("Description")}{" "}
-              <span className="font-normal text-slate-500">
-                {t("(optional)")}
-              </span>
-              <textarea
-                className={`${inputClassName} min-h-28 resize-y`}
-                id="observation-description"
-                maxLength={1_000}
-                onChange={(event) => setDescription(event.currentTarget.value)}
-                rows={4}
-                value={description}
-              />
-            </label>
-            <FieldError errors={fieldErrors} name="description" />
-          </div>
+            {kind === "pollution" || kind === "hazard" ? (
+              <div>
+                <label
+                  className={labelClassName}
+                  htmlFor="observation-severity"
+                >
+                  {t("Severity")}{" "}
+                  <span className="font-normal text-ink-muted">
+                    {t("(optional)")}
+                  </span>
+                  <select
+                    className={inputClassName}
+                    id="observation-severity"
+                    onChange={(event) =>
+                      setSeverity(
+                        event.currentTarget.value as ObservedSeverity | "",
+                      )
+                    }
+                    value={severity}
+                  >
+                    <option value="">{t("Not specified")}</option>
+                    {SEVERITIES.map((option) => (
+                      <option key={option} value={option}>
+                        {severityLabel(option, t)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <FieldError errors={fieldErrors} name="severity" />
+              </div>
+            ) : null}
 
-          {formError ? (
-            <p className="text-sm font-medium text-red-800" role="alert">
-              {formError}
-            </p>
-          ) : null}
-          {saved ? (
-            <p className="text-sm font-medium text-emerald-800" role="status">
-              {t("Observation saved.")}
-            </p>
-          ) : null}
+            <div>
+              <label className={labelClassName} htmlFor="observation-photo">
+                {t("Photo")}{" "}
+                <span className="font-normal text-ink-muted">
+                  {t("(optional)")}
+                </span>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  className={inputClassName}
+                  id="observation-photo"
+                  onChange={(event) =>
+                    setPhoto(event.currentTarget.files?.[0] ?? null)
+                  }
+                  type="file"
+                />
+              </label>
+              <p className="mt-1 text-xs text-ink-muted">
+                {t("JPEG, PNG, or WebP, up to 10 MiB.")}
+              </p>
+              <FieldError errors={fieldErrors} name="photo" />
+            </div>
 
-          <Button disabled={submitting} type="submit">
-            {submitting ? t("Saving observation…") : t("Save observation")}
-          </Button>
-        </form>
-      </section>
+            <LocationEditor
+              disabled={submitting}
+              errors={fieldErrors}
+              idPrefix="observation"
+              onChange={setLocation}
+              value={location}
+            />
+
+            <div>
+              <label
+                className={labelClassName}
+                htmlFor="observation-description"
+              >
+                {t("Description")}{" "}
+                <span className="font-normal text-ink-muted">
+                  {t("(optional)")}
+                </span>
+                <textarea
+                  className={`${inputClassName} min-h-28 resize-y`}
+                  id="observation-description"
+                  maxLength={1_000}
+                  onChange={(event) =>
+                    setDescription(event.currentTarget.value)
+                  }
+                  rows={4}
+                  value={description}
+                />
+              </label>
+              <FieldError errors={fieldErrors} name="description" />
+            </div>
+
+            {formError ? (
+              <p className="text-sm font-medium text-danger" role="alert">
+                {formError}
+              </p>
+            ) : null}
+            {saved ? (
+              <p className="text-sm font-medium text-brand-strong" role="status">
+                {t("Observation saved.")}
+              </p>
+            ) : null}
+
+            <Button disabled={submitting} type="submit">
+              {submitting ? t("Saving observation…") : t("Save observation")}
+            </Button>
+          </form>
+        </section>
+      )}
+      {readOnly && (
+        <p className="rounded-xl border border-border bg-surface p-4 text-sm text-ink-muted">
+          {t(
+            "Historical records remain available. Ask Mvuvi for help with new records or corrections.",
+          )}
+        </p>
+      )}
 
       <section aria-labelledby="observation-history-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -364,7 +384,7 @@ export function ObservationLog() {
           </p>
         </div>
         {listError ? (
-          <p className="mt-4 text-sm font-medium text-red-800" role="alert">
+          <p className="mt-4 text-sm font-medium text-danger" role="alert">
             {listError}
           </p>
         ) : null}
@@ -387,7 +407,7 @@ export function ObservationLog() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     alt={t("Photo attached to this private observation")}
-                    className="h-28 w-full rounded bg-slate-100 object-cover sm:w-32"
+                    className="h-28 w-full rounded bg-surface-muted object-cover sm:w-32"
                     src={item.photo.href}
                   />
                 ) : (
@@ -415,7 +435,7 @@ export function ObservationLog() {
                     </p>
                   ) : null}
                   {item.description ? (
-                    <p className="mt-2 text-sm leading-6 text-slate-700">
+                    <p className="mt-2 text-sm leading-6 text-ink-muted">
                       {item.description}
                     </p>
                   ) : null}
@@ -454,7 +474,7 @@ function FieldError({
 }) {
   const message = errors[name]?.[0];
   return message ? (
-    <p className="mt-1 text-sm font-medium text-red-800" role="alert">
+    <p className="mt-1 text-sm font-medium text-danger" role="alert">
       {message}
     </p>
   ) : null;

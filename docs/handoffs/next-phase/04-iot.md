@@ -1,18 +1,11 @@
-# IoT simulation owner handoff
+> Current pilot alignment (7 November): read `docs/handoffs/next-phase/13-coastal-site-pilot.md`, `docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md` and `docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md`. Fisheries stays core; one waste-point handoff is bounded. Species/weight IoT is reported available by the project owner: link actual evidence rather than rebuild or assume physical acceptance. Waste Wokwi is deferred and is not a current release dependency. Earlier requirements apply only where compatible.
 
-Accountable human: project owner. Task MVUVI-NEXT-IOT-01. Own integrations/iot/**, docs/iot/** and device fixtures; app endpoint/schema/tests stay application-owned.
-Start local synthetic measurement replay against a disposable app environment. Wokwi ESP32/HX711 is optional for exploring custom electronics, not proof an eventual commercial scale supports the protocol.
-By Friday establish device manufacturer/model/interface, available cable, raw-output sample, units/tare/stability and power, or explicitly record no confirmed hardware. No real hardware means simulation accepted / physical integration not tested.
-Freeze measurement fixtures with app owner. Test duplicates, ID conflicts, unstable/out-of-order readings, wrong units, negative/tare errors, disconnect/retry and unauthorized device. One station attaches events to selected batches, not a permanently assigned fisher.
-Simulated provenance is server-established and never promoted to device provenance by request body. No embedded app/admin credentials or sensitive data in a public project/gateway. Physical code/firmware only with known equipment; no speculative MQTT/ESP32 purchase.
-Tuesday bench test compares actual output and weights with agreed reference procedure; simulation proves transport/software only, not calibration/legal trade suitability or marine durability.
+> Latest scope — 7 November: `docs/handoffs/next-phase/12-mvuvi-operated-service.md` governs. Mvuvi operates capture, models, devices and assistance. Retire incentives/public self-reporting; fisher views are informational with assisted corrections. Align /demo, add sourced coastal context, and use approved shadcn/ui, Three.js and Motion as specified. Earlier instructions apply only where compatible.
 
-## Reuse the completed station
+# IoT owner — hardware connection first, simulation fallback
 
-Read 08-work-packages.md, connection A. MVUVI-NEXT-WOKWI-01 already compiled and exercised tare/capture/replay; reuse integrations/iot/wokwi rather than rebuilding it. It outputs serial JSON only. NEXT-IOT supplies a bounded replay/transport adapter after contract acceptance; network delivery needs the app ingress from NEXT-LANDINGS and is accepted end-to-end under NEXT-INTEGRATE.
+Read 11-interactive-integrations.md. Own integrations/iot/** and docs/iot/**; app writer owns ingestion/schema/station UI/shared tests. Confirm scale model, actual interface, raw reading, units and gross/net/tare/stability basis from available equipment. No generic assumption that USB means serial or Bluetooth has a universal profile.
 
-Replace synthetic batch references with authorised station context through the accepted adapter; do not let a device select arbitrary fishers. Keep original event identity/payload on retry. Document queue ownership and distinguish local capture from server save and human verification. Physical adapter remains dependent on the confirmed scale interface.
+Implement only the confirmed smallest transport and reference/calibration checks. Deliver real events through authorised station/batch context, with reconnect/idempotency and saved acknowledgment. Device IDs/source strings are not authentication; no secrets in public Wokwi. Do not subtract tare twice or let an event verify a landing.
 
-## Manual boundary
-
-Read 09-bmu-manual-alignment.md. Device events contribute weight, not payment or licence evidence. Keep collector/weigher attribution in app context; the sensor cannot select arbitrary participants or invent effort/gear/species/price data. Reported-later manual entries must not appear as device captures. The final app output is a weighing slip, not a financial receipt.
+Reuse Wokwi/captured-event replay for parser and software tests if equipment is unavailable. Browser sample generation is not connector delivery. Replay is not physical acceptance. Document actual mode and retain missing-device task as not tested while independent ML/UI/image work continues. No speculative purchases, firmware rewrite, MQTT mandate or Rust migration.

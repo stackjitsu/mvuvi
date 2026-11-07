@@ -91,13 +91,13 @@ export function TwoModelPhotoDemo() {
   return (
     <section className="mx-auto max-w-4xl">
       <header className="mb-5">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-800">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-strong">
           {t("Local model demo")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {t("Two-model photo demo")}
         </h1>
-        <p className="mt-2 leading-6 text-slate-600">
+        <p className="mt-2 leading-6 text-ink-muted">
           {t(
             "Send one selected photo to the waste and fish models independently.",
           )}
@@ -105,23 +105,23 @@ export function TwoModelPhotoDemo() {
       </header>
 
       <form
-        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-5 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7"
         onSubmit={submit}
       >
         <label
-          className="block space-y-2 text-sm font-semibold text-slate-900"
+          className="block space-y-2 text-sm font-semibold text-ink"
           htmlFor="two-model-photo"
         >
           {t("Photo for both models")}
           <input
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:font-semibold file:text-teal-900"
+            className="block w-full rounded-xl border border-border bg-white px-3 py-3 text-base font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand-strong"
             id="two-model-photo"
             onChange={(event) => selectPhoto(event.currentTarget.files?.[0])}
             type="file"
           />
         </label>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+        <div className="rounded-xl border border-sand bg-sand p-4 text-sm leading-6 text-ink">
           <p className="font-semibold">{t("Demo limits")}</p>
           <p>
             {t(
@@ -147,12 +147,12 @@ export function TwoModelPhotoDemo() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             alt={t("Selected photo preview")}
-            className="max-h-96 w-full rounded-xl bg-slate-100 object-contain"
+            className="max-h-96 w-full rounded-xl bg-surface-muted object-contain"
             src={preview}
           />
         ) : null}
         <button
-          className="rounded-xl bg-teal-800 px-5 py-3 font-semibold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
           disabled={!photo || busy}
           type="submit"
         >
@@ -162,7 +162,7 @@ export function TwoModelPhotoDemo() {
 
       {error ? (
         <p
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
+          className="mt-4 rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger"
           role="alert"
         >
           {error}
@@ -175,7 +175,7 @@ export function TwoModelPhotoDemo() {
           className="mt-5"
         >
           <h2
-            className="text-xl font-bold text-slate-950"
+            className="text-xl font-bold text-ink"
             id="two-model-results-heading"
           >
             {t("Independent model results")}
@@ -184,7 +184,7 @@ export function TwoModelPhotoDemo() {
             <WasteResultCard result={result.waste} />
             <FishResultCard result={result.fish} />
           </div>
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-ink-muted">
             {t("Request reference")}: {result.requestId}
           </p>
         </section>
@@ -196,15 +196,15 @@ export function TwoModelPhotoDemo() {
 function WasteResultCard({ result }: { result: ModelResult<WasteResult> }) {
   const { t } = useReporterLocale();
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-lg font-bold text-slate-950">
+    <article className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+      <h3 className="text-lg font-bold text-ink">
         {t("Waste-model suggestion")}
       </h3>
       {result.status === "failed" ? (
         <ModelFailure message={result.error.message} />
       ) : (
         <>
-          <p className="mt-2 text-sm text-slate-700">
+          <p className="mt-2 text-sm text-ink-muted">
             {result.result.labels.length === 0
               ? t("No waste was detected above the model threshold.")
               : t("{count} waste region(s) suggested", {
@@ -218,11 +218,11 @@ function WasteResultCard({ result }: { result: ModelResult<WasteResult> }) {
             <ul className="mt-3 space-y-2">
               {result.result.labels.map((label) => (
                 <li
-                  className="rounded-lg bg-slate-50 p-3 text-sm"
+                  className="rounded-lg bg-surface p-3 text-sm"
                   key={label.label}
                 >
                   <span className="font-semibold">{label.label}</span>
-                  <span className="ml-2 text-slate-600">
+                  <span className="ml-2 text-ink-muted">
                     {t("regions: {count}", { count: label.detectionCount })} ·{" "}
                     {t("model score")} {label.score.toFixed(3)}
                   </span>
@@ -230,7 +230,7 @@ function WasteResultCard({ result }: { result: ModelResult<WasteResult> }) {
               ))}
             </ul>
           ) : null}
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-ink-muted">
             {result.result.model.id} · {result.result.model.version}
           </p>
         </>
@@ -242,8 +242,8 @@ function WasteResultCard({ result }: { result: ModelResult<WasteResult> }) {
 function FishResultCard({ result }: { result: ModelResult<FishResult> }) {
   const { t } = useReporterLocale();
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-lg font-bold text-slate-950">
+    <article className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+      <h3 className="text-lg font-bold text-ink">
         {t("Fish-species suggestion")}
       </h3>
       {result.status === "failed" ? (
@@ -255,14 +255,14 @@ function FishResultCard({ result }: { result: ModelResult<FishResult> }) {
               const profile = getSpeciesProfile(suggestion.label);
               return (
                 <li
-                  className="rounded-lg bg-slate-50 p-3 text-sm"
+                  className="rounded-lg bg-surface p-3 text-sm"
                   key={suggestion.rank}
                 >
                   <span className="font-semibold">
                     {suggestion.rank}.{" "}
                     {profile?.englishCommonName ?? suggestion.label}
                   </span>
-                  <span className="ml-2 text-slate-600">
+                  <span className="ml-2 text-ink-muted">
                     <i>{suggestion.label}</i> · {t("ranking score")}{" "}
                     {suggestion.score.toFixed(3)}
                   </span>
@@ -270,7 +270,7 @@ function FishResultCard({ result }: { result: ModelResult<FishResult> }) {
               );
             })}
           </ol>
-          <p className="pt-3 text-xs text-slate-500">
+          <p className="pt-3 text-xs text-ink-muted">
             {t("Ranking scores are uncalibrated and are not probabilities.")}
           </p>
         </>
@@ -283,7 +283,7 @@ function ModelFailure({ message }: { message: string }) {
   const { t } = useReporterLocale();
   return (
     <p
-      className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
+      className="mt-3 rounded-lg bg-sand p-3 text-sm text-ink"
       role="status"
     >
       {t("This model did not return a result.")} {message}

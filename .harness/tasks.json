@@ -1614,7 +1614,7 @@
       "nextAction": "Use the redesigned isolated reviewer preview for product feedback; keep real PostgreSQL, persisted reviewer-session and hosted/device acceptance separately blocked under MVUVI-07/08.",
       "evidence": [
         "2026-10-27: User approved adapting the reviewed Stitch ZIP's information hierarchy, not its navy theme or invented operational behavior. The generated screen.png files contain image-fetch errors; desktop/mobile HTML and DESIGN.md were read as design references only.",
-        "Reviewer-only shell, queue, evidence, AI attempts, human state/form and history now follow a progressive evidence \u00e2\u2020\u2019 AI context \u00e2\u2020\u2019 human action sequence at 390, 768 and 1440px with EN/SW labels; final desktop follow-up moved AI context before the form. No backend/schema/reporter/global token/rewards edits. Durable design decisions: docs/design/reviewer-ui-redesign.md.",
+        "Reviewer-only shell, queue, evidence, AI attempts, human state/form and history now follow a progressive evidence â†’ AI context â†’ human action sequence at 390, 768 and 1440px with EN/SW labels; final desktop follow-up moved AI context before the form. No backend/schema/reporter/global token/rewards edits. Durable design decisions: docs/design/reviewer-ui-redesign.md.",
         "Delegated worker passed isolated reviewer browser 9/9 with conditional-reason/attempt-disclosure/focus/ordering/no-overflow assertions; 15 focused tests, scoped TypeScript, ESLint and Prettier passed. Orchestrator inspected illustrated synthetic English mobile/desktop and Kiswahili tablet screenshots at /tmp/opencode/mvuvi-review-layout-final; full repository static, lint, unit 249 passed/one skipped, contract 21 passed, Prettier and diff whitespace passed. Handoff: /tmp/mvuvi-review-ui-redesign-result.md. Synthetic fixture evidence is not PostgreSQL or authenticated-reviewer acceptance."
       ]
     },
@@ -2418,7 +2418,7 @@
       "status": "completed",
       "goal": "Create a polished editable PowerPoint that communicates Mvuvi's concept, implemented prototype, judge-interactive demo, validation gates and honest data/integration limits without unsupported metrics or live-service claims.",
       "acceptanceCriteria": [
-        "Deck has a clear problem\u00e2\u2020\u2019solution\u00e2\u2020\u2019demo\u00e2\u2020\u2019boundaries\u00e2\u2020\u2019next steps story and is readable as a 16:9 presentation.",
+        "Deck has a clear problemâ†’solutionâ†’demoâ†’boundariesâ†’next steps story and is readable as a 16:9 presentation.",
         "Screenshots are real UI captures from the prototype and are explicitly labeled as synthetic test fixtures where their data is mocked.",
         "Claims distinguish current prototype behavior, local-only simulations, future proposals and unconnected services; no user/impact metrics, partner commitments, safety claims, GEE imagery or live sensor/USSD behavior are invented.",
         "Sources and attribution identify the concept-note basis, Open-Meteo/ECMWF prototype context, official KMD bulletin links, and model/data limitations.",
@@ -2562,7 +2562,7 @@
         "User requests a much shorter deck with team, tools, method, challenges, model types, ROI if applicable, references and Q&A."
       ],
       "evidence": [
-        "Rebuilt the editable nine-slide PPTX and generator: introduction, team placeholders, tools, workflow, YOLO11s/BioCLIP plus logistic regression, challenges, potential value/ROI, clickable references, and closing/Q&A. Each slide has 21\u00e2\u20ac\u201c41 visible words and detailed embedded speaker notes.",
+        "Rebuilt the editable nine-slide PPTX and generator: introduction, team placeholders, tools, workflow, YOLO11s/BioCLIP plus logistic regression, challenges, potential value/ROI, clickable references, and closing/Q&A. Each slide has 21â€“41 visible words and detailed embedded speaker notes.",
         "Updated Presenter-Notes.md for the minimal talk; no invented monetary return, impact, live integrations or local model validation. Technical metrics/caveats stay in notes and the separate evidence guide.",
         "Python-pptx parsing, nine-slide count, ZIP integrity, notes presence and slide-bound geometry passed; contract tests passed 29/29 and git diff --check passed. Native slide rendering remains unavailable; visually check on the presentation machine."
       ]
@@ -2594,7 +2594,7 @@
         "User requests immediate minimal deck in exact judging order."
       ],
       "evidence": [
-        "Created Mvuvi-PRESENT-NOW.pptx because the existing presentation was locked/open. Eight editable slides exactly follow the requested headings; 16\u00e2\u20ac\u201c37 visible words per slide, editable team placeholders, qualified impact and proposed revenue model, with caveats and source pointers in embedded notes. Python-pptx parsing, order/count, geometry, notes and ZIP integrity passed. No native rendering or field validation claimed."
+        "Created Mvuvi-PRESENT-NOW.pptx because the existing presentation was locked/open. Eight editable slides exactly follow the requested headings; 16â€“37 visible words per slide, editable team placeholders, qualified impact and proposed revenue model, with caveats and source pointers in embedded notes. Python-pptx parsing, order/count, geometry, notes and ZIP integrity passed. No native rendering or field validation claimed."
       ]
     },
     {
@@ -2625,7 +2625,7 @@
         "User says the minimal deck lacks substantive pain points and needs a stronger pitch."
       ],
       "evidence": [
-        "Created docs/presentations/Mvuvi-Pitch-Final.pptx: eight editable judging-order slides using concrete pain points, report-to-review steps, named models/stack, beneficiary-specific pilot measures, trust differentiation, built-versus-disconnected execution, and proposed institutional buyers/revenue. Non-team slides have 57\u201366 visible words with three short cards and speaker notes. Updated generator and presenter notes. PPTX count/order/notes/geometry and ZIP checks passed; 29 contract tests passed; git diff --check passed. Native rendering remains unchecked. No revenue, local validation or field impact invented."
+        "Created docs/presentations/Mvuvi-Pitch-Final.pptx: eight editable judging-order slides using concrete pain points, report-to-review steps, named models/stack, beneficiary-specific pilot measures, trust differentiation, built-versus-disconnected execution, and proposed institutional buyers/revenue. Non-team slides have 57–66 visible words with three short cards and speaker notes. Updated generator and presenter notes. PPTX count/order/notes/geometry and ZIP checks passed; 29 contract tests passed; git diff --check passed. Native rendering remains unchecked. No revenue, local validation or field impact invented."
       ]
     },
     {
@@ -2770,7 +2770,7 @@
     {
       "id": "MVUVI-NEXT-LANDINGS-01",
       "title": "Implement persisted landings and manual/simulated measurements",
-      "status": "pending",
+      "status": "claimed",
       "goal": "Implement persisted landings and manual/simulated measurements",
       "acceptanceCriteria": [
         "Create/reload species batches, valid gross/tare/net and attributable online verification.",
@@ -2826,7 +2826,7 @@
       ],
       "dependencies": ["MVUVI-NEXT-CONTRACTS-01"],
       "evidence": [],
-      "nextAction": "Read assigned handoff, claim task after dependencies complete, record exact results and blockers."
+      "nextAction": "User-directed fixed implementation sequence: correct navigation, finish fisheries screens including persisted simulated reading, then environmental screens, then reconcile operational gaps. Keep owner-approval-sensitive gaps explicit and do not push before screen and journey review."
     },
     {
       "id": "MVUVI-NEXT-REFERRALS-01",
@@ -3419,6 +3419,742 @@
         ".harness/evidence/field-ops/MVUVI-NEXT-MANUAL-ALIGN-01/README.md"
       ],
       "nextAction": "Dispatch MVUVI-NEXT-BASELINE-01, then freeze manual-aligned interfaces in MVUVI-NEXT-CONTRACTS-01; no feature coding started."
+    },
+    {
+      "id": "MVUVI-NEXT-REALIGN-01",
+      "title": "Reconcile delivery authority, visual acceptance and connected workflows",
+      "status": "completed",
+      "goal": "Replace conflicting dispatch rules with a source-aware local implementation brief and executable task order.",
+      "acceptanceCriteria": [
+        "Entry points agree on a single active queue and bounded local authority.",
+        "Mockup-to-screen and simulator-to-record gates are explicit.",
+        "Existing task history and dirty product source are preserved; current unknowns are not marked passed."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "docs/handoffs/next-phase/**",
+        "docs/contracts/field-operations-v1.md",
+        "docs/next-phase/spec.md"
+      ],
+      "contractRefs": [
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md"
+      ],
+      "invariants": [
+        "Documentation only; no product, database or deployment actions.",
+        "No field, official, privacy or ML boundary bypass."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-REALIGN-01/README.md"
+      ],
+      "nextAction": "Application owner claims MVUVI-NEXT-ALIGN-BMU-01 and implements the reference-aligned slice. No worker automatically launched; no app change, push or deployment in this task."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-BMU-01",
+      "title": "Deliver reference-aligned BMU shell and focused station views",
+      "status": "claimed",
+      "goal": "Deliver reference-aligned BMU shell and focused station views",
+      "acceptanceCriteria": [
+        "Capture, checking and history are distinct views; weight stage has prominent gross/tare/net and primary Continue.",
+        "Full-shell populated EN/SW 390/1440 screenshots compare against fisheries-workflow-v2; viewport navigation/actions have no overlap.",
+        "Role scopes, separate checker and correction lineage survive save/reload."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer; coordinate project-owner inputs)",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/bmu/**",
+        "src/features/locale/**",
+        "tests/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-BMU-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-REALIGN-01", "MVUVI-NEXT-LIVE-BRIEF-01"],
+      "evidence": [],
+      "nextAction": "Reconcile existing claimed application writer at next handoff; adopt brief 12. Claimed by the application owner after both dependencies completed. Implement the focused BMU capture/checking slice, preserve existing edits, and add concrete evidence; no broad re-audit or automatic push."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-CONNECT-01",
+      "title": "Connect confirmed scale interface to persisted records with explicit fallback",
+      "status": "pending",
+      "goal": "Connect confirmed scale interface to persisted records with explicit fallback",
+      "acceptanceCriteria": [
+        "Inventory actual scale/interface and one raw reading; implement the confirmed transport or explicitly document missing hardware.",
+        "Authenticated connector binds selected pending unmeasured batch, normalizes actual weight basis and persists/reloads; browser-generated sample is not transport evidence.",
+        "Physical mode requires actual equipment and reference checks; replay/software evidence cannot close physical acceptance.",
+        "Replay/conflict/wrong-site/invalid measurement/disconnect/locked-record behaviour tested; no tare double subtraction or trusted client source flag."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer; coordinate project-owner inputs)",
+      "allowedPaths": [
+        "integrations/iot/**",
+        "docs/iot/**",
+        "docs/contracts/field-operations-v1.md",
+        "src/app/**",
+        "src/features/bmu/**",
+        "src/server/application/**",
+        "tests/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-CONNECT-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract", "fuzz-smoke"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-BMU-01", "MVUVI-NEXT-LIVE-BRIEF-01"],
+      "evidence": [],
+      "nextAction": "Project owner now reports species/weight IoT available. Inspect and link existing implementation/transport/physical evidence before deciding a connector is missing. Preserve real progress; close only proven criteria. No fresh broad integration rebuild. Reconcile existing claimed application writer at next handoff; adopt brief 12. Claim only after dependencies complete; implement assigned slice per 10-delivery-reset.md and write concrete evidence. No broad re-audit or automatic push."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-ENV-01",
+      "title": "Deliver image-led intake, provenance and human review",
+      "status": "claimed",
+      "goal": "Deliver image-led intake, provenance and human review",
+      "acceptanceCriteria": [
+        "Large intake preview and image-first decision view match applicable waste mockup composition; SHA/technical details are secondary.",
+        "Original private image and camera/object provenance survive retrieval; unavailable media is a gap.",
+        "Optional model suggestion/no_match/failure does not block human review; referral download remains prepared-not-sent.",
+        "Real configured waste inference is joined to the saved original survey; model failure stays explicit; original aerial/phone input mode is disclosed."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer; coordinate project-owner inputs)",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/environment/**",
+        "src/features/locale/**",
+        "src/server/application/**",
+        "tests/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-ENV-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-ML-01"],
+      "evidence": [],
+      "nextAction": "Reconcile existing claimed application writer at next handoff; adopt brief 12. UI composition is implemented. Await user screen/journey review; keep live inference, phone-reachable media and field acceptance open. Do not claim the task complete."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-FISHER-01",
+      "title": "Finish compact fisher overview and detail editing",
+      "status": "claimed",
+      "goal": "Finish compact fisher overview and detail editing",
+      "acceptanceCriteria": [
+        "Informational linked-landings/finance overview and focused detail; assisted corrections replace personal catch/profile/finance mutation forms.",
+        "Dedicated owner-scoped assistance capability/source/actor/fisher-confirmation required for staff finance edits; no general staff income access.",
+        "Sourced coastal panel and EN/SW phone/desktop full-shell comparisons; unknown costs and source/checking/financial completeness remain distinct."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer; coordinate project-owner inputs)",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/dashboard/**",
+        "src/features/landing/**",
+        "src/features/locale/**",
+        "tests/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-FISHER-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-ENV-01"],
+      "evidence": [],
+      "nextAction": "Reconcile existing claimed application writer at next handoff; adopt brief 12. Compact overview and detail editing are implemented. Await user screen/journey review; persistence/access and authenticated browser acceptance remain open. Do not claim the task complete."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-OUTPUTS-01",
+      "title": "Deliver attributable weighing slip and bounded period export",
+      "status": "claimed",
+      "goal": "Deliver attributable weighing slip and bounded period export",
+      "acceptanceCriteria": [
+        "Nonfinancial slip discloses site/record/species/weights/source/status/attribution and correction lineage.",
+        "Date/site summary separates verified/pending, species/source and missing coverage; CSV/print has authorised scope.",
+        "No invented price/kg or disclosure of private fisher finances; schema gaps use additive coordinated changes only."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer; coordinate project-owner inputs)",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/bmu/**",
+        "src/features/locale/**",
+        "src/server/application/**",
+        "prisma/**",
+        "tests/**",
+        "docs/contracts/field-operations-v1.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-OUTPUTS-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-FISHER-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md"
+      ],
+      "nextAction": "Prototype JSON weighing record and bounded CSV were exercised locally. User review, output-format and official/contract acceptance remain open; no price or private finance is exported."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-ACCEPT-01",
+      "title": "Verify visual direction and connected user journeys",
+      "status": "pending",
+      "goal": "Verify visual direction and connected user journeys",
+      "acceptanceCriteria": [
+        "Compare actual screens to named references; record remaining differences, not just screenshot filenames.",
+        "Current build/checks and disposable persistence/role/retry/correction/image/referral journeys have exact evidence and failures/skips.",
+        "Scale replay versus live Wokwi transport versus physical acceptance are distinct; aerial/software/ML/field claims are bounded.",
+        "Manifest separates actual model inference and device/phone outcomes from fixtures/replay; unavailable hardware remains an open physical gate.",
+        "Retired self-report/reward creation, preserved history, assisted financial privacy, aligned demo, sourced forecast/tide states and reduced-motion/static Three.js fallback verified."
+      ],
+      "context": "project-coordination",
+      "owner": "Independent reviewer",
+      "allowedPaths": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-ACCEPT-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/09-bmu-manual-alignment.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Preserve existing product edits, records, route compatibility and unrelated presentation files.",
+        "Server-side site/ownership scopes, separate checking and private fisher finances remain enforced.",
+        "Synthetic/demo, AI suggestion, human verification, prepared referral and physical/official acceptance remain distinct.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["contract"],
+      "dependencies": [
+        "MVUVI-NEXT-ALIGN-OUTPUTS-01",
+        "MVUVI-NEXT-ALIGN-CONNECT-01",
+        "MVUVI-NEXT-ALIGN-ML-01",
+        "MVUVI-NEXT-ALIGN-SCOPE-01",
+        "MVUVI-NEXT-ALIGN-COAST-01"
+      ],
+      "evidence": [],
+      "nextAction": "Reconcile existing claimed application writer at next handoff; adopt brief 12. Claim only after dependencies complete; implement assigned slice per 10-delivery-reset.md and write concrete evidence. No broad re-audit or automatic push."
+    },
+    {
+      "id": "MVUVI-NEXT-LIVE-BRIEF-01",
+      "title": "Align active documents to interactive models and hardware-first delivery",
+      "status": "completed",
+      "goal": "Specify real model, scale, camera/drone and phone integration with honest equipment fallbacks; no product code.",
+      "acceptanceCriteria": [
+        "One current authority includes real ML and hardware interactions, not simulator-only completion.",
+        "Task order and role handoffs name source paths, connection boundaries, UI interactions and evidence.",
+        "Manuals, visual references, private data and actual acceptance remain separate; no speculative equipment or model readiness claims."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "harness.json",
+        "docs/handoffs/next-phase/**",
+        "docs/contracts/field-operations-v1.md",
+        "docs/next-phase/spec.md",
+        "docs/iot/**",
+        "docs/gis/**",
+        "docs/ml/**",
+        "docs/testing/field-operations-acceptance.md"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md"
+      ],
+      "invariants": [
+        "Documentation only; preserve dirty product code and previous evidence.",
+        "No fake live readings, inferred hardware protocol, model downloads, deployment or official integration claim."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": ["MVUVI-NEXT-REALIGN-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-LIVE-BRIEF-01/README.md"
+      ],
+      "nextAction": "Application owner claims ALIGN-BMU; project owner may explicitly claim ALIGN-MODELS in disjoint owned paths. Follow 10-delivery-reset and 11-interactive-integrations; no worker launched by this update."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-ML-01",
+      "title": "Join real species and waste inference to operational records",
+      "status": "claimed",
+      "goal": "Reuse existing live ML service and connect actual results to batch/survey UI and persistence.",
+      "acceptanceCriteria": [
+        "Trusted local species/waste artifacts load and actual image inference reaches operational screens with model/version/score semantics.",
+        "Selected batch species suggestion and human decision, and survey waste suggestion/review linkage persist and reload; transient demo alone cannot pass.",
+        "Unavailable model/no_match/timeout has explicit mode and manual continuation without data loss; actual ground/aerial limitations recorded."
+      ],
+      "context": "application",
+      "owner": "Application owner; coordinate Project owner ML runtime/adapter inputs",
+      "allowedPaths": [
+        "src/app/**",
+        "src/features/**",
+        "src/server/application/**",
+        "prisma/**",
+        "tests/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-ML-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Real model calls and actual source modes never silently replaced with fixture output.",
+        "Server-side scopes, human confirmation and private fisher finances remain enforced.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": [
+        "MVUVI-NEXT-ALIGN-BMU-01",
+        "MVUVI-NEXT-LIVE-BRIEF-01",
+        "MVUVI-NEXT-ALIGN-MODELS-01"
+      ],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md"
+      ],
+      "nextAction": "Local real species and waste integration rehearsed; see .harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md. Selection is contextual, not a batch-species change. User review, aerial evaluation, field and hosted acceptance remain open."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-DEVICE-01",
+      "title": "Record actual scale, original drone export and phone connectivity acceptance",
+      "status": "pending",
+      "goal": "Test available equipment and interactive phone input without conflating software/replay with physical evidence.",
+      "acceptanceCriteria": [
+        "Scale identity/interface/raw readings and reference/tare behaviour tested on available hardware, otherwise explicitly not tested with owner/action.",
+        "Actual original drone export or phone capture traverses private intake/model/review; source and aerial limits documented.",
+        "Phone-reachable origin/camera/GPS/private media and reconnect tested where topology permits; no auth/storage weakening."
+      ],
+      "context": "iot-simulation",
+      "owner": "Project owner with application owner for receiving app/topology",
+      "allowedPaths": [
+        "integrations/iot/**",
+        "docs/iot/**",
+        "integrations/gis/**",
+        "docs/gis/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-DEVICE-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "Real model calls and actual source modes never silently replaced with fixture output.",
+        "Server-side scopes, human confirmation and private fisher finances remain enforced.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["contract"],
+      "dependencies": [
+        "MVUVI-NEXT-ALIGN-CONNECT-01",
+        "MVUVI-NEXT-ALIGN-ENV-01"
+      ],
+      "evidence": [],
+      "nextAction": "Reconcile existing claimed application writer at next handoff; adopt brief 12. Confirm equipment/protocol and permitted test setting. Preserve not-tested gaps; no speculative SDK, flight, purchase or role grant."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-MODELS-01",
+      "title": "Prepare real trusted model runtime and actual inference handoff",
+      "status": "claimed",
+      "goal": "Run the existing species and waste models and supply real versioned input/output evidence to application integration.",
+      "acceptanceCriteria": [
+        "Actual configured trusted artifacts and encoder availability documented; missing files/runtime reported without fake output.",
+        "Real fish and waste images produce actual service results with model/version/score semantics and error samples.",
+        "App owner receives exact runtime/config and contracts; aerial evaluation is distinguished from ground inference."
+      ],
+      "context": "ml-integration",
+      "owner": "Project owner / ML owner",
+      "allowedPaths": [
+        "ml-service/**",
+        "src/server/ml-adapter/**",
+        "docs/ml/**",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-MODELS-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/11-interactive-integrations.md",
+        "docs/contracts/ml-classification-v1.md",
+        "docs/contracts/species-classification-demo-v1.md",
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "No untrusted artifact execution, silent mocks, leaked credentials or unsupported predictions.",
+        "Application owns batch/survey persistence, private media and site permissions.",
+        "Brief 12 supersedes earlier self-report/reward/editing scope; preserve history and server-side finance isolation."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-LIVE-BRIEF-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md"
+      ],
+      "nextAction": "Both trusted artifacts ran locally on CPU with existing cached encoder; see .harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md. Training/validation inputs are not performance evaluation; field and aerial evaluation remain open."
+    },
+    {
+      "id": "MVUVI-NEXT-OPERATED-BRIEF-01",
+      "title": "Align scope to Mvuvi-operated service and useful coastal information",
+      "status": "completed",
+      "goal": "Document retired self-report/reward surfaces, aligned demo, forecast/tide requirements and approved UI tools.",
+      "acceptanceCriteria": [
+        "Mvuvi-operated responsibilities and private-finance boundaries are explicit.",
+        "Retirement/migration, demo and coastal context requirements reconcile prior briefs.",
+        "Approved UI dependencies and active task changes are recorded without product edits."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "harness.json",
+        "docs/handoffs/next-phase/**",
+        "docs/next-phase/spec.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/testing/field-operations-acceptance.md",
+        "../design-mockups/implementation-v3/README.md"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/10-delivery-reset.md",
+        "docs/handoffs/next-phase/11-interactive-integrations.md"
+      ],
+      "invariants": [
+        "Documentation only; preserve historic/private data and dirty product code.",
+        "No forecast safety claims or automatic expansion of staff financial access."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-OPERATED-BRIEF-01/README.md"
+      ],
+      "nextAction": "Orchestrator reconciles currently claimed app work, then dispatches ALIGN-SCOPE and ALIGN-COAST alongside existing bounded slices per brief 12. Product implementation remains outstanding."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-SCOPE-01",
+      "title": "Retire incentives/self-reporting and align Mvuvi-operated entry/demo",
+      "status": "claimed",
+      "goal": "Retire incentives/self-reporting and align Mvuvi-operated entry/demo",
+      "acceptanceCriteria": [
+        "Remove rewards/USSD/water-sensor/agency/satellite/personal-report creation surfaces from current navigation and demo.",
+        "Old mutation URLs are retired or explicitly staff-scoped; historical reads/privacy and reusable media/review infrastructure preserved.",
+        "Assisted onboarding/correction and private-finance permission contract agreed; demo follows actual role-scoped journeys without invented live states."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer); project owner for tide-source/procedure inputs",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "tests/**",
+        "docs/contracts/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "No destructive deletion of historic data or widening of staff income access.",
+        "No invented forecast/tide/device/model values, official authority or external dispatch."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-OPERATED-BRIEF-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md"
+      ],
+      "nextAction": "Local operated-service changes and scoped assistance are implemented; see .harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md. User visual review, finance-assistance authorisation and compatibility acceptance remain open."
+    },
+    {
+      "id": "MVUVI-NEXT-ALIGN-COAST-01",
+      "title": "Deliver useful sourced weather/wave/tide context",
+      "status": "claimed",
+      "goal": "Deliver useful sourced weather/wave/tide context",
+      "acceptanceCriteria": [
+        "Reuse current coarse-area weather/waves and adapt authorised workspace access without broadening report permissions.",
+        "Tide station/provider/datum/timezone/permission verified before predicted values; missing source means visible unavailable and tide acceptance remains open.",
+        "Source/valid/update/stale/partial/offline states shown in EN/SW dashboards; no safe-to-sail verdict or private-ground provider leak."
+      ],
+      "context": "application",
+      "owner": "Application owner (single writer); project owner for tide-source/procedure inputs",
+      "allowedPaths": [
+        "src/app/**",
+        "src/components/**",
+        "src/features/**",
+        "src/server/application/**",
+        "src/server/auth/**",
+        "tests/**",
+        "docs/contracts/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-COAST-01/**"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/contracts/field-operations-v1.md",
+        "docs/contracts/coastal-brief-v1.md",
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md"
+      ],
+      "invariants": [
+        "No destructive deletion of historic data or widening of staff income access.",
+        "No invented forecast/tide/device/model values, official authority or external dispatch."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-SCOPE-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md"
+      ],
+      "nextAction": "Coarse weather/wave panel implemented; see .harness/evidence/field-ops/MVUVI-NEXT-ALIGN-SCOPE-01/README.md. Verified tide source, production terms and device/visual acceptance remain open."
+    },
+    {
+      "id": "MVUVI-ENV-BENCHMARK-01",
+      "title": "Benchmark coastal evidence and monitoring references",
+      "status": "completed",
+      "goal": "Record an evidence-based desk comparison of Litterati, NOAA and WIOMSA/KMFRI with Mvuvi's current environmental workflow.",
+      "acceptanceCriteria": [
+        "Record source URLs, access date, observations, Mvuvi decisions, screenshots and limitations.",
+        "Distinguish opportunistic observations from standardised surveys; propose but do not claim a field-validated method.",
+        "Record a local synthetic missing-GPS, model-review and prepared-referral walkthrough without contacting external recipients."
+      ],
+      "context": "project-coordination",
+      "owner": "Application owner and project owner",
+      "allowedPaths": [
+        ".harness/evidence/field-ops/MVUVI-ENV-BENCHMARK-01/**",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/contracts/field-operations-v1.md"
+      ],
+      "invariants": [
+        "No real field data, external dispatch, unapproved partnership or unsupported trend claims.",
+        "Respect reference-image ownership and preserve private access."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-ENV-BENCHMARK-01/README.md",
+        ".harness/evidence/field-ops/MVUVI-ENV-BENCHMARK-01/fresh-missing-gps-walkthrough.json"
+      ],
+      "nextAction": "Desk benchmark completed; independent user, scientific and field acceptance remains open."
+    },
+    {
+      "id": "MVUVI-PRIORITY-JOURNEYS-01",
+      "title": "Clarify dashboard roles, species/measurement provenance and rehearse priority journeys",
+      "status": "completed",
+      "goal": "Make the assisted-service dashboards and two highest-priority synthetic journeys clearer and repeatable without adding unapproved features.",
+      "acceptanceCriteria": [
+        "Separate the landing-record species from model candidates and human selections in capture and review screens.",
+        "Explain operator-entered and simulated measurement provenance in screens and nonfinancial exports.",
+        "Record continuous synthetic BMU capture/check and environmental image/review/prepared-referral journeys, with screenshots, server outcomes and limitations."
+      ],
+      "context": "application",
+      "owner": "Application owner, single writer",
+      "allowedPaths": [
+        "src/app/api/v1/landings/**",
+        "src/app/api/v1/ops/sites/**/landing-summary/**",
+        "src/features/bmu/**",
+        "src/features/locale/messages.ts",
+        "tests/unit/**",
+        ".harness/evidence/field-ops/MVUVI-PRIORITY-JOURNEYS-01/**",
+        ".harness/tasks.json"
+      ],
+      "contractRefs": [
+        "docs/handoffs/next-phase/12-mvuvi-operated-service.md",
+        "docs/contracts/field-operations-v1.md"
+      ],
+      "invariants": [
+        "Do not treat model output or human selection as the recorded landing species or checker verification.",
+        "Do not represent manual entry or local simulation as a connected physical scale.",
+        "All journey records and media are synthetic and disposable; preserve all existing records and permissions."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "dependencies": ["MVUVI-NEXT-ALIGN-SCOPE-01"],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-PRIORITY-JOURNEYS-01/README.md",
+        ".harness/evidence/field-ops/MVUVI-PRIORITY-JOURNEYS-01/journey-evidence.json",
+        ".harness/evidence/field-ops/MVUVI-PRIORITY-JOURNEYS-01/environment-journey-evidence.json"
+      ],
+      "nextAction": "Implementation and synthetic local rehearsals are complete. Get user and intended-operator visual acceptance; physical-phone and field validation remain open."
+    },
+    {
+      "id": "MVUVI-NEXT-DEFENCE-ALIGN-01",
+      "title": "Align coastal-site pilot concept, deferred waste IoT and judge defence pack",
+      "status": "completed",
+      "goal": "Publish current concept in problem/objectives/methodology format, source-qualified facts and minimal pilot workflow.",
+      "acceptanceCriteria": [
+        "Fisheries core preserved; one waste-point pilot extension bounded; waste Wokwi deferred.",
+        "User-reported species/weight availability distinguished from recorded acceptance.",
+        "Judge facts and financial assumptions have source/year/scope/limits; active entry and tasks agree."
+      ],
+      "context": "project-coordination",
+      "owner": "Orchestrator",
+      "allowedPaths": [
+        ".harness/**",
+        "AGENTS.md",
+        "harness.json",
+        "docs/next-phase/**",
+        "docs/handoffs/next-phase/**",
+        "docs/contracts/field-operations-v1.md",
+        "docs/testing/field-operations-acceptance.md"
+      ],
+      "contractRefs": ["docs/handoffs/next-phase/12-mvuvi-operated-service.md"],
+      "invariants": [
+        "Documentation only; preserve current code, claimed writers and evidence.",
+        "No invented current hardware acceptance, pilot partners, revenues or environmental impacts."
+      ],
+      "checks": ["format", "contract"],
+      "dependencies": [],
+      "evidence": [
+        ".harness/evidence/field-ops/MVUVI-NEXT-DEFENCE-ALIGN-01/README.md"
+      ],
+      "nextAction": "Use current concept and judges pack; reconcile existing app writer for bounded waste-point handoff. Waste Wokwi remains deferred; link existing species/weight evidence. No code or device acceptance performed."
+    },
+    {
+      "context": "application",
+      "owner": "Application owner, single writer; project owner supplies actual source/partner evidence",
+      "contractRefs": [
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md",
+        "docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md",
+        "docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md",
+        "docs/contracts/field-operations-v1.md"
+      ],
+      "invariants": [
+        "Preserve private fisher finances, checker separation and actual source/decision provenance.",
+        "No assumed dispatch, collection, receiving, partnership, ocean impact or income benefit."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "evidence": [],
+      "id": "MVUVI-NEXT-ALIGN-WASTEPOINT-01",
+      "title": "Bound one waste-point handoff to reviewed evidence and accountable status",
+      "status": "pending",
+      "goal": "Extend existing environmental record with minimal collection-status provenance where a legitimate recipient/workflow is defined.",
+      "acceptanceCriteria": [
+        "One managed waste point and responsible operator/recipient are defined or explicitly proposed; no automatic partner/dispatch assumptions.",
+        "Request preparation, manually reported sent, acknowledgement, collection report and follow-up evidence are distinct actor/time/source events; existing referrals stay prepared-only.",
+        "Manual observations work without waste sensors; no citywide routing/ERP/recycling scope or private fisheries linkage."
+      ],
+      "allowedPaths": [
+        "src/app/**",
+        "src/features/environment/**",
+        "src/server/application/**",
+        "prisma/**",
+        "tests/**",
+        "docs/contracts/field-operations-v1.md",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-WASTEPOINT-01/**"
+      ],
+      "dependencies": [
+        "MVUVI-NEXT-ALIGN-ENV-01",
+        "MVUVI-NEXT-ALIGN-SCOPE-01",
+        "MVUVI-NEXT-DEFENCE-ALIGN-01"
+      ],
+      "nextAction": "Reconcile current app writer. Agree bounded fields/privacy and explicit proposed recipient if no partner exists; external sending remains outside this task."
+    },
+    {
+      "context": "iot-simulation",
+      "owner": "Project owner / IoT owner; app writer owns receiving changes",
+      "contractRefs": [
+        "docs/handoffs/next-phase/13-coastal-site-pilot.md",
+        "docs/next-phase/Mvuvi-Net-Concept-Note-2026-11-07.md",
+        "docs/next-phase/Mvuvi-Net-Judges-Facts-and-Defence-2026-11-07.md",
+        "docs/contracts/field-operations-v1.md"
+      ],
+      "invariants": [
+        "Preserve private fisher finances, checker separation and actual source/decision provenance.",
+        "No assumed dispatch, collection, receiving, partnership, ocean impact or income benefit."
+      ],
+      "checks": ["format", "lint", "static", "unit", "contract"],
+      "evidence": [],
+      "id": "MVUVI-NEXT-ALIGN-WASTE-WOKWI-01",
+      "title": "Later waste-fill Wokwi demonstration, explicitly deferred",
+      "status": "pending",
+      "goal": "When later explicitly dispatched, demonstrate one simulated bin reading and reviewed need without claiming physical device acceptance.",
+      "allowedPaths": [
+        "integrations/iot/waste-wokwi/**",
+        "docs/iot/**",
+        ".harness/evidence/field-ops/MVUVI-NEXT-ALIGN-WASTE-WOKWI-01/**"
+      ],
+      "acceptanceCriteria": [
+        "Configurable empty/full geometry, valid distance/units, freshness and offline states; no volume-to-mass inference.",
+        "Stable event replay and authenticated point binding planned with app owner; fill trigger only creates review need, never collection success.",
+        "Public project contains no secrets and simulation is explicit; real sensor/calibration/equipment acceptance separate."
+      ],
+      "dependencies": ["MVUVI-NEXT-ALIGN-WASTEPOINT-01"],
+      "nextAction": "DEFERRED by user: do not dispatch until the user later requests waste Wokwi work. Not a Friday/current-release dependency."
     }
   ]
 }

@@ -1,0 +1,180 @@
+{
+  "executedAt": "2026-11-07T13:34:58.693Z",
+  "target": "http://127.0.0.1:3010 and disposable local database only",
+  "surveyId": "04d73dc1-65c6-4089-8b87-3b98194c36df",
+  "surveyReference": "PRIORITY-SYNTHETIC-A753E338",
+  "syntheticImage": "test-results/synthetic-coastal-image.png",
+  "imageSha256": "736e823bab67e446bcfc73fc5a3bdaa2d1644aff24044a4120e6c71f854ae156",
+  "originalRetrievalStatus": 200,
+  "originalHashMatched": true,
+  "unknownCapturedAt": true,
+  "unknownCameraPosition": true,
+  "unknownObservationPosition": true,
+  "model": {
+    "outcome": "completed",
+    "labels": [
+      {
+        "label": "waste",
+        "score": 0.694978,
+        "detectionCount": 2,
+        "scoreSemantics": "max_detection_confidence"
+      }
+    ],
+    "version": "2026-10-19+18dd7cfb85bb",
+    "id": "mvuvi-v3-waste-ft",
+    "analysisStatus": 201
+  },
+  "humanReview": {
+    "status": 200,
+    "summary": "Synthetic local walkthrough only; generated illustration, not field evidence or a confirmed hazard."
+  },
+  "referral": {
+    "prepareListRefreshStatus": 200,
+    "downloadStatus": 200,
+    "status": "prepared_only_not_sent",
+    "recipientCategory": "site_partner",
+    "externalDispatch": false,
+    "packageFile": "environment-prepared-not-sent.json"
+  },
+  "apiEvents": [
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 201
+    },
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/665cb69d-4f46-4396-95b6-bf481857b9e4/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/b7128216-ae92-4fb7-918d-71156ac103a0/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/2b20f385-9862-4495-b997-c66b11fff0d9/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_operator",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/analysis",
+      "status": 201
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/b7128216-ae92-4fb7-918d-71156ac103a0/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/665cb69d-4f46-4396-95b6-bf481857b9e4/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/2b20f385-9862-4495-b997-c66b11fff0d9/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/review",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/f493a9ed-0fff-46f2-9339-963eef28c21e/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/bc2fae07-e61b-4f0a-86ad-b6c5007fd21d/photo",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "POST",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/referral",
+      "status": 201
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys",
+      "status": 200
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/811dc55d-f2f4-4027-a38e-311856bec73e/photo",
+      "status": 404
+    },
+    {
+      "actor": "environment_reviewer",
+      "method": "GET",
+      "path": "/api/v1/ops/sites/local-preview-site/surveys/04d73dc1-65c6-4089-8b87-3b98194c36df/referral",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "Synthetic illustration is explicitly not field evidence.",
+    "Local CPU model output is not a field accuracy or pollution finding.",
+    "No GPS or capture time was supplied; those values stay unknown.",
+    "Two desktop browser recordings are role-separated; no physical phone/user acceptance.",
+    "Prepared referral export omits model/reviewer provenance; benchmark gap remains recorded in the environmental benchmark."
+  ]
+}

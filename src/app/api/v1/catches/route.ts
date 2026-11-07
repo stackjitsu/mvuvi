@@ -1,6 +1,7 @@
 import { fieldInputApi } from "@/server/application/field-inputs/runtime";
+import { retiredSelfServiceResponse } from "@/server/application/retired-self-service";
 
 export const runtime = "nodejs";
 
 export const GET = fieldInputApi.listCatches;
-export const POST = fieldInputApi.createCatch;
+export const POST = retiredSelfServiceResponse;

@@ -101,7 +101,7 @@ export function SignOutButton({ userId }: { userId: string }) {
   return (
     <div className="text-right">
       {error ? (
-        <p className="mb-2 text-sm text-red-800" role="alert">
+        <p className="mb-2 text-sm text-danger" role="alert">
           {translateKnownOrFallback(
             locale,
             error,

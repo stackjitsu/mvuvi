@@ -14,7 +14,9 @@ export default async function BmuLandingStationPage() {
       email={identity.email}
       userId={identity.userId}
     >
-      <BmuWorkspace />
+      <BmuWorkspace
+        allowLocalSimulator={process.env.NODE_ENV !== "production"}
+      />
     </FieldOperationsShell>
   );
 }

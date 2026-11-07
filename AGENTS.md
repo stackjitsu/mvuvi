@@ -1,10 +1,6 @@
-# Current phase entry point
+# Current authority
 
-Read `.harness/START-HERE.md` before historical plans. The active queue is `MVUVI-NEXT-*`: BMU-assisted landings, simulated/manual weighing, reviewed pollution and referral preparation, imported aerial evidence. Software Monday 9 November 2026; Tuesday actual tests; hackathon Friday 13 November. Current scope supersedes earlier full recovery proposals, not existing privacy/AI invariants.
-
-One application owner writes UI/API/schema/tests. Project owner owns AI/ML, GIS semantics and IoT. Use bounded agent handoffs in `docs/handoffs/next-phase/`; no worker may treat role names as official BMU/KeFS authority. The harness is active/configured; checks still need current execution evidence. Preserve dirty presentation files and all historical task evidence. No real DB, role grant, external referral, push, deployment, flight or purchase is implied by a handoff.
-
-For concurrent next-phase workers, claim/status requests go through the orchestrator, who is the single writer for tasks.json, plan and blockers. Workers wait for a recorded claim before edits and write evidence only to their assigned task directory. This satisfies the claim/update work loop below without racing the shared ledger.
+Read .harness/START-HERE.md, docs/handoffs/next-phase/13-coastal-site-pilot.md, the current concept and defence pack. Then briefs 12, 11 and 10 apply where compatible. Keep one app writer, current claimed work and dirty files intact. No worker starts from this documentation. Waste Wokwi is explicitly later work; existing species/weight availability needs evidence linkage, not another implementation restart.
 
 # Mvuvi Agent Rules
 
