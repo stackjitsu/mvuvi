@@ -240,7 +240,7 @@ export async function GET(request: Request, context: RouteContext) {
       headers: {
         ...privateHeaders,
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="mvuvi-referral-${survey.referral.id}.json"`,
+        "Content-Disposition": `attachment; filename="mvuvi-referral-${payload.referral.officialNumber}.json"`,
       },
     });
   } catch (cause) {
