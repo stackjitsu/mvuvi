@@ -120,6 +120,77 @@ function mockEmptyTrips(
   api.set(`GET /api/v1/bmu/sites/${siteId}/vessels`, async (route) => {
     await route.fulfill({ json: { items: [] } });
   });
+  mockAnalytics(api, siteId);
+}
+
+// Trip analytics load when the Trips tab opens. Default: no trips counted.
+function emptyGroup() {
+  return {
+    trips: 0,
+    hours: 0,
+    simulatedTrips: 0,
+    enoughTrips: false,
+    species: [],
+  };
+}
+function mockAnalytics(
+  api: Map<string, (route: Route) => Promise<void>>,
+  siteId: string,
+  fixture: {
+    cpue?: Record<string, unknown>;
+    grounds?: Record<string, unknown>;
+  } = {},
+) {
+  api.set(`GET /api/v1/bmu/sites/${siteId}/analytics/cpue`, async (route) => {
+    await route.fulfill({
+      json: {
+        period: { from: "2025-11-09", to: "2026-11-08" },
+        filters: { species: null, vesselId: null },
+        site: emptyGroup(),
+        byMonth: [],
+        byVessel: [],
+        counts: {
+          tripsInPeriod: 0,
+          openTrips: 0,
+          includedTrips: 0,
+          excludedTrips: 0,
+          excludedWithoutLanding: 0,
+          excludedInvalidHours: 0,
+          unverifiedLandingTrips: 0,
+          simulatedTrips: 0,
+        },
+        minTrips: 5,
+        speciesOptions: [],
+        simulated: false,
+        truncated: false,
+        ...fixture.cpue,
+      },
+    });
+  });
+  api.set(
+    `GET /api/v1/bmu/sites/${siteId}/analytics/grounds`,
+    async (route) => {
+      await route.fulfill({
+        json: {
+          period: { from: "2025-11-09", to: "2026-11-08" },
+          filters: { species: null },
+          scope: "shared",
+          cells: [],
+          minVessels: 3,
+          suppressedCells: 0,
+          totalCells: 0,
+          positionsCounted: 0,
+          tripsWithPositions: 0,
+          simulatedPositions: 0,
+          cellDegrees: 0.01,
+          tripsInPeriod: 0,
+          simulated: false,
+          truncated: false,
+          ...fixture.grounds,
+        },
+      });
+    },
+  );
 }
 
 for (const locale of ["en", "sw"] as const) {
@@ -590,6 +661,7 @@ for (const locale of ["en", "sw"] as const) {
         },
       });
     });
+    mockAnalytics(api, "site-demo");
     api.set("GET /api/v1/bmu/sites/site-demo/trips", async (route) => {
       await route.fulfill({
         json: {
@@ -713,7 +785,11 @@ for (const locale of ["en", "sw"] as const) {
 
     await page.getByRole("tab", { name: new RegExp(t("Trips")) }).click();
     await expect(
-      page.getByRole("heading", { level: 2, name: t("Trips") }),
+      page.getByRole("heading", {
+        level: 2,
+        name: t("Trips"),
+        exact: true,
+      }),
     ).toBeVisible();
     await page.getByRole("button", { name: /TRP-2026-00001/ }).click();
     await expect(
@@ -728,6 +804,198 @@ for (const locale of ["en", "sw"] as const) {
       .click();
     await expect.poll(() => linkPayload).toEqual({ landingId: "landing-demo" });
     await evidence(page, `${locale}-bmu-trips-sos`);
+  });
+  test(`${locale}: BMU trip analytics show CPUE with its base and suppressed grounds (API fixture)`, async ({
+    page,
+    api,
+  }) => {
+    const cpueQueries: string[] = [];
+    const groundsQueries: string[] = [];
+    api.set("GET /api/v1/bmu/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "site-demo",
+              name: "Demo BMU station",
+              capabilities: ["landing_checker"],
+            },
+          ],
+        },
+      });
+    });
+    api.set("GET /api/v1/coastal-brief", async (route) => {
+      await route.fulfill({ status: 503, json: { error: "unavailable" } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/participants", async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/landings", async (route) => {
+      await route.fulfill({
+        json: { items: [], capabilities: ["landing_checker"] },
+      });
+    });
+    mockEmptyTrips(api, "site-demo");
+    const species = (kg: number, hours: number, trips: number) => ({
+      speciesName: "Demo octopus",
+      netKg: kg,
+      kgPerHour: Math.round((kg / hours) * 1000) / 1000,
+      tripsWithSpecies: trips,
+    });
+    const group = (trips: number, hours: number, kg: number) => ({
+      trips,
+      hours,
+      simulatedTrips: trips,
+      enoughTrips: trips >= 5,
+      species: [species(kg, hours, trips)],
+    });
+    mockAnalytics(api, "site-demo", {
+      cpue: {
+        site: group(3, 12, 18),
+        byMonth: [
+          { month: "2026-09", ...group(1, 4, 6) },
+          { month: "2026-10", ...group(2, 8, 12) },
+        ],
+        byVessel: [
+          {
+            vesselId: "vessel-demo",
+            vessel: { label: "DHOW-001", registrationRef: "DEMO-REG" },
+            ...group(3, 12, 18),
+          },
+        ],
+        counts: {
+          tripsInPeriod: 5,
+          openTrips: 1,
+          includedTrips: 3,
+          excludedTrips: 1,
+          excludedWithoutLanding: 1,
+          excludedInvalidHours: 0,
+          unverifiedLandingTrips: 0,
+          simulatedTrips: 3,
+        },
+        speciesOptions: ["Demo octopus"],
+        simulated: true,
+      },
+      grounds: {
+        cells: [
+          {
+            id: "-406:3971",
+            latIndex: -406,
+            lonIndex: 3971,
+            south: -4.06,
+            west: 39.71,
+            north: -4.05,
+            east: 39.72,
+            vessels: 3,
+            positions: 12,
+            hoursShare: 6.5,
+            simulated: true,
+          },
+        ],
+        suppressedCells: 4,
+        totalCells: 5,
+        positionsCounted: 20,
+        simulatedPositions: 20,
+        simulated: true,
+      },
+    });
+    // Record the queries the screen sends; answers stay the fixture above.
+    const cpueHandler = api.get(
+      "GET /api/v1/bmu/sites/site-demo/analytics/cpue",
+    )!;
+    api.set("GET /api/v1/bmu/sites/site-demo/analytics/cpue", async (route) => {
+      cpueQueries.push(new URL(route.request().url()).search);
+      await cpueHandler(route);
+    });
+    const groundsHandler = api.get(
+      "GET /api/v1/bmu/sites/site-demo/analytics/grounds",
+    )!;
+    api.set(
+      "GET /api/v1/bmu/sites/site-demo/analytics/grounds",
+      async (route) => {
+        groundsQueries.push(new URL(route.request().url()).search);
+        await groundsHandler(route);
+      },
+    );
+
+    await page.goto("/bmu-fixture");
+    await language(page, locale);
+    await page.getByRole("tab", { name: new RegExp(t("Trips")) }).click();
+    const analytics = page.getByRole("region", { name: t("Trip analytics") });
+    await expect(analytics).toBeVisible();
+    await expect(
+      analytics.getByText(
+        t(
+          "CPUE changes from month to month need many trips before they mean anything. Weather, gear, crew and how many boats went out all change the figure.",
+        ),
+      ),
+    ).toBeVisible();
+    // Below 5 trips: the ratio is replaced, the base stays visible.
+    await expect(analytics.getByRole("status").first()).toContainText(
+      t("Not enough trips"),
+    );
+    await expect(
+      analytics.getByText(
+        t(
+          "{count} finished trips have no linked landing (or no valid hours at sea) and are left out of CPUE.",
+          { count: 1 },
+        ),
+      ),
+    ).toBeVisible();
+    const speciesTable = analytics.getByRole("table", {
+      name: t("CPUE by species"),
+    });
+    await expect(speciesTable.getByRole("row").nth(1)).toContainText(
+      "Demo octopus",
+    );
+    await expect(speciesTable.getByRole("row").nth(1)).toContainText(
+      t("Not enough trips"),
+    );
+    await expect(
+      analytics.getByRole("img", {
+        name: t("{species}: kg per hour by month", {
+          species: "Demo octopus",
+        }),
+      }),
+    ).toBeVisible();
+    await expect(analytics.getByText(t("Simulated")).first()).toBeVisible();
+    await expect(
+      analytics.getByText(
+        t(
+          "{count} cells with fewer than {min} vessels are hidden to protect fishers' grounds.",
+          { count: 4, min: 3 },
+        ),
+      ),
+    ).toBeVisible();
+    await expect(
+      analytics.getByRole("table", { name: t("Fishing grounds") }),
+    ).toContainText("-4.06…-4.05");
+    await expect(
+      page.getByText(/stock (is|status)|healthy stock|overfish/i),
+    ).toHaveCount(0);
+    expect(groundsQueries[0]).toContain("minVessels=3");
+
+    // The own-vessel view asks for every cell and warns before sharing.
+    await analytics.getByLabel(t("Grounds view")).selectOption("home");
+    await analytics.getByLabel(t("Species")).selectOption("Demo octopus");
+    await analytics.getByRole("button", { name: t("Show analytics") }).click();
+    await expect.poll(() => groundsQueries.length).toBe(2);
+    expect(groundsQueries[1]).toContain("minVessels=1");
+    expect(groundsQueries[1]).toContain("species=Demo+octopus");
+    expect(cpueQueries[1]).toContain("species=Demo+octopus");
+
+    // Map is opt-in; it either draws or falls back to the table.
+    await analytics.getByRole("button", { name: t("Open map") }).click();
+    await expect(
+      analytics
+        .getByLabel(t("Fishing grounds map"))
+        .or(
+          analytics.getByText(
+            t("The map is unavailable. The cells are listed in the table."),
+          ),
+        ),
+    ).toBeVisible();
+    await evidence(page, `${locale}-bmu-trip-analytics`);
   });
   test(`${locale}: BMU checker finds a landing by number, filters and loads more (API fixture)`, async ({
     page,

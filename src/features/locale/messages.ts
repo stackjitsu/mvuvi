@@ -4,6 +4,10 @@ import {
 } from "@/features/reviews/review-messages";
 import { tripEnglish, tripSwahili } from "@/features/trips/trip-messages";
 import { bmuEnglish, bmuSwahili } from "@/features/bmu/bmu-messages";
+import {
+  analyticsEnglish,
+  analyticsSwahili,
+} from "@/features/trips/trip-analytics-messages";
 
 export type Locale = "en" | "sw";
 
@@ -11,6 +15,7 @@ const englishMessages = {
   ...reviewEnglish,
   ...tripEnglish,
   ...bmuEnglish,
+  ...analyticsEnglish,
   "Open map": "Open map",
   "Close map": "Close map",
   "Loading map…": "Loading map…",
@@ -2126,6 +2131,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...reviewSwahili,
   ...tripSwahili,
   ...bmuSwahili,
+  ...analyticsSwahili,
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",
   "Loading map…": "Inapakia ramani…",
