@@ -122,4 +122,44 @@ describe("scoped nonfinancial landing export", () => {
     expect(text).toContain("not a physical measurement or device reading");
     expect(response.headers.get("content-type")).toContain("text/csv");
   });
+  it("applies the landing-list status and species filters to the export", async () => {
+    const response = await GET(
+      request(
+        "from=2026-01-01&to=2026-01-31&status=verified&species=%20cmd%20",
+      ),
+      context,
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).filters).toEqual({
+      status: "verified",
+      species: "cmd",
+    });
+    const args = m.find.mock.calls[0]?.[0];
+    expect(args.where.status).toBe("verified");
+    expect(args.where.batches).toEqual({
+      some: {
+        isCurrent: true,
+        speciesName: { contains: "cmd", mode: "insensitive" },
+      },
+    });
+    // Only matching batches are summed.
+    expect(args.select.batches.where).toEqual({
+      isCurrent: true,
+      speciesName: { contains: "cmd", mode: "insensitive" },
+    });
+  });
+  it("rejects unknown statuses and empty species with the error shape", async () => {
+    for (const query of ["status=archived", "species=%20"]) {
+      const response = await GET(
+        request(`from=2026-01-01&to=2026-01-31&${query}`),
+        context,
+      );
+      expect(response.status).toBe(400);
+      expect((await response.json()).error).toEqual({
+        code: expect.stringMatching(/^INVALID_(STATUS|SPECIES)$/),
+        message: expect.any(String),
+      });
+    }
+    expect(m.find).not.toHaveBeenCalled();
+  });
 });

@@ -1,5 +1,9 @@
 import { prisma } from "@/db/client";
 import {
+  LANDING_STATUSES,
+  parseEatDate,
+} from "@/server/application/ops/landing-list-query";
+import {
   getReporterIdentity,
   ReporterAuthorizationError,
 } from "@/server/auth/reporter-identity";
@@ -35,8 +39,8 @@ export async function GET(
     const url = new URL(request.url);
     const from = url.searchParams.get("from");
     const to = url.searchParams.get("to");
-    const start = parseDate(from);
-    const end = parseDate(to);
+    const start = parseEatDate(from);
+    const end = parseEatDate(to);
     if (
       !start ||
       !end ||
@@ -48,16 +52,52 @@ export async function GET(
         "INVALID_PERIOD",
         "Choose a valid date range of no more than 366 days.",
       );
+    // Optional filters shared with the landing list.
+    const status = url.searchParams.get("status");
+    if (
+      status !== null &&
+      !(LANDING_STATUSES as readonly string[]).includes(status)
+    )
+      return fail(
+        400,
+        "INVALID_STATUS",
+        `status must be one of: ${LANDING_STATUSES.join(", ")}.`,
+      );
+    const rawSpecies = url.searchParams.get("species");
+    const species = rawSpecies === null ? null : rawSpecies.trim();
+    if (species !== null && (!species || species.length > 120))
+      return fail(
+        400,
+        "INVALID_SPECIES",
+        "species must be 1 to 120 characters.",
+      );
+    const speciesFilter = species
+      ? { contains: species, mode: "insensitive" as const }
+      : undefined;
     const endExclusive = new Date(end.getTime() + 86400000);
     const landings = await prisma.landing.findMany({
-      where: { siteId, occurredAt: { gte: start, lt: endExclusive } },
+      where: {
+        siteId,
+        occurredAt: { gte: start, lt: endExclusive },
+        ...(status ? { status } : {}),
+        ...(speciesFilter
+          ? {
+              batches: {
+                some: { isCurrent: true, speciesName: speciesFilter },
+              },
+            }
+          : {}),
+      },
       orderBy: { occurredAt: "asc" },
       take: 5001,
       select: {
         id: true,
         status: true,
         batches: {
-          where: { isCurrent: true },
+          where: {
+            isCurrent: true,
+            ...(speciesFilter ? { speciesName: speciesFilter } : {}),
+          },
           select: {
             speciesName: true,
             grossKg: true,
@@ -125,6 +165,7 @@ export async function GET(
       from,
       to,
       timezone: "Africa/Nairobi",
+      filters: { status, species },
       landings: landings.length,
       landingsByStatus: counts,
       groups: rows.map((r) => ({
@@ -159,8 +200,9 @@ export async function GET(
         from,
         to,
         output.timezone,
-        "",
-        "",
+        // Applied filters, blank when the export covers every status/species.
+        status ?? "",
+        species ?? "",
         "",
         "",
         output.landings,
@@ -226,16 +268,6 @@ function measurementSourceDescription(source: string) {
   return source === "simulated"
     ? "Synthetic local simulator value; not a physical measurement or device reading."
     : "Value entered by station staff; Mvuvi did not receive a connected scale reading.";
-}
-function parseDate(value: string | null): Date | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T00:00:00+03:00`);
-  if (
-    !Number.isFinite(date.getTime()) ||
-    new Date(date.getTime() + 3 * 3600000).toISOString().slice(0, 10) !== value
-  )
-    return null;
-  return date;
 }
 function csvCell(value: unknown) {
   let text = String(value ?? "");

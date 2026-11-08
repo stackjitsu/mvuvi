@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
-import { formatRecordNumber } from "@/lib/record-number";
+import { formatRecordNumber, matchesRecordNumber } from "@/lib/record-number";
+import {
+  encodeLandingCursor,
+  landingListWhere,
+  parseLandingListQuery,
+} from "@/server/application/ops/landing-list-query";
 import { prisma } from "@/db/client";
 import {
   getReporterIdentity,
@@ -40,10 +45,14 @@ export async function GET(request: Request, context: RouteContext) {
         "BMU landing-station access is required for this site.",
       );
     }
-    const landings = await prisma.landing.findMany({
-      where: { siteId },
+    // Validate after the site check so an unassigned caller learns nothing.
+    const parsed = parseLandingListQuery(new URL(request.url).searchParams);
+    if (!parsed.ok) return error(400, parsed.error.code, parsed.error.message);
+    const query = parsed.query;
+    const rows = await prisma.landing.findMany({
+      where: landingListWhere(siteId, query),
       orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
-      take: 100,
+      take: query.limit + 1,
       include: {
         participant: {
           select: {
@@ -77,6 +86,21 @@ export async function GET(request: Request, context: RouteContext) {
         },
       },
     });
+    const hasMore = rows.length > query.limit;
+    const page = hasMore ? rows.slice(0, query.limit) : rows;
+    const number = query.number;
+    // A typed year must match the record's own year; otherwise "not found".
+    const landings = number
+      ? page.filter((landing) =>
+          matchesRecordNumber(
+            number,
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
+        )
+      : page;
+    const last = page.at(-1);
     return Response.json(
       {
         items: landings.map((landing) => ({
@@ -148,7 +172,8 @@ export async function GET(request: Request, context: RouteContext) {
             createdAt: batch.createdAt.toISOString(),
           })),
         })),
-        hasMore: landings.length === 100,
+        hasMore,
+        nextCursor: hasMore && last ? encodeLandingCursor(last) : null,
         capabilities,
       },
       { headers: privateHeaders },
