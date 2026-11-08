@@ -43,6 +43,12 @@ model User {
   speciesAnalyses       SpeciesAnalysis[]            @relation("SpeciesAnalysisRequester")
   speciesSelections     SpeciesAnalysis[]            @relation("SpeciesAnalysisSelector")
   receivedBinTelemetry  WasteBinTelemetry[]          @relation("WasteBinTelemetryReceiver")
+  registeredVessels     Vessel[]                     @relation("VesselRegistrar")
+  pairedTrackers        TrackerDevice[]              @relation("TrackerPairer")
+  dispatchedTrips       Trip[]                       @relation("TripDispatcher")
+  closedTrips           Trip[]                       @relation("TripCloser")
+  acknowledgedSos       TripSosIncident[]            @relation("SosAcknowledger")
+  bmuReceipts           BmuMutationReceipt[]
 
   @@map("user")
 }
@@ -341,6 +347,8 @@ model LandingSite {
   assistanceRequests AssistanceRequest[]
   binTelemetry       WasteBinTelemetry[]
   fixedPoints        EnvironmentalFixedPoint[]
+  vessels            Vessel[]
+  trips              Trip[]
 
   @@map("landing_site")
 }
@@ -413,6 +421,7 @@ model LandingParticipant {
   defaultGearCount                Int?
   createdAt                       DateTime    @default(now()) @db.Timestamptz(3)
   landings                        Landing[]
+  ownedVessels                    Vessel[]
 
   @@unique([siteId, userId])
   @@unique([siteId, externalReference])
@@ -451,6 +460,7 @@ model Landing {
   batches                  LandingBatch[]
   reviewEvents             LandingReviewEvent[]
   assistanceRequests       AssistanceRequest[]
+  trip                     Trip?
   createdAt                DateTime             @default(now()) @db.Timestamptz(3)
 
   @@unique([recorderId, idempotencyKey])
@@ -679,4 +689,159 @@ model LandingBatchCost {
 
   @@index([batchId, createdAt])
   @@map("landing_batch_cost")
+}
+
+// Vessel trips (docs/contracts/vessel-trips-v1.md). A vessel has one home BMU.
+model Vessel {
+  id                 String              @id @default(uuid())
+  homeSiteId         String
+  homeSite           LandingSite         @relation(fields: [homeSiteId], references: [id], onDelete: Restrict)
+  label              String
+  registrationRef    String
+  vesselType         String?
+  ownerParticipantId String?
+  ownerParticipant   LandingParticipant? @relation(fields: [ownerParticipantId], references: [id], onDelete: Restrict)
+  active             Boolean             @default(true)
+  registeredById     String
+  registeredBy       User                @relation("VesselRegistrar", fields: [registeredById], references: [id], onDelete: Restrict)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
+  trackers           TrackerDevice[]
+  trips              Trip[]
+  sosIncidents       TripSosIncident[]
+
+  @@unique([homeSiteId, registrationRef])
+  @@index([homeSiteId, label])
+  @@map("vessel")
+}
+
+// Paired by a BMU user, never by the device. Only a hash of the bearer
+// credential is stored; the plain credential is returned once at pairing.
+model TrackerDevice {
+  id             String         @id @default(uuid())
+  deviceId       String         @unique
+  vesselId       String?
+  vessel         Vessel?        @relation(fields: [vesselId], references: [id], onDelete: Restrict)
+  credentialHash String         @unique
+  /// wokwi_simulated | device
+  source         String         @default("wokwi_simulated")
+  active         Boolean        @default(true)
+  pairedAt       DateTime       @default(now()) @db.Timestamptz(3)
+  pairedById     String
+  pairedBy       User           @relation("TrackerPairer", fields: [pairedById], references: [id], onDelete: Restrict)
+  unpairedAt     DateTime?      @db.Timestamptz(3)
+  events         TrackerEvent[]
+
+  @@index([vesselId, active])
+  @@map("tracker_device")
+}
+
+model Trip {
+  id               String            @id @default(uuid())
+  /// Official sequential record number, shown as TRP-YYYY-NNNNN.
+  recordNumber     Int               @unique @default(autoincrement())
+  vesselId         String
+  vessel           Vessel            @relation(fields: [vesselId], references: [id], onDelete: Restrict)
+  siteId           String
+  site             LandingSite       @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  /// dispatched | returned | closed_without_landing. overdue is derived on read.
+  status           String            @default("dispatched")
+  dispatchedAt     DateTime          @db.Timestamptz(3)
+  expectedReturnAt DateTime          @db.Timestamptz(3)
+  returnedAt       DateTime?         @db.Timestamptz(3)
+  closedAt         DateTime?         @db.Timestamptz(3)
+  closeReason      String?
+  landingId        String?           @unique
+  landing          Landing?          @relation(fields: [landingId], references: [id], onDelete: Restrict)
+  crewSize         Int?
+  gearType         String?
+  gearCount        Int?
+  dispatchedById   String
+  dispatchedBy     User              @relation("TripDispatcher", fields: [dispatchedById], references: [id], onDelete: Restrict)
+  closedById       String?
+  closedBy         User?             @relation("TripCloser", fields: [closedById], references: [id], onDelete: Restrict)
+  idempotencyKey   String
+  requestHash      String
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  events           TrackerEvent[]
+  sosIncidents     TripSosIncident[]
+
+  @@unique([dispatchedById, idempotencyKey])
+  @@index([siteId, dispatchedAt(sort: Desc)])
+  @@index([vesselId, status])
+  @@map("trip")
+}
+
+// Stored exactly as received plus server fields. Unique per (deviceId, eventId).
+model TrackerEvent {
+  id                     String        @id @default(uuid())
+  tripId                 String?
+  trip                   Trip?         @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  deviceId               String
+  device                 TrackerDevice @relation(fields: [deviceId], references: [deviceId], onDelete: Restrict)
+  vesselId               String?
+  eventId                String
+  kind                   String
+  simulated              Boolean
+  capturedAt             DateTime?     @db.Timestamptz(3)
+  receivedAt             DateTime      @default(now()) @db.Timestamptz(3)
+  latitude               Float?
+  longitude              Float?
+  fixCapturedAt          DateTime?     @db.Timestamptz(3)
+  positionAgeAtReceiptMs Int?
+  currentFix             Boolean
+  sosActive              Boolean
+  incidentId             String?
+  payload                Json
+  payloadSha256          String
+
+  @@unique([deviceId, eventId])
+  @@index([tripId, capturedAt])
+  @@index([vesselId, tripId, receivedAt(sort: Desc)])
+  @@map("tracker_event")
+}
+
+// Server receipt is not acknowledgement; only a BMU user sets acknowledgedAt.
+model TripSosIncident {
+  id                String    @id @default(uuid())
+  tripId            String?
+  trip              Trip?     @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  vesselId          String
+  vessel            Vessel    @relation(fields: [vesselId], references: [id], onDelete: Restrict)
+  deviceId          String
+  incidentId        String
+  /// open | acknowledged | cancelled
+  state             String    @default("open")
+  simulated         Boolean
+  openedAt          DateTime  @db.Timestamptz(3)
+  lastEventAt       DateTime  @db.Timestamptz(3)
+  lastLatitude      Float?
+  lastLongitude     Float?
+  lastFixCapturedAt DateTime? @db.Timestamptz(3)
+  lastPositionAgeMs Int?
+  acknowledgedAt    DateTime? @db.Timestamptz(3)
+  acknowledgedById  String?
+  acknowledgedBy    User?     @relation("SosAcknowledger", fields: [acknowledgedById], references: [id], onDelete: Restrict)
+  cancelledAt       DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([deviceId, incidentId])
+  @@index([vesselId, state])
+  @@map("trip_sos_incident")
+}
+
+// Idempotency receipts for BMU trip mutations other than dispatch (which keeps
+// its key on Trip). Same key and body replays; a different body conflicts.
+model BmuMutationReceipt {
+  id             String   @id @default(uuid())
+  actorId        String
+  actor          User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  idempotencyKey String
+  operation      String
+  requestHash    String
+  status         Int
+  response       Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([actorId, idempotencyKey])
+  @@map("bmu_mutation_receipt")
 }

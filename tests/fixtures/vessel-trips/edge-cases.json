@@ -1,0 +1,106 @@
+{
+  "description": "Synthetic edge cases for vessel-trips-v1 ingestion, derived from integrations/iot/wokwi-gps/fixtures/tracker-demo-v2-receiver-updates.jsonl. All events are simulated. The paired device in these cases is wokwi-gps-001.",
+  "pairedDeviceId": "wokwi-gps-001",
+  "trip": {
+    "dispatchedAt": "2026-11-08T08:30:00Z",
+    "expectedReturnAt": "2026-11-08T14:00:00Z"
+  },
+  "receivedAt": "2026-11-08T09:01:00Z",
+  "cases": {
+    "wrongDevice": {
+      "expect": { "status": 403, "code": "DEVICE_MISMATCH" },
+      "event": {
+        "schemaVersion": "tracker-demo-v2",
+        "simulated": true,
+        "source": "synthetic_route",
+        "clockSource": "synthetic",
+        "deviceId": "wokwi-gps-999",
+        "trackedId": "demo-vessel-999",
+        "trackedKind": "vessel",
+        "label": "DHOW-999",
+        "eventId": "gps-00000065-1",
+        "kind": "position",
+        "incidentId": null,
+        "capturedAt": "2026-11-08T09:00:15Z",
+        "uptimeMs": 15000,
+        "status": "current",
+        "currentFix": true,
+        "sosActive": false,
+        "serverReceived": false,
+        "humanAcknowledged": false,
+        "batteryPercent": null,
+        "lastPosition": {
+          "latitude": -4.05992,
+          "longitude": 39.71006,
+          "fixCapturedAt": "2026-11-08T09:00:14Z",
+          "fixClockMs": 14999,
+          "ageMs": 1
+        }
+      }
+    },
+    "conflictingDuplicate": {
+      "expect": { "status": 409, "code": "EVENT_CONFLICT" },
+      "note": "Same deviceId and eventId as the first fixture line, different coordinates.",
+      "event": {
+        "schemaVersion": "tracker-demo-v2",
+        "simulated": true,
+        "source": "synthetic_route",
+        "clockSource": "synthetic",
+        "deviceId": "wokwi-gps-001",
+        "trackedId": "demo-vessel-001",
+        "trackedKind": "vessel",
+        "label": "DHOW-001",
+        "eventId": "gps-00000065-1",
+        "kind": "position",
+        "incidentId": null,
+        "capturedAt": "2026-11-08T09:00:15Z",
+        "uptimeMs": 15000,
+        "status": "current",
+        "currentFix": true,
+        "sosActive": false,
+        "serverReceived": false,
+        "humanAcknowledged": false,
+        "batteryPercent": null,
+        "lastPosition": {
+          "latitude": -4.1,
+          "longitude": 39.8,
+          "fixCapturedAt": "2026-11-08T09:00:14Z",
+          "fixClockMs": 14999,
+          "ageMs": 1
+        }
+      }
+    },
+    "outOfTripWindow": {
+      "expect": { "status": 201, "tripId": null },
+      "note": "Captured before the trip was dispatched; stored unassigned.",
+      "event": {
+        "schemaVersion": "tracker-demo-v2",
+        "simulated": true,
+        "source": "synthetic_route",
+        "clockSource": "synthetic",
+        "deviceId": "wokwi-gps-001",
+        "trackedId": "demo-vessel-001",
+        "trackedKind": "vessel",
+        "label": "DHOW-001",
+        "eventId": "gps-00000064-9",
+        "kind": "position",
+        "incidentId": null,
+        "capturedAt": "2026-11-08T07:45:00Z",
+        "uptimeMs": 9000,
+        "status": "current",
+        "currentFix": true,
+        "sosActive": false,
+        "serverReceived": false,
+        "humanAcknowledged": false,
+        "batteryPercent": null,
+        "lastPosition": {
+          "latitude": -4.05992,
+          "longitude": 39.71006,
+          "fixCapturedAt": "2026-11-08T07:44:59Z",
+          "fixClockMs": 8999,
+          "ageMs": 1
+        }
+      }
+    }
+  }
+}

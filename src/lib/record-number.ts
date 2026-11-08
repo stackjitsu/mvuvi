@@ -1,12 +1,13 @@
 // Official record numbers people see and quote, e.g. LDG-2026-00015.
 // The number comes from a database sequence (unique across all years); the
 // year is the creation year in East Africa Time, so a number never changes.
-export type RecordKind = "landing" | "observation" | "referral";
+export type RecordKind = "landing" | "observation" | "referral" | "trip";
 
 const PREFIX: Record<RecordKind, string> = {
   landing: "LDG",
   observation: "ENV",
   referral: "REF",
+  trip: "TRP",
 };
 
 export function formatRecordNumber(

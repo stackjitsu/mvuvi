@@ -107,6 +107,21 @@ const syntheticPhoto = Buffer.from(
   "base64",
 );
 
+// Trips and SOS load with the BMU workspace; specs not about trips get empty data.
+function mockEmptyTrips(
+  api: Map<string, (route: Route) => Promise<void>>,
+  siteId: string,
+) {
+  api.set(`GET /api/v1/bmu/sites/${siteId}/trips`, async (route) => {
+    await route.fulfill({
+      json: { items: [], incidents: [], unassigned: { count: 0, items: [] } },
+    });
+  });
+  api.set(`GET /api/v1/bmu/sites/${siteId}/vessels`, async (route) => {
+    await route.fulfill({ json: { items: [] } });
+  });
+}
+
 for (const locale of ["en", "sw"] as const) {
   const t = (key: MessageKey, values?: Record<string, string | number>) =>
     translate(locale, key, values);
@@ -320,6 +335,7 @@ for (const locale of ["en", "sw"] as const) {
         json: { items: landings, capabilities: ["landing_attendant"] },
       });
     });
+    mockEmptyTrips(api, "site-demo");
     api.set("POST /api/v1/ops/sites/site-demo/participants", async (route) => {
       participantPayload = route.request().postDataJSON() as Record<
         string,
@@ -474,6 +490,244 @@ for (const locale of ["en", "sw"] as const) {
           },
         ],
       });
+  });
+  test(`${locale}: BMU trips show simulated SOS first, acknowledge without rescue claims, and link a landing`, async ({
+    page,
+    api,
+  }) => {
+    const now = Date.now();
+    const iso = (offsetMinutes: number) =>
+      new Date(now + offsetMinutes * 60_000).toISOString();
+    let acknowledged = false;
+    let ackKey: string | null = null;
+    let linkPayload: Record<string, unknown> | null = null;
+    const trip = {
+      id: "trip-demo",
+      reference: "TRP-2026-00001",
+      vesselId: "vessel-demo",
+      vessel: {
+        id: "vessel-demo",
+        label: "DHOW-001",
+        registrationRef: "DEMO-REG",
+      },
+      siteId: "site-demo",
+      status: "dispatched",
+      dispatchedAt: iso(-120),
+      expectedReturnAt: iso(240),
+      returnedAt: null,
+      closedAt: null,
+      closeReason: null,
+      landingId: null,
+      crewSize: 3,
+      gearType: "Handline",
+      gearCount: 2,
+      hoursAtSea: null,
+      simulated: true,
+      lastPosition: null,
+      openSosCount: 1,
+    };
+    const incident = () => ({
+      id: "incident-demo",
+      tripId: "trip-demo",
+      vesselId: "vessel-demo",
+      vessel: { label: "DHOW-001", registrationRef: "DEMO-REG" },
+      deviceId: "wokwi-gps-001",
+      incidentId: "sos-00000065-23000",
+      state: acknowledged ? "acknowledged" : "open",
+      simulated: true,
+      openedAt: iso(-10),
+      lastEventAt: iso(-5),
+      lastPosition: {
+        latitude: -4.05992,
+        longitude: 39.71006,
+        fixCapturedAt: iso(-6),
+        positionAgeAtReceiptMs: 16011,
+      },
+      acknowledgedAt: acknowledged ? iso(0) : null,
+      acknowledgedByName: acknowledged ? "Demo Attendant" : null,
+      cancelledAt: null,
+    });
+    api.set("GET /api/v1/bmu/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "site-demo",
+              name: "Demo BMU station",
+              capabilities: ["landing_attendant"],
+            },
+          ],
+        },
+      });
+    });
+    api.set("GET /api/v1/coastal-brief", async (route) => {
+      await route.fulfill({ status: 503, json: { error: "unavailable" } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/participants", async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/landings", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "landing-demo",
+              reference: "LDG-2026-00009",
+              participant: {
+                id: "participant-demo",
+                displayName: "Demo Fisher",
+              },
+              occurredAt: iso(-1),
+              recordedAt: iso(-1),
+              reportedLate: false,
+              status: "pending",
+              revision: 0,
+              batches: [],
+              reviewEvents: [],
+            },
+          ],
+          capabilities: ["landing_attendant"],
+        },
+      });
+    });
+    api.set("GET /api/v1/bmu/sites/site-demo/trips", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            linkPayload
+              ? { ...trip, status: "returned", landingId: "landing-demo" }
+              : trip,
+          ],
+          incidents: [incident()],
+          unassigned: { count: 0, items: [] },
+        },
+      });
+    });
+    api.set("GET /api/v1/bmu/sites/site-demo/vessels", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "vessel-demo",
+              label: "DHOW-001",
+              registrationRef: "DEMO-REG",
+              vesselType: "Dhow",
+              active: true,
+              owner: null,
+              tracker: {
+                deviceId: "wokwi-gps-001",
+                source: "wokwi_simulated",
+                simulated: true,
+                pairedAt: iso(-200),
+              },
+              openTripId: linkPayload ? null : "trip-demo",
+            },
+          ],
+        },
+      });
+    });
+    api.set(
+      "GET /api/v1/bmu/sites/site-demo/trips/trip-demo",
+      async (route) => {
+        await route.fulfill({
+          json: {
+            trip: linkPayload ? { ...trip, status: "returned" } : trip,
+            route: [
+              {
+                eventId: "gps-00000065-1",
+                kind: "position",
+                latitude: -4.05992,
+                longitude: 39.71006,
+                fixCapturedAt: iso(-30),
+                capturedAt: iso(-30),
+                receivedAt: iso(-30),
+                positionAgeAtReceiptMs: 1001,
+                fresh: true,
+                simulated: true,
+              },
+            ],
+            routeTruncated: false,
+            eventCount: 2,
+            incidents: [incident()],
+            landing: null,
+            cpue: null,
+          },
+        });
+      },
+    );
+    api.set(
+      "POST /api/v1/bmu/sites/site-demo/sos/incident-demo/acknowledge",
+      async (route) => {
+        ackKey = route.request().headers()["idempotency-key"] ?? null;
+        acknowledged = true;
+        await route.fulfill({ json: { incident: incident(), replay: false } });
+      },
+    );
+    api.set(
+      "POST /api/v1/bmu/sites/site-demo/trips/trip-demo/landing",
+      async (route) => {
+        linkPayload = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({
+          json: {
+            tripId: "trip-demo",
+            reference: "TRP-2026-00001",
+            status: "returned",
+            landingId: "landing-demo",
+            replay: false,
+          },
+        });
+      },
+    );
+
+    await page.goto("/bmu-fixture");
+    await language(page, locale);
+    const alerts = page.getByRole("region", {
+      name: t("SOS alerts from this BMU's vessels"),
+    });
+    await expect(alerts).toBeVisible();
+    // SOS comes before the station tabs.
+    const alertsBox = await alerts.boundingBox();
+    const tabsBox = await page
+      .getByRole("tablist", { name: t("BMU station sections") })
+      .boundingBox();
+    expect(alertsBox && tabsBox && alertsBox.y < tabsBox.y).toBe(true);
+    await expect(alerts.getByText(t("Simulated"))).toBeVisible();
+    await expect(alerts.getByText("-4.05992, 39.71006")).toBeVisible();
+    await expect(
+      alerts.getByText(
+        t(
+          "Mvuvi does not contact rescue services or send alerts outside this screen. Acknowledging records only that someone at this BMU has seen the alert. Follow your BMU's own emergency procedure.",
+        ),
+      ),
+    ).toBeVisible();
+    await alerts
+      .getByRole("button", { name: t("Acknowledge: I have seen this alert") })
+      .click();
+    await expect(
+      alerts.getByText(t("SOS — acknowledged at BMU")),
+    ).toBeVisible();
+    expect(ackKey).toBeTruthy();
+    await expect(
+      page.getByText(/rescue (is|has been) dispatched/i),
+    ).toHaveCount(0);
+
+    await page.getByRole("tab", { name: new RegExp(t("Trips")) }).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: t("Trips") }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /TRP-2026-00001/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "DHOW-001 · DEMO-REG" }),
+    ).toBeVisible();
+    await expect(page.getByText(t("Reported route"))).toBeVisible();
+    await page
+      .getByLabel(t("Link to a recorded landing"))
+      .selectOption("landing-demo");
+    await page
+      .getByRole("button", { name: t("Link landing and close trip") })
+      .click();
+    await expect.poll(() => linkPayload).toEqual({ landingId: "landing-demo" });
+    await evidence(page, `${locale}-bmu-trips-sos`);
   });
   test(`${locale}: human-reviewed waste evidence can prepare and download a referral without sending it`, async ({
     page,

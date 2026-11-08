@@ -23,6 +23,7 @@
     "ops:seed": "node --conditions=react-server --env-file=.env --import tsx scripts/seed-ops-demo.ts",
     "field-ops:seed-local": "node --conditions=react-server --import tsx scripts/seed-field-ops-demo.ts",
     "reviewer:provision": "node --conditions=react-server --import tsx scripts/provision-reviewer.ts",
+    "trips:replay": "node --import tsx scripts/replay-tracker-fixture.ts",
     "postinstall": "prisma generate",
     "format": "prisma format && prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.ts\" \"tests/**/*.{ts,mjs}\" \"*.{json,ts,mjs}\" \"README.md\" \"docs/adr/0003*.md\" \"docs/contracts/application-api.md\" \".harness/*.md\" \".harness/tasks.json\" \"harness.json\"",
     "lint": "eslint .",
