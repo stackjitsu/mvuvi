@@ -83,4 +83,4 @@ Use real firmware output committed in `integrations/iot/wokwi-gps/fixtures/track
 
 ## Out of scope for v1
 
-Real GNSS/modem hardware, SMS alerts, protected-area checks (contract C), licence-register checks (needs Kenya Fisheries Service), automatic trip start from geofence.
+Real GNSS/modem hardware, SMS alerts, protected-area checks (now `protected-area-alerts-v1.md`), licence-register checks (needs Kenya Fisheries Service), automatic trip start from geofence.

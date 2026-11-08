@@ -5,6 +5,10 @@ import {
 import { tripEnglish, tripSwahili } from "@/features/trips/trip-messages";
 import { bmuEnglish, bmuSwahili } from "@/features/bmu/bmu-messages";
 import {
+  zoneAlertEnglish,
+  zoneAlertSwahili,
+} from "@/features/protected-areas/zone-alert-messages";
+import {
   analyticsEnglish,
   analyticsSwahili,
 } from "@/features/trips/trip-analytics-messages";
@@ -15,6 +19,7 @@ const englishMessages = {
   ...reviewEnglish,
   ...tripEnglish,
   ...bmuEnglish,
+  ...zoneAlertEnglish,
   ...analyticsEnglish,
   "Open map": "Open map",
   "Close map": "Close map",
@@ -2131,6 +2136,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...reviewSwahili,
   ...tripSwahili,
   ...bmuSwahili,
+  ...zoneAlertSwahili,
   ...analyticsSwahili,
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",

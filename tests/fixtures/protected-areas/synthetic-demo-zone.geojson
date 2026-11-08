@@ -1,0 +1,22 @@
+{
+  "type": "Feature",
+  "properties": {
+    "id": "mvuvi-demo-zone-001",
+    "name": "Demo protected zone (synthetic)",
+    "synthetic": true,
+    "version": "fixture-v1",
+    "note": "SYNTHETIC. A square drawn around the Wokwi tracker simulator's fixed position (-4.05992, 39.71006) for tests and the local demo. It is not a real protected-area boundary and is not from WDPA."
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [39.7, -4.07],
+        [39.72, -4.07],
+        [39.72, -4.05],
+        [39.7, -4.05],
+        [39.7, -4.07]
+      ]
+    ]
+  }
+}
