@@ -52,6 +52,7 @@ import {
   TripsSection,
   useSiteTrips,
 } from "@/features/trips/bmu-trips";
+import { TripAnalytics } from "@/features/trips/trip-analytics";
 
 const RECORDS_PAGE_SIZE = 25;
 
@@ -931,6 +932,7 @@ export function BmuWorkspace({
                     siteId={siteId}
                     vessels={trips.vessels}
                   />
+                  <TripAnalytics siteId={siteId} vessels={trips.vessels} />
                 </TabsContent>
               </>
             )}
