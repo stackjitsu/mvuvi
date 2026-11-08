@@ -8,6 +8,10 @@ import {
   zoneAlertEnglish,
   zoneAlertSwahili,
 } from "@/features/protected-areas/zone-alert-messages";
+import {
+  analyticsEnglish,
+  analyticsSwahili,
+} from "@/features/trips/trip-analytics-messages";
 
 export type Locale = "en" | "sw";
 
@@ -16,6 +20,7 @@ const englishMessages = {
   ...tripEnglish,
   ...bmuEnglish,
   ...zoneAlertEnglish,
+  ...analyticsEnglish,
   "Open map": "Open map",
   "Close map": "Close map",
   "Loading map…": "Loading map…",
@@ -2132,6 +2137,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...tripSwahili,
   ...bmuSwahili,
   ...zoneAlertSwahili,
+  ...analyticsSwahili,
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",
   "Loading map…": "Inapakia ramani…",
