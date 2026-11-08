@@ -122,7 +122,7 @@ export function UssdSimulation() {
                 </div>
               ) : screen === "points" ? (
                 <div className="flex flex-1 flex-col">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  <p className="text-sm font-medium text-ink-muted">
                     {t(syntheticUssdPoints.sourceLabel)}
                   </p>
                   <p className="mt-3 text-4xl font-bold tabular-nums text-brand-strong">

@@ -8,11 +8,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Field as InfoField,
+  FieldList,
+  RecordPlate,
+} from "@/components/record-ui";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 type Item = {
   id: string;
   landingId: string;
+  landingReference: string;
   status: string;
   createdAt: string;
   landing: {
@@ -72,21 +78,28 @@ export function AssistanceQueue({ siteId }: { siteId: string }) {
         ) : (
           <ul className="divide-y divide-border">
             {state.items?.map((item) => (
-              <li className="py-3 text-sm first:pt-0" key={item.id}>
-                <span className="font-semibold">
-                  {item.landing.participant.displayName}
-                </span>
-                {item.landing.participant.externalReference
-                  ? ` · ${item.landing.participant.externalReference}`
-                  : ""}
-                <span className="block text-xs text-ink-muted">
-                  {t("Landing")}: {item.landingId} ·{" "}
-                  {new Date(item.createdAt).toLocaleString(
-                    locale === "sw" ? "sw-KE" : "en-KE",
-                    { timeZone: "Africa/Nairobi" },
-                  )}{" "}
-                  · {t("Request saved")}
-                </span>
+              <li className="space-y-2 py-3 first:pt-0" key={item.id}>
+                <RecordPlate
+                  label={t("Landing number")}
+                  number={item.landingReference}
+                  size="sm"
+                />
+                <FieldList>
+                  <InfoField label={t("Fisher")}>
+                    {item.landing.participant.displayName}
+                  </InfoField>
+                  {item.landing.participant.externalReference && (
+                    <InfoField label={t("Participant number")}>
+                      {item.landing.participant.externalReference}
+                    </InfoField>
+                  )}
+                  <InfoField label={t("Request saved")}>
+                    {new Date(item.createdAt).toLocaleString(
+                      locale === "sw" ? "sw-KE" : "en-KE",
+                      { timeZone: "Africa/Nairobi" },
+                    )}
+                  </InfoField>
+                </FieldList>
               </li>
             ))}
           </ul>

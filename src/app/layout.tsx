@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { AppRuntime } from "@/components/app-runtime";
 import "./globals.css";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { Barlow_Condensed, Lexend } from "next/font/google";
 
-const geist = Geist({
+// Lexend was designed for reading ease; it carries all interface text.
+const lexend = Lexend({
   subsets: ["latin"],
   variable: "--font-sans",
 });
 
-const display = Bricolage_Grotesque({
+// Condensed numerals for record numbers, weights and counts only, in the
+// spirit of painted boat registration numbers.
+const plate = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-display",
+  weight: ["600", "700"],
+  variable: "--font-plate",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#176943",
+  themeColor: "#0E3A45",
   colorScheme: "light",
 };
 
@@ -52,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${display.variable} font-sans`}>
+    <html lang="en" className={`${lexend.variable} ${plate.variable} font-sans`}>
       <body>
         <AppRuntime>{children}</AppRuntime>
       </body>

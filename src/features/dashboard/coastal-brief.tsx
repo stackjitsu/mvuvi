@@ -626,7 +626,7 @@ function ExternalLink({
 }) {
   return (
     <a
-      className="inline-flex items-center gap-1 text-brand-strong underline decoration-brand/40 underline-offset-2 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="source-link gap-1 text-brand-strong underline decoration-brand/40 underline-offset-2 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       href={href}
       rel="noreferrer"
       target="_blank"

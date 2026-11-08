@@ -87,6 +87,14 @@ export function FieldOperationsShell({
       : []),
   ];
 
+  const current = links.find((link) => link.href === pathname);
+  const today = new Intl.DateTimeFormat("en-KE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "Africa/Nairobi",
+  }).format(new Date());
+
   function openMenu() {
     dialog.current?.showModal();
   }
@@ -97,6 +105,9 @@ export function FieldOperationsShell({
 
   return (
     <div className="min-h-screen bg-canvas text-ink lg:flex">
+      <a className="skip-link" href="#main-content">
+        {t("Skip to main content")}
+      </a>
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
         <Link
           aria-label={t("Mvuvi workspace")}
@@ -107,7 +118,7 @@ export function FieldOperationsShell({
           Mvuvi
         </Link>
         <div className="flex-1 overflow-y-auto px-3 py-5">
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <p className="mb-3 px-3 text-sm font-medium text-ink-muted">
             {t("Assigned workspaces")}
           </p>
           <WorkspaceLinks links={links} pathname={pathname} />
@@ -155,12 +166,27 @@ export function FieldOperationsShell({
           </div>
         </header>
         <header className="hidden min-h-16 items-center justify-between border-b border-border bg-surface px-8 lg:flex">
-          <p className="text-sm font-medium text-ink-muted">
-            {t("Coastal operations")}
+          <p className="flex items-center gap-2 text-sm font-semibold text-ocean-deep">
+            {current && (
+              <MvuviIcon
+                aria-hidden="true"
+                className="text-brand"
+                name={current.icon}
+                size={18}
+              />
+            )}
+            {current ? t(current.label) : t("Coastal operations")}
           </p>
-          <p className="sr-only">{email}</p>
+          <p className="text-sm tabular-nums text-ink-muted">
+            <span className="sr-only">{email}, </span>
+            {today} (EAT)
+          </p>
         </header>
-        <div className="motion-enter min-w-0 px-4 pb-24 pt-5 sm:px-8 sm:pt-8 lg:px-10 lg:pb-10">
+        <div
+          className="motion-enter min-w-0 px-4 pb-24 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-10 lg:pb-10"
+          id="main-content"
+          tabIndex={-1}
+        >
           {children}
         </div>
       </div>
@@ -196,7 +222,7 @@ export function FieldOperationsShell({
               <MvuviIcon name="close" />
             </button>
           </div>
-          <p className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <p className="mb-3 mt-6 text-sm font-medium text-ink-muted">
             {t("Assigned workspaces")}
           </p>
           <WorkspaceLinks
@@ -239,7 +265,7 @@ export function FieldOperationsShell({
             return (
               <Link
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-focus ${active ? "bg-brand-soft text-brand-strong" : "text-ink-muted hover:bg-surface-muted"}`}
+                className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-xs font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-focus ${active ? "bg-brand-soft text-brand-strong" : "text-ink-muted hover:bg-surface-muted"}`}
                 href={link.href}
                 key={link.href}
               >
@@ -251,7 +277,7 @@ export function FieldOperationsShell({
           <button
             aria-controls="field-operations-menu"
             aria-label={t("Open navigation")}
-            className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-semibold leading-tight text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
+            className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-xs font-semibold leading-tight text-ink-muted hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
             onClick={openMenu}
             type="button"
           >

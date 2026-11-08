@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { formatRecordNumber } from "@/lib/record-number";
 import { prisma } from "@/db/client";
 import {
   getReporterIdentity,
@@ -109,7 +110,7 @@ export async function GET(request: Request, context: RouteContext) {
             landing.durationHours === null
               ? null
               : Number(landing.durationHours),
-          reference: `LAND-${landing.id.slice(0, 8).toUpperCase()}`,
+          reference: formatRecordNumber("landing", landing.recordNumber, landing.createdAt),
           status: landing.status,
           revision: landing.revision,
           canVerify:
@@ -235,7 +236,16 @@ export async function POST(request: Request, context: RouteContext) {
         );
       }
       return Response.json(
-        { id: previous.id, status: previous.status, replay: true },
+        {
+          id: previous.id,
+          reference: formatRecordNumber(
+            "landing",
+            previous.recordNumber,
+            previous.createdAt,
+          ),
+          status: previous.status,
+          replay: true,
+        },
         { headers: privateHeaders },
       );
     }
@@ -271,9 +281,20 @@ export async function POST(request: Request, context: RouteContext) {
           })),
         },
       },
-      select: { id: true, status: true },
+      select: { id: true, status: true, recordNumber: true, createdAt: true },
     });
-    return Response.json(landing, { status: 201, headers: privateHeaders });
+    return Response.json(
+      {
+        id: landing.id,
+        reference: formatRecordNumber(
+          "landing",
+          landing.recordNumber,
+          landing.createdAt,
+        ),
+        status: landing.status,
+      },
+      { status: 201, headers: privateHeaders },
+    );
   } catch (error) {
     if (error instanceof ReporterAuthorizationError) {
       return Response.json(

@@ -8,7 +8,19 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { Badge } from "@/components/ui/badge";
+import {
+  Field as InfoField,
+  FieldList,
+  RecordPlate,
+  StatusLine,
+} from "@/components/record-ui";
+import { SiteHeader } from "@/components/site-header";
+import {
+  nextReferralStatus,
+  referralActions,
+  type ReferralAction,
+  type ReferralStatus,
+} from "@/server/application/ops/referral-status";
 import { CoastalBrief } from "@/features/dashboard/coastal-brief";
 import { SurveyAnalysisPanel, type SurveyAnalysis } from "./survey-analysis";
 import { BinTelemetryPanel } from "./bin-telemetry-panel";
@@ -18,6 +30,10 @@ import type { MessageKey } from "@/features/locale/messages";
 type Site = { id: string; name: string; capabilities: string[] };
 type Survey = {
   id: string;
+  /** Official number, e.g. ENV-2026-00004. */
+  officialNumber: string;
+  /** Reference typed by the operator, if any; internal ids are never sent. */
+  fieldReference: string | null;
   surveyReference: string;
   sha256: string;
   capturedAt: string | null;
@@ -35,6 +51,8 @@ type Survey = {
   analyses?: SurveyAnalysis[];
   referral: {
     id: string;
+    /** Official number, e.g. REF-2026-00002. */
+    officialNumber: string;
     status: string;
     recipientCategory: string;
     summary: string;
@@ -43,7 +61,8 @@ type Survey = {
 };
 
 export function EnvironmentalWorkspace() {
-  const { t } = useReporterLocale();
+  const { locale, t } = useReporterLocale();
+  const [selectedSurveyId, setSelectedSurveyId] = useState("");
   const [sites, setSites] = useState<Site[]>([]);
   const [siteId, setSiteId] = useState("");
   const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -169,9 +188,9 @@ export function EnvironmentalWorkspace() {
         throw new Error(message);
       }
       const saved = (await response.json().catch(() => null)) as {
-        surveyReference?: string;
+        officialNumber?: string;
       } | null;
-      if (!saved?.surveyReference) {
+      if (!saved?.officialNumber) {
         setUploadUncertain(true);
         throw new Error(
           t(
@@ -188,7 +207,7 @@ export function EnvironmentalWorkspace() {
       setView(canReview ? "review" : "records");
       setNotice(
         t("Image saved on the server as {reference}; awaiting human review.", {
-          reference: saved.surveyReference,
+          reference: saved.officialNumber,
         }),
       );
       try {
@@ -266,6 +285,54 @@ export function EnvironmentalWorkspace() {
     }
   }
 
+  // Records an operator-reported handoff step (sent, acknowledged, actioned,
+  // returned). Mvuvi itself never sends the referral.
+  async function recordReferralStep(
+    surveyId: string,
+    action: ReferralAction,
+    note: string,
+  ) {
+    if (!siteId) return;
+    setBusy(true);
+    setNotice("");
+    setNoticeError(false);
+    try {
+      const response = await fetch(
+        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys/${encodeURIComponent(surveyId)}/referral/events`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, note }),
+        },
+      );
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        throw new Error(
+          body?.error?.message ?? t("The referral step could not be saved."),
+        );
+      }
+      setNotice(t("Referral step saved."));
+      const refreshed = await fetch(
+        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys`,
+        { credentials: "same-origin" },
+      );
+      if (refreshed.ok)
+        setSurveys(((await refreshed.json()) as { items: Survey[] }).items);
+    } catch (cause) {
+      setNoticeError(true);
+      setNotice(
+        cause instanceof Error
+          ? cause.message
+          : t("The referral step could not be saved."),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function review(
     surveyId: string,
     decision: "reviewed" | "dismissed",
@@ -325,21 +392,73 @@ export function EnvironmentalWorkspace() {
           : "records"
         : (view ?? (canUpload ? "intake" : canReview ? "review" : "records"));
 
+  const pendingSurveys = surveys.filter(
+    (item) => item.reviewStatus === "pending",
+  );
+  const reviewTarget =
+    pendingSurveys.find((item) => item.id === selectedSurveyId) ??
+    pendingSurveys[0];
+  const role =
+    canUpload && canReview
+      ? t("Operator and reviewer")
+      : canReview
+        ? t("Reviewer")
+        : canUpload
+          ? t("Operator")
+          : null;
+
   return (
     <main className="mx-auto max-w-7xl space-y-5 pb-10">
-      <header className="border-b border-border pb-4">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-strong">
-          {t("Coastal waste workspace")}
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ocean-deep sm:text-3xl">
-          {t("Environmental evidence")}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-muted">
-          {t(
-            "Review the original image, preserve unknown location details, and record human decisions. No live drone connection is included; preparing a referral does not send it.",
-          )}
-        </p>
-      </header>
+      <SiteHeader
+        workspace={t("Coastal waste workspace")}
+        role={role}
+        siteName={selected?.name ?? t("Environmental evidence")}
+        purpose={t(
+          "Review the original image, preserve unknown location details, and record human decisions. No live drone connection is included; preparing a referral does not send it.",
+        )}
+        metrics={
+          selected && !loadingSurveys
+            ? [
+                {
+                  label: t("observations waiting for review"),
+                  value: pendingSurveys.length.toLocaleString(locale),
+                  emphasis: true,
+                },
+                {
+                  label: t("reviewed"),
+                  value: surveys
+                    .filter((item) => item.reviewStatus === "reviewed")
+                    .length.toLocaleString(locale),
+                },
+                {
+                  label: t("referrals prepared"),
+                  value: surveys
+                    .filter((item) => item.referral)
+                    .length.toLocaleString(locale),
+                },
+              ]
+            : []
+        }
+        siteSelect={
+          sites.length > 1 ? (
+            <label className="block text-sm font-medium text-ink">
+              {t("Assigned site")}
+              <select
+                className="mt-1 min-h-12 w-full rounded-lg border border-input bg-surface px-3 text-base text-ink"
+                value={siteId}
+                disabled={busy || uploadUncertain}
+                onChange={(event) => setSiteId(event.target.value)}
+              >
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>
+                    {site.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : undefined
+        }
+      />
 
       {status === "loading" ? (
         <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
@@ -358,22 +477,6 @@ export function EnvironmentalWorkspace() {
         </p>
       ) : (
         <>
-          <label className="block max-w-lg text-sm font-semibold text-ink">
-            {t("Assigned site")}
-            <select
-              className="mt-2 min-h-12 w-full rounded-lg border border-border bg-surface px-3"
-              value={siteId}
-              disabled={busy || uploadUncertain}
-              onChange={(event) => setSiteId(event.target.value)}
-            >
-              {sites.map((site) => (
-                <option key={site.id} value={site.id}>
-                  {site.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
           <nav
             aria-label={t("Environmental evidence views")}
             className="flex flex-wrap gap-2 border-b border-border pb-3"
@@ -639,37 +742,70 @@ export function EnvironmentalWorkspace() {
                   )}
                 </p>
               </div>
-              <p className="text-sm font-semibold text-ink-muted">
-                {t("Pending review")}:{" "}
-                {
-                  surveys.filter((item) => item.reviewStatus === "pending")
-                    .length
-                }
-              </p>
             </div>
             {loadingSurveys ? (
               <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                 {t("Loading environmental records…")}
               </p>
-            ) : surveys.filter((item) => item.reviewStatus === "pending")
-                .length === 0 ? (
+            ) : pendingSurveys.length === 0 || !reviewTarget ? (
               <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                 {t("No records are waiting for review.")}
               </p>
             ) : (
-              surveys
-                .filter((survey) => survey.reviewStatus === "pending")
-                .map((survey) => (
-                  <SurveyCard
-                    key={survey.id}
-                    siteId={siteId}
-                    survey={survey}
-                    canReview={canReview}
-                    busy={busy}
-                    onReview={review}
-                    onPrepareReferral={prepareReferral}
-                  />
-                ))
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,0.6fr)_minmax(0,2fr)]">
+                <ol
+                  aria-label={t("Pending review")}
+                  className="space-y-2 lg:sticky lg:top-6"
+                >
+                  {pendingSurveys.map((survey) => {
+                    const isSelected = survey.id === reviewTarget.id;
+                    const analysed = Boolean(survey.analyses?.[0]);
+                    return (
+                      <li key={survey.id}>
+                        <button
+                          aria-pressed={isSelected}
+                          className={`block w-full rounded-lg border p-3 text-left ${isSelected ? "border-ink bg-surface ring-2 ring-ink" : "border-border bg-surface hover:border-ink"}`}
+                          onClick={() => setSelectedSurveyId(survey.id)}
+                          type="button"
+                        >
+                          <RecordPlate
+                            label={t("Observation number")}
+                            number={survey.officialNumber}
+                            size="sm"
+                          />
+                          {survey.fieldReference && (
+                            <span className="mt-2 block break-words text-sm text-ink">
+                              {survey.fieldReference}
+                            </span>
+                          )}
+                          <span className="mt-2 block text-sm text-ink-muted">
+                            {survey.capturedAt
+                              ? new Date(survey.capturedAt).toLocaleDateString(
+                                  locale === "sw" ? "sw-KE" : "en-KE",
+                                )
+                              : t("Capture time unknown")}
+                          </span>
+                          <span className="block text-sm text-ink-muted">
+                            {analysed
+                              ? t("Model suggestion available")
+                              : t("Not analysed")}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <SurveyCard
+                  key={reviewTarget.id}
+                  siteId={siteId}
+                  survey={reviewTarget}
+                  canReview={canReview}
+                  busy={busy}
+                  onReview={review}
+                  onPrepareReferral={prepareReferral}
+                  onReferralStep={recordReferralStep}
+                />
+              </div>
             )}
           </section>
 
@@ -733,6 +869,7 @@ export function EnvironmentalWorkspace() {
                               busy={busy}
                               onReview={review}
                               onPrepareReferral={prepareReferral}
+                              onReferralStep={recordReferralStep}
                             />
                           ))}
                         </div>
@@ -820,6 +957,7 @@ function SurveyCard({
   busy,
   onReview,
   onPrepareReferral,
+  onReferralStep,
 }: {
   siteId: string;
   survey: Survey;
@@ -835,6 +973,7 @@ function SurveyCard({
     recipientCategory: string,
     summary: string,
   ) => void;
+  onReferralStep: (id: string, action: ReferralAction, note: string) => void;
 }) {
   const { locale, t } = useReporterLocale();
   const [summary, setSummary] = useState(survey.reviewSummary ?? "");
@@ -870,17 +1009,21 @@ function SurveyCard({
         )}
       </div>
       <div className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="min-w-0 break-words font-semibold text-ink">
-            {survey.surveyReference}
-          </h3>
-          <Badge
-            variant={
+        <h3 className="sr-only">
+          {t("Observation {number}", { number: survey.officialNumber })}
+        </h3>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <RecordPlate
+            label={t("Observation number")}
+            number={survey.officialNumber}
+          />
+          <StatusLine
+            tone={
               survey.reviewStatus === "pending"
-                ? "warning"
+                ? "waiting"
                 : survey.reviewStatus === "reviewed"
-                  ? "success"
-                  : "secondary"
+                  ? "done"
+                  : "none"
             }
           >
             {t(
@@ -890,44 +1033,46 @@ function SurveyCard({
                   ? "Reviewed"
                   : "Dismissed",
             )}
-          </Badge>
+          </StatusLine>
         </div>
-        <p className="text-sm text-ink-muted">
-          {t("Captured")}:{" "}
-          {survey.capturedAt
-            ? new Date(survey.capturedAt).toLocaleString(
-                locale === "sw" ? "sw-KE" : "en-KE",
-              )
-            : t("Unknown")}
-        </p>
-
-        <p className="text-sm text-ink-muted">
-          {t("Waste position")}:{" "}
-          {formatPosition(
-            survey.observationLatitude,
-            survey.observationLongitude,
-            t,
-          )}{" "}
-          (
-          {t(
-            survey.observationPositionStatus === "confirmed"
-              ? "Confirmed"
-              : survey.observationPositionStatus === "estimated"
-                ? "Estimated"
-                : "Unknown",
-          )}
-          )
-        </p>
-        <p className="text-sm font-medium">
-          {t("Review status")}:{" "}
-          {t(
-            survey.reviewStatus === "pending"
-              ? "Pending review"
-              : survey.reviewStatus === "reviewed"
-                ? "Reviewed"
-                : "Dismissed",
-          )}
-        </p>
+        {survey.fieldReference && (
+          <p className="text-sm text-ink-muted">
+            {t("Field reference")}:{" "}
+            <span className="text-ink">{survey.fieldReference}</span>
+          </p>
+        )}
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-xl bg-canvas px-3 py-3 text-sm">
+          <dt className="font-medium text-ink-muted">{t("Captured")}</dt>
+          <dd className={survey.capturedAt ? "text-ink" : "text-ink-muted italic"}>
+            {survey.capturedAt
+              ? new Date(survey.capturedAt).toLocaleString(
+                  locale === "sw" ? "sw-KE" : "en-KE",
+                )
+              : t("Unknown")}
+          </dd>
+          <dt className="font-medium text-ink-muted">{t("Waste position")}</dt>
+          <dd
+            className={
+              survey.observationLatitude === null
+                ? "text-ink-muted italic"
+                : "text-ink"
+            }
+          >
+            {survey.observationLatitude === null
+              ? t("Unknown")
+              : `${formatPosition(
+                  survey.observationLatitude,
+                  survey.observationLongitude,
+                  t,
+                )} · ${t(
+                  survey.observationPositionStatus === "confirmed"
+                    ? "Confirmed"
+                    : survey.observationPositionStatus === "estimated"
+                      ? "Estimated"
+                      : "Unknown",
+                )}`}
+          </dd>
+        </dl>
         <SurveyAnalysisPanel
           key={survey.id}
           siteId={siteId}
@@ -936,7 +1081,7 @@ function SurveyCard({
         />
         {survey.reviewSummary && (
           <div className="rounded-xl border border-brand/20 bg-brand-soft p-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">
+            <p className="text-sm font-medium text-brand-strong">
               {t("Human review note")}
             </p>
             <p className="mt-1 text-sm text-ink">{survey.reviewSummary}</p>
@@ -958,8 +1103,6 @@ function SurveyCard({
                 locale === "sw" ? "sw-KE" : "en-KE",
               )}
             </dd>
-            <dt className="font-semibold text-ink-muted">{t("Uploader ID")}</dt>
-            <dd className="break-all text-ink">{survey.uploaderId}</dd>
             <dt className="font-semibold text-ink-muted">
               {t("Camera position")}
             </dt>
@@ -977,28 +1120,13 @@ function SurveyCard({
           </dl>
         </details>
         {survey.referral && (
-          <div className="space-y-2 rounded-xl border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
-            <p className="font-semibold">{t("Prepared—not sent")}</p>
-            <p>
-              <strong>{t("Intended recipient")}:</strong>{" "}
-              {recipientLabel(survey.referral.recipientCategory, t)}
-            </p>
-            <p>
-              <strong>{t("Referral summary")}:</strong>{" "}
-              {survey.referral.summary}
-            </p>
-            <p>
-              {t(
-                "Preparing or downloading this package does not contact the selected organisation. Status remains prepared—not sent.",
-              )}
-            </p>
-            <a
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-strong"
-              href={`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys/${encodeURIComponent(survey.id)}/referral`}
-            >
-              {t("Download prepared referral package")}
-            </a>
-          </div>
+          <ReferralPanel
+            busy={busy}
+            canRecord={canReview}
+            referral={survey.referral}
+            onStep={(action, note) => onReferralStep(survey.id, action, note)}
+            packageHref={`/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys/${encodeURIComponent(survey.id)}/referral`}
+          />
         )}
         {canReview &&
           survey.reviewStatus === "reviewed" &&
@@ -1104,4 +1232,115 @@ async function apiMessage(response: Response, fallback: string) {
     error?: { message?: string };
   } | null;
   return body?.error?.message ?? fallback;
+}
+
+const referralStepLabels: Record<ReferralAction, MessageKey> = {
+  sent_by_operator: "Record that it was sent",
+  acknowledged: "Record that they acknowledged it",
+  actioned: "Record that action was taken",
+  returned: "Record that it was sent back",
+};
+
+const referralStatusText: Record<ReferralStatus, MessageKey> = {
+  prepared: "Prepared, not yet sent",
+  sent_by_operator: "Sent by the operator, waiting for a reply",
+  acknowledged: "Acknowledged by the receiving organisation",
+  actioned: "Action taken by the receiving organisation",
+  returned: "Sent back by the receiving organisation",
+};
+
+// The referral handoff: official number, who it is for, and the next step the
+// operator can record. Mvuvi records what the operator reports; it never sends.
+function ReferralPanel({
+  referral,
+  busy,
+  canRecord,
+  onStep,
+  packageHref,
+}: {
+  referral: NonNullable<Survey["referral"]>;
+  busy: boolean;
+  canRecord: boolean;
+  onStep: (action: ReferralAction, note: string) => void;
+  packageHref: string;
+}) {
+  const { t } = useReporterLocale();
+  const [note, setNote] = useState("");
+  const status = (
+    referralActions as readonly string[]
+  ).includes(referral.status)
+    ? (referral.status as ReferralStatus)
+    : "prepared";
+  const nextSteps = referralActions.filter(
+    (action) => nextReferralStatus(status, action) !== null,
+  );
+  const tone =
+    status === "actioned"
+      ? "done"
+      : status === "returned"
+        ? "returned"
+        : "waiting";
+  return (
+    <section
+      aria-label={t("Referral {number}", { number: referral.officialNumber })}
+      className="space-y-4 rounded-lg border border-border bg-surface p-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <RecordPlate
+          label={t("Referral number")}
+          number={referral.officialNumber}
+          size="sm"
+        />
+        <StatusLine tone={tone}>{t(referralStatusText[status])}</StatusLine>
+      </div>
+      <FieldList columns={1}>
+        <InfoField label={t("Intended recipient")}>
+          {recipientLabel(referral.recipientCategory, t)}
+        </InfoField>
+        <InfoField label={t("Referral summary")}>{referral.summary}</InfoField>
+      </FieldList>
+      {canRecord && nextSteps.length > 0 && (
+        <div className="space-y-3">
+          <label className="block text-sm font-medium text-ink">
+            {t("Note for this step (optional)")}
+            <textarea
+              className="mt-1 min-h-20 w-full rounded-lg border border-input bg-surface px-3 py-2 text-base"
+              maxLength={1000}
+              onChange={(event) => setNote(event.target.value)}
+              value={note}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {nextSteps.map((action, index) => (
+              <button
+                className={`min-h-12 rounded-lg px-4 text-base font-medium disabled:opacity-50 ${index === 0 ? "bg-brand text-white hover:bg-brand-strong" : "border border-border bg-surface text-ink hover:bg-surface-muted"}`}
+                disabled={busy}
+                key={action}
+                onClick={() => {
+                  onStep(action, note.trim());
+                  setNote("");
+                }}
+                type="button"
+              >
+                {t(referralStepLabels[action])}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <p className="text-sm leading-6 text-ink-muted">
+        {t(
+          "Mvuvi does not send referrals. Record each step after you have contacted the organisation yourself.",
+        )}
+      </p>
+      <a
+        className="inline-flex min-h-12 items-center rounded-lg border border-border px-4 text-base font-medium text-brand-strong hover:bg-surface-muted"
+        href={packageHref}
+      >
+        {t("Download referral package {number}", {
+          number: referral.officialNumber,
+        })}
+      </a>
+    </section>
+  );
 }

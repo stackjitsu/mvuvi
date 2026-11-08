@@ -1,4 +1,5 @@
 import { prisma } from "@/db/client";
+import { formatRecordNumber } from "@/lib/record-number";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,
@@ -44,6 +45,8 @@ export async function GET(
         createdAt: true,
         landing: {
           select: {
+            recordNumber: true,
+            createdAt: true,
             participant: {
               select: { displayName: true, externalReference: true },
             },
@@ -51,7 +54,20 @@ export async function GET(
         },
       },
     });
-    return Response.json({ items }, { headers });
+    return Response.json(
+      {
+        items: items.map(({ landing, ...item }) => ({
+          ...item,
+          landingReference: formatRecordNumber(
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
+          landing: { participant: landing.participant },
+        })),
+      },
+      { headers },
+    );
   } catch (error) {
     if (error instanceof ReporterAuthorizationError)
       return Response.json(

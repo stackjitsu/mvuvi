@@ -335,11 +335,7 @@ export function LandingCaptureWizard({
         id?: string;
         status: string;
       };
-      const reference =
-        result.reference ??
-        (result.id
-          ? `LAND-${result.id.slice(0, 8).toUpperCase()}`
-          : t("Saved landing"));
+      const reference = result.reference ?? t("Saved landing");
       pendingCreate.current = null;
       setConnectionUncertain(false);
       setReason("");
@@ -406,8 +402,24 @@ export function LandingCaptureWizard({
         onSubmit={(event) => void save(event)}
         noValidate
       >
+        {/* Phones: a caption plus a 4-segment rail. Wider screens: labelled steps. */}
+        <p
+          aria-hidden="true"
+          className="text-sm font-semibold text-ocean-deep sm:hidden"
+        >
+          {t("Step {current} of {total}", { current: step + 1, total: 4 })}
+          {" · "}
+          {
+            [
+              t("Participant"),
+              t("Trip"),
+              t("Species and weights"),
+              t("Review and save"),
+            ][step]
+          }
+        </p>
         <ol
-          className="grid grid-cols-4 gap-1 text-xs sm:gap-2 sm:text-sm"
+          className="grid grid-cols-4 gap-1 text-sm sm:gap-2"
           aria-label={t("Landing entry steps")}
         >
           {[
@@ -419,9 +431,11 @@ export function LandingCaptureWizard({
             <li
               key={label}
               aria-current={index === step ? "step" : undefined}
-              className={`rounded-lg px-1 py-2 text-center leading-4 sm:px-2 ${index === step ? "bg-brand font-semibold text-white" : "bg-canvas text-ink-muted"}`}
+              className={`h-1.5 rounded-full sm:h-auto sm:rounded-lg sm:px-2 sm:py-2 sm:text-center sm:leading-4 ${index === step ? "bg-brand font-semibold sm:text-white" : index < step ? "bg-brand/50 sm:bg-brand-soft sm:text-brand-strong" : "bg-border sm:bg-canvas sm:text-ink-muted"}`}
             >
-              {index + 1}. {label}
+              <span className="sr-only sm:not-sr-only">
+                {index + 1}. {label}
+              </span>
             </li>
           ))}
         </ol>
@@ -735,7 +749,7 @@ export function LandingCaptureWizard({
                     {batch.eventId && (
                       <dl className="grid grid-cols-3 gap-2 text-center text-sm">
                         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                          <dt className="text-sm font-medium text-ink-muted">
                             {t("Gross")}
                           </dt>
                           <dd className="mt-2 text-lg font-semibold tabular-nums">
@@ -743,7 +757,7 @@ export function LandingCaptureWizard({
                           </dd>
                         </div>
                         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                          <dt className="text-sm font-medium text-ink-muted">
                             {t("Tare")}
                           </dt>
                           <dd className="mt-2 text-lg font-semibold tabular-nums">
@@ -751,7 +765,7 @@ export function LandingCaptureWizard({
                           </dd>
                         </div>
                         <div className="min-h-20 rounded-lg bg-brand-soft px-2 py-3 text-brand-strong">
-                          <dt className="text-xs font-bold uppercase tracking-wide">
+                          <dt className="text-sm font-semibold">
                             {t("Net")}
                           </dt>
                           <dd className="mt-2 text-xl font-bold tabular-nums">
@@ -1133,7 +1147,7 @@ function WeightPreview({
     <div className="space-y-1">
       <dl className="grid grid-cols-3 gap-2 text-center">
         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <dt className="text-sm font-medium text-ink-muted">
             {t("Gross")}
           </dt>
           <dd className="mt-2 text-lg font-semibold tabular-nums">
@@ -1141,7 +1155,7 @@ function WeightPreview({
           </dd>
         </div>
         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <dt className="text-sm font-medium text-ink-muted">
             {t("Tare")}
           </dt>
           <dd className="mt-2 text-lg font-semibold tabular-nums">
@@ -1149,7 +1163,7 @@ function WeightPreview({
           </dd>
         </div>
         <div className="min-h-20 rounded-lg bg-brand-soft px-2 py-3 text-brand-strong">
-          <dt className="text-xs font-bold uppercase tracking-wide">
+          <dt className="text-sm font-semibold">
             {t("Net")}
           </dt>
           <dd className="mt-2 text-xl font-bold tabular-nums">{display(net)}</dd>
