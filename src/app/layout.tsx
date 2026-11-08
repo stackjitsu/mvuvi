@@ -1,20 +1,55 @@
 import type { Metadata, Viewport } from "next";
 import { AppRuntime } from "@/components/app-runtime";
 import "./globals.css";
-import { Barlow_Condensed, Lexend } from "next/font/google";
+import localFont from "next/font/local";
 
 // Lexend was designed for reading ease; it carries all interface text.
-const lexend = Lexend({
-  subsets: ["latin"],
+// Fonts are self-hosted (fontsource files in src/app/fonts) so builds do not
+// fetch from Google Fonts; CI runs without outbound network access.
+const lexend = localFont({
+  src: [
+    {
+      path: "./fonts/lexend-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-sans",
+  display: "swap",
 });
 
 // Condensed numerals for record numbers, weights and counts only, in the
 // spirit of painted boat registration numbers.
-const plate = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const plate = localFont({
+  src: [
+    {
+      path: "./fonts/barlow-condensed-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/barlow-condensed-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-plate",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -56,7 +91,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${lexend.variable} ${plate.variable} font-sans`}>
+    <html
+      lang="en"
+      className={`${lexend.variable} ${plate.variable} font-sans`}
+    >
       <body>
         <AppRuntime>{children}</AppRuntime>
       </body>
