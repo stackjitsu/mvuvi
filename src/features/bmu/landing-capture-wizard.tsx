@@ -765,9 +765,7 @@ export function LandingCaptureWizard({
                           </dd>
                         </div>
                         <div className="min-h-20 rounded-lg bg-brand-soft px-2 py-3 text-brand-strong">
-                          <dt className="text-sm font-semibold">
-                            {t("Net")}
-                          </dt>
+                          <dt className="text-sm font-semibold">{t("Net")}</dt>
                           <dd className="mt-2 text-xl font-bold tabular-nums">
                             {roundKg(
                               Number(batch.simulatedGrossKg) -
@@ -1147,26 +1145,22 @@ function WeightPreview({
     <div className="space-y-1">
       <dl className="grid grid-cols-3 gap-2 text-center">
         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-          <dt className="text-sm font-medium text-ink-muted">
-            {t("Gross")}
-          </dt>
+          <dt className="text-sm font-medium text-ink-muted">{t("Gross")}</dt>
           <dd className="mt-2 text-lg font-semibold tabular-nums">
             {display(gross)}
           </dd>
         </div>
         <div className="min-h-20 rounded-lg border border-border bg-surface px-2 py-3">
-          <dt className="text-sm font-medium text-ink-muted">
-            {t("Tare")}
-          </dt>
+          <dt className="text-sm font-medium text-ink-muted">{t("Tare")}</dt>
           <dd className="mt-2 text-lg font-semibold tabular-nums">
             {display(tare)}
           </dd>
         </div>
         <div className="min-h-20 rounded-lg bg-brand-soft px-2 py-3 text-brand-strong">
-          <dt className="text-sm font-semibold">
-            {t("Net")}
-          </dt>
-          <dd className="mt-2 text-xl font-bold tabular-nums">{display(net)}</dd>
+          <dt className="text-sm font-semibold">{t("Net")}</dt>
+          <dd className="mt-2 text-xl font-bold tabular-nums">
+            {display(net)}
+          </dd>
         </div>
       </dl>
       {grossLessThanTare && (

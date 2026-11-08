@@ -6,7 +6,11 @@
  * water bands reuse the shared `.ocean-current` drift animation. Pure SVG,
  * so it stays crisp at any size and costs no runtime JS.
  */
-export function CoastalHorizonScene({ className = "" }: { className?: string }) {
+export function CoastalHorizonScene({
+  className = "",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -110,10 +114,23 @@ export function CoastalHorizonScene({ className = "" }: { className?: string }) 
           d="M0 74c4 22 30 30 62 30h340c34 0 56-12 62-30l-10-6c-6 16-24 24-52 24H64c-28 0-48-4-54-18z"
           fill="var(--color-ocean-deep)"
         />
-        <path d="M238 68c4-54 14-96 30-124l10 4c-12 30-20 70-22 118z" fill="var(--color-ocean-deep)" />
-        <path d="M249 -18c44 8 96 40 112 84l-96 4z" fill="var(--color-canvas)" />
-        <path d="M241 -14C204 22 178 60 170 92l84-2z" fill="var(--color-sand)" />
-        <path d="M158 96h276l-10 8H170z" fill="var(--color-ocean-deep)" fillOpacity=".85" />
+        <path
+          d="M238 68c4-54 14-96 30-124l10 4c-12 30-20 70-22 118z"
+          fill="var(--color-ocean-deep)"
+        />
+        <path
+          d="M249 -18c44 8 96 40 112 84l-96 4z"
+          fill="var(--color-canvas)"
+        />
+        <path
+          d="M241 -14C204 22 178 60 170 92l84-2z"
+          fill="var(--color-sand)"
+        />
+        <path
+          d="M158 96h276l-10 8H170z"
+          fill="var(--color-ocean-deep)"
+          fillOpacity=".85"
+        />
         {/* flag */}
         <path d="M284-58l20 8-20 8z" fill="var(--color-reef)" />
         <path d="M282 70h24" stroke="var(--color-ocean-deep)" strokeWidth="3" />

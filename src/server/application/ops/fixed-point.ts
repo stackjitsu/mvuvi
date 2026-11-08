@@ -13,14 +13,16 @@ export type VisitValidation =
 // Validates one repeat-visit count. Counts are only comparable when the area
 // and method are stated, so both are required.
 export function validateVisit(input: unknown, now: Date): VisitValidation {
-  if (!isRecord(input))
-    return invalid("INVALID_VISIT", "Send a visit record.");
+  if (!isRecord(input)) return invalid("INVALID_VISIT", "Send a visit record.");
   const visitedAt =
     typeof input.visitedAt === "string" ? new Date(input.visitedAt) : null;
   if (!visitedAt || Number.isNaN(visitedAt.getTime()))
     return invalid("INVALID_VISIT_DATE", "Give the visit date and time.");
   if (visitedAt.getTime() > now.getTime())
-    return invalid("VISIT_IN_FUTURE", "A visit cannot be recorded in the future.");
+    return invalid(
+      "VISIT_IN_FUTURE",
+      "A visit cannot be recorded in the future.",
+    );
 
   // Number(null) and Number("") are 0, so blank values must be rejected first.
   const areaSqm = isBlank(input.areaSqm) ? NaN : Number(input.areaSqm);
@@ -46,7 +48,10 @@ export function validateVisit(input: unknown, now: Date): VisitValidation {
 
   const note = typeof input.note === "string" ? input.note.trim() : "";
   if (note.length > 1000)
-    return invalid("INVALID_NOTE", "The note must be no longer than 1000 characters.");
+    return invalid(
+      "INVALID_NOTE",
+      "The note must be no longer than 1000 characters.",
+    );
 
   return {
     ok: true,

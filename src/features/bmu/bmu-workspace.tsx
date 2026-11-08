@@ -137,7 +137,10 @@ export function BmuWorkspace({
           throw new Error(t("BMU station data could not be loaded."));
         const [participantResult, landingResult] = await Promise.all([
           participantResponse.json() as Promise<{ items: Participant[] }>,
-          landingResponse.json() as Promise<{ items: Landing[]; hasMore?: boolean }>,
+          landingResponse.json() as Promise<{
+            items: Landing[];
+            hasMore?: boolean;
+          }>,
         ]);
         setParticipants(participantResult.items);
         setLandings(landingResult.items);
@@ -501,8 +504,8 @@ export function BmuWorkspace({
                             No participants yet
                           </p>
                           <p className="mt-1">
-                            Add a fisher participant to start recording
-                            landings for this site.
+                            Add a fisher participant to start recording landings
+                            for this site.
                           </p>
                           <Button
                             className="mt-3"
@@ -851,255 +854,227 @@ function LandingCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-      <FieldList columns={compact ? 2 : 3}>
-        <InfoField
-          label={t("BMU member number")}
-          muted={!person.bmuMemberReference}
-        >
-          {person.bmuMemberReference ?? t("Not recorded")}
-        </InfoField>
-        {!compact && (
+        <FieldList columns={compact ? 2 : 3}>
           <InfoField
-            label={t("Fisheries Service number")}
-            muted={!person.kefsFisherReference}
+            label={t("BMU member number")}
+            muted={!person.bmuMemberReference}
           >
-            {person.kefsFisherReference ?? t("Not recorded")}
+            {person.bmuMemberReference ?? t("Not recorded")}
           </InfoField>
-        )}
-        {!compact && (
-          <InfoField
-            label={t("Fishing licence number")}
-            muted={!person.fishingLicenceReference}
-          >
-            {person.fishingLicenceReference ?? t("Not recorded")}
-          </InfoField>
-        )}
-        <InfoField label={t("Landed on")}>
-          {when(landing.occurredAt)}
-          {landing.reportedLate && (
-            <span className="block text-sm font-normal text-ink-muted">
-              {t("Entered after the landing day")}
-            </span>
-          )}
-        </InfoField>
-        {!compact && (
-          <InfoField label={t("Recorded at")}>{when(landing.recordedAt)}</InfoField>
-        )}
-        {!compact && (
-          <InfoField label={t("Fisher phone account")}>
-            {person.linkedToAccount
-              ? t("Linked; the fisher sees this record")
-              : t("Not linked; served at the station")}
-          </InfoField>
-        )}
-        {!compact && landing.vesselType && (
-          <InfoField label={t("Boat type")}>
-            {landing.vesselType}
-            {landing.vesselLengthM
-              ? `, ${t("{value} metres", { value: landing.vesselLengthM })}`
-              : ""}
-          </InfoField>
-        )}
-        {!compact && landing.registrationRef && (
-          <InfoField label={t("Boat registration")}>
-            {landing.registrationRef}
-          </InfoField>
-        )}
-        {!compact && landing.crewSize !== null && (
-          <InfoField label={t("Crew")}>
-            {t("{count} people", { count: landing.crewSize })}
-          </InfoField>
-        )}
-        {!compact && landing.gearType && (
-          <InfoField label={t("Gear")}>
-            {landing.gearType}
-            {landing.gearCount !== null ? ` (${landing.gearCount})` : ""}
-          </InfoField>
-        )}
-        {!compact && landing.fishingGround && (
-          <InfoField label={t("Fishing ground")}>
-            {landing.fishingGround}
-          </InfoField>
-        )}
-        {!compact && landing.durationHours !== null && (
-          <InfoField label={t("Trip length")}>
-            {t("{hours} hours", { hours: landing.durationHours })}
-          </InfoField>
-        )}
-      </FieldList>
-      <div className="space-y-2">
-        <h4 className="text-base font-semibold text-ink">{t("Catches")}</h4>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {landing.batches.map((batch) => (
-            <li
-              className="rounded-lg border border-border bg-surface p-3"
-              key={batch.id}
+          {!compact && (
+            <InfoField
+              label={t("Fisheries Service number")}
+              muted={!person.kefsFisherReference}
             >
-              <p className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-base font-semibold text-ink">
-                  {batch.speciesName}
-                </span>
-                <Quantity value={String(batch.netKg)} unit={t("kg")} />
-              </p>
-              <div className="mt-2">
-                <FieldList>
-                  <InfoField label={t("Gross")} muted={batch.grossKg === null}>
-                    {batch.grossKg === null
-                      ? t("Not measured")
-                      : `${batch.grossKg} ${t("kg")}`}
-                  </InfoField>
-                  <InfoField label={t("Tare")} muted={batch.tareKg === null}>
-                    {batch.tareKg === null
-                      ? t("Not measured")
-                      : `${batch.tareKg} ${t("kg")}`}
-                  </InfoField>
-                  <InfoField label={t("How it was weighed")} wide>
-                    {batch.measurementSource === "simulated"
-                      ? t("Practice reading, not a real scale")
-                      : batch.measurementSource === "manual"
-                        ? t("Weight entered by the BMU clerk")
-                        : batch.measurementSource}
-                  </InfoField>
-                </FieldList>
-              </div>
-              <SpeciesAssist
-                siteId={siteId}
-                batchId={batch.id}
-                recordedSpecies={batch.speciesName}
-                canAnalyse={landing.canAnalyseSpecies}
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-      {landing.status === "returned" && latestEvent?.reason && (
-        <p className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
-          <strong>{t("Checker’s reason")}:</strong> {latestEvent.reason}
-        </p>
-      )}
-      {landing.status === "correction_requested" && (
-        <div className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
-          <p className="font-semibold">
-            {t("Proposed correction — original checked values remain active")}
-          </p>
-          {latestEvent?.reason && (
-            <p className="mt-1">
-              {t("Attendant’s reason")}: {latestEvent.reason}
-            </p>
+              {person.kefsFisherReference ?? t("Not recorded")}
+            </InfoField>
           )}
-          {proposal.length > 0 && (
-            <ul className="mt-2 list-disc pl-5">
-              {proposal.map((batch, index) => (
-                <li key={`${batch.speciesName}-${index}`}>
-                  {batch.speciesName}: {batch.netKg} kg
-                </li>
-              ))}
-            </ul>
+          {!compact && (
+            <InfoField
+              label={t("Fishing licence number")}
+              muted={!person.fishingLicenceReference}
+            >
+              {person.fishingLicenceReference ?? t("Not recorded")}
+            </InfoField>
           )}
-        </div>
-      )}
-      {landing.reviewEvents.length > 0 && (
-        <details className="rounded-lg bg-canvas p-3">
-          <summary className="cursor-pointer text-sm font-semibold">
-            {t("Change and checking history")}
-          </summary>
-          <ol className="mt-2 space-y-2">
-            {landing.reviewEvents.map((event, index) => {
-              const before = snapshotBatches(event.beforeSnapshot);
-              const after = snapshotBatches(event.afterSnapshot);
-              const changed = JSON.stringify(before) !== JSON.stringify(after);
-              const listBatches = (
-                items: Array<{
-                  speciesName: string;
-                  netKg: number;
-                  measurementSource?: string;
-                }>,
-              ) =>
-                items
-                  .map((batch) => {
-                    const source =
-                      batch.measurementSource === "simulated"
-                        ? t("Simulated reading")
+          <InfoField label={t("Landed on")}>
+            {when(landing.occurredAt)}
+            {landing.reportedLate && (
+              <span className="block text-sm font-normal text-ink-muted">
+                {t("Entered after the landing day")}
+              </span>
+            )}
+          </InfoField>
+          {!compact && (
+            <InfoField label={t("Recorded at")}>
+              {when(landing.recordedAt)}
+            </InfoField>
+          )}
+          {!compact && (
+            <InfoField label={t("Fisher phone account")}>
+              {person.linkedToAccount
+                ? t("Linked; the fisher sees this record")
+                : t("Not linked; served at the station")}
+            </InfoField>
+          )}
+          {!compact && landing.vesselType && (
+            <InfoField label={t("Boat type")}>
+              {landing.vesselType}
+              {landing.vesselLengthM
+                ? `, ${t("{value} metres", { value: landing.vesselLengthM })}`
+                : ""}
+            </InfoField>
+          )}
+          {!compact && landing.registrationRef && (
+            <InfoField label={t("Boat registration")}>
+              {landing.registrationRef}
+            </InfoField>
+          )}
+          {!compact && landing.crewSize !== null && (
+            <InfoField label={t("Crew")}>
+              {t("{count} people", { count: landing.crewSize })}
+            </InfoField>
+          )}
+          {!compact && landing.gearType && (
+            <InfoField label={t("Gear")}>
+              {landing.gearType}
+              {landing.gearCount !== null ? ` (${landing.gearCount})` : ""}
+            </InfoField>
+          )}
+          {!compact && landing.fishingGround && (
+            <InfoField label={t("Fishing ground")}>
+              {landing.fishingGround}
+            </InfoField>
+          )}
+          {!compact && landing.durationHours !== null && (
+            <InfoField label={t("Trip length")}>
+              {t("{hours} hours", { hours: landing.durationHours })}
+            </InfoField>
+          )}
+        </FieldList>
+        <div className="space-y-2">
+          <h4 className="text-base font-semibold text-ink">{t("Catches")}</h4>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {landing.batches.map((batch) => (
+              <li
+                className="rounded-lg border border-border bg-surface p-3"
+                key={batch.id}
+              >
+                <p className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-base font-semibold text-ink">
+                    {batch.speciesName}
+                  </span>
+                  <Quantity value={String(batch.netKg)} unit={t("kg")} />
+                </p>
+                <div className="mt-2">
+                  <FieldList>
+                    <InfoField
+                      label={t("Gross")}
+                      muted={batch.grossKg === null}
+                    >
+                      {batch.grossKg === null
+                        ? t("Not measured")
+                        : `${batch.grossKg} ${t("kg")}`}
+                    </InfoField>
+                    <InfoField label={t("Tare")} muted={batch.tareKg === null}>
+                      {batch.tareKg === null
+                        ? t("Not measured")
+                        : `${batch.tareKg} ${t("kg")}`}
+                    </InfoField>
+                    <InfoField label={t("How it was weighed")} wide>
+                      {batch.measurementSource === "simulated"
+                        ? t("Practice reading, not a real scale")
                         : batch.measurementSource === "manual"
-                          ? t("Manual weight")
-                          : null;
-                    return `${batch.speciesName} ${batch.netKg} kg${source ? ` · ${source}` : ""}`;
-                  })
-                  .join(", ");
-              return (
-                <li
-                  key={`${event.revision}-${index}`}
-                  className="border-l-2 border-border pl-3 text-xs"
-                >
-                  <p className="font-semibold">
-                    {eventLabel(event.action, t)} · {event.actorName} ·{" "}
-                    {new Date(event.createdAt).toLocaleString(dateLocale)}
-                  </p>
-                  {event.reason && <p>{event.reason}</p>}
-                  {before.length > 0 && changed && (
-                    <p>
-                      {t("Saved version")}: {listBatches(before)}
-                    </p>
-                  )}
-                  {after.length > 0 && changed && (
-                    <p>
-                      {t("Submitted version")}: {listBatches(after)}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </details>
-      )}
-      {!compact && landing.canVerify && landing.status === "pending" && (
-        <div className="space-y-3">
-          <div className="rounded-lg bg-canvas p-3">
-            <p className="text-base font-semibold text-ink">
-              {t("Before you verify, confirm with the fisher")}
-            </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-base text-ink">
-              <li>{t("Each weight matches what the scale showed")}</li>
-              <li>{t("Each fish name is right")}</li>
-              <li>{t("Boat, crew and gear details are right")}</li>
-            </ul>
-          </div>
-          <label className="block text-sm font-medium">
-            {t("Return reason (required only when returning)")}
-            <Textarea
-              className="mt-1"
-              maxLength={1000}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={busy}
-              onClick={() => onReview("verify", "")}
-              size="compact"
-              type="button"
-            >
-              {t("Verify this landing")}
-            </Button>
-            <Button
-              disabled={busy || reason.trim().length < 4}
-              onClick={() => onReview("return", reason)}
-              size="compact"
-              type="button"
-              variant="secondary"
-            >
-              {t("Return for correction")}
-            </Button>
-          </div>
+                          ? t("Weight entered by the BMU clerk")
+                          : batch.measurementSource}
+                    </InfoField>
+                  </FieldList>
+                </div>
+                <SpeciesAssist
+                  siteId={siteId}
+                  batchId={batch.id}
+                  recordedSpecies={batch.speciesName}
+                  canAnalyse={landing.canAnalyseSpecies}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
-      {!compact &&
-        landing.canVerify &&
-        landing.status === "correction_requested" && (
-          <div className="space-y-2">
+        {landing.status === "returned" && latestEvent?.reason && (
+          <p className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
+            <strong>{t("Checker’s reason")}:</strong> {latestEvent.reason}
+          </p>
+        )}
+        {landing.status === "correction_requested" && (
+          <div className="rounded-lg border border-signal/40 bg-sand/50 p-3 text-sm text-ink">
+            <p className="font-semibold">
+              {t("Proposed correction — original checked values remain active")}
+            </p>
+            {latestEvent?.reason && (
+              <p className="mt-1">
+                {t("Attendant’s reason")}: {latestEvent.reason}
+              </p>
+            )}
+            {proposal.length > 0 && (
+              <ul className="mt-2 list-disc pl-5">
+                {proposal.map((batch, index) => (
+                  <li key={`${batch.speciesName}-${index}`}>
+                    {batch.speciesName}: {batch.netKg} kg
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {landing.reviewEvents.length > 0 && (
+          <details className="rounded-lg bg-canvas p-3">
+            <summary className="cursor-pointer text-sm font-semibold">
+              {t("Change and checking history")}
+            </summary>
+            <ol className="mt-2 space-y-2">
+              {landing.reviewEvents.map((event, index) => {
+                const before = snapshotBatches(event.beforeSnapshot);
+                const after = snapshotBatches(event.afterSnapshot);
+                const changed =
+                  JSON.stringify(before) !== JSON.stringify(after);
+                const listBatches = (
+                  items: Array<{
+                    speciesName: string;
+                    netKg: number;
+                    measurementSource?: string;
+                  }>,
+                ) =>
+                  items
+                    .map((batch) => {
+                      const source =
+                        batch.measurementSource === "simulated"
+                          ? t("Simulated reading")
+                          : batch.measurementSource === "manual"
+                            ? t("Manual weight")
+                            : null;
+                      return `${batch.speciesName} ${batch.netKg} kg${source ? ` · ${source}` : ""}`;
+                    })
+                    .join(", ");
+                return (
+                  <li
+                    key={`${event.revision}-${index}`}
+                    className="border-l-2 border-border pl-3 text-xs"
+                  >
+                    <p className="font-semibold">
+                      {eventLabel(event.action, t)} · {event.actorName} ·{" "}
+                      {new Date(event.createdAt).toLocaleString(dateLocale)}
+                    </p>
+                    {event.reason && <p>{event.reason}</p>}
+                    {before.length > 0 && changed && (
+                      <p>
+                        {t("Saved version")}: {listBatches(before)}
+                      </p>
+                    )}
+                    {after.length > 0 && changed && (
+                      <p>
+                        {t("Submitted version")}: {listBatches(after)}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        )}
+        {!compact && landing.canVerify && landing.status === "pending" && (
+          <div className="space-y-3">
+            <div className="rounded-lg bg-canvas p-3">
+              <p className="text-base font-semibold text-ink">
+                {t("Before you verify, confirm with the fisher")}
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-base text-ink">
+                <li>{t("Each weight matches what the scale showed")}</li>
+                <li>{t("Each fish name is right")}</li>
+                <li>{t("Boat, crew and gear details are right")}</li>
+              </ul>
+            </div>
             <label className="block text-sm font-medium">
-              {t("Checker note (required to reject)")}
+              {t("Return reason (required only when returning)")}
               <Textarea
                 className="mt-1"
                 maxLength={1000}
@@ -1110,31 +1085,65 @@ function LandingCard({
             <div className="flex flex-wrap gap-2">
               <Button
                 disabled={busy}
-                onClick={() => onReview("approve_correction", reason)}
+                onClick={() => onReview("verify", "")}
                 size="compact"
                 type="button"
               >
-                {t("Approve correction and verify")}
+                {t("Verify this landing")}
               </Button>
               <Button
                 disabled={busy || reason.trim().length < 4}
-                onClick={() => onReview("reject_correction", reason)}
+                onClick={() => onReview("return", reason)}
                 size="compact"
                 type="button"
-                variant="danger"
+                variant="secondary"
               >
-                {t("Reject correction; keep original")}
+                {t("Return for correction")}
               </Button>
             </div>
           </div>
         )}
-      {!compact && landing.status === "pending" && !landing.canVerify && (
-        <p className="text-xs text-ink-muted">
-          {t(
-            "A different authorised checker must verify or return this landing with a reason.",
+        {!compact &&
+          landing.canVerify &&
+          landing.status === "correction_requested" && (
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">
+                {t("Checker note (required to reject)")}
+                <Textarea
+                  className="mt-1"
+                  maxLength={1000}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  disabled={busy}
+                  onClick={() => onReview("approve_correction", reason)}
+                  size="compact"
+                  type="button"
+                >
+                  {t("Approve correction and verify")}
+                </Button>
+                <Button
+                  disabled={busy || reason.trim().length < 4}
+                  onClick={() => onReview("reject_correction", reason)}
+                  size="compact"
+                  type="button"
+                  variant="danger"
+                >
+                  {t("Reject correction; keep original")}
+                </Button>
+              </div>
+            </div>
           )}
-        </p>
-      )}
+        {!compact && landing.status === "pending" && !landing.canVerify && (
+          <p className="text-xs text-ink-muted">
+            {t(
+              "A different authorised checker must verify or return this landing with a reason.",
+            )}
+          </p>
+        )}
       </CardContent>
       <CardFooter className="flex-wrap gap-2">
         <a

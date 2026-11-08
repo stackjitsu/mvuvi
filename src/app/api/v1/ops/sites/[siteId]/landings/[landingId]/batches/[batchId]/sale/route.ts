@@ -97,7 +97,11 @@ export async function POST(request: Request, context: RouteContext) {
         { status: cause.status, headers: privateHeaders },
       );
     }
-    return error(500, "SALE_UPDATE_FAILED", "The sale status could not be saved.");
+    return error(
+      500,
+      "SALE_UPDATE_FAILED",
+      "The sale status could not be saved.",
+    );
   }
 }
 

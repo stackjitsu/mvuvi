@@ -58,7 +58,11 @@ export async function GET(request: Request, context: RouteContext) {
       { headers: privateHeaders },
     );
   } catch (cause) {
-    return failure(cause, "FIXED_POINTS_FAILED", "Fixed points could not be loaded.");
+    return failure(
+      cause,
+      "FIXED_POINTS_FAILED",
+      "Fixed points could not be loaded.",
+    );
   }
 }
 
@@ -68,9 +72,7 @@ export async function POST(request: Request, context: RouteContext) {
     const actor = await requireReviewer(request, context);
     if (actor instanceof Response) return actor;
     const body: unknown = await request.json().catch(() => null);
-    const label = validatePointLabel(
-      isRecord(body) ? body.label : undefined,
-    );
+    const label = validatePointLabel(isRecord(body) ? body.label : undefined);
     if (!label)
       return error(
         400,
@@ -84,8 +86,16 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json(point, { status: 201, headers: privateHeaders });
   } catch (cause) {
     if (isUniqueViolation(cause))
-      return error(409, "POINT_EXISTS", "A point with that label already exists.");
-    return failure(cause, "FIXED_POINT_FAILED", "The fixed point could not be created.");
+      return error(
+        409,
+        "POINT_EXISTS",
+        "A point with that label already exists.",
+      );
+    return failure(
+      cause,
+      "FIXED_POINT_FAILED",
+      "The fixed point could not be created.",
+    );
   }
 }
 

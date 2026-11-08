@@ -90,8 +90,7 @@ export function SurveyAnalysisPanel({
           </p>
           {analysis.result.labels.map((label) => (
             <p key={label.label}>
-              {label.label} · {t("Top detection score (not a probability)")}
-              :{" "}
+              {label.label} · {t("Top detection score (not a probability)")}:{" "}
               <span className="tabular-nums">
                 {label.score.toLocaleString(locale, {
                   minimumFractionDigits: 2,

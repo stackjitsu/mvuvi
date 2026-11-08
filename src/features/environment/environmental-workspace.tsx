@@ -1043,7 +1043,9 @@ function SurveyCard({
         )}
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-xl bg-canvas px-3 py-3 text-sm">
           <dt className="font-medium text-ink-muted">{t("Captured")}</dt>
-          <dd className={survey.capturedAt ? "text-ink" : "text-ink-muted italic"}>
+          <dd
+            className={survey.capturedAt ? "text-ink" : "text-ink-muted italic"}
+          >
             {survey.capturedAt
               ? new Date(survey.capturedAt).toLocaleString(
                   locale === "sw" ? "sw-KE" : "en-KE",
@@ -1266,9 +1268,9 @@ function ReferralPanel({
 }) {
   const { t } = useReporterLocale();
   const [note, setNote] = useState("");
-  const status = (
-    referralActions as readonly string[]
-  ).includes(referral.status)
+  const status = (referralActions as readonly string[]).includes(
+    referral.status,
+  )
     ? (referral.status as ReferralStatus)
     : "prepared";
   const nextSteps = referralActions.filter(

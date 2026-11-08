@@ -310,7 +310,10 @@ export function CatchLog({ readOnly = true }: { readOnly?: boolean }) {
               </p>
             ) : null}
             {saved ? (
-              <p className="text-sm font-medium text-brand-strong" role="status">
+              <p
+                className="text-sm font-medium text-brand-strong"
+                role="status"
+              >
                 {t("Catch record saved.")}
               </p>
             ) : null}

@@ -303,7 +303,11 @@ function LandingRecord({
       <summary className="cursor-pointer list-none p-4 focus-visible:outline-2 focus-visible:outline-focus sm:p-5 [&::-webkit-details-marker]:hidden">
         <div className="flex flex-wrap items-start justify-between gap-3">
           {number ? (
-            <RecordPlate label={t("Landing number")} number={number} size="sm" />
+            <RecordPlate
+              label={t("Landing number")}
+              number={number}
+              size="sm"
+            />
           ) : (
             <span className="text-sm text-ink-muted">
               {t("Number not yet issued")}
@@ -370,7 +374,10 @@ function LandingRecord({
             : t("Download nonfinancial weighing record (JSON)")}
         </a>
 
-        <AssistanceRequest landingId={landing.id} alreadyRequested={requested} />
+        <AssistanceRequest
+          landingId={landing.id}
+          alreadyRequested={requested}
+        />
       </div>
     </details>
   );
@@ -444,7 +451,9 @@ function CatchRow({
           {batch.speciesName}
         </span>
         <Quantity
-          value={batch.netKg.toLocaleString(locale, { maximumFractionDigits: 2 })}
+          value={batch.netKg.toLocaleString(locale, {
+            maximumFractionDigits: 2,
+          })}
           unit={t("kg")}
         />
       </p>
@@ -458,7 +467,10 @@ function CatchRow({
                 : batch.measurementSource}
           </Field>
           <Field label={t("Sale")}>{saleText(batch.saleStatus, t)}</Field>
-          <Field label={t("Sale amount")} muted={batch.saleAmountCents === null}>
+          <Field
+            label={t("Sale amount")}
+            muted={batch.saleAmountCents === null}
+          >
             {batch.saleAmountCents === null
               ? t("Not recorded")
               : kes(batch.saleAmountCents, locale)}
@@ -497,7 +509,10 @@ function checkStatus(
   if (status === "returned")
     return { tone: "returned", text: t("Sent back for correction") };
   if (status === "correction_requested")
-    return { tone: "waiting", text: t("Correction waiting for a separate check") };
+    return {
+      tone: "waiting",
+      text: t("Correction waiting for a separate check"),
+    };
   return { tone: "waiting", text: t("Waiting for a BMU checker") };
 }
 

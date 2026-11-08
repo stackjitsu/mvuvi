@@ -8,7 +8,8 @@ import {
 
 function signInPath(next?: string): string {
   if (!next) return "/sign-in";
-  const safe = next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+  const safe =
+    next.startsWith("/") && !next.startsWith("//") ? next : undefined;
   return safe ? `/sign-in?next=${encodeURIComponent(safe)}` : "/sign-in";
 }
 

@@ -7,25 +7,41 @@ const earlier = new Date("2026-11-01T09:00:00Z");
 describe("received date for a sale", () => {
   it("sets the date when a sale first becomes received", () => {
     expect(
-      resolveSaleReceivedAt({ saleStatus: "agreed", saleReceivedAt: null }, "received", now),
+      resolveSaleReceivedAt(
+        { saleStatus: "agreed", saleReceivedAt: null },
+        "received",
+        now,
+      ),
     ).toEqual(now);
   });
 
   it("keeps the original date when a received sale is confirmed again", () => {
     expect(
-      resolveSaleReceivedAt({ saleStatus: "received", saleReceivedAt: earlier }, "received", now),
+      resolveSaleReceivedAt(
+        { saleStatus: "received", saleReceivedAt: earlier },
+        "received",
+        now,
+      ),
     ).toEqual(earlier);
   });
 
   it("clears the date when the status moves away from received", () => {
     expect(
-      resolveSaleReceivedAt({ saleStatus: "received", saleReceivedAt: earlier }, "agreed", now),
+      resolveSaleReceivedAt(
+        { saleStatus: "received", saleReceivedAt: earlier },
+        "agreed",
+        now,
+      ),
     ).toBeNull();
   });
 
   it("never sets a date for statuses other than received", () => {
     expect(
-      resolveSaleReceivedAt({ saleStatus: "unknown", saleReceivedAt: null }, "not_sold", now),
+      resolveSaleReceivedAt(
+        { saleStatus: "unknown", saleReceivedAt: null },
+        "not_sold",
+        now,
+      ),
     ).toBeNull();
   });
 });

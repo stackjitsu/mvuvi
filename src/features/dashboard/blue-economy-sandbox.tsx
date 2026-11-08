@@ -340,9 +340,7 @@ function SampleValue({ label, value }: { label: MessageKey; value: string }) {
   const { t } = useReporterLocale();
   return (
     <div className="rounded-md border border-signal/30 bg-white/70 p-3">
-      <dt className="text-sm font-medium">
-        {t(label)}
-      </dt>
+      <dt className="text-sm font-medium">{t(label)}</dt>
       <dd className="mt-1 font-semibold">{t(value as MessageKey)}</dd>
     </div>
   );

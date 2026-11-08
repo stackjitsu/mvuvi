@@ -110,7 +110,11 @@ export async function GET(request: Request, context: RouteContext) {
             landing.durationHours === null
               ? null
               : Number(landing.durationHours),
-          reference: formatRecordNumber("landing", landing.recordNumber, landing.createdAt),
+          reference: formatRecordNumber(
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
           status: landing.status,
           revision: landing.revision,
           canVerify:

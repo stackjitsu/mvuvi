@@ -230,7 +230,9 @@ export function SpeciesAssist({
                 <Button
                   className="self-start"
                   disabled={
-                    busy || !selected || (selected === "manual" && !manual.trim())
+                    busy ||
+                    !selected ||
+                    (selected === "manual" && !manual.trim())
                   }
                   onClick={() => void confirm()}
                   size="compact"

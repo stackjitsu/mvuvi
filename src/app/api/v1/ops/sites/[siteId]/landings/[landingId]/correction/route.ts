@@ -117,7 +117,11 @@ export async function POST(request: Request, context: RouteContext) {
       return Response.json(
         {
           id: landingId,
-          reference: formatRecordNumber("landing", landing.recordNumber, landing.createdAt),
+          reference: formatRecordNumber(
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
           status: landing.status,
           revision: landing.revision,
           replay: true,
@@ -182,7 +186,11 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json(
       {
         id: landingId,
-        reference: formatRecordNumber("landing", landing.recordNumber, landing.createdAt),
+        reference: formatRecordNumber(
+          "landing",
+          landing.recordNumber,
+          landing.createdAt,
+        ),
         status: toStatus,
         revision: landing.revision + 1,
       },

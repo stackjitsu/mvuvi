@@ -12,13 +12,7 @@ export type ButtonVariant =
   | "destructive"
   | "link";
 export type ButtonSize =
-  | "regular"
-  | "default"
-  | "compact"
-  | "sm"
-  | "icon-sm"
-  | "lg"
-  | "icon";
+  "regular" | "default" | "compact" | "sm" | "icon-sm" | "lg" | "icon";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -28,7 +22,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 const baseClasses =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[background-color,border-color,box-shadow,color] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transform-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-export const buttonVariants = cva(baseClasses, {  variants: {
+export const buttonVariants = cva(baseClasses, {
+  variants: {
     variant: {
       primary:
         "border border-transparent bg-brand text-white hover:bg-brand-strong active:bg-brand-strong",
@@ -55,7 +50,8 @@ export const buttonVariants = cva(baseClasses, {  variants: {
       default: "min-h-12 px-5 py-3 text-base",
       compact: "min-h-11 px-4 py-2 text-sm",
       sm: "min-h-8 gap-1.5 rounded-lg px-3 py-1.5 text-xs",
-      "icon-sm": "min-h-8 min-w-8 gap-1.5 rounded-lg p-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+      "icon-sm":
+        "min-h-8 min-w-8 gap-1.5 rounded-lg p-1.5 [&_svg:not([class*='size-'])]:size-3.5",
       lg: "min-h-14 px-6 py-3.5 text-base",
       icon: "min-h-11 min-w-11 p-2",
     },
