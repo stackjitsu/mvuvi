@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
-import { formatRecordNumber, isInternalId } from "@/lib/record-number";
+import {
+  formatRecordNumber,
+  isInternalId,
+  matchesRecordNumber,
+} from "@/lib/record-number";
+import {
+  observationListWhere,
+  parseObservationLookupQuery,
+} from "@/server/application/ops/observation-lookup-query";
 import { prisma } from "@/db/client";
 import { getRuntimePhotoStorage } from "@/server/application/reports/photo-storage";
 import { detectPhotoMediaType } from "@/server/application/reports/photo-signature";
@@ -29,8 +37,14 @@ export async function GET(request: Request, context: RouteContext) {
         "Environmental access is required for this site.",
       );
     }
-    const surveys = await prisma.environmentalSurvey.findMany({
-      where: { siteId },
+    // Validate after the site check so an unassigned caller learns nothing.
+    const parsed = parseObservationLookupQuery(
+      new URL(request.url).searchParams,
+    );
+    if (!parsed.ok) return error(400, parsed.error.code, parsed.error.message);
+    const number = parsed.query.number;
+    const rows = await prisma.environmentalSurvey.findMany({
+      where: observationListWhere(siteId, parsed.query),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 50,
       select: {
@@ -67,6 +81,25 @@ export async function GET(request: Request, context: RouteContext) {
         },
       },
     });
+    // A typed year must match the record's own year; otherwise "not found".
+    const surveys = number
+      ? rows.filter((survey) =>
+          number.kind === "referral"
+            ? survey.referral !== null &&
+              matchesRecordNumber(
+                number,
+                "referral",
+                survey.referral.recordNumber,
+                survey.referral.createdAt,
+              )
+            : matchesRecordNumber(
+                number,
+                "observation",
+                survey.recordNumber,
+                survey.createdAt,
+              ),
+        )
+      : rows;
     return Response.json(
       {
         items: surveys.map((survey) => ({

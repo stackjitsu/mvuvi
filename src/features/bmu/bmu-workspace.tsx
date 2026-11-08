@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -32,6 +33,14 @@ import { CoastalBrief } from "@/features/dashboard/coastal-brief";
 import { AssistanceQueue } from "./assistance-queue";
 import { SpeciesAssist } from "./species-assist";
 import { LandingSummaryExport } from "./landing-summary-export";
+import {
+  emptyLandingFilters,
+  hasLandingFilters,
+  landingFilterParams,
+  LandingFilters,
+  type LandingFilterValues,
+} from "./landing-filters";
+import { RecordLookup, type LookupStatus } from "./record-lookup";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
 import {
@@ -43,6 +52,8 @@ import {
   TripsSection,
   useSiteTrips,
 } from "@/features/trips/bmu-trips";
+
+const RECORDS_PAGE_SIZE = 25;
 
 type Site = { id: string; name: string; capabilities: string[] };
 type Participant = {
@@ -120,8 +131,94 @@ export function BmuWorkspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [landingsTruncated, setLandingsTruncated] = useState(false);
   const trips = useSiteTrips(siteId);
+  // Records tab: filtered, cursor-paged list, separate from the default
+  // list that feeds the approvals queue.
+  const [filters, setFilters] =
+    useState<LandingFilterValues>(emptyLandingFilters);
+  const [records, setRecords] = useState<Landing[]>([]);
+  const [recordsCursor, setRecordsCursor] = useState<string | null>(null);
+  const [recordsState, setRecordsState] = useState<
+    "idle" | "loading" | "more" | "error"
+  >("idle");
+  const recordsRequest = useRef(0);
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
+  const [lookupNumber, setLookupNumber] = useState("");
+  const [lookupLanding, setLookupLanding] = useState<Landing | null>(null);
+  const lookupRequest = useRef(0);
+
+  const loadRecords = useCallback(
+    async (
+      selectedSiteId: string,
+      applied: LandingFilterValues,
+      cursor: string | null,
+    ) => {
+      const request = ++recordsRequest.current;
+      setRecordsState(cursor ? "more" : "loading");
+      try {
+        const params = landingFilterParams(applied);
+        params.set("limit", String(RECORDS_PAGE_SIZE));
+        if (cursor) params.set("cursor", cursor);
+        const response = await fetch(
+          `/api/v1/ops/sites/${encodeURIComponent(selectedSiteId)}/landings?${params}`,
+          { credentials: "same-origin", cache: "no-store" },
+        );
+        if (!response.ok) throw new Error("Records unavailable");
+        const result = (await response.json()) as {
+          items: Landing[];
+          nextCursor?: string | null;
+        };
+        if (request !== recordsRequest.current) return;
+        setRecords((current) =>
+          cursor
+            ? [
+                ...current,
+                ...result.items.filter(
+                  (item) => !current.some((known) => known.id === item.id),
+                ),
+              ]
+            : result.items,
+        );
+        setRecordsCursor(result.nextCursor ?? null);
+        setRecordsState("idle");
+      } catch {
+        if (request === recordsRequest.current) setRecordsState("error");
+      }
+    },
+    [],
+  );
+
+  const runLookup = useCallback(
+    async (selectedSiteId: string, value: string) => {
+      const request = ++lookupRequest.current;
+      setLookupNumber(value);
+      setLookupStatus("searching");
+      try {
+        const response = await fetch(
+          `/api/v1/ops/sites/${encodeURIComponent(selectedSiteId)}/landings?${new URLSearchParams({ number: value })}`,
+          { credentials: "same-origin", cache: "no-store" },
+        );
+        if (!response.ok) throw new Error("Lookup unavailable");
+        const result = (await response.json()) as { items: Landing[] };
+        if (request !== lookupRequest.current) return;
+        setLookupLanding(result.items[0] ?? null);
+        setLookupStatus(result.items[0] ? "found" : "not_found");
+      } catch {
+        if (request === lookupRequest.current) {
+          setLookupLanding(null);
+          setLookupStatus("error");
+        }
+      }
+    },
+    [],
+  );
+
+  function clearLookup() {
+    lookupRequest.current++;
+    setLookupNumber("");
+    setLookupLanding(null);
+    setLookupStatus("idle");
+  }
 
   const loadSiteData = useCallback(
     async (selectedSiteId: string) => {
@@ -142,14 +239,10 @@ export function BmuWorkspace({
           throw new Error(t("BMU station data could not be loaded."));
         const [participantResult, landingResult] = await Promise.all([
           participantResponse.json() as Promise<{ items: Participant[] }>,
-          landingResponse.json() as Promise<{
-            items: Landing[];
-            hasMore?: boolean;
-          }>,
+          landingResponse.json() as Promise<{ items: Landing[] }>,
         ]);
         setParticipants(participantResult.items);
         setLandings(landingResult.items);
-        setLandingsTruncated(landingResult.hasMore === true);
         setPreferredParticipantId((current) =>
           current &&
           participantResult.items.some((person) => person.id === current)
@@ -206,6 +299,23 @@ export function BmuWorkspace({
     const timer = window.setTimeout(() => void loadSiteData(siteId), 0);
     return () => window.clearTimeout(timer);
   }, [siteId, loadSiteData]);
+
+  useEffect(() => {
+    if (!siteId) return;
+    const timer = window.setTimeout(
+      () => void loadRecords(siteId, filters, null),
+      0,
+    );
+    return () => window.clearTimeout(timer);
+  }, [siteId, filters, loadRecords]);
+
+  // Reload everything a review or capture may have changed.
+  async function refreshSite() {
+    if (!siteId) return;
+    await loadSiteData(siteId);
+    void loadRecords(siteId, filters, null);
+    if (lookupNumber) void runLookup(siteId, lookupNumber);
+  }
 
   const site = sites.find((item) => item.id === siteId);
   const canRecord = site?.capabilities.includes("landing_attendant") ?? false;
@@ -312,14 +422,14 @@ export function BmuWorkspace({
       });
       setNotice(notice);
       toast.success(notice);
-      await loadSiteData(siteId);
+      await refreshSite();
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
           : t("Checking action could not be saved."),
       );
-      if (siteId) await loadSiteData(siteId);
+      await refreshSite();
     } finally {
       setBusy(false);
     }
@@ -343,7 +453,7 @@ export function BmuWorkspace({
         });
     setNotice(notice);
     toast.success(notice);
-    if (siteId) void loadSiteData(siteId);
+    void refreshSite();
   }
 
   function startCorrection(landing: Landing) {
@@ -426,6 +536,9 @@ export function BmuWorkspace({
                   setEditingLanding(null);
                   setSelectedApprovalId("");
                   setNotice("");
+                  clearLookup();
+                  setRecords([]);
+                  setRecordsCursor(null);
                 }}
               >
                 {sites.map((item) => (
@@ -523,11 +636,12 @@ export function BmuWorkspace({
                       (participants.length === 0 ? (
                         <div className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                           <p className="font-semibold text-ink">
-                            No participants yet
+                            {t("No participants yet")}
                           </p>
                           <p className="mt-1">
-                            Add a fisher participant to start recording landings
-                            for this site.
+                            {t(
+                              "Add a fisher participant to start recording landings for this site.",
+                            )}
                           </p>
                           <Button
                             className="mt-3"
@@ -682,13 +796,61 @@ export function BmuWorkspace({
                   >
                     {t("Records and history")}
                   </h2>
-                  <LandingSummaryExport siteId={siteId} />
-                  {landingsTruncated && (
-                    <p className="text-sm text-ink-muted">
-                      Showing the most recent 100 records.
+                  <RecordLookup
+                    accepts={(parsed) =>
+                      parsed.kind === null || parsed.kind === "landing"
+                    }
+                    id="landing-lookup"
+                    invalidMessage={t(
+                      "Enter a landing number such as LDG-2026-00007, or just 7.",
+                    )}
+                    label={t("Landing number, for example LDG-2026-00007 or 7")}
+                    onClear={clearLookup}
+                    onSearch={(value) => void runLookup(siteId, value)}
+                    searchedNumber={lookupNumber}
+                    status={lookupStatus}
+                  >
+                    {lookupLanding && (
+                      <LandingCard
+                        key={`${lookupLanding.id}:${lookupLanding.revision}`}
+                        landing={lookupLanding}
+                        siteId={siteId}
+                        busy={busy}
+                        dateLocale={dateLocale}
+                        onReview={(decision, reason) =>
+                          void reviewLanding(lookupLanding, decision, reason)
+                        }
+                        onCorrect={() => startCorrection(lookupLanding)}
+                      />
+                    )}
+                  </RecordLookup>
+                  <LandingFilters onApply={setFilters} value={filters} />
+                  <LandingSummaryExport
+                    siteId={siteId}
+                    species={filters.species}
+                    status={filters.status}
+                  />
+                  {recordsState === "error" && (
+                    <p
+                      className="rounded-lg border border-danger/40 bg-surface p-3 text-sm text-danger"
+                      role="alert"
+                    >
+                      {t(
+                        "Records could not be loaded. Check the filters and try again.",
+                      )}
                     </p>
                   )}
-                  {landings.length === 0 ? (
+                  {recordsState === "loading" ? (
+                    <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+                      {t("Loading BMU station records…")}
+                    </p>
+                  ) : records.length === 0 && hasLandingFilters(filters) ? (
+                    recordsState !== "error" && (
+                      <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+                        {t("No landings match these filters.")}
+                      </p>
+                    )
+                  ) : records.length === 0 ? (
                     <div className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                       <p className="font-semibold text-ink">
                         {canCheck && !canRecord
@@ -706,22 +868,56 @@ export function BmuWorkspace({
                       )}
                     </div>
                   ) : (
-                    <div className="grid gap-3 lg:grid-cols-2">
-                      {landings.map((landing) => (
-                        <LandingCard
-                          key={landing.id}
-                          landing={landing}
-                          siteId={siteId}
-                          busy={busy}
-                          dateLocale={dateLocale}
-                          onReview={(decision, reason) =>
-                            void reviewLanding(landing, decision, reason)
-                          }
-                          onCorrect={() => startCorrection(landing)}
-                          compact
-                        />
-                      ))}
-                    </div>
+                    <>
+                      <div className="grid gap-3 lg:grid-cols-2">
+                        {records.map((landing) => (
+                          <LandingCard
+                            key={landing.id}
+                            landing={landing}
+                            siteId={siteId}
+                            busy={busy}
+                            dateLocale={dateLocale}
+                            onReview={(decision, reason) =>
+                              void reviewLanding(landing, decision, reason)
+                            }
+                            onCorrect={() => startCorrection(landing)}
+                            compact
+                          />
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <p
+                          aria-live="polite"
+                          className="text-sm text-ink-muted"
+                        >
+                          {recordsCursor
+                            ? t(
+                                "Showing {count} records. More are available.",
+                                {
+                                  count: records.length.toLocaleString(locale),
+                                },
+                              )
+                            : t("Showing {count} records.", {
+                                count: records.length.toLocaleString(locale),
+                              })}
+                        </p>
+                        {recordsCursor && (
+                          <Button
+                            disabled={recordsState === "more"}
+                            onClick={() =>
+                              void loadRecords(siteId, filters, recordsCursor)
+                            }
+                            size="compact"
+                            type="button"
+                            variant="secondary"
+                          >
+                            {recordsState === "more"
+                              ? t("Loading more…")
+                              : t("Load more records")}
+                          </Button>
+                        )}
+                      </div>
+                    </>
                   )}
                 </TabsContent>
                 <TabsContent className="space-y-3" value="trips">
