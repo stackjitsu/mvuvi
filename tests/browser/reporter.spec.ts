@@ -52,6 +52,10 @@ const test = base.extend<{
   },
 });
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function evidence(page: Page, name: string) {
   await expect
     .poll(() =>
@@ -1401,6 +1405,260 @@ for (const locale of ["en", "sw"] as const) {
       "mvuvi-referral-REF-2026-00002.json",
     );
     expect(referralPosts).toBe(1);
+  });
+  test(`${locale}: drone tiles are counted by one person and checked blind by another (API fixture, ML off)`, async ({
+    page,
+    api,
+  }) => {
+    const site = "site-environment";
+    const drone = `/api/v1/ops/sites/${site}/drone`;
+    const countBodies: Array<Record<string, unknown>> = [];
+    let counted = false;
+    // SYNTHETIC flight, route and tile; the image is a generated 1 px PNG.
+    const flight = {
+      id: "flight-1",
+      officialNumber: "FLT-2026-00001",
+      routeId: "route-1",
+      routeRevision: 1,
+      route: { id: "route-1", name: "Synthetic shore route", revision: 1 },
+      adHoc: false,
+      cameraPresetId: "preset-dji-phantom-4-pro",
+      flownAt: "2026-11-01T04:30:00.000Z",
+      pilotName: "Synthetic pilot",
+      permitReference: null,
+      weatherNote: null,
+      status: "ready_for_counting",
+      imageCount: 1,
+      createdAt: "2026-11-01T05:00:00.000Z",
+    };
+    const tile = {
+      id: "tile-1",
+      imageId: "image-1",
+      row: 0,
+      col: 1,
+      x: 1368,
+      y: 0,
+      widthPx: 1368,
+      heightPx: 1216,
+      areaSqm: 200.5,
+      countedByMe: false,
+      image: {
+        id: "image-1",
+        widthPx: 5472,
+        heightPx: 3648,
+        gsdCmPerPx: 1.1,
+        metadataSource: "exif_xmp",
+        capturedAt: "2026-11-01T04:31:00.000Z",
+      },
+    };
+    api.set("GET /api/v1/coastal-brief", async (route) => {
+      await route.fulfill({ status: 503, json: { error: "unavailable" } });
+    });
+    api.set("GET /api/v1/ops/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: site,
+              name: "Demo coastal site",
+              capabilities: ["environment_operator", "environment_reviewer"],
+            },
+          ],
+        },
+      });
+    });
+    api.set(`GET /api/v1/ops/sites/${site}/bin-telemetry`, async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set(`GET /api/v1/ops/sites/${site}/surveys`, async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set(`GET ${drone}/camera-presets`, async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "preset-dji-phantom-4-pro",
+              label: "DJI Phantom 4 Pro / Pro V2.0 (FC6310)",
+              sensorWidthMm: 13.2,
+              sensorHeightMm: 8.8,
+              focalLengthMm: 8.8,
+              imageWidthPx: 5472,
+              imageHeightPx: 3648,
+              source: "manufacturer_spec",
+              sourceNote: null,
+            },
+          ],
+        },
+      });
+    });
+    api.set(`GET ${drone}/routes`, async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set(`GET ${drone}/flights`, async (route) => {
+      await route.fulfill({ json: { items: [flight] } });
+    });
+    api.set(`GET ${drone}/flights/flight-1`, async (route) => {
+      await route.fulfill({
+        json: {
+          flight,
+          cameraPreset: {
+            id: flight.cameraPresetId,
+            label: "DJI Phantom 4 Pro",
+          },
+          images: [],
+          tileStates: {
+            uncounted: counted ? 0 : 1,
+            needs_check: counted ? 1 : 0,
+            disagree: 0,
+            agreed: 0,
+            agreed_unusable: 0,
+          },
+          referrals: [],
+        },
+      });
+    });
+    api.set(`GET ${drone}/flights/flight-1/tiles`, async (route) => {
+      const state = new URL(route.request().url()).searchParams.get("state");
+      const items =
+        state === "uncounted" && !counted
+          ? [{ ...tile, state: "uncounted" }]
+          : state === "needs_check" && counted
+            ? [{ ...tile, state: "needs_check" }]
+            : [];
+      await route.fulfill({
+        json: { flightStatus: "counting", state, total: items.length, items },
+      });
+    });
+    api.set(
+      `GET ${drone}/flights/flight-1/images/image-1/file`,
+      async (route) => {
+        await route.fulfill({ body: syntheticPhoto, contentType: "image/png" });
+      },
+    );
+    api.set(`POST ${drone}/tiles/tile-1/counts`, async (route) => {
+      expect(route.request().headers()["idempotency-key"]).toBeTruthy();
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      countBodies.push(body);
+      const round = countBodies.length === 1 ? 1 : 2;
+      if (round === 1) counted = true;
+      await route.fulfill({
+        status: 201,
+        json: {
+          count: {
+            id: `count-${round}`,
+            round,
+            createdAt: "2026-11-01T06:00:00Z",
+          },
+          tileState: round === 1 ? "needs_check" : "agreed",
+          flightStatus: round === 1 ? "counting" : "counted",
+          replay: false,
+        },
+      });
+    });
+
+    await page.goto("/environment-fixture");
+    await language(page, locale);
+    await page.getByRole("button", { name: t("Drone waste surveys") }).click();
+    // The flight form shows the permit requirement; the permit is optional.
+    await expect(
+      page.getByText(
+        t(
+          "Flights in Kenya need KCAA authorisation under the 2020 drone regulations, and KWS permission over marine parks and reserves. Mvuvi stores the permit reference you type; it does not check or grant permits.",
+        ),
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByLabel(t("Permit reference (optional)")),
+    ).not.toHaveAttribute("required", "");
+    await expect(page.getByText("FLT-2026-00001").first()).toBeVisible();
+
+    // First count: one bottle and one foam piece on a fixed pixel tile.
+    await page.getByRole("button", { name: t("Count tiles") }).click();
+    const plate = page.getByRole("button", {
+      name: t("Place a {category} here", { category: t("Plastic bottle") }),
+    });
+    await expect(plate).toBeVisible();
+    await expect(
+      page.getByText(t("Tile row {row}, column {col}", { row: 1, col: 2 })),
+    ).toBeVisible();
+    await plate.click({ position: { x: 20, y: 20 } });
+    await page
+      .getByRole("radio", { name: new RegExp(escapeRegExp(t("Foam"))) })
+      .click();
+    await page
+      .getByRole("button", {
+        name: t("Place a {category} here", { category: t("Foam") }),
+      })
+      .click({ position: { x: 40, y: 30 } });
+    await page
+      .getByRole("button", {
+        name: t("Save count ({count} items)", { count: 2 }),
+      })
+      .click();
+    await expect(
+      page.getByText(
+        t("First count saved. A different person must check this tile."),
+      ),
+    ).toBeVisible();
+    expect(countBodies[0]).toMatchObject({
+      categories: {
+        plastic_bottle: 1,
+        plastic_bag: 0,
+        fishing_gear: 0,
+        foam: 1,
+        other: 0,
+      },
+    });
+    const points = countBodies[0].points as Array<{
+      x: number;
+      y: number;
+      category: string;
+    }>;
+    expect(points.map((point) => point.category)).toEqual([
+      "plastic_bottle",
+      "foam",
+    ]);
+    for (const point of points) {
+      expect(point.x).toBeGreaterThanOrEqual(1368);
+      expect(point.x).toBeLessThan(2736);
+      expect(point.y).toBeGreaterThanOrEqual(0);
+      expect(point.y).toBeLessThan(1216);
+    }
+    await expect(
+      page.getByText(
+        t("No tiles are waiting for a first count on this flight."),
+      ),
+    ).toBeVisible();
+
+    // Check queue (a second person): the first count is not shown.
+    await page.getByRole("button", { name: t("Check queue") }).click();
+    await expect(page.getByText(t("First count"), { exact: true })).toHaveCount(
+      0,
+    );
+    await page
+      .getByRole("button", {
+        name: t("Place a {category} here", { category: t("Plastic bottle") }),
+      })
+      .click({ position: { x: 25, y: 25 } });
+    await page
+      .getByRole("radio", { name: new RegExp(escapeRegExp(t("Foam"))) })
+      .click();
+    await page
+      .getByRole("button", {
+        name: t("Place a {category} here", { category: t("Foam") }),
+      })
+      .click({ position: { x: 45, y: 35 } });
+    await page
+      .getByRole("button", {
+        name: t("Save count ({count} items)", { count: 2 }),
+      })
+      .click();
+    await expect(
+      page.getByText(t("Check saved. The two counts agree.")),
+    ).toBeVisible();
+    expect(countBodies).toHaveLength(2);
+    await evidence(page, `${locale}-drone-tile-check`);
   });
   test(`${locale}: USSD and fisheries concept simulations stay local and responsive`, async ({
     page,

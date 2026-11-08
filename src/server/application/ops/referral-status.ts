@@ -28,3 +28,19 @@ export function nextReferralStatus(
 ): ReferralStatus | null {
   return allowedFrom[current].includes(action) ? action : null;
 }
+
+// Who a referral is intended for. A category, never an unverified contact.
+export const referralRecipientCategories = [
+  "site_partner",
+  "local_authority",
+  "environmental_agency",
+] as const;
+
+export type ReferralRecipientCategory =
+  (typeof referralRecipientCategories)[number];
+
+export function isReferralRecipientCategory(
+  value: unknown,
+): value is ReferralRecipientCategory {
+  return (referralRecipientCategories as readonly unknown[]).includes(value);
+}

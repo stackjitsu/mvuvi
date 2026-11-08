@@ -76,3 +76,17 @@ No real drone photos are committed. Tests use small generated JPEGs with synthet
 ## Out of scope for v1
 
 ML counting, orthomosaic stitching, live drone control or telemetry, automatic referral sending (SMS/email), permit verification.
+
+## Implementation notes (v1 build)
+
+Decisions taken where this contract left room; change them here first.
+
+- **Route revisions** are rows: every revision is a `DroneRoute` row sharing `lineageId` (the id of revision 1); only the latest is `active`. `GET routes/{id}` returns that revision plus all revisions.
+- **Extra endpoints**: `GET/POST camera-presets` (POST adds a `user_entered` preset), `POST flights/{id}/upload-complete` (`uploading` → `ready_for_counting`), `GET flights/{id}/referral?cell=` (package download) and `POST flights/{id}/referral/events` (trail steps, body includes `cellKey`).
+- **Flight status**: counting is refused until upload is complete; after each count the status is recomputed (`counted` when every tile is agreed or agreed-unusable, otherwise `counting`). New images are refused once counting has started.
+- **Metadata**: a minimal built-in JPEG reader (no dependency). DJI XMP `GpsLatitude`/`GpsLongitude` (and the `GpsLongtitude` spelling) are a fallback when EXIF GPS is absent; a 0,0 fix is ignored. `DateTimeOriginal` without `OffsetTimeOriginal` is read as East Africa Time. Typed (`manual`) values are refused with 409 if the file carries any metadata. Drone images must be JPEG.
+- **Area**: uses the photo's own pixel width; area is null if the photo's aspect ratio differs from the preset's by more than 2% (cropped or another camera), as well as for oblique/missing pitch, missing altitude or missing preset.
+- **Agreement**: the check agrees when, for the total and for every category, it is within 2 items or within 20% of the first count. Agreed tiles use the check's (round 2) values and points. Both unusable = agreed unusable; one unusable = disagree. The check queue hides the first count; the disagree queue shows both.
+- **Hotspot cells** key on 1e-7-degree integers (`latIndex:lonIndex`, floor division) so negative latitudes and cell edges are exact. Per cell: max image density per category and total, and "most items in one photo" for images without area.
+- **Labels zip** is a stored (uncompressed) zip written in-house. An image is exported only when every tile is agreed and every counted item has a point; boxes are fixed 32 px squares around points. Images are included only with `includeImages=1&confirmNoIdentifiablePeople=1`.
+- **Flight referral package** lists the images in the cell by sha256, time and position but does not embed image bytes.
