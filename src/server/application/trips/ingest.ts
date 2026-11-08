@@ -12,6 +12,7 @@ import {
   type ParsedTrackerEvent,
 } from "./tracker-event";
 import { applySosEvent, selectTripForEvent } from "./trip-rules";
+import { recordZoneHits } from "@/server/application/protected-areas/detection";
 
 // POST /api/v1/tracker/events. Authenticated by the per-device bearer
 // credential issued at pairing; deviceId alone never authorises.
@@ -114,6 +115,20 @@ export async function ingestTrackerEvent(
           },
           select: { id: true },
         });
+        // Protected-area evidence (protected-area-alerts-v1): same
+        // transaction, so a rolled-back duplicate never counts.
+        const zoneAlerts = await recordZoneHits(tx, {
+          eventId: stored.id,
+          tripId,
+          latitude: event.lastPosition?.latitude ?? null,
+          longitude: event.lastPosition?.longitude ?? null,
+          fixCapturedAt: event.lastPosition
+            ? new Date(event.lastPosition.fixCapturedAt)
+            : null,
+          currentFix: event.currentFix,
+          positionAgeAtReceiptMs: ageMs,
+          simulated,
+        });
         const incident =
           event.kind === "position"
             ? null
@@ -123,7 +138,7 @@ export async function ingestTrackerEvent(
                 simulated,
                 receivedAt,
               });
-        return { id: stored.id, incident };
+        return { id: stored.id, incident, zoneAlerts };
       });
       return json(
         {
@@ -135,6 +150,7 @@ export async function ingestTrackerEvent(
           receivedAt: receivedAt.toISOString(),
           positionAgeAtReceiptMs: ageMs,
           incident: result.incident,
+          protectedAreaIds: result.zoneAlerts,
           replay: false,
         },
         201,

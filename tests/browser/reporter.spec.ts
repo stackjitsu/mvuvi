@@ -120,6 +120,9 @@ function mockEmptyTrips(
   api.set(`GET /api/v1/bmu/sites/${siteId}/vessels`, async (route) => {
     await route.fulfill({ json: { items: [] } });
   });
+  api.set(`GET /api/v1/bmu/sites/${siteId}/zone-alerts`, async (route) => {
+    await route.fulfill({ json: { items: [] } });
+  });
 }
 
 for (const locale of ["en", "sw"] as const) {
@@ -663,6 +666,87 @@ for (const locale of ["en", "sw"] as const) {
         await route.fulfill({ json: { incident: incident(), replay: false } });
       },
     );
+    // Protected-area evidence on the synthetic demo zone (never a real boundary).
+    let zoneReview: { action: string; reason?: string } | null = null;
+    const zoneAlert = () => ({
+      id: "zone-alert-demo",
+      tripId: "trip-demo",
+      tripReference: "TRP-2026-00001",
+      vessel: {
+        id: "vessel-demo",
+        label: "DHOW-001",
+        registrationRef: "DEMO-REG",
+      },
+      area: {
+        id: "area-demo",
+        name: "Demo protected zone (synthetic)",
+        source: "synthetic_demo",
+        wdpaId: null,
+        designation: "Synthetic demo zone",
+        iucnCategory: null,
+        realm: "marine",
+        synthetic: true,
+        sourceVersion: "fixture-v1",
+        licence: "Synthetic test geometry.",
+        attribution: "Synthetic — made for Mvuvi tests; not from WDPA.",
+      },
+      firstCapturedAt: iso(-30),
+      lastCapturedAt: iso(-30),
+      pointCount: 1,
+      simulated: true,
+      state: zoneReview ? "dismissed_with_reason" : "open",
+      reviewedAt: zoneReview ? iso(0) : null,
+      reviewedByName: zoneReview ? "Demo Attendant" : null,
+      reason: zoneReview?.reason ?? null,
+      newPointsSinceReview: false,
+    });
+    api.set("GET /api/v1/bmu/sites/site-demo/zone-alerts", async (route) => {
+      await route.fulfill({ json: { items: [zoneAlert()] } });
+    });
+    api.set(
+      "GET /api/v1/bmu/sites/site-demo/trips/trip-demo/zone-alerts",
+      async (route) => {
+        await route.fulfill({
+          json: {
+            items: [
+              {
+                ...zoneAlert(),
+                geometry: {
+                  type: "Polygon",
+                  coordinates: [
+                    [
+                      [39.7, -4.07],
+                      [39.72, -4.07],
+                      [39.72, -4.05],
+                      [39.7, -4.05],
+                      [39.7, -4.07],
+                    ],
+                  ],
+                },
+                points: [
+                  {
+                    eventId: "gps-00000065-1",
+                    latitude: -4.05992,
+                    longitude: 39.71006,
+                    fixCapturedAt: iso(-30),
+                    simulated: true,
+                  },
+                ],
+              },
+            ],
+            pointsTruncated: false,
+          },
+        });
+      },
+    );
+    api.set(
+      "POST /api/v1/bmu/sites/site-demo/zone-alerts/zone-alert-demo/review",
+      async (route) => {
+        expect(route.request().headers()["idempotency-key"]).toBeTruthy();
+        zoneReview = route.request().postDataJSON() as typeof zoneReview;
+        await route.fulfill({ json: { alert: zoneAlert(), replay: false } });
+      },
+    );
     api.set(
       "POST /api/v1/bmu/sites/site-demo/trips/trip-demo/landing",
       async (route) => {
@@ -715,11 +799,46 @@ for (const locale of ["en", "sw"] as const) {
     await expect(
       page.getByRole("heading", { level: 2, name: t("Trips") }),
     ).toBeVisible();
+    const zones = page.getByRole("region", {
+      name: t("Protected-area alerts"),
+    });
+    await expect(
+      zones.getByText(
+        t("Reported positions inside {area}", {
+          area: "Demo protected zone (synthetic)",
+        }),
+      ),
+    ).toBeVisible();
+    await expect(
+      zones.getByText(
+        t(
+          "Synthetic demo zone for testing. Not a real protected-area boundary.",
+        ),
+      ),
+    ).toBeVisible();
+    await zones.getByText(t("Dismiss with a reason")).click();
+    await zones.getByRole("button", { name: t("GPS error") }).click();
+    await zones.getByRole("button", { name: t("Save dismissal") }).click();
+    await expect
+      .poll(() => zoneReview)
+      .toEqual({ action: "dismiss", reason: t("GPS error") });
+    await expect(zones.getByText(t("Dismissed with reason"))).toBeVisible();
+    await expect(
+      page.getByText(/illegal|violation|kinyume cha sheria|KWS|KeFS/i),
+    ).toHaveCount(0);
+
     await page.getByRole("button", { name: /TRP-2026-00001/ }).click();
     await expect(
       page.getByRole("heading", { name: "DHOW-001 · DEMO-REG" }),
     ).toBeVisible();
     await expect(page.getByText(t("Reported route"))).toBeVisible();
+    const tripZones = page.getByRole("region", {
+      name: t("Protected areas on this trip"),
+    });
+    await expect(
+      tripZones.getByRole("table").getByText("-4.05992, 39.71006"),
+    ).toBeVisible();
+    await expect(tripZones.getByText(t("Synthetic")).first()).toBeVisible();
     await page
       .getByLabel(t("Link to a recorded landing"))
       .selectOption("landing-demo");

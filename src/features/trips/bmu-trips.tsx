@@ -29,6 +29,11 @@ import {
   type TripStatus,
 } from "./trip-format";
 import type { TripRouteMapProps } from "./trip-route-map";
+import {
+  TripZoneAlerts,
+  useSiteZoneAlerts,
+  ZoneAlertsPanel,
+} from "@/features/protected-areas/zone-alerts";
 
 // BMU trips: vessel register and tracker pairing, dispatch, trips list, trip
 // detail with reported route, SOS incidents (shown first) and landing link.
@@ -472,6 +477,8 @@ export function TripsSection({
   const now = useNow(30_000);
   const [filter, setFilter] = useState<TripListFilter>("at_sea");
   const [selectedId, setSelectedId] = useState("");
+  const zoneAlerts = useSiteZoneAlerts(siteId);
+  const [zoneRevision, setZoneRevision] = useState(0);
   const trips = data?.items ?? [];
   const shown = trips.filter((trip) => tripMatchesFilter(trip.status, filter));
   const selected = trips.find((trip) => trip.id === selectedId) ?? null;
@@ -514,6 +521,19 @@ export function TripsSection({
           {error}
         </p>
       )}
+      <ZoneAlertsPanel
+        alerts={zoneAlerts.items}
+        failed={zoneAlerts.failed}
+        onChanged={() => {
+          setZoneRevision((value) => value + 1);
+          void zoneAlerts.reload();
+        }}
+        onShowTrip={(tripId) => {
+          setFilter("all");
+          setSelectedId(tripId);
+        }}
+        siteId={siteId}
+      />
       {canRecord && (
         <DispatchForm siteId={siteId} vessels={vessels} onSaved={reload} />
       )}
@@ -614,8 +634,10 @@ export function TripsSection({
                 )}
                 key={selected.id}
                 onChanged={reload}
+                onZoneChanged={() => void zoneAlerts.reload()}
                 siteId={siteId}
                 tripId={selected.id}
+                zoneRevision={zoneRevision}
               />
             ) : (
               <p className="rounded-xl border border-border bg-surface p-4 text-sm text-ink-muted">
@@ -1164,12 +1186,16 @@ function TripDetail({
   canRecord,
   candidates,
   onChanged,
+  onZoneChanged,
+  zoneRevision,
 }: {
   siteId: string;
   tripId: string;
   canRecord: boolean;
   candidates: LandingOption[];
   onChanged: () => Promise<void>;
+  onZoneChanged: () => void;
+  zoneRevision: number;
 }) {
   const { locale, t } = useReporterLocale();
   const dateLocale = locale === "sw" ? "sw-KE" : "en-KE";
@@ -1385,6 +1411,12 @@ function TripDetail({
           </>
         )}
       </section>
+      <TripZoneAlerts
+        key={zoneRevision}
+        onChanged={onZoneChanged}
+        siteId={siteId}
+        tripId={trip.id}
+      />
       {detail.landing && (
         <section className="space-y-2">
           <h4 className="font-semibold text-ink">{t("Linked landing")}</h4>

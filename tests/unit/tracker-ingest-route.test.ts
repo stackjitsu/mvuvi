@@ -10,10 +10,14 @@ const m = vi.hoisted(() => ({
   incidentFind: vi.fn(),
   incidentCreate: vi.fn(),
   incidentUpdate: vi.fn(),
+  areaFind: vi.fn(),
+  executeRaw: vi.fn(),
 }));
 vi.mock("@/db/client", () => {
   const tx = {
     trackerEvent: { create: m.eventCreate },
+    protectedArea: { findMany: m.areaFind },
+    $executeRaw: m.executeRaw,
     tripSosIncident: {
       findUnique: m.incidentFind,
       create: m.incidentCreate,
@@ -38,6 +42,7 @@ import { POST } from "@/app/api/v1/tracker/events/route";
 import { hashDeviceCredential } from "@/server/application/trips/device-credential";
 import { ingestTrackerEvent } from "@/server/application/trips/ingest";
 import { trackerPayloadSha256 } from "@/server/application/trips/tracker-event";
+import { mapSyntheticFeature } from "@/server/application/protected-areas/wdpa";
 
 const root = resolve(import.meta.dirname, "../..");
 const envelopes = readFileSync(
@@ -105,6 +110,101 @@ beforeEach(() => {
   m.incidentFind.mockResolvedValue(null);
   m.incidentCreate.mockResolvedValue({ id: "incident-1", state: "open" });
   m.incidentUpdate.mockResolvedValue({ id: "incident-1", state: "cancelled" });
+  m.areaFind.mockResolvedValue([syntheticZoneRow]);
+  m.executeRaw.mockResolvedValue(1);
+});
+
+// The committed synthetic demo zone around the simulator's fixed position.
+const syntheticZone = mapSyntheticFeature(
+  JSON.parse(
+    readFileSync(
+      resolve(
+        root,
+        "tests/fixtures/protected-areas/synthetic-demo-zone.geojson",
+      ),
+      "utf8",
+    ),
+  ),
+);
+const syntheticZoneRow = {
+  id: "area-demo",
+  geometry: syntheticZone.geometry,
+  minLatitude: syntheticZone.minLatitude,
+  maxLatitude: syntheticZone.maxLatitude,
+  minLongitude: syntheticZone.minLongitude,
+  maxLongitude: syntheticZone.maxLongitude,
+};
+
+describe("protected-area detection during ingestion", () => {
+  const fixAt = (index: number) =>
+    Date.parse(
+      (envelopes[index].event.lastPosition as { fixCapturedAt: string })
+        .fixCapturedAt,
+    );
+  const ingestAt = (body: unknown, at: number) =>
+    ingestTrackerEvent(request(body), () => new Date(at));
+
+  it("records a fresh fix inside an area once, in the event transaction", async () => {
+    const response = await ingestAt(envelopes[0], fixAt(0) + 1_000);
+    expect(response.status).toBe(201);
+    expect((await response.json()).protectedAreaIds).toEqual(["area-demo"]);
+    expect(m.areaFind).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          active: true,
+          minLatitude: { lte: -4.05992 },
+          maxLatitude: { gte: -4.05992 },
+        }),
+      }),
+    );
+    expect(m.executeRaw).toHaveBeenCalledTimes(1);
+    const values = m.executeRaw.mock.calls[0].slice(1);
+    expect(values).toEqual(
+      expect.arrayContaining(["trip-1", "area-demo", "event-1", true]),
+    );
+  });
+
+  it("never creates alerts from a stale or delayed fix", async () => {
+    // Received 46 s after the fix: stored, shown as delayed, not checked.
+    const response = await ingest(envelopes[0]);
+    expect(response.status).toBe(201);
+    expect((await response.json()).protectedAreaIds).toEqual([]);
+    expect(m.areaFind).not.toHaveBeenCalled();
+    expect(m.executeRaw).not.toHaveBeenCalled();
+  });
+
+  it("never creates alerts from a null position or an unassigned event", async () => {
+    await ingestAt(envelopes[3], Date.parse("2026-11-08T09:00:46Z"));
+    m.openTrip.mockResolvedValue(null);
+    await ingestAt(envelopes[0], fixAt(0) + 1_000);
+    expect(m.executeRaw).not.toHaveBeenCalled();
+  });
+
+  it("does not count a replayed or racing duplicate event again", async () => {
+    m.eventFind.mockResolvedValue({
+      id: "event-1",
+      tripId: "trip-1",
+      payloadSha256: trackerPayloadSha256(envelopes[0].event),
+    });
+    const replay = await ingestAt(envelopes[0], fixAt(0) + 1_000);
+    expect(replay.status).toBe(200);
+    expect(m.executeRaw).not.toHaveBeenCalled();
+
+    // A concurrent insert fails on the unique key before detection runs; the
+    // transaction (and any alert write) rolls back and a replay is returned.
+    m.eventFind.mockReset();
+    m.eventFind.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      id: "event-1",
+      tripId: "trip-1",
+      payloadSha256: trackerPayloadSha256(envelopes[0].event),
+    });
+    m.eventCreate.mockRejectedValueOnce(
+      Object.assign(new Error("unique"), { code: "P2002" }),
+    );
+    const raced = await ingestAt(envelopes[0], fixAt(0) + 1_000);
+    expect((await raced.json()).replay).toBe(true);
+    expect(m.executeRaw).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /api/v1/tracker/events", () => {

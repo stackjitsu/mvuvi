@@ -48,6 +48,7 @@ model User {
   dispatchedTrips       Trip[]                       @relation("TripDispatcher")
   closedTrips           Trip[]                       @relation("TripCloser")
   acknowledgedSos       TripSosIncident[]            @relation("SosAcknowledger")
+  reviewedZoneAlerts    TripZoneAlert[]              @relation("ZoneAlertReviewer")
   bmuReceipts           BmuMutationReceipt[]
 
   @@map("user")
@@ -764,6 +765,7 @@ model Trip {
   createdAt        DateTime          @default(now()) @db.Timestamptz(3)
   events           TrackerEvent[]
   sosIncidents     TripSosIncident[]
+  zoneAlerts       TripZoneAlert[]
 
   @@unique([dispatchedById, idempotencyKey])
   @@index([siteId, dispatchedAt(sort: Desc)])
@@ -773,26 +775,27 @@ model Trip {
 
 // Stored exactly as received plus server fields. Unique per (deviceId, eventId).
 model TrackerEvent {
-  id                     String        @id @default(uuid())
+  id                     String          @id @default(uuid())
   tripId                 String?
-  trip                   Trip?         @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  trip                   Trip?           @relation(fields: [tripId], references: [id], onDelete: Restrict)
   deviceId               String
-  device                 TrackerDevice @relation(fields: [deviceId], references: [deviceId], onDelete: Restrict)
+  device                 TrackerDevice   @relation(fields: [deviceId], references: [deviceId], onDelete: Restrict)
   vesselId               String?
   eventId                String
   kind                   String
   simulated              Boolean
-  capturedAt             DateTime?     @db.Timestamptz(3)
-  receivedAt             DateTime      @default(now()) @db.Timestamptz(3)
+  capturedAt             DateTime?       @db.Timestamptz(3)
+  receivedAt             DateTime        @default(now()) @db.Timestamptz(3)
   latitude               Float?
   longitude              Float?
-  fixCapturedAt          DateTime?     @db.Timestamptz(3)
+  fixCapturedAt          DateTime?       @db.Timestamptz(3)
   positionAgeAtReceiptMs Int?
   currentFix             Boolean
   sosActive              Boolean
   incidentId             String?
   payload                Json
   payloadSha256          String
+  firstInZoneAlerts      TripZoneAlert[]
 
   @@unique([deviceId, eventId])
   @@index([tripId, capturedAt])
@@ -844,4 +847,72 @@ model BmuMutationReceipt {
 
   @@unique([actorId, idempotencyKey])
   @@map("bmu_mutation_receipt")
+}
+
+// Protected-area boundaries (docs/contracts/protected-area-alerts-v1.md).
+// Official areas come only from a WDPA import; the synthetic demo zone is
+// flagged synthetic and labelled so everywhere. Geometry is GeoJSON
+// Polygon/MultiPolygon ([lon, lat]); bbox columns prefilter in SQL.
+model ProtectedArea {
+  id              String          @id @default(uuid())
+  /// wdpa | synthetic_demo
+  source          String
+  /// WDPA_PID (or WDPAID) for WDPA; the fixture id for the synthetic zone.
+  sourceId        String
+  wdpaId          String?
+  wdpaParcelId    String?
+  name            String
+  designation     String?
+  designationType String?
+  iucnCategory    String?
+  /// marine | coastal
+  realm           String?
+  iso3            String
+  status          String?
+  sourceVersion   String
+  licence         String
+  attribution     String
+  synthetic       Boolean         @default(false)
+  active          Boolean         @default(true)
+  geometry        Json
+  minLatitude     Float
+  maxLatitude     Float
+  minLongitude    Float
+  maxLongitude    Float
+  importedAt      DateTime        @default(now()) @db.Timestamptz(3)
+  alerts          TripZoneAlert[]
+
+  @@unique([source, sourceId])
+  @@index([active, minLatitude, maxLatitude, minLongitude, maxLongitude])
+  @@map("protected_area")
+}
+
+// Evidence for the home BMU that a trip's fresh reported positions fell
+// inside a protected area. Not an enforcement record.
+model TripZoneAlert {
+  id               String        @id @default(uuid())
+  tripId           String
+  trip             Trip          @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  protectedAreaId  String
+  protectedArea    ProtectedArea @relation(fields: [protectedAreaId], references: [id], onDelete: Restrict)
+  firstEventId     String
+  firstEvent       TrackerEvent  @relation(fields: [firstEventId], references: [id], onDelete: Restrict)
+  /// Fix time of the earliest and latest point inside the area.
+  firstCapturedAt  DateTime      @db.Timestamptz(3)
+  lastCapturedAt   DateTime      @db.Timestamptz(3)
+  pointCount       Int
+  simulated        Boolean       @default(false)
+  /// open | acknowledged | dismissed_with_reason
+  state            String        @default("open")
+  /// Who reviewed (acknowledged or dismissed) and when.
+  acknowledgedById String?
+  acknowledgedBy   User?         @relation("ZoneAlertReviewer", fields: [acknowledgedById], references: [id], onDelete: Restrict)
+  acknowledgedAt   DateTime?     @db.Timestamptz(3)
+  reason           String?
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@unique([tripId, protectedAreaId])
+  @@index([state])
+  @@index([protectedAreaId])
+  @@map("trip_zone_alert")
 }
