@@ -1,16 +1,55 @@
 import type { Metadata, Viewport } from "next";
 import { AppRuntime } from "@/components/app-runtime";
 import "./globals.css";
-import { Bricolage_Grotesque, Geist } from "next/font/google";
+import localFont from "next/font/local";
 
-const geist = Geist({
-  subsets: ["latin"],
+// Lexend was designed for reading ease; it carries all interface text.
+// Fonts are self-hosted (fontsource files in src/app/fonts) so builds do not
+// fetch from Google Fonts; CI runs without outbound network access.
+const lexend = localFont({
+  src: [
+    {
+      path: "./fonts/lexend-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/lexend-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-sans",
+  display: "swap",
 });
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
+// Condensed numerals for record numbers, weights and counts only, in the
+// spirit of painted boat registration numbers.
+const plate = localFont({
+  src: [
+    {
+      path: "./fonts/barlow-condensed-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/barlow-condensed-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-plate",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +81,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#176943",
+  themeColor: "#0E3A45",
   colorScheme: "light",
 };
 
@@ -52,7 +91,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${display.variable} font-sans`}>
+    <html
+      lang="en"
+      className={`${lexend.variable} ${plate.variable} font-sans`}
+    >
       <body>
         <AppRuntime>{children}</AppRuntime>
       </body>

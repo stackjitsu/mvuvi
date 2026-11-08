@@ -340,9 +340,7 @@ function SampleValue({ label, value }: { label: MessageKey; value: string }) {
   const { t } = useReporterLocale();
   return (
     <div className="rounded-md border border-signal/30 bg-white/70 p-3">
-      <dt className="text-xs font-semibold uppercase tracking-wide">
-        {t(label)}
-      </dt>
+      <dt className="text-sm font-medium">{t(label)}</dt>
       <dd className="mt-1 font-semibold">{t(value as MessageKey)}</dd>
     </div>
   );
@@ -542,7 +540,7 @@ function WorkflowWalkthrough({ steps }: { steps: typeof workflow }) {
           className="mt-5 rounded-lg bg-surface-muted p-4"
           role="status"
         >
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <p className="text-sm font-medium text-ink-muted">
             {t("Step {current} of {total}", {
               current: activeIndex + 1,
               total: steps.length,

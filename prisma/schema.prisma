@@ -8,38 +8,41 @@ datasource db {
 }
 
 model User {
-  id                    String                   @id
+  id                    String                       @id
   name                  String
-  email                 String                   @unique
-  emailVerified         Boolean                  @default(false)
+  email                 String                       @unique
+  emailVerified         Boolean                      @default(false)
   image                 String?
-  role                  String                   @default("reporter")
-  createdAt             DateTime                 @default(now())
-  updatedAt             DateTime                 @updatedAt
+  role                  String                       @default("reporter")
+  createdAt             DateTime                     @default(now())
+  updatedAt             DateTime                     @updatedAt
   sessions              Session[]
   accounts              Account[]
   reports               Report[]
-  reportReviews         LegacyReportReview[]     @relation("ReportReviews")
+  reportReviews         LegacyReportReview[]         @relation("ReportReviews")
   reviewEvents          ReviewEvent[]
   roleAudits            ReviewerProvisionAudit[]
   fieldObservations     FieldObservation[]
   catchRecords          CatchRecord[]
   siteAssignments       SiteAssignment[]
   fisherProfiles        LandingParticipant[]
-  recordedLandings      Landing[]                @relation("LandingRecorder")
-  verifiedLandings      Landing[]                @relation("LandingVerifier")
+  recordedLandings      Landing[]                    @relation("LandingRecorder")
+  verifiedLandings      Landing[]                    @relation("LandingVerifier")
   landingBatches        LandingBatch[]
   landingBatchCosts     LandingBatchCost[]
   fisherProfile         FisherProfile?
-  uploadedSurveys       EnvironmentalSurvey[]    @relation("SurveyUploader")
-  reviewedSurveys       EnvironmentalSurvey[]    @relation("SurveyReviewer")
+  uploadedSurveys       EnvironmentalSurvey[]        @relation("SurveyUploader")
+  reviewedSurveys       EnvironmentalSurvey[]        @relation("SurveyReviewer")
   preparedReferrals     EnvironmentalReferral[]
+  referralEvents        EnvironmentalReferralEvent[]
+  environmentalVisits   EnvironmentalVisit[]
+  saleStatusesSet       LandingBatch[]               @relation("SaleStatusSetter")
   landingReviewEvents   LandingReviewEvent[]
   assistanceRequests    AssistanceRequest[]
   environmentalAnalyses EnvironmentalAnalysis[]
-  speciesAnalyses       SpeciesAnalysis[]        @relation("SpeciesAnalysisRequester")
-  speciesSelections     SpeciesAnalysis[]        @relation("SpeciesAnalysisSelector")
-  receivedBinTelemetry  WasteBinTelemetry[]      @relation("WasteBinTelemetryReceiver")
+  speciesAnalyses       SpeciesAnalysis[]            @relation("SpeciesAnalysisRequester")
+  speciesSelections     SpeciesAnalysis[]            @relation("SpeciesAnalysisSelector")
+  receivedBinTelemetry  WasteBinTelemetry[]          @relation("WasteBinTelemetryReceiver")
 
   @@map("user")
 }
@@ -328,17 +331,49 @@ model FisherProfile {
 }
 
 model LandingSite {
-  id                 String                @id @default(uuid())
+  id                 String                    @id @default(uuid())
   name               String
-  createdAt          DateTime              @default(now()) @db.Timestamptz(3)
+  createdAt          DateTime                  @default(now()) @db.Timestamptz(3)
   assignments        SiteAssignment[]
   participants       LandingParticipant[]
   landings           Landing[]
   surveys            EnvironmentalSurvey[]
   assistanceRequests AssistanceRequest[]
   binTelemetry       WasteBinTelemetry[]
+  fixedPoints        EnvironmentalFixedPoint[]
 
   @@map("landing_site")
+}
+
+// A fixed observation point at a site, so repeat visits are comparable.
+model EnvironmentalFixedPoint {
+  id        String               @id @default(uuid())
+  siteId    String
+  site      LandingSite          @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  label     String
+  createdAt DateTime             @default(now()) @db.Timestamptz(3)
+  visits    EnvironmentalVisit[]
+
+  @@unique([siteId, label])
+  @@map("environmental_fixed_point")
+}
+
+// One repeat visit: a reviewer's count over a standard area and method.
+model EnvironmentalVisit {
+  id           String                  @id @default(uuid())
+  pointId      String
+  point        EnvironmentalFixedPoint @relation(fields: [pointId], references: [id], onDelete: Restrict)
+  recordedById String
+  recordedBy   User                    @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  visitedAt    DateTime                @db.Timestamptz(3)
+  areaSqm      Decimal                 @db.Decimal(10, 2)
+  itemCount    Int
+  method       String
+  note         String?
+  recordedAt   DateTime                @default(now()) @db.Timestamptz(3)
+
+  @@index([pointId, visitedAt])
+  @@map("environmental_visit")
 }
 
 model SiteAssignment {
@@ -387,6 +422,8 @@ model LandingParticipant {
 
 model Landing {
   id                       String               @id @default(uuid())
+  /// Official sequential record number shown to people instead of the internal id.
+  recordNumber             Int                  @unique @default(autoincrement())
   siteId                   String
   site                     LandingSite          @relation(fields: [siteId], references: [id], onDelete: Restrict)
   participantId            String
@@ -443,6 +480,8 @@ model AssistanceRequest {
 
 model EnvironmentalSurvey {
   id                        String                  @id @default(uuid())
+  /// Official sequential record number shown to people instead of the internal id.
+  recordNumber              Int                     @unique @default(autoincrement())
   siteId                    String
   site                      LandingSite             @relation(fields: [siteId], references: [id], onDelete: Restrict)
   surveyReference           String
@@ -537,18 +576,39 @@ model WasteBinTelemetry {
 }
 
 model EnvironmentalReferral {
-  id                String              @id @default(uuid())
-  surveyId          String              @unique
-  survey            EnvironmentalSurvey @relation(fields: [surveyId], references: [id], onDelete: Restrict)
+  id                String                       @id @default(uuid())
+  /// Official sequential record number shown to people instead of the internal id.
+  recordNumber      Int                          @unique @default(autoincrement())
+  surveyId          String                       @unique
+  survey            EnvironmentalSurvey          @relation(fields: [surveyId], references: [id], onDelete: Restrict)
   preparedById      String
-  preparedBy        User                @relation(fields: [preparedById], references: [id], onDelete: Restrict)
+  preparedBy        User                         @relation(fields: [preparedById], references: [id], onDelete: Restrict)
   recipientCategory String
   summary           String
-  status            String              @default("prepared")
-  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  status            String                       @default("prepared")
+  createdAt         DateTime                     @default(now()) @db.Timestamptz(3)
+  events            EnvironmentalReferralEvent[]
 
   @@index([preparedById, createdAt(sort: Desc)])
   @@map("environmental_referral")
+}
+
+// Append-only handoff trail. Records what the operator reports having done;
+// Mvuvi does not dispatch referrals.
+model EnvironmentalReferralEvent {
+  id         String                @id @default(uuid())
+  referralId String
+  referral   EnvironmentalReferral @relation(fields: [referralId], references: [id], onDelete: Restrict)
+  action     String
+  fromStatus String
+  toStatus   String
+  note       String?
+  actorId    String
+  actor      User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt  DateTime              @default(now()) @db.Timestamptz(3)
+
+  @@index([referralId, createdAt])
+  @@map("environmental_referral_event")
 }
 
 model LandingBatch {
@@ -571,6 +631,10 @@ model LandingBatch {
   priceObservedAt   DateTime?          @db.Timestamptz(3)
   saleAmountCents   BigInt?
   saleStatus        String             @default("unknown")
+  saleReceivedAt    DateTime?          @db.Timestamptz(3)
+  /// Who last set the sale status (a checker at the station).
+  saleStatusSetById String?
+  saleStatusSetBy   User?              @relation("SaleStatusSetter", fields: [saleStatusSetById], references: [id], onDelete: Restrict)
   costsComplete     Boolean            @default(false)
   costs             LandingBatchCost[]
   speciesAnalyses   SpeciesAnalysis[]

@@ -88,7 +88,7 @@ export default function FisherDashboardFixture() { return <main className="mx-au
     join(bmuFixture, "page.tsx"),
     `import { BmuWorkspace } from '@/features/bmu/bmu-workspace';
 import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-export default function BmuFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><BmuWorkspace /></main>; }
+export default function BmuFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><BmuWorkspace allowLocalSimulator={false} /></main>; }
 `,
   );
   const environmentFixture = join(app, "src/app/environment-fixture");

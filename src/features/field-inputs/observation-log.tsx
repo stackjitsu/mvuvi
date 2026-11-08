@@ -352,7 +352,10 @@ export function ObservationLog({ readOnly = true }: { readOnly?: boolean }) {
               </p>
             ) : null}
             {saved ? (
-              <p className="text-sm font-medium text-brand-strong" role="status">
+              <p
+                className="text-sm font-medium text-brand-strong"
+                role="status"
+              >
                 {t("Observation saved.")}
               </p>
             ) : null}

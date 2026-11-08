@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { formatRecordNumber } from "@/lib/record-number";
 import { prisma } from "@/db/client";
 import {
   landingPayloadSnapshot,
@@ -116,7 +117,11 @@ export async function POST(request: Request, context: RouteContext) {
       return Response.json(
         {
           id: landingId,
-          reference: `LAND-${landingId.slice(0, 8).toUpperCase()}`,
+          reference: formatRecordNumber(
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
           status: landing.status,
           revision: landing.revision,
           replay: true,
@@ -181,7 +186,11 @@ export async function POST(request: Request, context: RouteContext) {
     return Response.json(
       {
         id: landingId,
-        reference: `LAND-${landingId.slice(0, 8).toUpperCase()}`,
+        reference: formatRecordNumber(
+          "landing",
+          landing.recordNumber,
+          landing.createdAt,
+        ),
         status: toStatus,
         revision: landing.revision + 1,
       },

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ReportForm } from "./report-form";
 import { ReportDraftList } from "./report-draft-list";
@@ -13,27 +14,23 @@ import { translateKnownOrFallback } from "@/features/locale/messages";
 import { buttonClassName } from "@/components/ui/button";
 import { useSignInHref } from "@/features/auth/use-sign-in-href";
 
-type OfflineRoute = { draftId: string | null; creating: boolean };
-
 export function OfflineDraftHome() {
   const { t, locale } = useReporterLocale();
   const signInHref = useSignInHref();
   const [userId, setUserId] = useState<string | null>(null);
-  const [route, setRoute] = useState<OfflineRoute | null>(null);
+  // Read the query through Next so client-side links (for example
+  // "/offline?new=1") update the view; pushState does not fire popstate.
+  const searchParams = useSearchParams();
+  const route = {
+    draftId: searchParams.get("draftId"),
+    creating: searchParams.get("new") === "1",
+  };
   const [error, setError] = useState<string | null>(null);
   const [checkingReporter, setCheckingReporter] = useState(true);
 
   useEffect(() => {
     let active = true;
     let reporterRead = 0;
-    const readRoute = () => {
-      const query = new URLSearchParams(window.location.search);
-      setRoute({
-        draftId: query.get("draftId"),
-        creating: query.get("new") === "1",
-      });
-    };
-
     const syncReporter = async () => {
       const readId = ++reporterRead;
       setUserId(null);
@@ -55,22 +52,19 @@ export function OfflineDraftHome() {
       }
     };
 
-    readRoute();
     void syncReporter();
     const unsubscribeFromReporterChanges = subscribeToReporterAccountChanges(
       () => void syncReporter(),
     );
 
-    window.addEventListener("popstate", readRoute);
     return () => {
       active = false;
       reporterRead += 1;
       unsubscribeFromReporterChanges();
-      window.removeEventListener("popstate", readRoute);
     };
   }, []);
 
-  const editing = Boolean(route && (route.draftId || route.creating));
+  const editing = Boolean(route.draftId || route.creating);
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
@@ -133,8 +127,8 @@ export function OfflineDraftHome() {
         {userId && editing ? (
           <ReportForm
             backHref="/offline"
-            draftId={route?.draftId ?? undefined}
-            key={route?.draftId ?? "new"}
+            draftId={route.draftId ?? undefined}
+            key={route.draftId ?? "new"}
             userId={userId}
           />
         ) : null}

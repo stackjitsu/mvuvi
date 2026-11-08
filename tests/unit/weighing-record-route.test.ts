@@ -42,6 +42,8 @@ describe("nonfinancial weighing record", () => {
   it("labels simulator values synthetic and retains their event provenance", async () => {
     m.find.mockResolvedValue({
       id: "landing-1",
+      recordNumber: 15,
+      createdAt: new Date("2026-11-08T08:00:00Z"),
       occurredAt: new Date(),
       recordedAt: new Date(),
       reportedLate: false,
@@ -74,6 +76,10 @@ describe("nonfinancial weighing record", () => {
     });
     const response = await GET(new Request("http://localhost/"), context);
     const body = await response.json();
+    expect(body.record.recordNumber).toBe("LDG-2026-00015");
+    expect(response.headers.get("Content-Disposition")).toContain(
+      "mvuvi-weighing-LDG-2026-00015.json",
+    );
     expect(body.record.batches[0].measurementProvenance).toEqual({
       source: "simulated",
       description:
@@ -85,6 +91,8 @@ describe("nonfinancial weighing record", () => {
   it("whitelists correction snapshot fields, not private finance", async () => {
     m.find.mockResolvedValue({
       id: "landing-1",
+      recordNumber: 15,
+      createdAt: new Date("2026-11-08T08:00:00Z"),
       occurredAt: new Date(),
       recordedAt: new Date(),
       reportedLate: false,

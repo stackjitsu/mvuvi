@@ -114,7 +114,7 @@ export function SpeciesAssist({
         {t("Species suggestions — not the landing species")}
       </summary>
       <div className="mt-2 rounded-lg bg-canvas p-3 text-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        <p className="text-sm font-medium text-ink-muted">
           {t("Species recorded on landing")}
         </p>
         <p className="mt-1 font-semibold">{recordedSpecies}</p>
@@ -230,7 +230,9 @@ export function SpeciesAssist({
                 <Button
                   className="self-start"
                   disabled={
-                    busy || !selected || (selected === "manual" && !manual.trim())
+                    busy ||
+                    !selected ||
+                    (selected === "manual" && !manual.trim())
                   }
                   onClick={() => void confirm()}
                   size="compact"

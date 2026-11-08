@@ -5,7 +5,13 @@ import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { CoastalHorizonScene } from "@/components/coastal-horizon-scene";
 import { MvuviMark, MvuviIcon } from "@/components/mvuvi-mark";
 import { buttonClassName } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardAction } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardAction,
+} from "@/components/ui/card";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export function ReportEntry() {

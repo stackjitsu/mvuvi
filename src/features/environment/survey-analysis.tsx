@@ -90,11 +90,14 @@ export function SurveyAnalysisPanel({
           </p>
           {analysis.result.labels.map((label) => (
             <p key={label.label}>
-              {label.label} · {t("Maximum detection confidence")}:{" "}
-              {(label.score * 100).toLocaleString(locale, {
-                maximumFractionDigits: 1,
-              })}
-              % · {label.detectionCount} {t("detections")}
+              {label.label} · {t("Top detection score (not a probability)")}:{" "}
+              <span className="tabular-nums">
+                {label.score.toLocaleString(locale, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </span>{" "}
+              · {label.detectionCount} {t("detections")}
             </p>
           ))}
           <p className="break-all text-xs text-ink-muted">

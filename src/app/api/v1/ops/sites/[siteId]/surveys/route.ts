@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
+import { formatRecordNumber, isInternalId } from "@/lib/record-number";
 import { prisma } from "@/db/client";
 import { getRuntimePhotoStorage } from "@/server/application/reports/photo-storage";
 import { detectPhotoMediaType } from "@/server/application/reports/photo-signature";
@@ -34,6 +35,7 @@ export async function GET(request: Request, context: RouteContext) {
       take: 50,
       select: {
         id: true,
+        recordNumber: true,
         surveyReference: true,
         sha256: true,
         capturedAt: true,
@@ -56,6 +58,7 @@ export async function GET(request: Request, context: RouteContext) {
         referral: {
           select: {
             id: true,
+            recordNumber: true,
             status: true,
             recipientCategory: true,
             summary: true,
@@ -64,7 +67,31 @@ export async function GET(request: Request, context: RouteContext) {
         },
       },
     });
-    return Response.json({ items: surveys }, { headers: privateHeaders });
+    return Response.json(
+      {
+        items: surveys.map((survey) => ({
+          ...survey,
+          officialNumber: formatRecordNumber(
+            "observation",
+            survey.recordNumber,
+            survey.createdAt,
+          ),
+          // Typed field reference only; internal ids are never shown.
+          fieldReference: isInternalId(survey.surveyReference)
+            ? null
+            : survey.surveyReference || null,
+          referral: survey.referral && {
+            ...survey.referral,
+            officialNumber: formatRecordNumber(
+              "referral",
+              survey.referral.recordNumber,
+              survey.referral.createdAt,
+            ),
+          },
+        })),
+      },
+      { headers: privateHeaders },
+    );
   } catch (cause) {
     if (cause instanceof ReporterAuthorizationError) {
       return Response.json(
@@ -221,6 +248,7 @@ export async function POST(request: Request, context: RouteContext) {
       },
       select: {
         id: true,
+        recordNumber: true,
         surveyReference: true,
         sha256: true,
         reviewStatus: true,
@@ -238,6 +266,11 @@ export async function POST(request: Request, context: RouteContext) {
       return Response.json(
         {
           id: existing.id,
+          officialNumber: formatRecordNumber(
+            "observation",
+            existing.recordNumber,
+            existing.createdAt,
+          ),
           surveyReference: existing.surveyReference,
           sha256: existing.sha256,
           reviewStatus: existing.reviewStatus,
@@ -248,7 +281,8 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const surveyReference = requestedSurveyReference || randomUUID();
+    // No typed reference: store none; the official number identifies it.
+    const surveyReference = requestedSurveyReference || "";
     storageKey = await getRuntimePhotoStorage().write({ bytes, mediaType });
     const survey = await prisma.environmentalSurvey.create({
       data: {
@@ -277,13 +311,24 @@ export async function POST(request: Request, context: RouteContext) {
       },
       select: {
         id: true,
+        recordNumber: true,
         surveyReference: true,
         sha256: true,
         reviewStatus: true,
         createdAt: true,
       },
     });
-    return Response.json(survey, { status: 201, headers: privateHeaders });
+    return Response.json(
+      {
+        ...survey,
+        officialNumber: formatRecordNumber(
+          "observation",
+          survey.recordNumber,
+          survey.createdAt,
+        ),
+      },
+      { status: 201, headers: privateHeaders },
+    );
   } catch (cause) {
     if (storageKey)
       await getRuntimePhotoStorage()

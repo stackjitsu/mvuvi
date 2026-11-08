@@ -1,4 +1,5 @@
 import { prisma } from "@/db/client";
+import { formatRecordNumber } from "@/lib/record-number";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,
@@ -27,6 +28,7 @@ export async function GET(request: Request): Promise<Response> {
               measurementSource: true,
               saleAmountCents: true,
               saleStatus: true,
+              saleReceivedAt: true,
               costsComplete: true,
               costs: {
                 select: {
@@ -94,6 +96,11 @@ export async function GET(request: Request): Promise<Response> {
         hasMore: landingCount > landings.length,
         items: landings.map((landing) => ({
           id: landing.id,
+          reference: formatRecordNumber(
+            "landing",
+            landing.recordNumber,
+            landing.createdAt,
+          ),
           siteName: landing.site.name,
           occurredAt: landing.occurredAt.toISOString(),
           recordedAt: landing.recordedAt.toISOString(),
@@ -124,6 +131,7 @@ export async function GET(request: Request): Promise<Response> {
                 ? null
                 : Number(batch.saleAmountCents),
             saleStatus: batch.saleStatus,
+            saleReceivedAt: batch.saleReceivedAt?.toISOString() ?? null,
             costsComplete: batch.costsComplete,
             costs: batch.costs.map((cost) => ({
               id: cost.id,

@@ -19,7 +19,8 @@ const badgeVariants = cva(
         default: "bg-brand text-white [a]:hover:bg-brand/80",
         primary: "bg-brand text-white [a]:hover:bg-brand/80",
         secondary: "bg-secondary text-secondary-foreground",
-        outline: "border-border bg-surface text-ink-muted [a]:hover:bg-surface-muted",
+        outline:
+          "border-border bg-surface text-ink-muted [a]:hover:bg-surface-muted",
         success: "bg-brand-soft text-brand-strong",
         warning: "bg-sand text-signal",
         danger: "bg-danger/10 text-danger",
@@ -28,13 +29,17 @@ const badgeVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 export type BadgeProps = HTMLAttributes<HTMLSpanElement> &
   VariantProps<typeof badgeVariants>;
 
-export function Badge({ className, variant = "default", ...props }: BadgeProps) {
+export function Badge({
+  className,
+  variant = "default",
+  ...props
+}: BadgeProps) {
   return (
     <span
       className={cn(badgeVariants({ variant }), className)}

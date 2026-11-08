@@ -1,4 +1,5 @@
 import { prisma } from "@/db/client";
+import { formatRecordNumber } from "@/lib/record-number";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,
@@ -39,6 +40,8 @@ export async function GET(
       },
       select: {
         id: true,
+        recordNumber: true,
+        createdAt: true,
         occurredAt: true,
         recordedAt: true,
         reportedLate: true,
@@ -90,6 +93,11 @@ export async function GET(
       disclaimer:
         "Prototype nonfinancial weighing record; not an official receipt, payment or proof of legal status.",
       record: {
+        recordNumber: formatRecordNumber(
+          "landing",
+          landing.recordNumber,
+          landing.createdAt,
+        ),
         id: landing.id,
         site: landing.site.name,
         participant: landing.participant,
@@ -148,7 +156,7 @@ export async function GET(
     return Response.json(body, {
       headers: {
         ...headers,
-        "Content-Disposition": `attachment; filename="mvuvi-weighing-${encodeURIComponent(landing.id)}.json"`,
+        "Content-Disposition": `attachment; filename="mvuvi-weighing-${body.record.recordNumber}.json"`,
       },
     });
   } catch (error) {

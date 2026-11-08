@@ -282,10 +282,7 @@ function FishResultCard({ result }: { result: ModelResult<FishResult> }) {
 function ModelFailure({ message }: { message: string }) {
   const { t } = useReporterLocale();
   return (
-    <p
-      className="mt-3 rounded-lg bg-sand p-3 text-sm text-ink"
-      role="status"
-    >
+    <p className="mt-3 rounded-lg bg-sand p-3 text-sm text-ink" role="status">
       {t("This model did not return a result.")} {message}
     </p>
   );

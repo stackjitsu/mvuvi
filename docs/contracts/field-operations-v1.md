@@ -68,3 +68,30 @@ Read 09-bmu-manual-alignment.md in docs/handoffs/next-phase. Agree a compact tri
 Store occurred/recorded times, original measurement source and late-report/check history. Preserve collector/weigher/checker attribution; accept an explicit checker-separation policy including the bounded synthetic demo case. Weighing slip is a nonfinancial output, not FM 02 or proof of sale. Missing prices exclude the applicable record from value calculations with disclosed coverage; recorded catch value is not payment, BMU revenue or company profit.
 
 Freeze report period, included verification/source states, completeness/coverage fields and prepare/review/export states. External submission is separately attributed. Actual local forms/officer delegations and current rules require confirmation before official/field compliance claims. No new financial transaction or CPUE endpoint is part of this contract. Agree purpose/access/custody/retention/backup/export/disclosure rather than assuming unrestricted Mvuvi data ownership.
+
+## Official record numbers (8 November 2026)
+
+People see and quote official record numbers, never internal ids.
+
+- Format: `<PREFIX>-<YEAR>-<NUMBER>`, where `NUMBER` is a database sequence (`recordNumber`, unique across all years, at least five digits) and `YEAR` is the creation year in East Africa Time. A number never changes after creation.
+- Prefixes: `LDG` landing (also the weighing record number), `ENV` environmental observation, `REF` referral.
+- Shared formatter: `src/lib/record-number.ts` (`formatRecordNumber`). Existing rows were numbered in creation order by migration `20261108020000_official_record_numbers`.
+
+Where the numbers appear:
+
+| Endpoint | Field |
+| --- | --- |
+| `GET/POST /api/v1/ops/sites/{siteId}/landings`, verify, correction | `reference` (landing number) |
+| `GET /api/v1/landings` (fisher) | `items[].reference`; `items[].batches[].saleReceivedAt` |
+| `GET /api/v1/landings/{landingId}/slip` | `record.recordNumber`; file name `mvuvi-weighing-<number>.json` |
+| `GET/POST /api/v1/ops/sites/{siteId}/surveys` | `officialNumber`; `fieldReference` (typed reference only, `null` when none); `referral.officialNumber` |
+| `GET/POST /api/v1/ops/sites/{siteId}/surveys/{surveyId}/referral` | `officialNumber`; export `observation.officialNumber`, `observation.fieldReference` |
+| `GET /api/v1/ops/sites/{siteId}/assistance` | `items[].landingReference` |
+
+`surveyReference` is kept for compatibility. New observations without a typed reference store an empty value instead of a random id.
+
+## Referral handoff steps and repeat visits (8 November 2026)
+
+- `POST /api/v1/ops/sites/{siteId}/surveys/{surveyId}/referral/events` with `{ action, note? }` records an operator-reported step. Allowed path: `prepared → sent_by_operator → acknowledged → actioned`; `returned` from sent or acknowledged; a returned referral can be sent again. Requires `environment_reviewer`. Mvuvi never dispatches a referral.
+- `GET/POST /api/v1/ops/sites/{siteId}/fixed-points` and `POST .../fixed-points/{pointId}/visits` record repeat counts at a fixed point with a required area (m²) and method. The list returns the newest 200 visits, oldest first, with `itemsPerSqm`.
+- `POST /api/v1/ops/sites/{siteId}/landings/{landingId}/batches/{batchId}/sale` lets a `landing_checker` set the sale status. `saleReceivedAt` is set when money is first marked received and cleared when the status moves away; `saleStatusSetById` records the checker.

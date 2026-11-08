@@ -46,7 +46,7 @@ function AuthFormFrame({
   const { t } = useReporterLocale();
 
   return (
-    <form className="space-y-5" noValidate onSubmit={onSubmit}>
+    <form className="space-y-5" method="post" noValidate onSubmit={onSubmit}>
       <div>
         <p className="text-sm font-medium text-[var(--color-ink-muted)]">
           {t("Mvuvi account")}
@@ -276,7 +276,9 @@ export function SignInForm({
         "role" in user &&
         user.role === "reviewer";
       const safeNext =
-        next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+        next && next.startsWith("/") && !next.startsWith("//")
+          ? next
+          : undefined;
       router.replace(safeNext ?? (reviewer ? "/review" : "/dashboard"));
       router.refresh();
     } catch {

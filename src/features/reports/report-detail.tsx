@@ -344,7 +344,10 @@ function ReportLoadError({ error }: { error: Error | null }) {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {needsSignIn ? (
-          <Link className={buttonClassName("secondary", "compact")} href={signInHref}>
+          <Link
+            className={buttonClassName("secondary", "compact")}
+            href={signInHref}
+          >
             {t("Sign in")}
           </Link>
         ) : null}

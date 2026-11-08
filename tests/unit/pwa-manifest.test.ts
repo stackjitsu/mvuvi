@@ -10,11 +10,13 @@ describe("reporter PWA manifest and icons", () => {
     expect(result.display).toBe("standalone");
     expect(result.scope).toBe("/");
     expect(result.start_url).toBe("/");
-    expect(result.icons?.map(({ sizes, purpose }) => [sizes, purpose])).toEqual([
-      ["192x192", "any"],
-      ["512x512", "any"],
-      ["512x512", "maskable"],
-    ]);
+    expect(result.icons?.map(({ sizes, purpose }) => [sizes, purpose])).toEqual(
+      [
+        ["192x192", "any"],
+        ["512x512", "any"],
+        ["512x512", "maskable"],
+      ],
+    );
   });
 
   it("serves the manifest from the App Router URL referenced by metadata", async () => {
