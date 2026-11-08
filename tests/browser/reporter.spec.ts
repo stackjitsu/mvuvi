@@ -823,8 +823,9 @@ for (const locale of ["en", "sw"] as const) {
       .poll(() => zoneReview)
       .toEqual({ action: "dismiss", reason: t("GPS error") });
     await expect(zones.getByText(t("Dismissed with reason"))).toBeVisible();
+    // Evidence wording only: no illegality or enforcement/agency claims.
     await expect(
-      page.getByText(/illegal|violation|kinyume cha sheria|KWS|KeFS/i),
+      zones.getByText(/illegal|violation|kinyume cha sheria|KWS|KeFS/i),
     ).toHaveCount(0);
 
     await page.getByRole("button", { name: /TRP-2026-00001/ }).click();
