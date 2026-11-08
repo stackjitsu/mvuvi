@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "author": "Mvuvi Net",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 40,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": -130,
+      "left": 270,
+      "attrs": {
+        "pins": "i2c",
+        "background": "green"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "move",
+      "top": 260,
+      "left": 240,
+      "attrs": {
+        "color": "green",
+        "label": "MOVE / STOP"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "signal",
+      "top": 260,
+      "left": 420,
+      "attrs": {
+        "color": "yellow",
+        "label": "GPS LOSS / RECOVER"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "map",
+      "top": 260,
+      "left": 600,
+      "attrs": {
+        "color": "blue",
+        "label": "MAP LINK"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "link",
+      "top": 380,
+      "left": 240,
+      "attrs": {
+        "color": "orange",
+        "label": "LINK LOSS / RECOVER"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "sos",
+      "top": 380,
+      "left": 500,
+      "attrs": {
+        "color": "red",
+        "label": "SOS - HOLD 3 SECONDS"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+    ["esp:5V", "lcd:VCC", "red", []],
+    ["esp:GND.1", "lcd:GND", "black", []],
+    ["esp:21", "lcd:SDA", "green", []],
+    ["esp:22", "lcd:SCL", "blue", []],
+    ["esp:25", "move:1.l", "green", []],
+    ["esp:GND.1", "move:2.l", "black", []],
+    ["esp:26", "signal:1.l", "red", []],
+    ["esp:GND.1", "signal:2.l", "black", []],
+    ["esp:27", "map:1.l", "blue", []],
+    ["esp:GND.1", "map:2.l", "black", []],
+    ["esp:33", "link:1.l", "orange", []],
+    ["esp:GND.1", "link:2.l", "black", []],
+    ["esp:32", "sos:1.l", "red", []],
+    ["esp:GND.1", "sos:2.l", "black", []]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf",
+    "convertEol": true
+  }
+}

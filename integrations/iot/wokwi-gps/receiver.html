@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mvuvi tracker receiver simulation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f7f5;
+      color: #16332e;
+      font:
+        16px system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 24px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    p {
+      line-height: 1.5;
+    }
+    .panel {
+      background: white;
+      border: 1px solid #ccd9d5;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 18px 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .controls label {
+      max-width: 100%;
+    }
+    input[type="file"] {
+      display: block;
+      max-width: 100%;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+    button {
+      background: #126654;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      font: 13px monospace;
+      margin-top: 12px;
+    }
+    #state {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    #card.sos {
+      border: 3px solid #b42318;
+    }
+    #card.sos #state {
+      color: #b42318;
+    }
+    iframe {
+      width: 100%;
+      height: 420px;
+      border: 1px solid #ccd9d5;
+      border-radius: 8px;
+    }
+    #empty {
+      padding: 70px 20px;
+      text-align: center;
+      background: #edf2ef;
+    }
+    #error {
+      color: #b42318;
+    }
+  </style>
+  <main>
+    <h1>Mvuvi tracker receiver</h1>
+    <p>
+      <strong>Synthetic log replay.</strong> No live vessel, person or rescue
+      service is connected. Received messages move the map automatically during
+      playback. Geographic map tiles need internet.
+    </p>
+    <section class="panel">
+      <div class="controls">
+        <button id="sample">Load example</button>
+        <label
+          >Load Wokwi log
+          <input id="file" type="file" accept=".txt,.jsonl,.log"
+        /></label>
+        <button id="play" disabled>Play</button>
+        <label
+          >Replay speed
+          <select id="speed">
+            <option value="1">1x</option>
+            <option value="5" selected>5x</option>
+            <option value="15">15x</option>
+          </select></label
+        >
+      </div>
+      <details>
+        <summary>Or paste Serial Monitor output</summary>
+        <textarea id="log" aria-label="Serial Monitor output"></textarea>
+        <button id="load">Load pasted log</button>
+      </details>
+      <p id="error" role="alert"></p>
+      <p id="clock">Load a log to begin.</p>
+    </section>
+    <section id="card" class="panel" aria-live="polite">
+      <div id="state">Waiting for received messages</div>
+      <p id="identity"></p>
+      <p id="position"></p>
+      <p id="freshness"></p>
+      <p id="receipt">Server receipt and human acknowledgement are separate.</p>
+    </section>
+    <div id="empty">No received position yet</div>
+    <iframe
+      id="map"
+      title="Synthetic tracker position on OpenStreetMap"
+      hidden
+      loading="lazy"
+      referrerpolicy="no-referrer"
+    ></iframe>
+    <p>
+      The map shows the last received coordinates, not continuous knowledge of a
+      device's position. An SOS marker means an alert was received in this
+      simulation; it does not mean help was dispatched.
+    </p>
+  </main>
+  <script id="example" type="application/json">
+    [
+      {
+        "type": "simulated_receiver_update",
+        "simulated": true,
+        "receivedAt": "2026-11-08T09:00:16Z",
+        "positionFreshAtReceipt": true,
+        "positionAgeAtReceiptMs": 1001,
+        "event": {
+          "schemaVersion": "tracker-demo-v2",
+          "simulated": true,
+          "source": "synthetic_route",
+          "clockSource": "synthetic",
+          "deviceId": "wokwi-gps-001",
+          "trackedId": "demo-vessel-001",
+          "trackedKind": "vessel",
+          "label": "DHOW-001",
+          "eventId": "gps-00000065-1",
+          "kind": "position",
+          "incidentId": null,
+          "capturedAt": "2026-11-08T09:00:15Z",
+          "uptimeMs": 15000,
+          "status": "current",
+          "currentFix": true,
+          "sosActive": false,
+          "serverReceived": false,
+          "humanAcknowledged": false,
+          "batteryPercent": null,
+          "lastPosition": {
+            "latitude": -4.05992,
+            "longitude": 39.71006,
+            "fixCapturedAt": "2026-11-08T09:00:14Z",
+            "fixClockMs": 14999,
+            "ageMs": 1
+          }
+        }
+      },
+      {
+        "type": "simulated_receiver_update",
+        "simulated": true,
+        "receivedAt": "2026-11-08T09:00:39Z",
+        "positionFreshAtReceipt": false,
+        "positionAgeAtReceiptMs": 16011,
+        "event": {
+          "schemaVersion": "tracker-demo-v2",
+          "simulated": true,
+          "source": "synthetic_route",
+          "clockSource": "synthetic",
+          "deviceId": "wokwi-gps-001",
+          "trackedId": "demo-vessel-001",
+          "trackedKind": "vessel",
+          "label": "DHOW-001",
+          "eventId": "gps-00000065-2",
+          "kind": "sos",
+          "incidentId": "sos-00000065-23000",
+          "capturedAt": "2026-11-08T09:00:23Z",
+          "uptimeMs": 23000,
+          "status": "current",
+          "currentFix": true,
+          "sosActive": true,
+          "serverReceived": false,
+          "humanAcknowledged": false,
+          "batteryPercent": null,
+          "lastPosition": {
+            "latitude": -4.05992,
+            "longitude": 39.71006,
+            "fixCapturedAt": "2026-11-08T09:00:22Z",
+            "fixClockMs": 22999,
+            "ageMs": 1
+          }
+        }
+      },
+      {
+        "type": "simulated_receiver_update",
+        "simulated": true,
+        "receivedAt": "2026-11-08T09:00:45Z",
+        "positionFreshAtReceipt": true,
+        "positionAgeAtReceiptMs": 2010,
+        "event": {
+          "schemaVersion": "tracker-demo-v2",
+          "simulated": true,
+          "source": "synthetic_route",
+          "clockSource": "synthetic",
+          "deviceId": "wokwi-gps-001",
+          "trackedId": "demo-vessel-001",
+          "trackedKind": "vessel",
+          "label": "DHOW-001",
+          "eventId": "gps-00000066-1",
+          "kind": "sos_cancelled",
+          "incidentId": "sos-00000065-23000",
+          "capturedAt": "2026-11-08T09:00:44Z",
+          "uptimeMs": 21010,
+          "status": "current",
+          "currentFix": true,
+          "sosActive": false,
+          "serverReceived": true,
+          "humanAcknowledged": true,
+          "batteryPercent": null,
+          "lastPosition": {
+            "latitude": -4.05992,
+            "longitude": 39.71006,
+            "fixCapturedAt": "2026-11-08T09:00:43Z",
+            "fixClockMs": 43010,
+            "ageMs": 1000
+          }
+        }
+      },
+      {
+        "type": "simulated_receiver_update",
+        "simulated": true,
+        "receivedAt": "2026-11-08T09:00:46Z",
+        "positionFreshAtReceipt": false,
+        "positionAgeAtReceiptMs": null,
+        "event": {
+          "schemaVersion": "tracker-demo-v2",
+          "simulated": true,
+          "source": "synthetic_route",
+          "clockSource": "synthetic",
+          "deviceId": "wokwi-gps-001",
+          "trackedId": "demo-vessel-001",
+          "trackedKind": "vessel",
+          "label": "DHOW-001",
+          "eventId": "gps-00000068-1",
+          "kind": "sos",
+          "incidentId": "sos-00000068-0",
+          "capturedAt": "2026-11-08T09:00:45Z",
+          "uptimeMs": 0,
+          "status": "waiting_for_fix",
+          "currentFix": false,
+          "sosActive": true,
+          "serverReceived": false,
+          "humanAcknowledged": false,
+          "batteryPercent": null,
+          "lastPosition": null
+        }
+      },
+      {
+        "type": "simulated_receiver_update",
+        "simulated": true,
+        "receivedAt": "2026-11-08T09:00:51Z",
+        "positionFreshAtReceipt": false,
+        "positionAgeAtReceiptMs": null,
+        "event": {
+          "schemaVersion": "tracker-demo-v2",
+          "simulated": true,
+          "source": "synthetic_route",
+          "clockSource": "synthetic",
+          "deviceId": "wokwi-gps-001",
+          "trackedId": "demo-vessel-001",
+          "trackedKind": "vessel",
+          "label": "DHOW-001",
+          "eventId": "gps-00000068-2",
+          "kind": "sos",
+          "incidentId": "sos-00000068-0",
+          "capturedAt": "2026-11-08T09:00:50Z",
+          "uptimeMs": 5000,
+          "status": "waiting_for_fix",
+          "currentFix": false,
+          "sosActive": true,
+          "serverReceived": true,
+          "humanAcknowledged": false,
+          "batteryPercent": null,
+          "lastPosition": null
+        }
+      }
+    ]
+  </script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    let events = [],
+      index = 0,
+      current = null,
+      clock = 0,
+      playing = false,
+      lastWall = performance.now();
+    let incidentActive = false,
+      humanAck = false,
+      incidentId = null;
+
+    function parseLog(text) {
+      const found = new Map();
+      for (const line of text.split(/\r?\n/)) {
+        if (!line.trim().startsWith("{")) continue;
+        const packet = JSON.parse(line);
+        if (packet.type !== "simulated_receiver_update") continue;
+        const e = packet.event;
+        if (
+          packet.simulated !== true ||
+          !e ||
+          e.simulated !== true ||
+          e.clockSource !== "synthetic" ||
+          e.schemaVersion !== "tracker-demo-v2" ||
+          typeof e.eventId !== "string" ||
+          !e.eventId ||
+          !["position", "sos", "sos_cancelled"].includes(e.kind) ||
+          !["vessel", "person"].includes(e.trackedKind) ||
+          typeof e.label !== "string" ||
+          typeof e.trackedId !== "string" ||
+          !e.trackedId ||
+          typeof e.currentFix !== "boolean" ||
+          typeof e.humanAcknowledged !== "boolean" ||
+          !Number.isFinite(Date.parse(packet.receivedAt)) ||
+          !Number.isFinite(Date.parse(e.capturedAt))
+        )
+          throw new Error(
+            "Use synthetic tracker-demo-v2 receiver envelopes from this simulator.",
+          );
+        if (
+          e.kind !== "position" &&
+          (typeof e.incidentId !== "string" || !e.incidentId)
+        )
+          throw new Error("SOS messages need an incident ID.");
+        const p = e.lastPosition;
+        if (
+          p !== null &&
+          (!p ||
+            !Number.isFinite(p.latitude) ||
+            Math.abs(p.latitude) > 90 ||
+            !Number.isFinite(p.longitude) ||
+            Math.abs(p.longitude) > 180 ||
+            !Number.isFinite(Date.parse(p.fixCapturedAt)))
+        )
+          throw new Error("Invalid position in log.");
+        if (
+          found.has(e.eventId) &&
+          JSON.stringify(found.get(e.eventId).event) !== JSON.stringify(e)
+        )
+          throw new Error("An event ID was reused with a different payload.");
+        if (!found.has(e.eventId)) found.set(e.eventId, packet);
+      }
+      const result = [...found.values()].sort(
+        (a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt),
+      );
+      if (!result.length)
+        throw new Error(
+          "No simulated receiver updates found. Copy the complete JSON lines.",
+        );
+      const trackedId = result[0].event.trackedId;
+      if (result.some((p) => p.event.trackedId !== trackedId))
+        throw new Error("Load one tracked device at a time.");
+      return result;
+    }
+
+    function render() {
+      byId("clock").textContent =
+        `Replay clock: ${new Date(clock).toISOString()} (synthetic UTC) Â· ${index}/${events.length} updates`;
+      if (!current) return;
+      const e = current.event,
+        p = e.lastPosition;
+      byId("identity").textContent =
+        `${e.label} Â· ${e.trackedKind} Â· ${e.trackedId}`;
+      byId("state").textContent = incidentActive
+        ? humanAck
+          ? "SOS Â· human acknowledged"
+          : "SOS Â· received by server"
+        : e.kind === "sos_cancelled"
+          ? "SOS cancellation received"
+          : "Position received";
+      byId("card").classList.toggle("sos", incidentActive);
+      const receivedAge = Math.max(
+        0,
+        Math.floor((clock - Date.parse(current.receivedAt)) / 1000),
+      );
+      const fixAge = p
+        ? Math.max(0, Math.floor((clock - Date.parse(p.fixCapturedAt)) / 1000))
+        : null;
+      byId("position").textContent = p
+        ? `Last coordinates: ${p.latitude.toFixed(6)}, ${p.longitude.toFixed(6)}`
+        : "Position unavailable in this message";
+      byId("freshness").textContent =
+        `Last received ${receivedAge}s ago. ` +
+        (p
+          ? `Position age ${fixAge}s${fixAge >= 10 || !e.currentFix ? " Â· stale / last known" : " Â· recent simulated fix"}.`
+          : "No GPS fix available.");
+      byId("receipt").textContent = humanAck
+        ? "A person acknowledged this simulated incident. No dispatch is claimed."
+        : "Server received the message. No human acknowledgement or rescue dispatch is implied.";
+    }
+
+    function receive(packet) {
+      current = packet;
+      const e = packet.event,
+        p = e.lastPosition;
+      if (e.kind === "sos") {
+        if (incidentId !== e.incidentId) humanAck = false;
+        incidentId = e.incidentId;
+        incidentActive = true;
+        humanAck = humanAck || e.humanAcknowledged === true;
+      } else if (e.kind === "sos_cancelled" && incidentId === e.incidentId) {
+        incidentActive = humanAck = false;
+      }
+      byId("map").hidden = !p;
+      byId("empty").hidden = !!p;
+      if (p) {
+        const bbox = [
+          p.longitude - 0.015,
+          p.latitude - 0.015,
+          p.longitude + 0.015,
+          p.latitude + 0.015,
+        ].join(",");
+        byId("map").src =
+          "https://www.openstreetmap.org/export/embed.html?" +
+          new URLSearchParams({
+            bbox,
+            layer: "mapnik",
+            marker: `${p.latitude},${p.longitude}`,
+          });
+      }
+    }
+
+    function advance() {
+      while (
+        index < events.length &&
+        Date.parse(events[index].receivedAt) <= clock
+      )
+        receive(events[index++]);
+      render();
+    }
+
+    function load(text) {
+      try {
+        const parsed = parseLog(text);
+        events = parsed;
+        index = 0;
+        current = null;
+        incidentActive = humanAck = false;
+        incidentId = null;
+        clock = Date.parse(events[0].receivedAt);
+        playing = false;
+        byId("play").disabled = false;
+        byId("play").textContent = "Play";
+        byId("error").textContent = "";
+        advance();
+      } catch (error) {
+        byId("error").textContent = error.message;
+      }
+    }
+
+    byId("sample").onclick = () =>
+      load(
+        JSON.parse(byId("example").textContent)
+          .map((p) => JSON.stringify(p))
+          .join("\n"),
+      );
+    byId("load").onclick = () => load(byId("log").value);
+    byId("file").onchange = async () => {
+      if (byId("file").files[0]) load(await byId("file").files[0].text());
+    };
+    byId("play").onclick = () => {
+      playing = !playing;
+      lastWall = performance.now();
+      byId("play").textContent = playing ? "Pause" : "Play";
+    };
+    setInterval(() => {
+      const now = performance.now();
+      if (playing) {
+        clock += (now - lastWall) * Number(byId("speed").value);
+        advance();
+      }
+      lastWall = now;
+    }, 250);
+  </script>
+</html>
