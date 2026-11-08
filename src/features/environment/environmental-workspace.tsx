@@ -24,6 +24,7 @@ import {
 import { CoastalBrief } from "@/features/dashboard/coastal-brief";
 import { SurveyAnalysisPanel, type SurveyAnalysis } from "./survey-analysis";
 import { BinTelemetryPanel } from "./bin-telemetry-panel";
+import { RecordLookup, type LookupStatus } from "@/features/bmu/record-lookup";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
 
@@ -81,6 +82,41 @@ export function EnvironmentalWorkspace() {
   const [busy, setBusy] = useState(false);
   const [uploadUncertain, setUploadUncertain] = useState(false);
   const uploadAttempt = useRef<{ key: string; form: FormData } | null>(null);
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>("idle");
+  const [lookupNumber, setLookupNumber] = useState("");
+  const [lookupSurvey, setLookupSurvey] = useState<Survey | null>(null);
+  const lookupRequest = useRef(0);
+
+  // Site-scoped lookup by ENV-/REF- number; other sites read as not found.
+  async function lookup(value: string) {
+    if (!siteId) return;
+    const request = ++lookupRequest.current;
+    setLookupNumber(value);
+    setLookupStatus("searching");
+    try {
+      const response = await fetch(
+        `/api/v1/ops/sites/${encodeURIComponent(siteId)}/surveys?${new URLSearchParams({ number: value })}`,
+        { credentials: "same-origin", cache: "no-store" },
+      );
+      if (!response.ok) throw new Error("Lookup unavailable");
+      const result = (await response.json()) as { items: Survey[] };
+      if (request !== lookupRequest.current) return;
+      setLookupSurvey(result.items[0] ?? null);
+      setLookupStatus(result.items[0] ? "found" : "not_found");
+    } catch {
+      if (request === lookupRequest.current) {
+        setLookupSurvey(null);
+        setLookupStatus("error");
+      }
+    }
+  }
+
+  function clearLookup() {
+    lookupRequest.current++;
+    setLookupNumber("");
+    setLookupSurvey(null);
+    setLookupStatus("idle");
+  }
 
   useEffect(() => {
     let active = true;
@@ -447,7 +483,10 @@ export function EnvironmentalWorkspace() {
                 className="mt-1 min-h-12 w-full rounded-lg border border-input bg-surface px-3 text-base text-ink"
                 value={siteId}
                 disabled={busy || uploadUncertain}
-                onChange={(event) => setSiteId(event.target.value)}
+                onChange={(event) => {
+                  setSiteId(event.target.value);
+                  clearLookup();
+                }}
               >
                 {sites.map((site) => (
                   <option key={site.id} value={site.id}>
@@ -827,6 +866,37 @@ export function EnvironmentalWorkspace() {
                 )}
               </p>
             </div>
+            <RecordLookup
+              accepts={(parsed) => parsed.kind !== "landing"}
+              id="observation-lookup"
+              invalidMessage={t(
+                "Enter an observation number such as ENV-2026-00004, a referral number such as REF-2026-00002, or just 4.",
+              )}
+              label={t(
+                "Observation or referral number, for example ENV-2026-00004 or REF-2026-00002",
+              )}
+              onClear={clearLookup}
+              onSearch={(value) => void lookup(value)}
+              searchedNumber={lookupNumber}
+              status={lookupStatus}
+            >
+              {lookupSurvey && (
+                <SurveyCard
+                  key={`lookup-${lookupSurvey.id}`}
+                  siteId={siteId}
+                  survey={
+                    // Prefer the refreshed list copy after a review action.
+                    surveys.find((item) => item.id === lookupSurvey.id) ??
+                    lookupSurvey
+                  }
+                  canReview={canReview}
+                  busy={busy}
+                  onReview={review}
+                  onPrepareReferral={prepareReferral}
+                  onReferralStep={recordReferralStep}
+                />
+              )}
+            </RecordLookup>
             {loadingSurveys ? (
               <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
                 {t("Loading environmental records…")}

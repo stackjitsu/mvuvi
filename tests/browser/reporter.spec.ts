@@ -475,6 +475,140 @@ for (const locale of ["en", "sw"] as const) {
         ],
       });
   });
+  test(`${locale}: BMU checker finds a landing by number, filters and loads more (API fixture)`, async ({
+    page,
+    api,
+  }) => {
+    const landingFixture = (n: number) => ({
+      id: `landing-${n}`,
+      reference: `LDG-2026-${String(n).padStart(5, "0")}`,
+      participant: {
+        id: "participant-demo",
+        displayName: `Synthetic Fisher ${n}`,
+        externalReference: null,
+        bmuMemberReference: null,
+        kefsFisherReference: null,
+        fishingLicenceReference: null,
+        membershipState: "unverified",
+        linkedToAccount: false,
+      },
+      occurredAt: "2026-11-06T07:00:00.000Z",
+      recordedAt: "2026-11-06T07:30:00.000Z",
+      reportedLate: false,
+      vesselType: null,
+      vesselLengthM: null,
+      registrationRef: null,
+      crewSize: null,
+      gearType: null,
+      gearCount: null,
+      fishingGround: null,
+      vesselOwnershipReference: null,
+      durationHours: null,
+      status: "verified",
+      revision: 1,
+      canVerify: false,
+      canCorrect: false,
+      canAnalyseSpecies: false,
+      reviewEvents: [],
+      batches: [
+        {
+          id: `batch-${n}`,
+          speciesName: "Demo reef fish",
+          grossKg: null,
+          tareKg: null,
+          netKg: 5,
+          measurementSource: "manual",
+          createdAt: "2026-11-06T07:30:00.000Z",
+        },
+      ],
+    });
+    const listQueries: string[] = [];
+    api.set("GET /api/v1/bmu/sites", async (route) => {
+      await route.fulfill({
+        json: {
+          items: [
+            {
+              id: "site-demo",
+              name: "Demo BMU station",
+              capabilities: ["landing_checker"],
+            },
+          ],
+        },
+      });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/participants", async (route) => {
+      await route.fulfill({ json: { items: [] } });
+    });
+    api.set("GET /api/v1/ops/sites/site-demo/landings", async (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const number = params.get("number");
+      if (number !== null) {
+        // The server resolves the site-scoped number; 7 exists here.
+        const found = ["LDG-2026-00007", "ldg-2026-7", "7"].includes(number);
+        await route.fulfill({
+          json: { items: found ? [landingFixture(7)] : [], nextCursor: null },
+        });
+        return;
+      }
+      listQueries.push(params.toString());
+      const page = params.get("cursor") ? [landingFixture(1)] : [];
+      await route.fulfill({
+        json: {
+          items: params.get("cursor")
+            ? page
+            : [landingFixture(3), landingFixture(2)],
+          hasMore: !params.get("cursor") && params.has("limit"),
+          nextCursor:
+            !params.get("cursor") && params.has("limit") ? "next-page" : null,
+          capabilities: ["landing_checker"],
+        },
+      });
+    });
+
+    await page.goto("/bmu-fixture");
+    await language(page, locale);
+    await page.getByRole("tab", { name: t("Records and history") }).click();
+    const lookup = page.getByRole("search");
+    await lookup
+      .getByLabel(t("Landing number, for example LDG-2026-00007 or 7"))
+      .fill("not a number");
+    await lookup.getByRole("button", { name: t("Find"), exact: true }).click();
+    await expect(
+      lookup.getByText(
+        t("Enter a landing number such as LDG-2026-00007, or just 7."),
+      ),
+    ).toBeVisible();
+    await lookup
+      .getByLabel(t("Landing number, for example LDG-2026-00007 or 7"))
+      .fill("ldg-2026-7");
+    await lookup.getByRole("button", { name: t("Find"), exact: true }).click();
+    await expect(lookup.getByText("Synthetic Fisher 7")).toBeVisible();
+    await lookup
+      .getByLabel(t("Landing number, for example LDG-2026-00007 or 7"))
+      .fill("LDG-2026-00099");
+    await lookup.getByRole("button", { name: t("Find"), exact: true }).click();
+    await expect(
+      lookup.getByText(
+        t("No record {number} was found at this site.", {
+          number: "LDG-2026-00099",
+        }),
+      ),
+    ).toBeVisible();
+
+    await page.getByLabel(t("Landing status")).selectOption("verified");
+    await page.getByLabel(t("Species contains")).fill("reef");
+    await page.getByRole("button", { name: t("Apply filters") }).click();
+    await expect
+      .poll(() => listQueries.at(-1))
+      .toBe("status=verified&species=reef&limit=25");
+    await page.getByRole("button", { name: t("Load more records") }).click();
+    await expect(page.getByText("Synthetic Fisher 1")).toBeVisible();
+    expect(listQueries.at(-1)).toContain("cursor=next-page");
+    await expect(
+      page.getByRole("button", { name: t("Load more records") }),
+    ).toHaveCount(0);
+    await evidence(page, `${locale}-bmu-lookup-filters`);
+  });
   test(`${locale}: human-reviewed waste evidence can prepare and download a referral without sending it`, async ({
     page,
     api,

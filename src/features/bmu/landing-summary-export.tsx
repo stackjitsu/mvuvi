@@ -4,7 +4,16 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
-export function LandingSummaryExport({ siteId }: { siteId: string }) {
+export function LandingSummaryExport({
+  siteId,
+  status = "",
+  species = "",
+}: {
+  siteId: string;
+  /** Optional landing-list filters applied to the export as well. */
+  status?: string;
+  species?: string;
+}) {
   const { t } = useReporterLocale();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -14,6 +23,8 @@ export function LandingSummaryExport({ siteId }: { siteId: string }) {
     setState("loading");
     try {
       const query = new URLSearchParams({ from, to, format: "csv" });
+      if (status) query.set("status", status);
+      if (species.trim()) query.set("species", species.trim());
       const response = await fetch(
         `/api/v1/ops/sites/${encodeURIComponent(siteId)}/landing-summary?${query}`,
         { credentials: "same-origin" },
@@ -41,6 +52,11 @@ export function LandingSummaryExport({ siteId }: { siteId: string }) {
           "Choose up to 366 days. Export separates record status, species and weight source; it does not include fisher finances or send data externally.",
         )}
       </p>
+      {(status || species.trim()) && (
+        <p className="mt-2 text-sm font-medium text-ink">
+          {t("The status and species filters above also apply to this export.")}
+        </p>
+      )}
       <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={submit}>
         <label className="text-sm font-semibold">
           {t("From date")}
