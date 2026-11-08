@@ -50,6 +50,11 @@ model User {
   acknowledgedSos       TripSosIncident[]            @relation("SosAcknowledger")
   reviewedZoneAlerts    TripZoneAlert[]              @relation("ZoneAlertReviewer")
   bmuReceipts           BmuMutationReceipt[]
+  droneRoutes           DroneRoute[]                 @relation("DroneRouteCreator")
+  droneFlights          DroneFlight[]                @relation("DroneFlightUploader")
+  droneImages           DroneImage[]                 @relation("DroneImageUploader")
+  tileCounts            TileCount[]                  @relation("TileCounter")
+  dronePresets          DroneCameraPreset[]          @relation("DronePresetCreator")
 
   @@map("user")
 }
@@ -350,6 +355,8 @@ model LandingSite {
   fixedPoints        EnvironmentalFixedPoint[]
   vessels            Vessel[]
   trips              Trip[]
+  droneRoutes        DroneRoute[]
+  droneFlights       DroneFlight[]
 
   @@map("landing_site")
 }
@@ -590,8 +597,13 @@ model EnvironmentalReferral {
   id                String                       @id @default(uuid())
   /// Official sequential record number shown to people instead of the internal id.
   recordNumber      Int                          @unique @default(autoincrement())
-  surveyId          String                       @unique
-  survey            EnvironmentalSurvey          @relation(fields: [surveyId], references: [id], onDelete: Restrict)
+  /// Exactly one source is set (database CHECK): a survey, or a drone flight plus a hotspot cell.
+  surveyId          String?                      @unique
+  survey            EnvironmentalSurvey?         @relation(fields: [surveyId], references: [id], onDelete: Restrict)
+  flightId          String?
+  flight            DroneFlight?                 @relation(fields: [flightId], references: [id], onDelete: Restrict)
+  /// 0.0005-degree hotspot cell key, e.g. "-8087:79336"; set only with flightId.
+  hotspotCellKey    String?
   preparedById      String
   preparedBy        User                         @relation(fields: [preparedById], references: [id], onDelete: Restrict)
   recipientCategory String
@@ -600,6 +612,7 @@ model EnvironmentalReferral {
   createdAt         DateTime                     @default(now()) @db.Timestamptz(3)
   events            EnvironmentalReferralEvent[]
 
+  @@unique([flightId, hotspotCellKey])
   @@index([preparedById, createdAt(sort: Desc)])
   @@map("environmental_referral")
 }
@@ -915,4 +928,172 @@ model TripZoneAlert {
   @@index([state])
   @@index([protectedAreaId])
   @@map("trip_zone_alert")
+}
+
+// ---------------------------------------------------------------------------
+// Drone waste surveys v1 (docs/contracts/drone-waste-surveys-v1.md).
+// People count waste on fixed pixel tiles of original drone photos. ML is off.
+
+model DroneCameraPreset {
+  id             String        @id @default(uuid())
+  label          String
+  sensorWidthMm  Float
+  sensorHeightMm Float
+  focalLengthMm  Float
+  imageWidthPx   Int
+  imageHeightPx  Int
+  /// manufacturer_spec | user_entered
+  source         String
+  /// Where the numbers came from.
+  sourceNote     String?
+  createdById    String?
+  createdBy      User?         @relation("DronePresetCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  routes         DroneRoute[]
+  flights        DroneFlight[]
+
+  @@map("drone_camera_preset")
+}
+
+/// One row per route revision. Revisions of the same route share lineageId
+/// (the id of revision 1); flights keep the revision row they used.
+model DroneRoute {
+  id              String            @id @default(uuid())
+  lineageId       String
+  siteId          String
+  site            LandingSite       @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  name            String
+  description     String?
+  /// GeoJSON LineString, [longitude, latitude] positions.
+  path            Json
+  altitudeM       Float
+  frontOverlapPct Int
+  sideOverlapPct  Int
+  cameraPresetId  String
+  cameraPreset    DroneCameraPreset @relation(fields: [cameraPresetId], references: [id], onDelete: Restrict)
+  createdById     String
+  createdBy       User              @relation("DroneRouteCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  /// Only the latest revision of a route is active.
+  active          Boolean           @default(true)
+  revision        Int               @default(1)
+  idempotencyKey  String
+  requestHash     String
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  flights         DroneFlight[]
+
+  @@unique([lineageId, revision])
+  @@unique([createdById, idempotencyKey])
+  @@index([siteId, active])
+  @@map("drone_route")
+}
+
+model DroneFlight {
+  id              String                  @id @default(uuid())
+  /// Official sequential record number, shown as FLT-YYYY-NNNNN.
+  recordNumber    Int                     @unique @default(autoincrement())
+  siteId          String
+  site            LandingSite             @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  /// Null for an ad hoc flight (excluded from before/after comparison).
+  routeId         String?
+  route           DroneRoute?             @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  routeRevision   Int?
+  cameraPresetId  String
+  cameraPreset    DroneCameraPreset       @relation(fields: [cameraPresetId], references: [id], onDelete: Restrict)
+  flownAt         DateTime                @db.Timestamptz(3)
+  pilotName       String
+  /// KCAA / KWS permit reference as typed; Mvuvi does not check permits.
+  permitReference String?
+  weatherNote     String?
+  /// uploading | ready_for_counting | counting | counted
+  status          String                  @default("uploading")
+  uploadedById    String
+  uploadedBy      User                    @relation("DroneFlightUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  idempotencyKey  String
+  requestHash     String
+  createdAt       DateTime                @default(now()) @db.Timestamptz(3)
+  images          DroneImage[]
+  referrals       EnvironmentalReferral[]
+
+  @@unique([uploadedById, idempotencyKey])
+  @@index([siteId, flownAt(sort: Desc)])
+  @@index([routeId])
+  @@map("drone_flight")
+}
+
+model DroneImage {
+  id                String      @id @default(uuid())
+  flightId          String
+  flight            DroneFlight @relation(fields: [flightId], references: [id], onDelete: Restrict)
+  /// PhotoStorage key; the original bytes are never altered.
+  storageKey        String      @unique
+  sha256            String
+  mediaType         String
+  bytes             Int
+  widthPx           Int
+  heightPx          Int
+  capturedAt        DateTime?   @db.Timestamptz(3)
+  latitude          Float?
+  longitude         Float?
+  relativeAltitudeM Float?
+  gimbalPitchDeg    Float?
+  yawDeg            Float?
+  /// exif_xmp | manual | none
+  metadataSource    String
+  /// Approximate ground footprint; null for oblique photos or missing altitude/preset.
+  footprintSqm      Float?
+  gsdCmPerPx        Float?
+  uploadedById      String
+  uploadedBy        User        @relation("DroneImageUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  idempotencyKey    String
+  requestHash       String
+  createdAt         DateTime    @default(now()) @db.Timestamptz(3)
+  tiles             DroneTile[]
+
+  @@unique([flightId, sha256])
+  @@unique([uploadedById, idempotencyKey])
+  @@index([flightId, createdAt])
+  @@map("drone_image")
+}
+
+/// A pixel rectangle over the original image; no new image file is made.
+model DroneTile {
+  id       String      @id @default(uuid())
+  imageId  String
+  image    DroneImage  @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  row      Int
+  col      Int
+  x        Int
+  y        Int
+  widthPx  Int
+  heightPx Int
+  areaSqm  Float?
+  counts   TileCount[]
+
+  @@unique([imageId, row, col])
+  @@map("drone_tile")
+}
+
+/// Append-only. Round 1 is the first count; round 2 is the check by a
+/// different person. A correction appends a new row for the same round.
+model TileCount {
+  id             String    @id @default(uuid())
+  tileId         String
+  tile           DroneTile @relation(fields: [tileId], references: [id], onDelete: Restrict)
+  countedById    String
+  countedBy      User      @relation("TileCounter", fields: [countedById], references: [id], onDelete: Restrict)
+  round          Int
+  /// {plastic_bottle, plastic_bag, fishing_gear, foam, other} -> integer
+  categories     Json
+  /// [{x, y, category}] in original image pixels
+  points         Json
+  noWaste        Boolean   @default(false)
+  unusable       Boolean   @default(false)
+  unusableReason String?
+  idempotencyKey String
+  requestHash    String
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([countedById, idempotencyKey])
+  @@index([tileId, round, createdAt])
+  @@map("tile_count")
 }

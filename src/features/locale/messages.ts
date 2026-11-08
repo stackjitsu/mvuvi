@@ -12,6 +12,10 @@ import {
   analyticsEnglish,
   analyticsSwahili,
 } from "@/features/trips/trip-analytics-messages";
+import {
+  droneEnglish,
+  droneSwahili,
+} from "@/features/environment/drone-messages";
 
 export type Locale = "en" | "sw";
 
@@ -21,6 +25,7 @@ const englishMessages = {
   ...bmuEnglish,
   ...zoneAlertEnglish,
   ...analyticsEnglish,
+  ...droneEnglish,
   "Open map": "Open map",
   "Close map": "Close map",
   "Loading map…": "Loading map…",
@@ -2138,6 +2143,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...bmuSwahili,
   ...zoneAlertSwahili,
   ...analyticsSwahili,
+  ...droneSwahili,
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",
   "Loading map…": "Inapakia ramani…",
