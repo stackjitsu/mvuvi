@@ -47,6 +47,11 @@ import {
   LandingCaptureWizard,
   type LandingToCorrect,
 } from "./landing-capture-wizard";
+import {
+  SosAlerts,
+  TripsSection,
+  useSiteTrips,
+} from "@/features/trips/bmu-trips";
 
 const RECORDS_PAGE_SIZE = 25;
 
@@ -103,6 +108,7 @@ type Landing = LandingToCorrect & {
   canAnalyseSpecies: boolean;
   reviewEvents: ReviewEvent[];
 };
+type WorkspaceView = "capture" | "approvals" | "records" | "trips";
 type ReviewDecision =
   "verify" | "return" | "approve_correction" | "reject_correction";
 
@@ -118,15 +124,14 @@ export function BmuWorkspace({
   const [landings, setLandings] = useState<Landing[]>([]);
   const [preferredParticipantId, setPreferredParticipantId] = useState("");
   const [editingLanding, setEditingLanding] = useState<Landing | null>(null);
-  const [activeView, setActiveView] = useState<
-    "capture" | "approvals" | "records"
-  >("capture");
+  const [activeView, setActiveView] = useState<WorkspaceView>("capture");
   const [selectedApprovalId, setSelectedApprovalId] = useState("");
   const [loadingSites, setLoadingSites] = useState(true);
   const [loadingData, setLoadingData] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const trips = useSiteTrips(siteId);
   // Records tab: filtered, cursor-paged list, separate from the default
   // list that feeds the approvals queue.
   const [filters, setFilters] =
@@ -565,11 +570,16 @@ export function BmuWorkspace({
         </p>
       ) : (
         <>
+          {siteId && trips.data && (
+            <SosAlerts
+              incidents={trips.data.incidents}
+              onChanged={() => void trips.reload()}
+              siteId={siteId}
+            />
+          )}
           <Tabs
             defaultValue="capture"
-            onValueChange={(value) =>
-              setActiveView(value as "capture" | "approvals" | "records")
-            }
+            onValueChange={(value) => setActiveView(value as WorkspaceView)}
             value={shownView}
           >
             <TabsList
@@ -589,6 +599,18 @@ export function BmuWorkspace({
               </TabsTrigger>
               <TabsTrigger value="records">
                 {t("Records and history")}
+              </TabsTrigger>
+              <TabsTrigger className="gap-2" value="trips">
+                {t("Trips")}
+                <Badge variant="secondary">
+                  {(
+                    trips.data?.items.filter(
+                      (trip) =>
+                        trip.status === "dispatched" ||
+                        trip.status === "overdue",
+                    ).length ?? 0
+                  ).toLocaleString(locale)}
+                </Badge>
               </TabsTrigger>
             </TabsList>
             {(error || notice) && (
@@ -897,6 +919,18 @@ export function BmuWorkspace({
                       </div>
                     </>
                   )}
+                </TabsContent>
+                <TabsContent className="space-y-3" value="trips">
+                  <TripsSection
+                    canRecord={canRecord}
+                    data={trips.data}
+                    error={trips.error}
+                    landings={landings}
+                    participants={participants}
+                    reload={trips.reload}
+                    siteId={siteId}
+                    vessels={trips.vessels}
+                  />
                 </TabsContent>
               </>
             )}
