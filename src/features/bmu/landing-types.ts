@@ -1,4 +1,4 @@
-import type { LandingToCorrect } from "./landing-capture-wizard";
+import type { LandingToCorrect } from "./landing-capture-form";
 
 export type Site = { id: string; name: string; capabilities: string[] };
 export type Participant = {

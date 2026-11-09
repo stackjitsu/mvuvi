@@ -39,6 +39,27 @@ export const bmuEnglish = {
     "The end date must be on or after the start date.",
   "The status and species filters above also apply to this export.":
     "The status and species filters above also apply to this export.",
+  "Enter the catch once at the station. A different authorised checker verifies it before it becomes an official record.":
+    "Enter the catch once at the station. A different authorised checker verifies it before it becomes an official record.",
+  "Only fishers registered at this station":
+    "Only fishers registered at this station",
+  "More trip details": "More trip details",
+  "Crew size, gear count, hours at sea, vessel length, registration and ownership references":
+    "Crew size, gear count, hours at sea, vessel length, registration and ownership references",
+  Optional: "Optional",
+  "Enter net weight, or gross and tare, in kg.":
+    "Enter net weight, or gross and tare, in kg.",
+  "Landing summary": "Landing summary",
+  "Net weight · {complete} of {total} batches complete":
+    "Net weight · {complete} of {total} batches complete",
+  "Not entered": "Not entered",
+  "Needs fixing": "Needs fixing",
+  "Fix the batches marked Needs fixing to save.":
+    "Fix the batches marked Needs fixing to save.",
+  "Saving gives the landing its LDG- number. A different checker then verifies it.":
+    "Saving gives the landing its LDG- number. A different checker then verifies it.",
+  Close: "Close",
+  "New fisher participant": "New fisher participant",
 } as const;
 
 export const bmuSwahili: Record<keyof typeof bmuEnglish, string> = {
@@ -81,4 +102,25 @@ export const bmuSwahili: Record<keyof typeof bmuEnglish, string> = {
     "Tarehe ya mwisho lazima iwe siku ya kuanza au baadaye.",
   "The status and species filters above also apply to this export.":
     "Vichujio vya hali na samaki vilivyo hapo juu vinatumika pia kwa usafirishaji huu.",
+  "Enter the catch once at the station. A different authorised checker verifies it before it becomes an official record.":
+    "Ingiza samaki mara moja kituoni. Mkaguzi mwingine aliyeidhinishwa anathibitisha kabla haijawa rekodi rasmi.",
+  "Only fishers registered at this station":
+    "Wavuvi waliosajiliwa katika kituo hiki pekee",
+  "More trip details": "Maelezo zaidi ya safari",
+  "Crew size, gear count, hours at sea, vessel length, registration and ownership references":
+    "Idadi ya wafanyakazi, idadi ya zana, saa baharini, urefu wa chombo, marejeo ya usajili na umiliki",
+  Optional: "Hiari",
+  "Enter net weight, or gross and tare, in kg.":
+    "Weka uzito halisi, au uzito ghafi na wa chombo tupu, kwa kg.",
+  "Landing summary": "Muhtasari wa kutua",
+  "Net weight · {complete} of {total} batches complete":
+    "Uzito halisi · makundi {complete} kati ya {total} yamekamilika",
+  "Not entered": "Haijawekwa",
+  "Needs fixing": "Inahitaji kurekebishwa",
+  "Fix the batches marked Needs fixing to save.":
+    "Rekebisha makundi yaliyoandikwa Inahitaji kurekebishwa ili kuhifadhi.",
+  "Saving gives the landing its LDG- number. A different checker then verifies it.":
+    "Kuhifadhi kunaipa kutua nambari yake ya LDG-. Kisha mkaguzi mwingine anaithibitisha.",
+  Close: "Funga",
+  "New fisher participant": "Mvuvi mshiriki mpya",
 };
