@@ -60,7 +60,7 @@ export function DroneRouteMap({
   useEffect(() => {
     if (!container.current) return;
     const styles = getComputedStyle(container.current);
-    const brand = styles.getPropertyValue("--color-brand").trim() || "#1b6b4a";
+    const brand = styles.getPropertyValue("--color-brand").trim() || "#1d6f86";
     let map: Map | null = null;
     let active = true;
     let timeout: ReturnType<typeof setTimeout> | undefined;

@@ -5,22 +5,22 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Mvuvi coast palette: limewash walls, harbour water, mangrove green,
+  /* Mvuvi coast palette: limewash walls, harbour-blue brand,
      hull-paint yellow for official record numbers. */
   --color-canvas: #f4f6f3;
   --color-surface: #ffffff;
   --color-surface-muted: #e9eeea;
   --color-ink: #0e3a45;
   --color-ink-muted: #55656b;
-  --color-brand: #1b6b4a;
-  --color-brand-strong: #12513a;
-  --color-brand-soft: #dcefe5;
+  --color-brand: #1d6f86;
+  --color-brand-strong: #155a6c;
+  --color-brand-soft: #dcedf1;
   --color-signal: #8a5a00;
   --color-danger: #b3261e;
   --color-border: #cfd8d4;
   --color-focus: #0e3a45;
   --color-ocean-deep: #0e3a45;
-  --color-seafoam: #dcefe5;
+  --color-seafoam: #dcedf1;
   --color-sand: #fff3c4;
   --color-reef: #b3261e;
   --color-water: #1d6f86;
@@ -58,13 +58,13 @@
   --card-foreground: #0e3a45;
   --popover: #ffffff;
   --popover-foreground: #0e3a45;
-  --primary: #1b6b4a;
+  --primary: #1d6f86;
   --primary-foreground: #ffffff;
   --secondary: #e9eeea;
   --secondary-foreground: #0e3a45;
   --muted: #e9eeea;
   --muted-foreground: #55656b;
-  --accent: #dcefe5;
+  --accent: #dcedf1;
   --accent-foreground: #0e3a45;
   --destructive: #b3261e;
   --border: #cfd8d4;
