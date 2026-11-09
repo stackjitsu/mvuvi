@@ -522,25 +522,27 @@ for (const locale of ["en", "sw"] as const) {
         kefsFisherReference: "KEFS-01",
       });
 
-    // Step 1: the new participant is preselected.
+    // One page: participant, trip, species and weights, then save.
+    // The new participant is preselected.
     await expect(page.getByLabel(t("Fisher participant"))).toHaveValue(
       "participant-demo",
     );
-    await page.getByRole("button", { name: t("Continue") }).click();
-    // Step 2: trip context; unknown values stay blank.
+    // Trip context; unknown values stay blank.
     await page.getByLabel(t("Landing date and time")).fill("2026-11-06T10:00");
-    await page.getByLabel(t("Crew size")).fill("3");
     await page.getByLabel(t("Fishing ground")).fill("Demo fishing ground");
+    await page.getByText(t("More trip details")).click();
+    await page.getByLabel(t("Crew size")).fill("3");
     await page.getByLabel(t("Duration (hours)")).fill("4.5");
-    await page.getByRole("button", { name: t("Continue") }).click();
-    // Step 3: species and weights.
+    // Species and weights; net is derived from gross minus tare.
     await page
       .getByLabel(t("Species name or local fish type"))
       .fill("Demo reef fish");
     await page.getByLabel(t("Gross weight (kg; optional)")).fill("13");
     await page.getByLabel(t("Tare weight (kg; optional)")).fill("0.5");
-    await page.getByRole("button", { name: t("Continue") }).click();
-    // Step 4: review and save.
+    const summary = page.getByRole("complementary", {
+      name: t("Landing summary"),
+    });
+    await expect(summary.getByText("12.5 " + t("kg")).first()).toBeVisible();
     await page
       .getByRole("button", { name: t("Save landing for checking") })
       .click();

@@ -7,19 +7,30 @@ import { useReporterLocale } from "@/features/locale/locale-provider";
 export function ParticipantForm({
   busy,
   onSubmit,
+  onClose,
 }: {
   busy: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onClose: () => void;
 }) {
   const { t } = useReporterLocale();
   return (
-    <details
-      className="rounded-xl border border-border bg-surface px-4 sm:px-5"
-      id="participant-form-details"
+    <section
+      aria-labelledby="participant-form-heading"
+      className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      id="participant-form"
     >
-      <summary className="flex min-h-12 cursor-pointer items-center text-base font-semibold text-ocean-deep">
-        {t("Add fisher participant")}
-      </summary>
+      <div className="flex items-center justify-between gap-3">
+        <h3
+          className="text-lg font-semibold text-ink"
+          id="participant-form-heading"
+        >
+          {t("New fisher participant")}
+        </h3>
+        <Button onClick={onClose} size="compact" type="button" variant="ghost">
+          {t("Close")}
+        </Button>
+      </div>
       <p className="mt-2 text-sm text-ink-muted">
         {t(
           "A Mvuvi account email is optional. Leave it blank for assisted service; the unlinked landing remains site-only and cannot appear in another fisher’s account.",
@@ -83,7 +94,7 @@ export function ParticipantForm({
           {busy ? t("Saving…") : t("Add participant")}
         </Button>
       </form>
-    </details>
+    </section>
   );
 }
 
@@ -105,10 +116,10 @@ function Field({
   step?: string;
 }) {
   return (
-    <label className="block text-sm font-medium text-ink">
+    <label className="block text-sm font-semibold text-ink">
       {label}
       <input
-        className="mt-1 min-h-11 w-full rounded-lg border border-border bg-surface px-3"
+        className="mt-1.5 block min-h-11 w-full rounded-[10px] border border-border bg-surface px-3 text-base font-normal"
         name={name}
         type={type}
         required={required}
