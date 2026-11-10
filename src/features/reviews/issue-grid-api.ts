@@ -1,7 +1,4 @@
 export type IssueLayer =
-  | "waste_verified"
-  | "waste_pending"
-  | "waste_rejected"
   | "observation_pollution"
   | "observation_hazard"
   | "observation_species_sighting"

@@ -7,7 +7,7 @@ export default async function ReviewIssueMapPage() {
   const identity = await requireReviewer();
   if (!identity) return <ReviewerForbidden />;
   return (
-    <ReviewerShell userId={identity.userId}>
+    <ReviewerShell>
       <ReviewerIssueMap />
     </ReviewerShell>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -9,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { MotionReveal } from "@/components/ui/motion-reveal";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
@@ -123,116 +121,5 @@ export function FisherAccountPreview() {
         </div>
       </Card>
     </section>
-  );
-}
-
-export function EnvironmentalWorkflowPreview() {
-  const { t } = useReporterLocale();
-  const [reviewed, setReviewed] = useState(false);
-  const [referralPrepared, setReferralPrepared] = useState(false);
-
-  function resetExample() {
-    setReviewed(false);
-    setReferralPrepared(false);
-  }
-
-  return (
-    <section aria-labelledby="environment-preview-title" className="space-y-5">
-      <header className="max-w-3xl space-y-2">
-        <Badge variant="warning">{t("Synthetic dashboard preview")}</Badge>
-        <h2
-          className="text-2xl font-semibold tracking-tight text-ocean-deep sm:text-3xl"
-          id="environment-preview-title"
-        >
-          {t("Environmental review walkthrough")}
-        </h2>
-        <p className="text-sm leading-6 text-ink-muted sm:text-base">
-          {t(
-            "Environmental intake and review are distinct. A prepared referral is not a sent referral.",
-          )}
-        </p>
-      </header>
-
-      <Card className="overflow-hidden">
-        <CardHeader className="border-b border-border bg-surface-muted/60">
-          <CardTitle as="h3">{t("Environmental workflow preview")}</CardTitle>
-          <CardDescription>
-            {t(
-              "These controls update only this local demo state. No model runs, evidence is saved, official decision is made, or referral is dispatched.",
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5 pt-5 sm:pt-6">
-          <div
-            aria-live="polite"
-            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-          >
-            <WorkflowStatus
-              description={t("Evidence source")}
-              status={t("Synthetic placeholder")}
-              variant="warning"
-            />
-            <WorkflowStatus
-              description={t("AI suggestion")}
-              status={t("Not run in this preview")}
-              variant="outline"
-            />
-            <WorkflowStatus
-              description={t("Human review")}
-              status={
-                reviewed ? t("Simulated in this page") : t("Awaiting demo step")
-              }
-              variant={reviewed ? "success" : "secondary"}
-            />
-            <WorkflowStatus
-              description={t("Referral status")}
-              status={
-                referralPrepared ? t("Prepared · not sent") : t("Not prepared")
-              }
-              variant={referralPrepared ? "warning" : "outline"}
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-            <Button
-              onClick={() => {
-                setReviewed(true);
-                setReferralPrepared(false);
-              }}
-              variant={reviewed ? "secondary" : "primary"}
-            >
-              {t("Simulate human review")}
-            </Button>
-            <Button
-              disabled={!reviewed}
-              onClick={() => setReferralPrepared(true)}
-              variant="secondary"
-            >
-              {t("Prepare referral preview")}
-            </Button>
-            <Button onClick={resetExample} variant="quiet">
-              {t("Reset this example")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </section>
-  );
-}
-
-function WorkflowStatus({
-  description,
-  status,
-  variant,
-}: {
-  description: string;
-  status: string;
-  variant: "outline" | "secondary" | "success" | "warning";
-}) {
-  return (
-    <div className="flex min-h-28 flex-col items-start justify-between gap-4 rounded-xl border border-border bg-canvas/70 p-4">
-      <p className="text-sm font-semibold text-ink-muted">{description}</p>
-      <Badge variant={variant}>{status}</Badge>
-    </div>
   );
 }

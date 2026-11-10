@@ -80,45 +80,23 @@ describe("application auth contract and harness manifest", () => {
     expect(apiContract).toContain("HttpOnly");
   });
 
-  it("publishes the coordinated classification and owner-retry contract", () => {
+  it("publishes the field-input, reviewer and issue-grid contract", () => {
     for (const field of [
-      "classification.status",
-      "classification.attempts",
-      "classification.suggestion",
-      "lastError.code",
-      "classification.retryAvailable",
-      "POST /api/v1/reports/{reportId}/classification/retry",
-      "202 Accepted",
       "POST /api/v1/observations",
       "GET /api/v1/observations/{observationId}/photo",
       "POST /api/v1/catches",
-      "GET /api/v1/reviewer/reports",
-      "POST /api/v1/reviewer/reports/{reportId}/reviews",
-      "review.status",
-      "not_reviewed",
-      "verified",
-      "rejected",
+      "returns `410`",
       "reviewer:provision",
-      "GET /api/v1/reviewer/reports/{reportId}/events",
-      "POST /api/v1/reviewer/reports/{reportId}/events",
-      "410 REVIEW_ENDPOINT_RETIRED",
-      "GET /api/v1/reports/{reportId}/review",
       "GET /api/v1/reviewer/issues/grid?fromMonth=YYYY-MM&toMonth=YYYY-MM",
-      "GET /api/v1/reviewer/issues/grid",
-      "fromMonth=YYYY-MM&toMonth=YYYY-MM",
       "Africa/Nairobi",
       "1 km Web Mercator cells",
       "five distinct reporters",
       "Catch/sales records and AI predictions are excluded.",
-      "waste_verified",
       "observation_species_sighting",
-      "never includes report IDs, reporter IDs, descriptions, photos, or precise reporter coordinates",
+      "never includes record IDs, reporter IDs, descriptions, photos, or precise reporter coordinates",
     ]) {
       expect(apiContract).toContain(field);
     }
-    expect(apiContract).toContain("raw provider errors");
-    expect(apiContract).toContain(
-      "Mock taxonomy, model identifiers, and score semantics are fixture-only",
-    );
+    expect(apiContract).not.toContain("waste_verified");
   });
 });

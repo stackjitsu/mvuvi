@@ -82,7 +82,7 @@ jobs:
         run: npm run build
 
   browser:
-    name: Synthetic browser checks (API fixtures and real offline worker)
+    name: Synthetic browser checks (API fixtures)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -110,9 +110,6 @@ jobs:
 
       - name: Run browser interactions and capture synthetic screenshots
         run: npm run browser
-
-      - name: Run production offline service-worker checks
-        run: npm run browser:offline
 
       - name: Retain synthetic screenshots and failure diagnostics
         if: ${{ always() && !cancelled() }}
@@ -168,20 +165,16 @@ jobs:
       - name: Run PostgreSQL integration suites
         env:
           RUN_POSTGRES_AUTH_INTEGRATION: "1"
-          RUN_POSTGRES_REPORT_INTEGRATION: "1"
           RUN_POSTGRES_FIELD_INPUTS_INTEGRATION: "1"
-          RUN_POSTGRES_CLASSIFICATION_INTEGRATION: "1"
         run: |
           mkdir -p /tmp/opencode
           npx vitest run --maxWorkers=1 \
             tests/auth/reporter-authentication.integration.test.ts \
-            tests/reports/report-persistence.integration.test.ts \
-            tests/reports/field-inputs.integration.test.ts \
-            tests/reports/classification-recovery.integration.test.ts
+            tests/reports/field-inputs.integration.test.ts
 
   review-postgres-integration:
-    name: Reviewer PostgreSQL integration tests (disposable database)
-    # Opt-in acceptance only: never run the review/grid SQL suites on ordinary
+    name: Issue-grid PostgreSQL integration test (disposable database)
+    # Opt-in acceptance only: never run the issue-grid SQL suite on ordinary
     # pushes. A maintainer must dispatch the workflow with the repository
     # variable RUN_REVIEW_POSTGRES_INTEGRATION=true after authorizing a
     # disposable target. The service database name and acknowledgement below
@@ -227,12 +220,10 @@ jobs:
       - name: Apply Prisma migrations
         run: npm run db:deploy
 
-      - name: Run reviewer and issue-grid integration suites
+      - name: Run the issue-grid integration suite
         env:
-          RUN_POSTGRES_REVIEW_INTEGRATION: "1"
           RUN_POSTGRES_ISSUE_GRID_INTEGRATION: "1"
         run: |
           mkdir -p /tmp/opencode
           npx vitest run --maxWorkers=1 \
-            tests/reviews/postgres.integration.test.ts \
             tests/reports/issue-grid.integration.test.ts

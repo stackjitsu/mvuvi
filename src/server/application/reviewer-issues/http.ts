@@ -2,7 +2,7 @@ import {
   ReviewerAuthorizationError,
   type ReviewerIdentity,
 } from "@/server/auth/reviewer-identity";
-import { ApplicationApiError } from "../reports/errors";
+import { ApplicationApiError } from "../shared/errors";
 import {
   createIssueGridService,
   PrismaIssueGridRepository,

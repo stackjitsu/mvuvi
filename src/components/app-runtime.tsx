@@ -6,25 +6,21 @@ import { Toaster } from "@/components/ui/sonner";
 
 export function AppRuntime({ children }: { children: ReactNode }) {
   useEffect(() => {
+    // The offline worker only kept waste-report drafts and was removed with
+    // that feature. Unregister any copy a browser installed earlier.
     if (!("serviceWorker" in navigator)) return;
-    if (process.env.NODE_ENV !== "production") {
-      void navigator.serviceWorker
-        .getRegistrations()
-        .then((registrations) =>
-          Promise.all(
-            registrations
-              .filter(
-                (registration) =>
-                  registration.scope === `${window.location.origin}/`,
-              )
-              .map((registration) => registration.unregister()),
-          ),
-        )
-        .catch(() => undefined);
-      return;
-    }
     void navigator.serviceWorker
-      .register("/service-worker.js", { scope: "/" })
+      .getRegistrations()
+      .then((registrations) =>
+        Promise.all(
+          registrations
+            .filter(
+              (registration) =>
+                registration.scope === `${window.location.origin}/`,
+            )
+            .map((registration) => registration.unregister()),
+        ),
+      )
       .catch(() => undefined);
   }, []);
 

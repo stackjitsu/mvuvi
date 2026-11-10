@@ -23,19 +23,12 @@ describe("production issue-grid SQL (no database)", () => {
     );
   });
 
-  it("uses current canonical decision state, never frozen history, classification or ML status", async () => {
+  it("reads only field observations, never removed waste reports or review state", async () => {
     const { text } = await captureIssueGridSql();
-    expect(text).toContain(
-      'LEFT JOIN report_review_state rs ON rs."reportId" = r.id',
-    );
-    expect(text).toContain("WHEN rs.state = 'verified' THEN 'waste_verified'");
-    expect(text).toContain("WHEN rs.state = 'rejected' THEN 'waste_rejected'");
-    expect(text).toContain("ELSE 'waste_pending'");
+    expect(text).toContain("FROM field_observation o");
     expect(text).not.toMatch(
-      /\breport_review\b|ReviewDecision|review_event|classification|latest_reviews/i,
+      /FROM report\b|report_review|review_event|classification|waste_/i,
     );
-    // Classification-only events preserve rs.state; reversals change it. Grid
-    // reads the projection afresh each call, not an old decision/archive cache.
     expect(text).not.toMatch(/DISTINCT ON|ORDER BY.*createdAt|INNER JOIN/i);
   });
 
@@ -44,18 +37,13 @@ describe("production issue-grid SQL (no database)", () => {
     expect(bindings).toEqual([
       new Date("2026-09-30T21:00:00.000Z"),
       new Date("2026-11-30T21:00:00.000Z"),
-      new Date("2026-09-30T21:00:00.000Z"),
-      new Date("2026-11-30T21:00:00.000Z"),
       5,
     ]);
-    expect(text).toContain('r."observedAt" >= $1');
-    expect(text).toContain('r."observedAt" < $2');
-    expect(text).toContain('o."observedAt" >= $3');
-    expect(text).toContain('o."observedAt" < $4');
+    expect(text).toContain('o."observedAt" >= $1');
+    expect(text).toContain('o."observedAt" < $2');
     expect(text).toContain("observed_at AT TIME ZONE 'Africa/Nairobi'");
     expect(text).toContain("GROUP BY month, layer, cell_x, cell_y");
-    expect(text).toContain('HAVING count(DISTINCT "reporterId") >= $5');
-    expect(text).toContain("UNION ALL");
+    expect(text).toContain('HAVING count(DISTINCT "reporterId") >= $3');
     expect(text).toContain("('observation_' || o.kind) AS layer");
     const output = text.slice(text.lastIndexOf("SELECT"));
     expect(output).not.toMatch(
@@ -69,7 +57,7 @@ describe("production issue-grid SQL (no database)", () => {
         return [
           {
             month: "2026-10",
-            layer: "waste_verified",
+            layer: "observation_pollution",
             cellX: 4419,
             cellY: -451,
             reportCount: 8n,

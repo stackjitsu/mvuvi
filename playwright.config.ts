@@ -25,7 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node tests/browser/isolated-server.mjs",
-    url: "http://127.0.0.1:3107/offline",
+    url: "http://127.0.0.1:3107/fisher-dashboard-fixture",
     reuseExistingServer: false,
     timeout: 120_000,
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },

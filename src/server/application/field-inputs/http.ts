@@ -2,7 +2,7 @@ import {
   ReporterAuthorizationError,
   type ReporterIdentity,
 } from "@/server/auth/reporter-identity";
-import { ApplicationApiError } from "../reports/errors";
+import { ApplicationApiError } from "../shared/errors";
 import type { FieldInputService } from "./service";
 import {
   toCatchRepresentation,

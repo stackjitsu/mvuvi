@@ -8,53 +8,38 @@ datasource db {
 }
 
 model User {
-  id                    String                       @id
-  name                  String
-  email                 String                       @unique
-  emailVerified         Boolean                      @default(false)
-  image                 String?
-  role                  String                       @default("reporter")
-  createdAt             DateTime                     @default(now())
-  updatedAt             DateTime                     @updatedAt
-  sessions              Session[]
-  accounts              Account[]
-  reports               Report[]
-  reportReviews         LegacyReportReview[]         @relation("ReportReviews")
-  reviewEvents          ReviewEvent[]
-  roleAudits            ReviewerProvisionAudit[]
-  fieldObservations     FieldObservation[]
-  catchRecords          CatchRecord[]
-  siteAssignments       SiteAssignment[]
-  fisherProfiles        LandingParticipant[]
-  recordedLandings      Landing[]                    @relation("LandingRecorder")
-  verifiedLandings      Landing[]                    @relation("LandingVerifier")
-  landingBatches        LandingBatch[]
-  landingBatchCosts     LandingBatchCost[]
-  fisherProfile         FisherProfile?
-  uploadedSurveys       EnvironmentalSurvey[]        @relation("SurveyUploader")
-  reviewedSurveys       EnvironmentalSurvey[]        @relation("SurveyReviewer")
-  preparedReferrals     EnvironmentalReferral[]
-  referralEvents        EnvironmentalReferralEvent[]
-  environmentalVisits   EnvironmentalVisit[]
-  saleStatusesSet       LandingBatch[]               @relation("SaleStatusSetter")
-  landingReviewEvents   LandingReviewEvent[]
-  assistanceRequests    AssistanceRequest[]
-  environmentalAnalyses EnvironmentalAnalysis[]
-  speciesAnalyses       SpeciesAnalysis[]            @relation("SpeciesAnalysisRequester")
-  speciesSelections     SpeciesAnalysis[]            @relation("SpeciesAnalysisSelector")
-  receivedBinTelemetry  WasteBinTelemetry[]          @relation("WasteBinTelemetryReceiver")
-  registeredVessels     Vessel[]                     @relation("VesselRegistrar")
-  pairedTrackers        TrackerDevice[]              @relation("TrackerPairer")
-  dispatchedTrips       Trip[]                       @relation("TripDispatcher")
-  closedTrips           Trip[]                       @relation("TripCloser")
-  acknowledgedSos       TripSosIncident[]            @relation("SosAcknowledger")
-  reviewedZoneAlerts    TripZoneAlert[]              @relation("ZoneAlertReviewer")
-  bmuReceipts           BmuMutationReceipt[]
-  droneRoutes           DroneRoute[]                 @relation("DroneRouteCreator")
-  droneFlights          DroneFlight[]                @relation("DroneFlightUploader")
-  droneImages           DroneImage[]                 @relation("DroneImageUploader")
-  tileCounts            TileCount[]                  @relation("TileCounter")
-  dronePresets          DroneCameraPreset[]          @relation("DronePresetCreator")
+  id                  String                   @id
+  name                String
+  email               String                   @unique
+  emailVerified       Boolean                  @default(false)
+  image               String?
+  role                String                   @default("reporter")
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  roleAudits          ReviewerProvisionAudit[]
+  fieldObservations   FieldObservation[]
+  catchRecords        CatchRecord[]
+  siteAssignments     SiteAssignment[]
+  fisherProfiles      LandingParticipant[]
+  recordedLandings    Landing[]                @relation("LandingRecorder")
+  verifiedLandings    Landing[]                @relation("LandingVerifier")
+  landingBatches      LandingBatch[]
+  landingBatchCosts   LandingBatchCost[]
+  fisherProfile       FisherProfile?
+  saleStatusesSet     LandingBatch[]           @relation("SaleStatusSetter")
+  landingReviewEvents LandingReviewEvent[]
+  assistanceRequests  AssistanceRequest[]
+  speciesAnalyses     SpeciesAnalysis[]        @relation("SpeciesAnalysisRequester")
+  speciesSelections   SpeciesAnalysis[]        @relation("SpeciesAnalysisSelector")
+  registeredVessels   Vessel[]                 @relation("VesselRegistrar")
+  pairedTrackers      TrackerDevice[]          @relation("TrackerPairer")
+  dispatchedTrips     Trip[]                   @relation("TripDispatcher")
+  closedTrips         Trip[]                   @relation("TripCloser")
+  acknowledgedSos     TripSosIncident[]        @relation("SosAcknowledger")
+  reviewedZoneAlerts  TripZoneAlert[]          @relation("ZoneAlertReviewer")
+  bmuReceipts         BmuMutationReceipt[]
 
   @@map("user")
 }
@@ -104,70 +89,6 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
-}
-
-enum ClassificationJobStatus {
-  queued
-  processing
-  result_ready
-  needs_review
-  failed
-}
-
-model Report {
-  id                     String               @id @default(uuid())
-  reporterId             String
-  reporter               User                 @relation(fields: [reporterId], references: [id], onDelete: Restrict)
-  observedAt             DateTime             @db.Timestamptz(3)
-  submittedAt            DateTime             @default(now()) @db.Timestamptz(3)
-  description            String?
-  latitude               Float
-  longitude              Float
-  locationSource         String               @default("manual_entry")
-  locationAccuracyMeters Float?
-  correctionOfId         String?
-  correctionOf           Report?              @relation("ReportCorrections", fields: [correctionOfId], references: [id], onDelete: Restrict)
-  corrections            Report[]             @relation("ReportCorrections")
-  photoStorageKey        String               @unique
-  photoMediaType         String
-  photoSha256            String
-  idempotencyKey         String
-  requestHash            String
-  classificationJob      ClassificationJob?
-  reviews                LegacyReportReview[]
-  review                 ReportReviewState?
-  reviewEvents           ReviewEvent[]
-
-  @@unique([reporterId, idempotencyKey])
-  @@index([reporterId, submittedAt(sort: Desc), id(sort: Desc)])
-  @@index([correctionOfId])
-  @@index([submittedAt, id])
-  @@map("report")
-}
-
-enum ReviewDecision {
-  verified
-  rejected
-}
-
-model LegacyReportReview {
-  importedEvent       ReviewEvent?
-  id                  String         @id @default(uuid())
-  reportId            String
-  report              Report         @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  reviewerId          String
-  reviewer            User           @relation("ReportReviews", fields: [reviewerId], references: [id], onDelete: Restrict)
-  decision            ReviewDecision
-  humanClassification String?
-  reason              String
-  idempotencyKey      String
-  requestHash         String
-  createdAt           DateTime       @default(now()) @db.Timestamptz(3)
-
-  @@unique([reviewerId, idempotencyKey])
-  @@index([reportId, createdAt(sort: Desc)])
-  @@index([reviewerId, createdAt(sort: Desc)])
-  @@map("report_review")
 }
 
 model FieldObservation {
@@ -220,93 +141,7 @@ model CatchRecord {
   @@map("catch_record")
 }
 
-model ClassificationJob {
-  id                 String                  @id @default(uuid())
-  reportId           String                  @unique
-  report             Report                  @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  status             ClassificationJobStatus @default(queued)
-  attempts           Int                     @default(0)
-  attemptStartedAt   DateTime?               @db.Timestamptz(3)
-  nextAttemptAt      DateTime?               @db.Timestamptz(3)
-  completedAt        DateTime?               @db.Timestamptz(3)
-  result             Json?
-  lastErrorCode      String?
-  lastErrorMessage   String?
-  lastErrorRetryable Boolean?
-  createdAt          DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime                @updatedAt @db.Timestamptz(3)
-  attemptHistory     ClassificationAttempt[]
-
-  @@index([status, createdAt])
-  @@index([status, nextAttemptAt])
-  @@map("classification_job")
-}
-
-model ClassificationAttempt {
-  id              String            @id @default(uuid())
-  jobId           String
-  job             ClassificationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  attemptNumber   Int
-  startedAt       DateTime          @db.Timestamptz(3)
-  finishedAt      DateTime?         @db.Timestamptz(3)
-  outcome         String?
-  errorCode       String?
-  errorMessage    String?
-  retryable       Boolean?
-  durationMs      Int?
-  contractVersion String?
-  modelId         String?
-  modelVersion    String?
-  result          Json?
-
-  @@unique([jobId, attemptNumber])
-  @@index([jobId, startedAt])
-  @@map("classification_attempt")
-}
-
 // Reverse-only review relations preserve existing scalar queries.
-
-model ReportReviewState {
-  reportId                     String  @id
-  report                       Report  @relation(fields: [reportId], references: [id], onDelete: Restrict)
-  revision                     Int     @default(0)
-  state                        String  @default("not_reviewed")
-  currentClassificationEventId String?
-  currentDecisionEventId       String?
-  summary                      Json
-
-  @@index([state, reportId])
-  @@map("report_review_state")
-}
-
-model ReviewEvent {
-  id                             String              @id
-  reportId                       String
-  report                         Report              @relation(fields: [reportId], references: [id], onDelete: Restrict)
-  actorUserId                    String
-  actor                          User                @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
-  revision                       Int
-  schemaVersion                  Int                 @default(1)
-  recordedAt                     DateTime            @db.Timestamptz(3)
-  humanClassification            String?
-  decisionOutcome                String?
-  decisionReason                 String?
-  supersedesDecisionEventId      String?
-  assessedClassificationEventId  String?
-  assessedClassificationRevision Int?
-  source                         String              @default("canonical")
-  legacyReviewId                 String?             @unique
-  legacyReview                   LegacyReportReview? @relation(fields: [legacyReviewId], references: [id], onDelete: Restrict)
-  idempotencyKey                 String?
-  requestHash                    String?
-  event                          Json
-
-  @@unique([reportId, revision])
-  @@unique([reportId, actorUserId, idempotencyKey])
-  @@unique([reportId, id])
-  @@unique([reportId, id, revision])
-  @@map("review_event")
-}
 
 model ReviewerProvisionAudit {
   id            String   @id
@@ -343,53 +178,17 @@ model FisherProfile {
 }
 
 model LandingSite {
-  id                 String                    @id @default(uuid())
+  id                 String               @id @default(uuid())
   name               String
-  createdAt          DateTime                  @default(now()) @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
   assignments        SiteAssignment[]
   participants       LandingParticipant[]
   landings           Landing[]
-  surveys            EnvironmentalSurvey[]
   assistanceRequests AssistanceRequest[]
-  binTelemetry       WasteBinTelemetry[]
-  fixedPoints        EnvironmentalFixedPoint[]
   vessels            Vessel[]
   trips              Trip[]
-  droneRoutes        DroneRoute[]
-  droneFlights       DroneFlight[]
 
   @@map("landing_site")
-}
-
-// A fixed observation point at a site, so repeat visits are comparable.
-model EnvironmentalFixedPoint {
-  id        String               @id @default(uuid())
-  siteId    String
-  site      LandingSite          @relation(fields: [siteId], references: [id], onDelete: Restrict)
-  label     String
-  createdAt DateTime             @default(now()) @db.Timestamptz(3)
-  visits    EnvironmentalVisit[]
-
-  @@unique([siteId, label])
-  @@map("environmental_fixed_point")
-}
-
-// One repeat visit: a reviewer's count over a standard area and method.
-model EnvironmentalVisit {
-  id           String                  @id @default(uuid())
-  pointId      String
-  point        EnvironmentalFixedPoint @relation(fields: [pointId], references: [id], onDelete: Restrict)
-  recordedById String
-  recordedBy   User                    @relation(fields: [recordedById], references: [id], onDelete: Restrict)
-  visitedAt    DateTime                @db.Timestamptz(3)
-  areaSqm      Decimal                 @db.Decimal(10, 2)
-  itemCount    Int
-  method       String
-  note         String?
-  recordedAt   DateTime                @default(now()) @db.Timestamptz(3)
-
-  @@index([pointId, visitedAt])
-  @@map("environmental_visit")
 }
 
 model SiteAssignment {
@@ -496,58 +295,6 @@ model AssistanceRequest {
   @@map("assistance_request")
 }
 
-model EnvironmentalSurvey {
-  id                        String                  @id @default(uuid())
-  /// Official sequential record number shown to people instead of the internal id.
-  recordNumber              Int                     @unique @default(autoincrement())
-  siteId                    String
-  site                      LandingSite             @relation(fields: [siteId], references: [id], onDelete: Restrict)
-  surveyReference           String
-  uploaderId                String
-  uploader                  User                    @relation("SurveyUploader", fields: [uploaderId], references: [id], onDelete: Restrict)
-  originalStorageKey        String                  @unique
-  idempotencyKey            String
-  requestHash               String
-  mediaType                 String
-  sha256                    String
-  capturedAt                DateTime?               @db.Timestamptz(3)
-  cameraLatitude            Float?
-  cameraLongitude           Float?
-  observationLatitude       Float?
-  observationLongitude      Float?
-  observationPositionStatus String                  @default("unknown")
-  observationAccuracyMeters Float?
-  reviewStatus              String                  @default("pending")
-  reviewedById              String?
-  reviewer                  User?                   @relation("SurveyReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
-  reviewedAt                DateTime?               @db.Timestamptz(3)
-  reviewSummary             String?
-  referral                  EnvironmentalReferral?
-  analyses                  EnvironmentalAnalysis[]
-  createdAt                 DateTime                @default(now()) @db.Timestamptz(3)
-
-  @@unique([uploaderId, idempotencyKey])
-  @@index([siteId, createdAt(sort: Desc)])
-  @@index([uploaderId, createdAt(sort: Desc)])
-  @@map("environmental_survey")
-}
-
-model EnvironmentalAnalysis {
-  id            String              @id @default(uuid())
-  surveyId      String
-  survey        EnvironmentalSurvey @relation(fields: [surveyId], references: [id], onDelete: Restrict)
-  requestedById String
-  requestedBy   User                @relation(fields: [requestedById], references: [id], onDelete: Restrict)
-  imageSha256   String
-  requestKey    String
-  result        Json
-  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
-
-  @@unique([surveyId, requestKey])
-  @@index([surveyId, createdAt(sort: Desc)])
-  @@map("environmental_analysis")
-}
-
 model LandingReviewEvent {
   id             String   @id @default(uuid())
   landingId      String
@@ -565,74 +312,6 @@ model LandingReviewEvent {
 
   @@index([landingId, createdAt(sort: Desc)])
   @@map("landing_review_event")
-}
-
-model WasteBinTelemetry {
-  id            String      @id @default(uuid())
-  siteId        String
-  site          LandingSite @relation(fields: [siteId], references: [id], onDelete: Restrict)
-  recordedById  String
-  recordedBy    User        @relation("WasteBinTelemetryReceiver", fields: [recordedById], references: [id], onDelete: Restrict)
-  source        String      @default("wokwi_simulated")
-  deviceId      String
-  assetRef      String
-  eventId       String
-  sequence      Int
-  sensorType    String
-  distanceCm    Float?
-  fillPercent   Float?
-  quality       String
-  calibration   Json
-  payload       Json
-  payloadSha256 String
-  capturedAt    DateTime?   @db.Timestamptz(3)
-  receivedAt    DateTime    @default(now()) @db.Timestamptz(3)
-
-  @@unique([siteId, deviceId, eventId])
-  @@index([siteId, assetRef, receivedAt(sort: Desc)])
-  @@map("waste_bin_telemetry")
-}
-
-model EnvironmentalReferral {
-  id                String                       @id @default(uuid())
-  /// Official sequential record number shown to people instead of the internal id.
-  recordNumber      Int                          @unique @default(autoincrement())
-  /// Exactly one source is set (database CHECK): a survey, or a drone flight plus a hotspot cell.
-  surveyId          String?                      @unique
-  survey            EnvironmentalSurvey?         @relation(fields: [surveyId], references: [id], onDelete: Restrict)
-  flightId          String?
-  flight            DroneFlight?                 @relation(fields: [flightId], references: [id], onDelete: Restrict)
-  /// 0.0005-degree hotspot cell key, e.g. "-8087:79336"; set only with flightId.
-  hotspotCellKey    String?
-  preparedById      String
-  preparedBy        User                         @relation(fields: [preparedById], references: [id], onDelete: Restrict)
-  recipientCategory String
-  summary           String
-  status            String                       @default("prepared")
-  createdAt         DateTime                     @default(now()) @db.Timestamptz(3)
-  events            EnvironmentalReferralEvent[]
-
-  @@unique([flightId, hotspotCellKey])
-  @@index([preparedById, createdAt(sort: Desc)])
-  @@map("environmental_referral")
-}
-
-// Append-only handoff trail. Records what the operator reports having done;
-// Mvuvi does not dispatch referrals.
-model EnvironmentalReferralEvent {
-  id         String                @id @default(uuid())
-  referralId String
-  referral   EnvironmentalReferral @relation(fields: [referralId], references: [id], onDelete: Restrict)
-  action     String
-  fromStatus String
-  toStatus   String
-  note       String?
-  actorId    String
-  actor      User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
-  createdAt  DateTime              @default(now()) @db.Timestamptz(3)
-
-  @@index([referralId, createdAt])
-  @@map("environmental_referral_event")
 }
 
 model LandingBatch {
@@ -933,167 +612,3 @@ model TripZoneAlert {
 // ---------------------------------------------------------------------------
 // Drone waste surveys v1 (docs/contracts/drone-waste-surveys-v1.md).
 // People count waste on fixed pixel tiles of original drone photos. ML is off.
-
-model DroneCameraPreset {
-  id             String        @id @default(uuid())
-  label          String
-  sensorWidthMm  Float
-  sensorHeightMm Float
-  focalLengthMm  Float
-  imageWidthPx   Int
-  imageHeightPx  Int
-  /// manufacturer_spec | user_entered
-  source         String
-  /// Where the numbers came from.
-  sourceNote     String?
-  createdById    String?
-  createdBy      User?         @relation("DronePresetCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
-  routes         DroneRoute[]
-  flights        DroneFlight[]
-
-  @@map("drone_camera_preset")
-}
-
-/// One row per route revision. Revisions of the same route share lineageId
-/// (the id of revision 1); flights keep the revision row they used.
-model DroneRoute {
-  id              String            @id @default(uuid())
-  lineageId       String
-  siteId          String
-  site            LandingSite       @relation(fields: [siteId], references: [id], onDelete: Restrict)
-  name            String
-  description     String?
-  /// GeoJSON LineString, [longitude, latitude] positions.
-  path            Json
-  altitudeM       Float
-  frontOverlapPct Int
-  sideOverlapPct  Int
-  cameraPresetId  String
-  cameraPreset    DroneCameraPreset @relation(fields: [cameraPresetId], references: [id], onDelete: Restrict)
-  createdById     String
-  createdBy       User              @relation("DroneRouteCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  /// Only the latest revision of a route is active.
-  active          Boolean           @default(true)
-  revision        Int               @default(1)
-  idempotencyKey  String
-  requestHash     String
-  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
-  flights         DroneFlight[]
-
-  @@unique([lineageId, revision])
-  @@unique([createdById, idempotencyKey])
-  @@index([siteId, active])
-  @@map("drone_route")
-}
-
-model DroneFlight {
-  id              String                  @id @default(uuid())
-  /// Official sequential record number, shown as FLT-YYYY-NNNNN.
-  recordNumber    Int                     @unique @default(autoincrement())
-  siteId          String
-  site            LandingSite             @relation(fields: [siteId], references: [id], onDelete: Restrict)
-  /// Null for an ad hoc flight (excluded from before/after comparison).
-  routeId         String?
-  route           DroneRoute?             @relation(fields: [routeId], references: [id], onDelete: Restrict)
-  routeRevision   Int?
-  cameraPresetId  String
-  cameraPreset    DroneCameraPreset       @relation(fields: [cameraPresetId], references: [id], onDelete: Restrict)
-  flownAt         DateTime                @db.Timestamptz(3)
-  pilotName       String
-  /// KCAA / KWS permit reference as typed; Mvuvi does not check permits.
-  permitReference String?
-  weatherNote     String?
-  /// uploading | ready_for_counting | counting | counted
-  status          String                  @default("uploading")
-  uploadedById    String
-  uploadedBy      User                    @relation("DroneFlightUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
-  idempotencyKey  String
-  requestHash     String
-  createdAt       DateTime                @default(now()) @db.Timestamptz(3)
-  images          DroneImage[]
-  referrals       EnvironmentalReferral[]
-
-  @@unique([uploadedById, idempotencyKey])
-  @@index([siteId, flownAt(sort: Desc)])
-  @@index([routeId])
-  @@map("drone_flight")
-}
-
-model DroneImage {
-  id                String      @id @default(uuid())
-  flightId          String
-  flight            DroneFlight @relation(fields: [flightId], references: [id], onDelete: Restrict)
-  /// PhotoStorage key; the original bytes are never altered.
-  storageKey        String      @unique
-  sha256            String
-  mediaType         String
-  bytes             Int
-  widthPx           Int
-  heightPx          Int
-  capturedAt        DateTime?   @db.Timestamptz(3)
-  latitude          Float?
-  longitude         Float?
-  relativeAltitudeM Float?
-  gimbalPitchDeg    Float?
-  yawDeg            Float?
-  /// exif_xmp | manual | none
-  metadataSource    String
-  /// Approximate ground footprint; null for oblique photos or missing altitude/preset.
-  footprintSqm      Float?
-  gsdCmPerPx        Float?
-  uploadedById      String
-  uploadedBy        User        @relation("DroneImageUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
-  idempotencyKey    String
-  requestHash       String
-  createdAt         DateTime    @default(now()) @db.Timestamptz(3)
-  tiles             DroneTile[]
-
-  @@unique([flightId, sha256])
-  @@unique([uploadedById, idempotencyKey])
-  @@index([flightId, createdAt])
-  @@map("drone_image")
-}
-
-/// A pixel rectangle over the original image; no new image file is made.
-model DroneTile {
-  id       String      @id @default(uuid())
-  imageId  String
-  image    DroneImage  @relation(fields: [imageId], references: [id], onDelete: Restrict)
-  row      Int
-  col      Int
-  x        Int
-  y        Int
-  widthPx  Int
-  heightPx Int
-  areaSqm  Float?
-  counts   TileCount[]
-
-  @@unique([imageId, row, col])
-  @@map("drone_tile")
-}
-
-/// Append-only. Round 1 is the first count; round 2 is the check by a
-/// different person. A correction appends a new row for the same round.
-model TileCount {
-  id             String    @id @default(uuid())
-  tileId         String
-  tile           DroneTile @relation(fields: [tileId], references: [id], onDelete: Restrict)
-  countedById    String
-  countedBy      User      @relation("TileCounter", fields: [countedById], references: [id], onDelete: Restrict)
-  round          Int
-  /// {plastic_bottle, plastic_bag, fishing_gear, foam, other} -> integer
-  categories     Json
-  /// [{x, y, category}] in original image pixels
-  points         Json
-  noWaste        Boolean   @default(false)
-  unusable       Boolean   @default(false)
-  unusableReason String?
-  idempotencyKey String
-  requestHash    String
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
-
-  @@unique([countedById, idempotencyKey])
-  @@index([tileId, round, createdAt])
-  @@map("tile_count")
-}

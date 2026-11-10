@@ -7,15 +7,11 @@ export const bmuEnglish = {
   "Find a record by number": "Find a record by number",
   "Landing number, for example LDG-2026-00007 or 7":
     "Landing number, for example LDG-2026-00007 or 7",
-  "Observation or referral number, for example ENV-2026-00004 or REF-2026-00002":
-    "Observation or referral number, for example ENV-2026-00004 or REF-2026-00002",
   Find: "Find",
   "Searching…": "Searching…",
   "Clear search": "Clear search",
   "Enter a landing number such as LDG-2026-00007, or just 7.":
     "Enter a landing number such as LDG-2026-00007, or just 7.",
-  "Enter an observation number such as ENV-2026-00004, a referral number such as REF-2026-00002, or just 4.":
-    "Enter an observation number such as ENV-2026-00004, a referral number such as REF-2026-00002, or just 4.",
   "No record {number} was found at this site.":
     "No record {number} was found at this site.",
   "The search could not be completed. Try again.":
@@ -69,15 +65,11 @@ export const bmuSwahili: Record<keyof typeof bmuEnglish, string> = {
   "Find a record by number": "Tafuta rekodi kwa nambari",
   "Landing number, for example LDG-2026-00007 or 7":
     "Nambari ya kutua, kwa mfano LDG-2026-00007 au 7",
-  "Observation or referral number, for example ENV-2026-00004 or REF-2026-00002":
-    "Nambari ya uchunguzi au rufaa, kwa mfano ENV-2026-00004 au REF-2026-00002",
   Find: "Tafuta",
   "Searching…": "Inatafuta…",
   "Clear search": "Futa utafutaji",
   "Enter a landing number such as LDG-2026-00007, or just 7.":
     "Weka nambari ya kutua kama LDG-2026-00007, au 7 tu.",
-  "Enter an observation number such as ENV-2026-00004, a referral number such as REF-2026-00002, or just 4.":
-    "Weka nambari ya uchunguzi kama ENV-2026-00004, nambari ya rufaa kama REF-2026-00002, au 4 tu.",
   "No record {number} was found at this site.":
     "Hakuna rekodi {number} iliyopatikana katika kituo hiki.",
   "The search could not be completed. Try again.":

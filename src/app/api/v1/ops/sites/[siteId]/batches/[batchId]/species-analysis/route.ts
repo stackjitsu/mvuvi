@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/db/client";
 import { POST as classifySpecies } from "@/app/api/species/classify/route";
-import { detectPhotoMediaType } from "@/server/application/reports/photo-signature";
+import { detectPhotoMediaType } from "@/server/application/shared/photo-signature";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,

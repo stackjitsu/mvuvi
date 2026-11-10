@@ -12,8 +12,6 @@ export const zoneAlertEnglish = {
     "Evidence for this BMU only: tracker positions reported inside a protected area. Mvuvi does not know the zoning rules, permits or what the crew was doing, and does not send this to anyone. Record what the BMU decided.",
   "Protected-area alerts could not be loaded.":
     "Protected-area alerts could not be loaded.",
-  "No reported positions inside protected areas.":
-    "No reported positions inside protected areas.",
   "Only current positions are checked; delayed or stale fixes are not.":
     "Only current positions are checked; delayed or stale fixes are not.",
   Synthetic: "Synthetic",
@@ -58,8 +56,6 @@ export const zoneAlertSwahili: Record<keyof typeof zoneAlertEnglish, string> = {
     "Ushahidi kwa BMU hii pekee: mahali palipotumwa na kifaa ndani ya eneo lililohifadhiwa. Mvuvi haijui sheria za eneo, vibali wala wahudumu walikuwa wakifanya nini, na haitumi taarifa hii kwa mtu yeyote. Rekodi uamuzi wa BMU.",
   "Protected-area alerts could not be loaded.":
     "Arifa za maeneo yaliyohifadhiwa hazikuweza kupakiwa.",
-  "No reported positions inside protected areas.":
-    "Hakuna mahali palipotumwa ndani ya maeneo yaliyohifadhiwa.",
   "Only current positions are checked; delayed or stale fixes are not.":
     "Mahali pa sasa pekee ndipo panakaguliwa; mahali palipochelewa au pa zamani hapakaguliwi.",
   Synthetic: "Bandia",

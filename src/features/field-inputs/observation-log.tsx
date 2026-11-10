@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { newUuidV4 } from "@/features/reports/report-draft-storage";
-import { isSupportedPhoto } from "@/features/reports/report-draft-validation";
-import { formatReportDate } from "@/features/reports/report-presentation";
+import { newUuidV4 } from "@/lib/uuid";
+import { isSupportedPhoto } from "@/lib/photo-file";
+import { formatDateTime } from "@/features/locale/format-date";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -430,7 +430,7 @@ export function ObservationLog({ readOnly = true }: { readOnly?: boolean }) {
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-                    {formatReportDate(item.observedAt, locale)}
+                    {formatDateTime(item.observedAt, locale)}
                   </p>
                   {item.speciesName ? (
                     <p className="mt-2 text-sm font-medium text-ink">

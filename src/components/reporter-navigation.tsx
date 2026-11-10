@@ -12,13 +12,7 @@ import { SecondaryNavigationLinks } from "./secondary-navigation-links";
 
 const toggleClass = buttonClassName("quiet", "icon", "shrink-0 text-ink-muted");
 
-export function ReporterNavigation({
-  email,
-  userId,
-}: {
-  email?: string;
-  userId: string;
-}) {
+export function ReporterNavigation({ email }: { email?: string }) {
   const { t } = useReporterLocale();
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,7 +34,7 @@ export function ReporterNavigation({
         <p className="break-words text-sm leading-6 text-ink-muted">
           {email ? t("Signed in as {email}", { email }) : t("Your account")}
         </p>
-        <SignOutButton userId={userId} />
+        <SignOutButton />
       </div>
     );
   }

@@ -69,11 +69,11 @@ export function ReportEntry() {
               className="mt-4 max-w-[18ch] text-4xl font-semibold leading-tight tracking-tight text-ocean-deep [text-wrap:balance] sm:text-5xl lg:text-6xl"
               id="public-entry-heading"
             >
-              {t("Better landing records. Clearer coastal evidence.")}
+              {t("Landing records, trips and sea conditions for coastal BMUs.")}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-ink-muted sm:text-lg sm:leading-8">
               {t(
-                "Mvuvi connects BMU-assisted landing records for fishers with a separate coastal-waste evidence workflow for environmental teams.",
+                "BMU staff record each landing, dispatch trips with boat trackers and see SOS alerts. Fishers can check their own landings.",
               )}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -94,11 +94,6 @@ export function ReportEntry() {
                 {t("Interactive demo")}
               </Link>
             </div>
-            <p className="mt-5 max-w-2xl border-l-4 border-brand bg-brand-soft px-4 py-3 text-sm leading-6 text-ink-muted sm:px-5">
-              {t(
-                "Fishers can use BMU-assisted landing records without collecting coastal-waste evidence. Staff and partners use separate, assigned workspaces.",
-              )}
-            </p>
           </div>
 
           <div className="motion-enter">
@@ -110,9 +105,6 @@ export function ReportEntry() {
               <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-5 sm:pb-7">
                 <span className="rounded-3xl border border-white/70 bg-surface/95 p-4 text-center shadow-sm sm:p-5">
                   <MvuviMark className="text-brand" size={48} />
-                  <p className="mt-2 text-lg font-semibold text-ocean-deep sm:text-xl">
-                    {t("Two workflows. One coastal focus.")}
-                  </p>
                 </span>
               </figcaption>
             </figure>
@@ -132,15 +124,13 @@ export function ReportEntry() {
               className="text-2xl font-semibold tracking-tight text-ocean-deep sm:text-3xl"
               id="workflows-heading"
             >
-              {t("Two separate workflows")}
+              {t("What Mvuvi does")}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
-              {t(
-                "Access depends on your account and assigned site. The two workflows do not share private fisher finance or environmental review decisions.",
-              )}
+              {t("Access depends on your account and assigned site.")}
             </p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <NicheCard
               icon="catch"
               title={t("BMU-assisted fish landings")}
@@ -149,10 +139,17 @@ export function ReportEntry() {
               )}
             />
             <NicheCard
-              icon="observation"
-              title={t("Coastal waste evidence")}
+              icon="shield"
+              title={t("Trips and SOS")}
               description={t(
-                "Assigned teams preserve original images, review observations and prepare referral files. Preparation does not send them.",
+                "The BMU records each departure with a boat tracker. An SOS from the boat shows on the home BMU’s screen.",
+              )}
+            />
+            <NicheCard
+              icon="observation"
+              title={t("Weather and sea conditions")}
+              description={t(
+                "Wind, waves and rain for the coming hours along the Kenyan coast, from ECMWF forecasts.",
               )}
             />
           </div>
@@ -182,7 +179,7 @@ function NicheCard({
   title,
   description,
 }: {
-  icon: "catch" | "observation";
+  icon: "catch" | "observation" | "shield";
   title: string;
   description: string;
 }) {

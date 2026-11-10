@@ -1,15 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  MapLocationPicker,
-  parseMapCoordinates,
-} from "@/features/reports/map-location-picker";
+import { MapLocationPicker, parseMapCoordinates } from "./map-location-picker";
 import {
   LocationCaptureError,
   locationCaptureErrorMessage,
   requestBrowserLocation,
-} from "@/features/reports/report-location";
+} from "./location";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { translateKnownOrFallback } from "@/features/locale/messages";
 

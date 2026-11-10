@@ -1,4 +1,4 @@
-import { validationError } from "../reports/errors";
+import { validationError } from "../shared/errors";
 
 export const ISSUE_GRID_SIZE_METERS = 1_000;
 export const MIN_DISTINCT_REPORTERS = 5;
@@ -7,9 +7,6 @@ const MAX_MONTHS_PER_QUERY = 12;
 const WEB_MERCATOR_RADIUS_METERS = 6_378_137;
 
 export type IssueLayer =
-  | "waste_verified"
-  | "waste_pending"
-  | "waste_rejected"
   | "observation_pollution"
   | "observation_hazard"
   | "observation_species_sighting"
@@ -114,23 +111,6 @@ export class PrismaIssueGridRepository implements IssueGridRepository {
     const rows = await prisma.$queryRaw<IssueGridDatabaseRow[]>`
       WITH issue_records AS (
         SELECT
-          r."reporterId",
-          r."observedAt" AS observed_at,
-          r.latitude,
-          r.longitude,
-          CASE
-            WHEN rs.state = 'verified' THEN 'waste_verified'
-            WHEN rs.state = 'rejected' THEN 'waste_rejected'
-            ELSE 'waste_pending'
-          END AS layer
-        FROM report r
-        LEFT JOIN report_review_state rs ON rs."reportId" = r.id
-        WHERE r."observedAt" >= ${range.from}
-          AND r."observedAt" < ${range.until}
-
-        UNION ALL
-
-        SELECT
           o."reporterId",
           o."observedAt" AS observed_at,
           o.latitude,
@@ -206,9 +186,6 @@ async function loadPrismaIssueGridClient(): Promise<PrismaIssueGridClient> {
 
 function isIssueLayer(value: string): value is IssueLayer {
   return (
-    value === "waste_verified" ||
-    value === "waste_pending" ||
-    value === "waste_rejected" ||
     value === "observation_pollution" ||
     value === "observation_hazard" ||
     value === "observation_species_sighting" ||
