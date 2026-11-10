@@ -21,6 +21,13 @@ const englishMessages = {
   ...bmuEnglish,
   ...zoneAlertEnglish,
   ...analyticsEnglish,
+  "Sign in to Mvuvi": "Sign in to Mvuvi",
+  "Use the email and password the Mvuvi team set up for you.":
+    "Use the email and password the Mvuvi team set up for you.",
+  "Account menu for {email}": "Account menu for {email}",
+  "Signed in as": "Signed in as",
+  "Weights are entered by hand; Mvuvi does not connect to a scale.":
+    "Weights are entered by hand; Mvuvi does not connect to a scale.",
   "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.":
     "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.",
   "Landing records, trips and sea conditions for coastal BMUs.":
@@ -47,10 +54,8 @@ const englishMessages = {
     "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.",
   "Select language": "Select language",
   Language: "Language",
-  "Mvuvi account": "Mvuvi account",
   "Please wait…": "Please wait…",
   "Mvuvi home": "Mvuvi home",
-  "Already registered?": "Already registered?",
   "Sign in": "Sign in",
   "Forgot password?": "Forgot password?",
   "Back to sign in": "Back to sign in",
@@ -60,9 +65,7 @@ const englishMessages = {
     "Your password has been changed. Sign in with your new password.",
   "That reset link may have expired. You can request another one below.":
     "That reset link may have expired. You can request another one below.",
-  "Check your inbox": "Check your inbox",
   "Verify your email": "Verify your email",
-  "Join Mvuvi": "Join Mvuvi",
   Name: "Name",
   "Email address": "Email address",
   Password: "Password",
@@ -77,23 +80,10 @@ const englishMessages = {
   "Password must be no more than 128 characters.":
     "Password must be no more than 128 characters.",
   "Passwords must match.": "Passwords must match.",
-  "Use 8–128 characters.": "Use 8–128 characters.",
-  "We could not create the account. Check your details and try again.":
-    "We could not create the account. Check your details and try again.",
-  "We could not create the account. Check your connection and try again.":
-    "We could not create the account. Check your connection and try again.",
-  "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.":
-    "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.",
-  "Create Mvuvi account": "Create Mvuvi account",
-  "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.":
-    "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.",
-  "Sign in to open your fishing, BMU or coastal-waste workspace.":
-    "Sign in to open your fishing, BMU or coastal-waste workspace.",
   "Choose a new password for your Mvuvi account.":
     "Choose a new password for your Mvuvi account.",
   "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.":
     "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.",
-  "Welcome back": "Welcome back",
   "Verify your email before signing in. Check your inbox for the verification link.":
     "Verify your email before signing in. Check your inbox for the verification link.",
   "This sign-in request came from an untrusted app address. Open Mvuvi at the approved URL or contact the local administrator.":
@@ -225,17 +215,13 @@ const englishMessages = {
   "Data terms and attribution": "Data terms and attribution",
   Waves: "Waves",
   Wind: "Wind",
-  "Field operations": "Field operations",
   "BMU station": "BMU station",
-  "BMU operations": "BMU operations",
   "BMU landing station": "BMU landing station",
   "BMU station sections": "BMU station sections",
   "Capture landing": "Capture landing",
   "Recorded at": "Recorded at",
   "Pending approvals": "Pending approvals",
   "Records and history": "Records and history",
-  "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
-    "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.",
   "Loading BMU sites…": "Loading BMU sites…",
   "Assigned BMU site": "Assigned BMU site",
   "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.":
@@ -278,37 +264,17 @@ const englishMessages = {
   "Record a landing": "Record a landing",
   "Record a landing to start the next check.":
     "Record a landing to start the next check.",
-  "Measurement source": "Measurement source",
   "Simulated reading": "Simulated reading",
   "Manual weight": "Manual weight",
   "This operator-entered name is saved on the landing. Model suggestions never replace it.":
     "This operator-entered name is saved on the landing. Model suggestions never replace it.",
   "Not measured": "Not measured",
-  "Manual entry and the local simulator do not connect to a physical scale.":
-    "Manual entry and the local simulator do not connect to a physical scale.",
-  "A simulator-only sample is synthetic and must not be treated as a field scale reading.":
-    "A simulator-only sample is synthetic and must not be treated as a field scale reading.",
-  "Generate simulated reading": "Generate simulated reading",
-  "Regenerate simulated reading": "Regenerate simulated reading",
-  "Sample generated — ready to save": "Sample generated — ready to save",
-  "Generate a simulated sample before continuing.":
-    "Generate a simulated sample before continuing.",
   "Gross weight must exceed tare weight.":
     "Gross weight must exceed tare weight.",
-  "Local simulator only": "Local simulator only",
   "Gear type": "Gear type",
   "Gear count": "Gear count",
   Gross: "Gross",
   Tare: "Tare",
-  "Mvuvi workspace": "Mvuvi workspace",
-  "Mvuvi coastal fisheries and environment":
-    "Mvuvi coastal fisheries and environment",
-  "Landing records and coastal evidence, with separate access.":
-    "Landing records and coastal evidence, with separate access.",
-  "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.":
-    "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.",
-  "Built around Kenya’s coastal fishing communities.":
-    "Built around Kenya’s coastal fishing communities.",
   "BMU-assisted fish landings": "BMU-assisted fish landings",
   "My fishing overview": "My fishing overview",
   "BMU-checked weights and your own sale and trip-cost notes.":
@@ -328,8 +294,6 @@ const englishMessages = {
   "My landings": "My landings",
   "More services": "More services",
   "Interactive demo": "Interactive demo",
-  "Assigned workspaces": "Assigned workspaces",
-  "Coastal operations": "Coastal operations",
   "Skip to main content": "Skip to main content",
   Attendant: "Attendant",
   Checker: "Checker",
@@ -379,9 +343,6 @@ const englishMessages = {
   "Trip length": "Trip length",
   "Waiting for a BMU checker": "Waiting for a BMU checker",
   "Weight entered by the BMU clerk": "Weight entered by the BMU clerk",
-  "fishers registered at this site": "fishers registered at this site",
-  "landings waiting for a checker": "landings waiting for a checker",
-  "recent landings shown": "recent landings shown",
   "{count} people": "{count} people",
   "{hours} hours": "{hours} hours",
   "{value} metres": "{value} metres",
@@ -868,6 +829,13 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...bmuSwahili,
   ...zoneAlertSwahili,
   ...analyticsSwahili,
+  "Sign in to Mvuvi": "Ingia kwenye Mvuvi",
+  "Use the email and password the Mvuvi team set up for you.":
+    "Tumia barua pepe na nenosiri ambalo timu ya Mvuvi ilikuwekea.",
+  "Account menu for {email}": "Menyu ya akaunti ya {email}",
+  "Signed in as": "Umeingia kama",
+  "Weights are entered by hand; Mvuvi does not connect to a scale.":
+    "Uzito unaingizwa kwa mkono; Mvuvi haiunganishwi na mizani.",
   "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.":
     "Mvuvi inasaidia wavuvi na timu za BMU kwa rekodi za kutua kwa samaki, safari na taarifa za pwani.",
   "Landing records, trips and sea conditions for coastal BMUs.":
@@ -894,10 +862,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Bofya ramani kuchagua eneo, au tumia sehemu za latitudo na longitudo hapa chini kwa kibodi yako. Thibitisha viwianishi kabla ya kuwasilisha.",
   "Select language": "Chagua lugha",
   Language: "Lugha",
-  "Mvuvi account": "Akaunti ya Mvuvi",
   "Please wait…": "Tafadhali subiri…",
   "Mvuvi home": "Ukurasa wa mwanzo wa Mvuvi",
-  "Already registered?": "Umesajiliwa tayari?",
   "Sign in": "Ingia",
   "Forgot password?": "Umesahau nenosiri?",
   "Back to sign in": "Rudi kwenye kuingia",
@@ -907,9 +873,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Nenosiri lako limebadilishwa. Ingia ukitumia nenosiri lako jipya.",
   "That reset link may have expired. You can request another one below.":
     "Kiungo hicho cha kuweka upya huenda kimeisha muda. Unaweza kuomba kingine hapa chini.",
-  "Check your inbox": "Angalia kikasha chako cha barua pepe",
   "Verify your email": "Thibitisha barua pepe yako",
-  "Join Mvuvi": "Jiunge na Mvuvi",
   Name: "Jina",
   "Email address": "Anwani ya barua pepe",
   Password: "Nenosiri",
@@ -924,23 +888,10 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Password must be no more than 128 characters.":
     "Nenosiri haliwezi kuwa na herufi au alama zaidi ya 128.",
   "Passwords must match.": "Manenosiri lazima yalingane.",
-  "Use 8–128 characters.": "Tumia herufi au alama 8–128.",
-  "We could not create the account. Check your details and try again.":
-    "Hatukuweza kufungua akaunti. Kagua taarifa zako kisha ujaribu tena.",
-  "We could not create the account. Check your connection and try again.":
-    "Hatukuweza kufungua akaunti. Kagua muunganisho wako kisha ujaribu tena.",
-  "Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately.":
-    "Tengeneza akaunti yako binafsi ya Mvuvi. Ruhusa za wafanyakazi wa BMU au mazingira lazima zitolewe kando.",
-  "Create Mvuvi account": "Tengeneza akaunti ya Mvuvi",
-  "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.":
-    "Ikiwa barua pepe hii inaweza kusajiliwa, kiungo cha uthibitisho kitatumwa. Fungua kiungo hicho ili uwashe akaunti yako ya Mvuvi, kisha uingie. Ruhusa za wafanyakazi wa BMU au mazingira hutolewa kando.",
-  "Sign in to open your fishing, BMU or coastal-waste workspace.":
-    "Ingia ili kufungua eneo lako la uvuvi, BMU au ushahidi wa taka za pwani.",
   "Choose a new password for your Mvuvi account.":
     "Chagua nenosiri jipya la akaunti yako ya Mvuvi.",
   "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.":
     "Fungua kiungo cha mara moja kilichotumwa kwenye barua pepe yako. Baada ya kuthibitisha, rudi hapa uingie kwenye Mvuvi.",
-  "Welcome back": "Karibu tena",
   "Verify your email before signing in. Check your inbox for the verification link.":
     "Thibitisha barua pepe yako kabla ya kuingia. Angalia kikasha chako upate kiungo cha uthibitisho.",
   "This sign-in request came from an untrusted app address. Open Mvuvi at the approved URL or contact the local administrator.":
@@ -1075,17 +1026,13 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Data terms and attribution": "Masharti na chanzo cha taarifa",
   Waves: "Mawimbi",
   Wind: "Upepo",
-  "Field operations": "Shughuli za uwanjani",
   "BMU station": "Kituo cha BMU",
-  "BMU operations": "Shughuli za BMU",
   "BMU landing station": "Kituo cha BMU cha kupokea samaki",
   "BMU station sections": "Sehemu za kituo cha BMU",
   "Capture landing": "Rekodi kutua kwa samaki",
   "Recorded at": "Muda wa kurekodi",
   "Pending approvals": "Uhakiki unaosubiri",
   "Records and history": "Rekodi na historia",
-  "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.":
-    "Rekodi maelezo ya safari na uzito wa kila aina ya samaki mara moja kituoni. Mkaguzi mwingine aliyeidhinishwa huthibitisha rekodi; kituo hiki hakitoi risiti za fedha.",
   "Loading BMU sites…": "Inapakia vituo vya BMU…",
   "Assigned BMU site": "Kituo cha BMU ulipokabidhiwa",
   "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.":
@@ -1129,38 +1076,17 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Record a landing": "Rekodi samaki waliotua",
   "Record a landing to start the next check.":
     "Rekodi kutua ili kuanza ukaguzi unaofuata.",
-  "Measurement source": "Chanzo cha kipimo",
   "Simulated reading": "Kipimo cha majaribio",
   "Manual weight": "Uzito uliowekwa kwa mkono",
   "This operator-entered name is saved on the landing. Model suggestions never replace it.":
     "Jina hili lililoingizwa na mhudumu huhifadhiwa kwenye rekodi. Mapendekezo ya modeli hayalibadilishi.",
   "Not measured": "Haijapimwa",
-  "Manual entry and the local simulator do not connect to a physical scale.":
-    "Uingizaji wa mkono na kiigaji cha ndani havijaunganishwa na mizani halisi.",
-  "A simulator-only sample is synthetic and must not be treated as a field scale reading.":
-    "Kipimo cha kiigaji ni cha kubuni na hakipaswi kuchukuliwa kuwa kipimo cha mizani ya kazini.",
-  "Generate simulated reading": "Tengeneza kipimo cha majaribio",
-  "Regenerate simulated reading": "Tengeneza kipimo kingine cha majaribio",
-  "Sample generated — ready to save":
-    "Kipimo cha majaribio kimetengenezwa — tayari kuhifadhiwa",
-  "Generate a simulated sample before continuing.":
-    "Tengeneza kipimo cha majaribio kabla ya kuendelea.",
   "Gross weight must exceed tare weight.":
     "Uzito ghafi lazima uwe mkubwa kuliko uzito wa chombo tupu.",
-  "Local simulator only": "Kiigaji cha ndani pekee",
   "Gear type": "Aina ya zana",
   "Gear count": "Idadi ya zana",
   Gross: "Ghafi",
   Tare: "Chombo tupu",
-  "Mvuvi workspace": "Eneo la kazi la Mvuvi",
-  "Mvuvi coastal fisheries and environment":
-    "Uvuvi wa pwani na mazingira wa Mvuvi",
-  "Landing records and coastal evidence, with separate access.":
-    "Rekodi za kutua kwa samaki na ushahidi wa pwani, zikiwa na ruhusa tofauti.",
-  "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.":
-    "Wavuvi huangalia rekodi zao za kutua kwa samaki na mauzo. Timu zilizopewa ruhusa hutumia maeneo tofauti ya BMU au taka za pwani.",
-  "Built around Kenya’s coastal fishing communities.":
-    "Imejengwa kwa ajili ya jamii za wavuvi wa pwani ya Kenya.",
   "BMU-assisted fish landings": "Kutua kwa samaki kwa usaidizi wa BMU",
   "My fishing overview": "Muhtasari wangu wa uvuvi",
   "BMU-checked weights and your own sale and trip-cost notes.":
@@ -1178,8 +1104,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "My landings": "Rekodi zangu za kutua samaki",
   "More services": "Huduma nyingine",
   "Interactive demo": "Onyesho shirikishi",
-  "Assigned workspaces": "Maeneo ya kazi uliyopewa",
-  "Coastal operations": "Shughuli za pwani",
   "Skip to main content": "Ruka hadi maudhui makuu",
   Attendant: "Mhudumu",
   Checker: "Mkaguzi",
@@ -1231,9 +1155,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Trip length": "Muda wa safari",
   "Waiting for a BMU checker": "Inasubiri mkaguzi wa BMU",
   "Weight entered by the BMU clerk": "Uzito umeingizwa na karani wa BMU",
-  "fishers registered at this site": "wavuvi waliosajiliwa katika kituo hiki",
-  "landings waiting for a checker": "rekodi za kutua zinazosubiri mkaguzi",
-  "recent landings shown": "rekodi za karibuni zinazoonyeshwa",
   "{count} people": "watu {count}",
   "{hours} hours": "saa {hours}",
   "{value} metres": "mita {value}",

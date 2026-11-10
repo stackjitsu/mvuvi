@@ -78,8 +78,7 @@ export default function FisherDashboardFixture() { return <main className="mx-au
   await writeFile(
     join(bmuFixture, "page.tsx"),
     `import { BmuWorkspace } from '@/features/bmu/bmu-workspace';
-import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-export default function BmuFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><BmuWorkspace allowLocalSimulator={false} /></main>; }
+export default function BmuFixture() { return <BmuWorkspace email="amina.said@example.org" />; }
 `,
   );
   const reviewerMapFixture = join(

@@ -45,13 +45,9 @@ export type LandingToCorrect = {
 type BatchDraft = {
   key: string;
   speciesName: string;
-  measurementSource: "manual" | "simulated";
-  eventId: string | null;
   netKg: string;
   grossKg: string;
   tareKg: string;
-  simulatedGrossKg: string;
-  simulatedTareKg: string;
 };
 type LandingPayload = {
   participantId: string;
@@ -68,8 +64,7 @@ type LandingPayload = {
   durationHours: number | null;
   batches: Array<{
     speciesName: string;
-    measurementSource: "manual" | "simulated";
-    eventId?: string;
+    measurementSource: "manual";
     netKg: number;
     grossKg?: number;
     tareKg?: number;
@@ -89,7 +84,6 @@ type BatchCheck = {
 type Props = {
   siteId: string;
   participants: Participant[];
-  allowLocalSimulator: boolean;
   preferredParticipantId: string;
   editingLanding: LandingToCorrect | null;
   onSaved: (result: { reference: string; status: string }) => void;
@@ -102,7 +96,6 @@ type Props = {
 export function LandingCaptureForm({
   siteId,
   participants,
-  allowLocalSimulator,
   preferredParticipantId,
   editingLanding,
   onSaved,
@@ -120,13 +113,9 @@ export function LandingCaptureForm({
       ? editingLanding.batches.map((batch) => ({
           key: batch.id,
           speciesName: batch.speciesName,
-          measurementSource: "manual" as const,
-          eventId: null,
           netKg: `${batch.netKg}`,
           grossKg: batch.grossKg === null ? "" : `${batch.grossKg}`,
           tareKg: batch.tareKg === null ? "" : `${batch.tareKg}`,
-          simulatedGrossKg: "26",
-          simulatedTareKg: "2",
         }))
       : [newBatchDraft()],
   );
@@ -161,14 +150,6 @@ export function LandingCaptureForm({
     );
   }
 
-  function usesSimulator(batch: BatchDraft) {
-    return (
-      !isCorrection &&
-      allowLocalSimulator &&
-      batch.measurementSource === "simulated"
-    );
-  }
-
   function collectPayload(): LandingPayload | null {
     const form = formRef.current;
     if (!form || !participantId) return null;
@@ -180,28 +161,6 @@ export function LandingCaptureForm({
     for (const batch of batches) {
       const speciesName = batch.speciesName.trim();
       if (!speciesName || speciesName.length > 120) return null;
-
-      if (!isCorrection && batch.measurementSource === "simulated") {
-        const grossKg = parseOptionalNumber(batch.simulatedGrossKg);
-        const tareKg = parseOptionalNumber(batch.simulatedTareKg);
-        if (
-          !batch.eventId ||
-          grossKg === null ||
-          tareKg === null ||
-          grossKg <= tareKg
-        ) {
-          return null;
-        }
-        parsedBatches.push({
-          speciesName,
-          measurementSource: "simulated",
-          eventId: batch.eventId,
-          grossKg,
-          tareKg,
-          netKg: roundKg(grossKg - tareKg),
-        });
-        continue;
-      }
 
       const grossKg = parseOptionalNumber(batch.grossKg);
       const tareKg = parseOptionalNumber(batch.tareKg);
@@ -272,11 +231,9 @@ export function LandingCaptureForm({
         : collectPayload();
     if (!payload) {
       setError(
-        batches.some((batch) => usesSimulator(batch) && !batch.eventId)
-          ? t("Generate a simulated sample before continuing.")
-          : t(
-              "Check each species name and weight. Your entered values are still here.",
-            ),
+        t(
+          "Check each species name and weight. Your entered values are still here.",
+        ),
       );
       return;
     }
@@ -372,9 +329,7 @@ export function LandingCaptureForm({
     }
   }
 
-  const checks = batches.map((batch) =>
-    checkBatch(batch, usesSimulator(batch)),
-  );
+  const checks = batches.map((batch) => checkBatch(batch));
   const completeCount = checks.filter((check) => check.complete).length;
   const totalNet = roundKg(
     checks.reduce(
@@ -614,7 +569,6 @@ export function LandingCaptureForm({
         >
           {batches.map((batch, index) => {
             const check = checks[index];
-            const simulated = usesSimulator(batch);
             return (
               <fieldset
                 key={batch.key}
@@ -631,40 +585,6 @@ export function LandingCaptureForm({
                     {t("Species batch {number}", { number: index + 1 })}
                   </span>
                   <div className="flex flex-wrap items-center gap-4">
-                    {!isCorrection && allowLocalSimulator && (
-                      <div
-                        aria-label={t("Measurement source")}
-                        className="flex gap-1 rounded-[9px] bg-surface-muted p-[3px]"
-                        role="radiogroup"
-                      >
-                        {(
-                          [
-                            ["manual", t("Manual weight")],
-                            ["simulated", t("Simulated reading")],
-                          ] as const
-                        ).map(([value, label]) => (
-                          <label
-                            className="flex min-h-[1.875rem] cursor-pointer items-center rounded-[7px] px-3 text-[0.8125rem] font-medium text-ink-muted has-[:checked]:bg-surface has-[:checked]:font-semibold has-[:checked]:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
-                            key={value}
-                          >
-                            <input
-                              checked={batch.measurementSource === value}
-                              className="sr-only"
-                              name={`source-${batch.key}`}
-                              onChange={() =>
-                                updateBatch(batch.key, {
-                                  measurementSource: value,
-                                  eventId: null,
-                                })
-                              }
-                              type="radio"
-                              value={value}
-                            />
-                            {label}
-                          </label>
-                        ))}
-                      </div>
-                    )}
                     {!isCorrection && batches.length > 1 && (
                       <button
                         className="min-h-11 rounded-lg px-2 text-[0.8125rem] font-semibold text-danger hover:bg-danger-soft"
@@ -697,95 +617,53 @@ export function LandingCaptureForm({
                       )}
                     </p>
                   </div>
-                  {simulated ? (
-                    <>
-                      <Field
-                        label={t("Gross weight (kg; optional)")}
-                        name={`simulated-gross-${batch.key}`}
-                        type="number"
-                        min="0"
-                        max="10000"
-                        step="0.001"
-                        value={batch.simulatedGrossKg}
-                        invalid={check.grossBelowTare}
-                        onChange={(value) =>
-                          updateBatch(batch.key, {
-                            simulatedGrossKg: value,
-                            eventId: null,
-                          })
-                        }
-                      />
-                      <Field
-                        label={t("Tare weight (kg; optional)")}
-                        name={`simulated-tare-${batch.key}`}
-                        type="number"
-                        min="0"
-                        max="10000"
-                        step="0.001"
-                        value={batch.simulatedTareKg}
-                        invalid={check.grossBelowTare}
-                        onChange={(value) =>
-                          updateBatch(batch.key, {
-                            simulatedTareKg: value,
-                            eventId: null,
-                          })
-                        }
-                      />
+                  <>
+                    <Field
+                      label={t("Gross weight (kg; optional)")}
+                      name={`gross-${batch.key}`}
+                      type="number"
+                      min="0"
+                      max="10000"
+                      step="0.001"
+                      value={batch.grossKg}
+                      invalid={check.grossBelowTare}
+                      onChange={(value) =>
+                        updateBatch(batch.key, { grossKg: value })
+                      }
+                    />
+                    <Field
+                      label={t("Tare weight (kg; optional)")}
+                      name={`tare-${batch.key}`}
+                      type="number"
+                      min="0"
+                      max="10000"
+                      step="0.001"
+                      value={batch.tareKg}
+                      invalid={check.grossBelowTare}
+                      onChange={(value) =>
+                        updateBatch(batch.key, { tareKg: value })
+                      }
+                    />
+                    {batch.grossKg.trim() && batch.tareKg.trim() ? (
                       <NetOutput label={t("Net weight (kg)")}>
-                        {batch.eventId && check.netKg !== null
-                          ? check.netKg
-                          : "—"}
+                        {check.netKg ?? "—"}
                       </NetOutput>
-                    </>
-                  ) : (
-                    <>
+                    ) : (
                       <Field
-                        label={t("Gross weight (kg; optional)")}
-                        name={`gross-${batch.key}`}
+                        label={t("Net weight (kg)")}
+                        name={`net-${batch.key}`}
                         type="number"
                         min="0"
                         max="10000"
                         step="0.001"
-                        value={batch.grossKg}
-                        invalid={check.grossBelowTare}
+                        value={batch.netKg}
                         onChange={(value) =>
-                          updateBatch(batch.key, { grossKg: value })
+                          updateBatch(batch.key, { netKg: value })
                         }
+                        required
                       />
-                      <Field
-                        label={t("Tare weight (kg; optional)")}
-                        name={`tare-${batch.key}`}
-                        type="number"
-                        min="0"
-                        max="10000"
-                        step="0.001"
-                        value={batch.tareKg}
-                        invalid={check.grossBelowTare}
-                        onChange={(value) =>
-                          updateBatch(batch.key, { tareKg: value })
-                        }
-                      />
-                      {batch.grossKg.trim() && batch.tareKg.trim() ? (
-                        <NetOutput label={t("Net weight (kg)")}>
-                          {check.netKg ?? "—"}
-                        </NetOutput>
-                      ) : (
-                        <Field
-                          label={t("Net weight (kg)")}
-                          name={`net-${batch.key}`}
-                          type="number"
-                          min="0"
-                          max="10000"
-                          step="0.001"
-                          value={batch.netKg}
-                          onChange={(value) =>
-                            updateBatch(batch.key, { netKg: value })
-                          }
-                          required
-                        />
-                      )}
-                    </>
-                  )}
+                    )}
+                  </>
                 </div>
                 {check.grossBelowTare && (
                   <p
@@ -794,38 +672,6 @@ export function LandingCaptureForm({
                   >
                     {t("Gross weight must exceed tare weight.")}
                   </p>
-                )}
-                {simulated && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-signal/40 bg-sand/40 p-3">
-                    <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-ocean-deep">
-                      {t("Local simulator only")}
-                    </span>
-                    <span className="min-w-0 flex-1 text-xs leading-5 text-ink-muted">
-                      {batch.eventId
-                        ? t("Sample generated — ready to save")
-                        : t(
-                            "A simulator-only sample is synthetic and must not be treated as a field scale reading.",
-                          )}
-                    </span>
-                    <button
-                      className="min-h-11 rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-ocean-deep hover:border-brand"
-                      onClick={() => {
-                        if (check.grossBelowTare || check.netKg === null) {
-                          setError(t("Gross weight must exceed tare weight."));
-                          return;
-                        }
-                        updateBatch(batch.key, {
-                          eventId: crypto.randomUUID(),
-                        });
-                        setError("");
-                      }}
-                      type="button"
-                    >
-                      {batch.eventId
-                        ? t("Regenerate simulated reading")
-                        : t("Generate simulated reading")}
-                    </button>
-                  </div>
                 )}
               </fieldset>
             );
@@ -843,7 +689,7 @@ export function LandingCaptureForm({
           )}
           <p className="text-xs leading-5 text-ink-muted">
             {t(
-              "Manual entry and the local simulator do not connect to a physical scale.",
+              "Weights are entered by hand; Mvuvi does not connect to a scale.",
             )}
           </p>
         </FormSection>
@@ -1115,23 +961,8 @@ function Field({
   );
 }
 
-function checkBatch(batch: BatchDraft, simulated: boolean): BatchCheck {
+function checkBatch(batch: BatchDraft): BatchCheck {
   const hasSpecies = batch.speciesName.trim() !== "";
-  if (simulated) {
-    const gross = parseOptionalNumber(batch.simulatedGrossKg);
-    const tare = parseOptionalNumber(batch.simulatedTareKg);
-    const grossBelowTare = gross !== null && tare !== null && gross <= tare;
-    const netKg =
-      gross !== null && tare !== null && !grossBelowTare
-        ? roundKg(gross - tare)
-        : null;
-    return {
-      netKg,
-      grossBelowTare,
-      touched: hasSpecies || batch.eventId !== null,
-      complete: hasSpecies && batch.eventId !== null && netKg !== null,
-    };
-  }
   const gross = parseOptionalNumber(batch.grossKg);
   const tare = parseOptionalNumber(batch.tareKg);
   const typedNet = parseOptionalNumber(batch.netKg);
@@ -1175,13 +1006,9 @@ function newBatchDraft(): BatchDraft {
   return {
     key: crypto.randomUUID(),
     speciesName: "",
-    measurementSource: "manual",
-    eventId: null,
     netKg: "",
     grossKg: "",
     tareKg: "",
-    simulatedGrossKg: "26",
-    simulatedTareKg: "2",
   };
 }
 function roundKg(value: number) {

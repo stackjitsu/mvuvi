@@ -14,24 +14,27 @@ if (
   );
 }
 
+// Made-up sample station and people; not a real BMU or real fishers.
+const SITE_NAME = "Bandari Ndogo BMU";
+
 const accounts = [
   {
     id: "local-demo-fisher",
-    name: "Local demo fisher",
+    name: "Juma Mwinyi",
     email: "fisher-preview@example.test",
     password: "FisherPreviewLocalOnly123!",
     capabilities: [],
   },
   {
     id: "local-bmu-operator",
-    name: "Local demo BMU attendant",
+    name: "Amina Said",
     email: "bmu-operator@example.test",
     password: "BMUPreviewLocalOnly123!",
     capabilities: ["landing_attendant", "assistance_coordinator"],
   },
   {
     id: "local-bmu-checker",
-    name: "Local demo BMU checker",
+    name: "Hamisi Bakari",
     email: "bmu-checker@example.test",
     password: "BMUCheckerLocalOnly123!",
     capabilities: ["landing_checker"],
@@ -41,10 +44,10 @@ const accounts = [
 try {
   const site = await prisma.landingSite.upsert({
     where: { id: "local-preview-site" },
-    update: { name: "LOCAL DEMO STATION — not a real BMU" },
+    update: { name: SITE_NAME },
     create: {
       id: "local-preview-site",
-      name: "LOCAL DEMO STATION — not a real BMU",
+      name: SITE_NAME,
     },
   });
 
@@ -106,18 +109,18 @@ try {
       siteId: site.id,
       userId: fisher.id,
       displayName: fisher.name,
-      externalReference: "LOCAL-DEMO-FISHER-001",
+      externalReference: "BND-F-0042",
       membershipState: "unverified",
-      bmuMemberReference: "DEMO-BMU-REF-001",
-      kefsFisherReference: "DEMO-KEFS-REF-001",
-      fishingLicenceReference: "DEMO-LIC-001",
+      bmuMemberReference: "BND-0042",
+      kefsFisherReference: null,
+      fishingLicenceReference: null,
       fishingLicenceState: "unknown",
-      profileSource: "local_demo_self_reported",
-      defaultVesselType: "Local demo dhow",
+      profileSource: "assisted_entry",
+      defaultVesselType: "Dhow",
       defaultVesselLengthM: 7.5,
-      defaultVesselRegistrationRef: "DEMO-VESSEL-001",
-      defaultVesselOwnershipReference: "Demo fisher-owned vessel",
-      defaultGearType: "Gillnet (demo)",
+      defaultVesselRegistrationRef: "BND-V-017",
+      defaultVesselOwnershipReference: "Owned by the fisher",
+      defaultGearType: "Gillnet",
       defaultGearCount: 2,
     },
     create: {
@@ -125,18 +128,18 @@ try {
       siteId: site.id,
       userId: fisher.id,
       displayName: fisher.name,
-      externalReference: "LOCAL-DEMO-FISHER-001",
+      externalReference: "BND-F-0042",
       membershipState: "unverified",
-      bmuMemberReference: "DEMO-BMU-REF-001",
-      kefsFisherReference: "DEMO-KEFS-REF-001",
-      fishingLicenceReference: "DEMO-LIC-001",
+      bmuMemberReference: "BND-0042",
+      kefsFisherReference: null,
+      fishingLicenceReference: null,
       fishingLicenceState: "unknown",
-      profileSource: "local_demo_self_reported",
-      defaultVesselType: "Local demo dhow",
+      profileSource: "assisted_entry",
+      defaultVesselType: "Dhow",
       defaultVesselLengthM: 7.5,
-      defaultVesselRegistrationRef: "DEMO-VESSEL-001",
-      defaultVesselOwnershipReference: "Demo fisher-owned vessel",
-      defaultGearType: "Gillnet (demo)",
+      defaultVesselRegistrationRef: "BND-V-017",
+      defaultVesselOwnershipReference: "Owned by the fisher",
+      defaultGearType: "Gillnet",
       defaultGearCount: 2,
     },
   });
@@ -146,19 +149,19 @@ try {
     update: {
       siteId: site.id,
       userId: null,
-      displayName: "Local assisted fisher — no account",
-      externalReference: "LOCAL-ASSISTED-001",
+      displayName: "Mwanaisha Omar",
+      externalReference: "BND-F-0057",
       membershipState: "unverified",
-      profileSource: "local_demo_assisted_unlinked",
+      profileSource: "assisted_entry",
     },
     create: {
       id: "local-preview-assisted-participant",
       siteId: site.id,
       userId: null,
-      displayName: "Local assisted fisher — no account",
-      externalReference: "LOCAL-ASSISTED-001",
+      displayName: "Mwanaisha Omar",
+      externalReference: "BND-F-0057",
       membershipState: "unverified",
-      profileSource: "local_demo_assisted_unlinked",
+      profileSource: "assisted_entry",
     },
   });
 
@@ -178,14 +181,14 @@ try {
         participantId: participant.id,
         occurredAt: new Date("2026-11-06T04:30:00.000Z"),
         reportedLate: false,
-        vesselType: "Local demo dhow",
+        vesselType: "Dhow",
         vesselLengthM: 7.5,
-        registrationRef: "DEMO-VESSEL-001",
+        registrationRef: "BND-V-017",
         crewSize: 3,
-        gearType: "Gillnet (demo)",
+        gearType: "Gillnet",
         gearCount: 2,
-        fishingGround: "LOCAL DEMO AREA",
-        vesselOwnershipReference: "Demo fisher-owned vessel",
+        fishingGround: "Reef edge, north channel",
+        vesselOwnershipReference: "Owned by the fisher",
         durationHours: 4.25,
         recorderId: operator.id,
         idempotencyKey: "LOCAL-BMU-DEMO-LANDING-1",
@@ -193,7 +196,7 @@ try {
         batches: {
           create: [
             {
-              speciesName: "Demo snapper",
+              speciesName: "Red snapper",
               grossKg: 9,
               tareKg: 0.5,
               netKg: 8.5,
@@ -201,7 +204,7 @@ try {
               recordedById: operator.id,
             },
             {
-              speciesName: "Demo sardine",
+              speciesName: "Sardine",
               grossKg: 4,
               tareKg: 0,
               netKg: 4,
@@ -212,13 +215,35 @@ try {
         },
       },
     });
+  } else {
+    // Older seeds used placeholder labels; bring an existing sample landing up
+    // to the current sample names without touching its review history.
+    await prisma.landing.update({
+      where: { id: existingLanding.id },
+      data: {
+        vesselType: "Dhow",
+        registrationRef: "BND-V-017",
+        gearType: "Gillnet",
+        fishingGround: "Reef edge, north channel",
+        vesselOwnershipReference: "Owned by the fisher",
+      },
+    });
+    for (const [from, to] of [
+      ["Demo snapper", "Red snapper"],
+      ["Demo sardine", "Sardine"],
+    ] as const) {
+      await prisma.landingBatch.updateMany({
+        where: { landingId: existingLanding.id, speciesName: from },
+        data: { speciesName: to },
+      });
+    }
   }
 
-  console.info("Local-only BMU demo records are ready.");
+  console.info("Local-only BMU sample records are ready.");
   for (const account of accounts)
     console.info(`${account.email} / ${account.password}`);
   console.info(
-    "These accounts and records are synthetic; BMU membership, licences and KeFS registration are not verified.",
+    "These accounts and records are made up; BMU membership, licences and KeFS registration are not verified.",
   );
 } finally {
   await prisma.$disconnect();
