@@ -7,7 +7,7 @@ import {
   parseIssueGridMonthRange,
   PrismaIssueGridRepository,
   type PrismaIssueGridClient,
-} from "../../src/server/application/reviewer-issues/issue-grid";
+} from "../../src/server/application/hq/issue-grid";
 
 const runPostgresIntegration =
   process.env.RUN_POSTGRES_ISSUE_GRID_INTEGRATION === "1";

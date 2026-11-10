@@ -1,5 +1,5 @@
-import { FisherTopBar } from "@/features/dashboard/fisher-top-bar";
-import { ReporterHomeOverview } from "@/features/dashboard/reporter-home-overview";
+import { FisherTopBar } from "@/features/fisher/fisher-top-bar";
+import { ReporterHomeOverview } from "@/features/fisher/reporter-home-overview";
 import { requireReporter } from "@/features/auth/require-reporter";
 
 export default async function FisherHomePage() {

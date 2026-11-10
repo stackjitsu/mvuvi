@@ -1,4 +1,4 @@
-import { reviewerIssueApi } from "@/server/application/reviewer-issues/runtime";
+import { reviewerIssueApi } from "@/server/application/hq/runtime";
 
 export const runtime = "nodejs";
 

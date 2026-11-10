@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { SkipLink } from "@/components/skip-link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CoastalBrief } from "@/features/dashboard/coastal-brief";
+import { CoastalBrief } from "@/features/weather/coastal-brief";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import {
   SosAlerts,

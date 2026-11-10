@@ -10,7 +10,7 @@ import {
   StatusLine,
   type StatusTone,
 } from "@/components/record-ui";
-import { AssistanceRequest } from "@/features/dashboard/assistance-request";
+import { AssistanceRequest } from "@/features/fisher/assistance-request";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import type { MessageKey } from "@/features/locale/messages";
 

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   parseIssueGridMonthRange,
   PrismaIssueGridRepository,
-} from "../../src/server/application/reviewer-issues/issue-grid";
-import { createReviewerIssueApi } from "../../src/server/application/reviewer-issues/http";
+} from "../../src/server/application/hq/issue-grid";
+import { createReviewerIssueApi } from "../../src/server/application/hq/http";
 import { toReviewerIdentity } from "../../src/server/auth/reviewer-identity";
 
 afterEach(() => vi.restoreAllMocks());
@@ -27,9 +27,7 @@ describe("private reviewer issue-grid HTTP boundary", () => {
         ),
       );
       const response = await api.issueGrid(
-        new Request(
-          "https://example.test/api/v1/reviewer/issues/grid?fromMonth=bad",
-        ),
+        new Request("https://example.test/api/v1/hq/issues/grid?fromMonth=bad"),
       );
       expect(response.status).toBe(status);
       expect(response.headers.get("Cache-Control")).toBe("private, no-store");
@@ -49,7 +47,7 @@ describe("private reviewer issue-grid HTTP boundary", () => {
     }));
     const response = await api.issueGrid(
       new Request(
-        "https://example.test/api/v1/reviewer/issues/grid?fromMonth=2026-10&toMonth=2026-10",
+        "https://example.test/api/v1/hq/issues/grid?fromMonth=2026-10&toMonth=2026-10",
       ),
     );
     expect(response.status).toBe(200);

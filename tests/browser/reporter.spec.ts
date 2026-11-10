@@ -1310,7 +1310,7 @@ for (const locale of ["en", "sw"] as const) {
     }, locale);
 
     let issueRequests = 0;
-    api.set("GET /api/v1/reviewer/issues/grid", async (route) => {
+    api.set("GET /api/v1/hq/issues/grid", async (route) => {
       issueRequests += 1;
       const url = new URL(route.request().url());
       const toMonth = url.searchParams.get("toMonth") ?? "2026-10";
@@ -1343,7 +1343,7 @@ for (const locale of ["en", "sw"] as const) {
       });
     });
     let forecastRequests = 0;
-    api.set("GET /api/v1/reviewer/coastal-brief", async (route) => {
+    api.set("GET /api/v1/hq/coastal-brief", async (route) => {
       forecastRequests += 1;
       if (forecastRequests > 1) {
         await route.fulfill({ status: 503, json: { error: "UNAVAILABLE" } });

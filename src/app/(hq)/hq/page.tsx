@@ -1,7 +1,7 @@
-import { HqTopBar } from "@/features/reviews/hq-top-bar";
-import { requireReviewer } from "@/features/reviews/require-reviewer";
-import { ReviewerForbidden } from "@/features/reviews/review-feedback";
-import { ReviewerIssueMap } from "@/features/reviews/reviewer-issue-map";
+import { HqTopBar } from "@/features/hq/hq-top-bar";
+import { requireReviewer } from "@/features/hq/require-reviewer";
+import { ReviewerForbidden } from "@/features/hq/review-feedback";
+import { ReviewerIssueMap } from "@/features/hq/reviewer-issue-map";
 
 export default async function ReviewIssueMapPage() {
   const identity = await requireReviewer();

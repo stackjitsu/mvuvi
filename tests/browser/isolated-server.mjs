@@ -68,7 +68,7 @@ try {
   await mkdir(fisherDashboardFixture, { recursive: true });
   await writeFile(
     join(fisherDashboardFixture, "page.tsx"),
-    `import { ReporterHomeOverview } from '@/features/dashboard/reporter-home-overview';
+    `import { ReporterHomeOverview } from '@/features/fisher/reporter-home-overview';
 import { LocaleSwitcher } from '@/features/locale/locale-switcher';
 export default function FisherDashboardFixture() { return <main className="mx-auto min-h-screen w-full max-w-[1536px] px-4 py-6 sm:px-8 sm:py-8"><div className="mb-5 flex justify-end"><LocaleSwitcher /></div><ReporterHomeOverview /></main>; }
 `,
@@ -89,7 +89,7 @@ export default function BmuFixture() { return <BmuWorkspace email="amina.said@ex
   await writeFile(
     join(reviewerMapFixture, "page.tsx"),
     `import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-import { ReviewerIssueMap } from '@/features/reviews/reviewer-issue-map';
+import { ReviewerIssueMap } from '@/features/hq/reviewer-issue-map';
 export default function ReviewerMapFixture() { return <main className="mx-auto min-h-screen max-w-[1536px] space-y-5 px-4 py-6 sm:px-8 sm:py-8"><div className="flex justify-end"><LocaleSwitcher /></div><p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">SYNTHETIC API FIXTURE — not an authenticated reviewer session. No records are created.</p><ReviewerIssueMap /></main>; }
 `,
   );

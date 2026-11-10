@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getReviewerCoastalMap,
   ReviewerCoastalMapApiError,
-} from "@/features/reviews/reviewer-coastal-map-api";
+} from "@/features/hq/reviewer-coastal-map-api";
 
 const mapResponse = {
   checkedAt: "2026-10-30T12:00:00.000Z",
@@ -27,7 +27,7 @@ describe("reviewer coastal map API client", () => {
 
     await expect(getReviewerCoastalMap()).resolves.toEqual(mapResponse);
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/v1/reviewer/coastal-brief",
+      "/api/v1/hq/coastal-brief",
       expect.objectContaining({ credentials: "same-origin" }),
     );
   });

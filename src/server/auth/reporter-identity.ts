@@ -1,4 +1,4 @@
-import type { auth } from "./index";
+import type { auth } from ".";
 
 export type AuthenticatedUser = {
   id: string;
@@ -43,7 +43,7 @@ export function toReporterIdentity(
 export async function getReporterIdentity(
   headers: Headers,
 ): Promise<ReporterIdentity> {
-  const { auth: authInstance } = await import("./index");
+  const { auth: authInstance } = await import(".");
   const session = await authInstance.api.getSession({ headers });
 
   return toReporterIdentity(session?.user ?? null);

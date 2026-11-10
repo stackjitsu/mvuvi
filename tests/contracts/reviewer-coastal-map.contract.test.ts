@@ -19,7 +19,7 @@ vi.mock("@/server/application/coastal-brief/open-meteo", () => ({
   fetchCoastalBrief: mocks.fetchCoastalBrief,
 }));
 
-import { GET } from "@/app/api/v1/reviewer/coastal-brief/route";
+import { GET } from "@/app/api/v1/hq/coastal-brief/route";
 
 const areas = ["mombasa", "kilifi", "kwale", "lamu"] as const;
 
@@ -53,7 +53,7 @@ describe("reviewer coastal map API contract", () => {
     mocks.getReviewerIdentity.mockRejectedValue(new AuthError(403));
 
     const response = await GET(
-      new Request("http://localhost/api/v1/reviewer/coastal-brief"),
+      new Request("http://localhost/api/v1/hq/coastal-brief"),
     );
 
     expect(response.status).toBe(403);
@@ -63,7 +63,7 @@ describe("reviewer coastal map API contract", () => {
 
   it("returns forecasts for only the four fixed areas and keeps the response private", async () => {
     const response = await GET(
-      new Request("http://localhost/api/v1/reviewer/coastal-brief"),
+      new Request("http://localhost/api/v1/hq/coastal-brief"),
     );
     const body = await response.json();
 
@@ -88,7 +88,7 @@ describe("reviewer coastal map API contract", () => {
     });
 
     const response = await GET(
-      new Request("http://localhost/api/v1/reviewer/coastal-brief"),
+      new Request("http://localhost/api/v1/hq/coastal-brief"),
     );
     const body = await response.json();
 

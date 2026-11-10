@@ -2,7 +2,7 @@ import {
   parseIssueGridMonthRange,
   PrismaIssueGridRepository,
   type PrismaIssueGridClient,
-} from "../../src/server/application/reviewer-issues/issue-grid";
+} from "../../src/server/application/hq/issue-grid";
 
 /** Capture the production tagged template, not a separately maintained query. */
 export async function captureIssueGridSql() {
