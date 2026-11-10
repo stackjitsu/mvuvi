@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { newUuidV4 } from "@/features/reports/report-draft-storage";
+import { newUuidV4 } from "@/lib/uuid";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 export function AssistanceRequest({

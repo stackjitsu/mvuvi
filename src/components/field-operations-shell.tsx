@@ -11,9 +11,9 @@ import { SecondaryNavigationLinks } from "@/components/secondary-navigation-link
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 type Workspace = {
-  href: "/bmu" | "/environment";
-  icon: "catch" | "observation";
-  label: "BMU station" | "Coastal waste";
+  href: "/bmu";
+  icon: "catch";
+  label: "BMU station";
 };
 
 function WorkspaceLinks({
@@ -55,13 +55,11 @@ function WorkspaceLinks({
 export function FieldOperationsShell({
   children,
   email,
-  userId,
   access,
 }: {
   children: ReactNode;
   email: string;
-  userId: string;
-  access: { bmu: boolean; environment: boolean };
+  access: { bmu: boolean };
 }) {
   const { t } = useReporterLocale();
   const pathname = usePathname();
@@ -73,15 +71,6 @@ export function FieldOperationsShell({
             href: "/bmu" as const,
             icon: "catch" as const,
             label: "BMU station" as const,
-          },
-        ]
-      : []),
-    ...(access.environment
-      ? [
-          {
-            href: "/environment" as const,
-            icon: "observation" as const,
-            label: "Coastal waste" as const,
           },
         ]
       : []),
@@ -122,22 +111,13 @@ export function FieldOperationsShell({
             {t("Assigned workspaces")}
           </p>
           <WorkspaceLinks links={links} pathname={pathname} />
-          {access.bmu && access.environment && (
-            <Link
-              className="mt-3 flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink"
-              href="/dashboard"
-            >
-              <MvuviIcon aria-hidden="true" name="reports" size={19} />
-              {t("Choose workspace")}
-            </Link>
-          )}
           <SecondaryNavigationLinks />
         </div>
         <div className="space-y-4 border-t border-border p-4">
           <p className="break-all text-xs text-ink-muted">{email}</p>
           <div className="flex items-center justify-between gap-3">
             <LocaleSwitcher compact />
-            <SignOutButton userId={userId} />
+            <SignOutButton />
           </div>
         </div>
       </aside>
@@ -230,22 +210,12 @@ export function FieldOperationsShell({
             pathname={pathname}
             onNavigate={closeMenu}
           />
-          {access.bmu && access.environment && (
-            <Link
-              className="mt-3 flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-surface-muted"
-              href="/dashboard"
-              onClick={closeMenu}
-            >
-              <MvuviIcon aria-hidden="true" name="reports" size={19} />
-              {t("Choose workspace")}
-            </Link>
-          )}
           <SecondaryNavigationLinks onNavigate={closeMenu} />
           <div className="mt-auto space-y-4 border-t border-border pt-5">
             <p className="break-all text-sm text-ink-muted">
               {t("Signed in as {email}", { email })}
             </p>
-            <SignOutButton userId={userId} />
+            <SignOutButton />
           </div>
         </div>
       </dialog>

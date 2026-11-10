@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { newUuidV4 } from "@/features/reports/report-draft-storage";
-import { formatReportDate } from "@/features/reports/report-presentation";
+import { newUuidV4 } from "@/lib/uuid";
+import { formatDateTime } from "@/features/locale/format-date";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -362,7 +362,7 @@ export function CatchLog({ readOnly = true }: { readOnly?: boolean }) {
                       {item.speciesName}
                     </h3>
                     <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-                      {formatReportDate(item.occurredAt, locale)}
+                      {formatDateTime(item.occurredAt, locale)}
                     </p>
                   </div>
                   <p className="font-semibold text-ink">

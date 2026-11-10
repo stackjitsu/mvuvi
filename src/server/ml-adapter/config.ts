@@ -7,19 +7,6 @@ export type MlClientConfig = {
   baseUrl: string;
   token: string | null;
   timeoutMs: number;
-  modelId: string | null;
-};
-
-export type MlWorkerConfig = {
-  pollIntervalMs: number;
-  maxAttempts: number;
-  retryBaseDelayMs: number;
-  retryMaxDelayMs: number;
-  /**
-   * How long a `processing` claim stays trusted before the next worker treats
-   * it as interrupted and requeues the job.
-   */
-  claimLeaseMs: number;
 };
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:8000";
@@ -65,39 +52,6 @@ export function readMlClientConfig(
       min: 500,
       max: 120_000,
       name: "ML_REQUEST_TIMEOUT_MS",
-    }),
-    modelId: env.ML_MODEL_ID?.trim() || null,
-  };
-}
-
-export function readMlWorkerConfig(
-  env: NodeJS.ProcessEnv = process.env,
-): MlWorkerConfig {
-  return {
-    pollIntervalMs: parseInteger(env.ML_WORKER_POLL_MS, 2_000, {
-      min: 100,
-      max: 60_000,
-      name: "ML_WORKER_POLL_MS",
-    }),
-    maxAttempts: parseInteger(env.ML_MAX_ATTEMPTS, 3, {
-      min: 1,
-      max: 10,
-      name: "ML_MAX_ATTEMPTS",
-    }),
-    retryBaseDelayMs: parseInteger(env.ML_RETRY_BASE_DELAY_MS, 5_000, {
-      min: 100,
-      max: 3_600_000,
-      name: "ML_RETRY_BASE_DELAY_MS",
-    }),
-    retryMaxDelayMs: parseInteger(env.ML_RETRY_MAX_DELAY_MS, 300_000, {
-      min: 100,
-      max: 86_400_000,
-      name: "ML_RETRY_MAX_DELAY_MS",
-    }),
-    claimLeaseMs: parseInteger(env.ML_CLAIM_LEASE_MS, 120_000, {
-      min: 5_000,
-      max: 1_800_000,
-      name: "ML_CLAIM_LEASE_MS",
     }),
   };
 }

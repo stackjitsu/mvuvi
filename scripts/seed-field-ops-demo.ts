@@ -36,20 +36,6 @@ const accounts = [
     password: "BMUCheckerLocalOnly123!",
     capabilities: ["landing_checker"],
   },
-  {
-    id: "local-environment-operator",
-    name: "Local demo environmental operator",
-    email: "environment-operator@example.test",
-    password: "EnvironmentPreviewLocalOnly123!",
-    capabilities: ["environment_operator"],
-  },
-  {
-    id: "local-environment-reviewer",
-    name: "Local demo environmental reviewer",
-    email: "environment-reviewer@example.test",
-    password: "EnvironmentReviewerLocalOnly123!",
-    capabilities: ["environment_reviewer"],
-  },
 ] as const;
 
 try {
@@ -228,7 +214,7 @@ try {
     });
   }
 
-  console.info("Local-only BMU/environment demo records are ready.");
+  console.info("Local-only BMU demo records are ready.");
   for (const account of accounts)
     console.info(`${account.email} / ${account.password}`);
   console.info(

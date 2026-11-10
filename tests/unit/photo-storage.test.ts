@@ -5,9 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   getRuntimePhotoStorage,
   PrivateFilesystemPhotoStorage,
-} from "../../src/server/application/reports/photo-storage";
-import type { PhotoInput } from "../../src/server/application/reports/types";
-import { JPEG_BYTES, validPhoto } from "./report-test-helpers";
+} from "../../src/server/application/shared/photo-storage";
+import type { PhotoInput } from "../../src/server/application/shared/inputs";
+
+const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x01]);
+const validPhoto: PhotoInput = { bytes: JPEG_BYTES, mediaType: "image/jpeg" };
 
 const signaturePhotos: { name: string; photo: PhotoInput }[] = [
   { name: "JPEG", photo: validPhoto },

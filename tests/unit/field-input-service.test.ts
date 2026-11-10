@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PhotoStorage } from "../../src/server/application/reports/photo-storage";
+import type { PhotoStorage } from "../../src/server/application/shared/photo-storage";
 import { FieldInputService } from "../../src/server/application/field-inputs/service";
 import type { FieldInputRepository } from "../../src/server/application/field-inputs/repository";
 

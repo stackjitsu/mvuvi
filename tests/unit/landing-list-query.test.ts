@@ -8,10 +8,6 @@ import {
   landingListWhere,
   parseLandingListQuery,
 } from "@/server/application/ops/landing-list-query";
-import {
-  observationListWhere,
-  parseObservationLookupQuery,
-} from "@/server/application/ops/observation-lookup-query";
 
 const id = "4a243a9b-3f93-40fd-8686-d5ed77ee2914";
 const parse = (query: string) =>
@@ -168,42 +164,6 @@ describe("landing list where", () => {
     if (!result.ok) throw new Error("expected valid query");
     expect(landingListWhere("site-1", result.query)).toEqual({
       AND: [{ siteId: "site-1" }, { recordNumber: 7 }],
-    });
-  });
-});
-
-describe("observation lookup query", () => {
-  const lookup = (query: string) =>
-    parseObservationLookupQuery(new URLSearchParams(query));
-  it("matches ENV numbers on the survey and REF numbers on its referral", () => {
-    const env = lookup("number=env-2026-4");
-    const ref = lookup("number=REF-2026-00002");
-    const bare = lookup("number=4");
-    if (!env.ok || !ref.ok || !bare.ok) throw new Error("expected valid");
-    expect(observationListWhere("s", env.query)).toEqual({
-      siteId: "s",
-      recordNumber: 4,
-    });
-    expect(observationListWhere("s", bare.query)).toEqual({
-      siteId: "s",
-      recordNumber: 4,
-    });
-    expect(observationListWhere("s", ref.query)).toEqual({
-      siteId: "s",
-      referral: { recordNumber: 2 },
-    });
-    expect(lookup("")).toEqual({ ok: true, query: { number: null } });
-  });
-  it("rejects landing numbers, junk and unknown parameters", () => {
-    expect(lookup("number=LDG-2026-1")).toMatchObject({
-      ok: false,
-      error: { code: "INVALID_RECORD_NUMBER" },
-    });
-    expect(lookup("number=x")).toMatchObject({ ok: false });
-    expect(lookup("number=1&number=2")).toMatchObject({ ok: false });
-    expect(lookup("limit=5")).toMatchObject({
-      ok: false,
-      error: { code: "INVALID_QUERY" },
     });
   });
 });

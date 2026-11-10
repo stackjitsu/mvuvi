@@ -273,12 +273,6 @@ function layerColorExpression(): PropertyValueSpecification<string> {
   return [
     "match",
     ["get", "layer"],
-    "waste_verified",
-    "#b91c1c",
-    "waste_pending",
-    "#d97706",
-    "waste_rejected",
-    "#64748b",
     "observation_pollution",
     "#7c3aed",
     "observation_hazard",

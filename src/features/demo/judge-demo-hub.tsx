@@ -15,10 +15,7 @@ import { MotionReveal } from "@/components/ui/motion-reveal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
-import {
-  EnvironmentalWorkflowPreview,
-  FisherAccountPreview,
-} from "./product-workflow-previews";
+import { FisherAccountPreview } from "./product-workflow-previews";
 
 export function JudgeDemoHub() {
   const { t } = useReporterLocale();
@@ -41,7 +38,7 @@ export function JudgeDemoHub() {
             </h1>
             <p className="max-w-xl text-base leading-7 text-white/85">
               {t(
-                "Mvuvi supports fishers and assigned teams with landing records, coastal information, and reviewed environmental evidence.",
+                "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.",
               )}
             </p>
             <p className="text-sm leading-6 text-white/80">
@@ -75,7 +72,7 @@ export function JudgeDemoHub() {
           <Tabs defaultValue="landing">
             <TabsList
               aria-label={t("Explore the service")}
-              className="grid grid-cols-2 rounded-2xl border border-border bg-surface p-2 lg:grid-cols-4"
+              className="grid grid-cols-1 rounded-2xl border border-border bg-surface p-2 sm:grid-cols-3"
             >
               <TabsTrigger value="landing">
                 {t("BMU landing station")}
@@ -84,9 +81,6 @@ export function JudgeDemoHub() {
                 {t("Fisher account snapshot")}
               </TabsTrigger>
               <TabsTrigger value="coast">{t("Coastal outlook")}</TabsTrigger>
-              <TabsTrigger value="environment">
-                {t("Environmental evidence")}
-              </TabsTrigger>
             </TabsList>
             <div className="pt-5">
               <TabsContent value="landing">
@@ -151,11 +145,6 @@ export function JudgeDemoHub() {
                       <p>{t("No GPS used; area is selected manually.")}</p>
                     </CardContent>
                   </Card>
-                </MotionReveal>
-              </TabsContent>
-              <TabsContent value="environment">
-                <MotionReveal>
-                  <EnvironmentalWorkflowPreview />
                 </MotionReveal>
               </TabsContent>
             </div>

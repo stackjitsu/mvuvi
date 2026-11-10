@@ -88,7 +88,9 @@ beforeEach(() => {
 });
 describe("species suggestions on pending station batches", () => {
   it("requires site access and blocks writes to another recorder or a verified landing", async () => {
-    m.assignment.mockResolvedValue({ capabilities: ["environment_operator"] });
+    m.assignment.mockResolvedValue({
+      capabilities: ["assistance_coordinator"],
+    });
     expect((await GET(new Request("http://localhost/"), context)).status).toBe(
       403,
     );

@@ -64,15 +64,6 @@ async function cleanup(code) {
 process.on("SIGTERM", () => void cleanup(0));
 process.on("SIGINT", () => void cleanup(0));
 try {
-  const conceptFixture = join(app, "src/app/%5F%5Fconcept_fixture%5F%5F");
-  await mkdir(conceptFixture, { recursive: true });
-  await writeFile(
-    join(conceptFixture, "page.tsx"),
-    `import { CommunityChannelSimulations } from '@/features/dashboard/community-channel-simulations';
-import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-export default function ConceptFixture() { return <main className="mx-auto max-w-5xl p-4 sm:p-8"><div className="mb-4 flex justify-end"><LocaleSwitcher /></div><CommunityChannelSimulations /></main>; }
-`,
-  );
   const fisherDashboardFixture = join(app, "src/app/fisher-dashboard-fixture");
   await mkdir(fisherDashboardFixture, { recursive: true });
   await writeFile(
@@ -89,15 +80,6 @@ export default function FisherDashboardFixture() { return <main className="mx-au
     `import { BmuWorkspace } from '@/features/bmu/bmu-workspace';
 import { LocaleSwitcher } from '@/features/locale/locale-switcher';
 export default function BmuFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><BmuWorkspace allowLocalSimulator={false} /></main>; }
-`,
-  );
-  const environmentFixture = join(app, "src/app/environment-fixture");
-  await mkdir(environmentFixture, { recursive: true });
-  await writeFile(
-    join(environmentFixture, "page.tsx"),
-    `import { EnvironmentalWorkspace } from '@/features/environment/environmental-workspace';
-import { LocaleSwitcher } from '@/features/locale/locale-switcher';
-export default function EnvironmentFixture() { return <main><div className="flex justify-end p-3"><LocaleSwitcher /></div><EnvironmentalWorkspace /></main>; }
 `,
   );
   const reviewerMapFixture = join(

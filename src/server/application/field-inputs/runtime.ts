@@ -1,7 +1,7 @@
 import { getReporterIdentity } from "@/server/auth/reporter-identity";
-import type { PhotoStorage, StoredPhoto } from "../reports/photo-storage";
-import { getRuntimePhotoStorage } from "../reports/photo-storage";
-import type { PhotoInput } from "../reports/types";
+import type { PhotoStorage, StoredPhoto } from "../shared/photo-storage";
+import { getRuntimePhotoStorage } from "../shared/photo-storage";
+import type { PhotoInput } from "../shared/inputs";
 import { createFieldInputApi } from "./http";
 import { PrismaFieldInputRepository } from "./repository";
 import { FieldInputService } from "./service";

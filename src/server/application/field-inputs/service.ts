@@ -1,6 +1,6 @@
-import { ApplicationApiError, validationError } from "../reports/errors";
-import type { PhotoStorage, StoredPhoto } from "../reports/photo-storage";
-import type { ReportLocationSource } from "../reports/types";
+import { ApplicationApiError, validationError } from "../shared/errors";
+import type { PhotoStorage, StoredPhoto } from "../shared/photo-storage";
+import type { LocationSource } from "../shared/inputs";
 import type { FieldInputRepository } from "./repository";
 import type {
   CatchCursor,
@@ -354,4 +354,4 @@ function decodeTimestampCursor(
   }
 }
 
-export type { ReportLocationSource };
+export type { LocationSource };

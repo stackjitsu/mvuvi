@@ -1,5 +1,5 @@
-// HTTP contract for the BMU landing list (lookup, filters, cursor paging) and
-// the environmental record lookup. Prisma is replaced by an in-memory store
+// HTTP contract for the BMU landing list (lookup, filters, cursor paging).
+// Prisma is replaced by an in-memory store
 // that honours the route's `where`, so site scoping is exercised end to end.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,16 +16,13 @@ const m = vi.hoisted(() => ({
   identity: vi.fn(),
   assignment: vi.fn(),
   rows: [] as Row[],
-  surveys: [] as Array<Record<string, unknown>>,
   landingFind: vi.fn(),
-  surveyFind: vi.fn(),
 }));
 
 vi.mock("@/db/client", () => ({
   prisma: {
     siteAssignment: { findUnique: m.assignment },
     landing: { findMany: m.landingFind },
-    environmentalSurvey: { findMany: m.surveyFind },
   },
 }));
 vi.mock("@/server/auth/reporter-identity", () => ({
@@ -34,12 +31,8 @@ vi.mock("@/server/auth/reporter-identity", () => ({
     status = 401;
   },
 }));
-vi.mock("@/server/application/reports/photo-storage", () => ({
-  getRuntimePhotoStorage: vi.fn(),
-}));
 
 import { GET as listLandings } from "@/app/api/v1/ops/sites/[siteId]/landings/route";
-import { GET as listSurveys } from "@/app/api/v1/ops/sites/[siteId]/surveys/route";
 
 // Minimal evaluator for the `where` shapes landingListWhere produces.
 function matches(row: Record<string, unknown>, where: unknown): boolean {
@@ -122,7 +115,7 @@ beforeEach(() => {
   m.assignment.mockImplementation(
     async ({ where }: { where: { siteId_userId: { siteId: string } } }) =>
       where.siteId_userId.siteId === "site-a"
-        ? { capabilities: ["landing_checker", "environment_reviewer"] }
+        ? { capabilities: ["landing_checker"] }
         : null,
   );
   m.rows = [
@@ -234,60 +227,5 @@ describe("GET /api/v1/ops/sites/{siteId}/landings", () => {
       error: { code: errorCode, message: expect.any(String) },
     });
     expect(m.landingFind).not.toHaveBeenCalled();
-  });
-});
-
-describe("GET /api/v1/ops/sites/{siteId}/surveys?number=", () => {
-  beforeEach(() => {
-    m.surveyFind.mockImplementation(
-      async ({ where }: { where: Record<string, unknown> }) =>
-        where.siteId !== "site-a"
-          ? []
-          : [
-              {
-                id: "s4",
-                recordNumber: 4,
-                surveyReference: "FIELD-4",
-                createdAt: new Date("2026-03-01T00:00:00Z"),
-                reviewStatus: "pending",
-                analyses: [],
-                referral:
-                  "referral" in where
-                    ? {
-                        id: "r2",
-                        recordNumber: 2,
-                        status: "prepared",
-                        recipientCategory: "site_partner",
-                        summary: "s",
-                        createdAt: new Date("2026-03-02T00:00:00Z"),
-                      }
-                    : null,
-              },
-            ],
-    );
-  });
-  const surveys = (siteId: string, query: string) =>
-    listSurveys(new Request(`http://localhost/?${query}`), ctx(siteId));
-
-  it("returns the observation for ENV and REF numbers at the site", async () => {
-    const env = await (await surveys("site-a", "number=ENV-2026-00004")).json();
-    expect(env.items[0].officialNumber).toBe("ENV-2026-00004");
-    expect(m.surveyFind.mock.calls[0][0].where).toEqual({
-      siteId: "site-a",
-      recordNumber: 4,
-    });
-    const ref = await (await surveys("site-a", "number=REF-2026-2")).json();
-    expect(ref.items[0].referral.officialNumber).toBe("REF-2026-00002");
-    const wrongYear = await (
-      await surveys("site-a", "number=ENV-2027-4")
-    ).json();
-    expect(wrongYear.items).toEqual([]);
-  });
-
-  it("rejects malformed numbers and refuses other sites", async () => {
-    const bad = await surveys("site-a", "number=LDG-2026-1");
-    expect(bad.status).toBe(400);
-    expect((await bad.json()).error.code).toBe("INVALID_RECORD_NUMBER");
-    expect((await surveys("site-b", "number=4")).status).toBe(403);
   });
 });

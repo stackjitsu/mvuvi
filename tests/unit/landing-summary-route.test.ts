@@ -58,7 +58,7 @@ beforeEach(() => {
 describe("scoped nonfinancial landing export", () => {
   it("requires assigned station capability and validates the bounded calendar range", async () => {
     m.assignment.mockResolvedValue({
-      capabilities: ["environment_operator"],
+      capabilities: ["assistance_coordinator"],
       site: { name: "Station" },
     });
     expect(

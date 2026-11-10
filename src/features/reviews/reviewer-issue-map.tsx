@@ -39,9 +39,6 @@ type MapRendererProps = {
 };
 
 const LAYERS: IssueLayer[] = [
-  "waste_verified",
-  "waste_pending",
-  "waste_rejected",
   "observation_pollution",
   "observation_hazard",
   "observation_species_sighting",
@@ -263,7 +260,7 @@ export function ReviewerIssueMap() {
         </h1>
         <p className="mt-3 max-w-3xl leading-7 text-[var(--color-ink-muted)]">
           {t(
-            "Explore coarse monthly aggregates of reviewed waste reports and reporter-submitted environmental observations. Unreviewed data is not verified.",
+            "Explore coarse monthly aggregates of environmental observations submitted by fishers. These observations are not verified.",
           )}
         </p>
       </header>
@@ -718,11 +715,6 @@ export function ReviewerIssueMap() {
                   {t("Choose an eligible cell to inspect its aggregate.")}
                 </p>
               )}
-              <p className="mt-4 border-t border-border pt-3 text-xs leading-5 text-[var(--color-ink-muted)]">
-                {t(
-                  "A verified report is a reviewer decision only. It does not indicate cleanup, enforcement, or incident resolution.",
-                )}
-              </p>
             </aside>
           </div>
         </>
@@ -736,12 +728,6 @@ function layerLabel(
   t: (message: MessageKey) => string,
 ): string {
   switch (layer) {
-    case "waste_verified":
-      return t("Verified waste reports");
-    case "waste_pending":
-      return t("Waste reports awaiting review");
-    case "waste_rejected":
-      return t("Rejected waste reports");
     case "observation_pollution":
       return t("Reporter pollution observations");
     case "observation_hazard":

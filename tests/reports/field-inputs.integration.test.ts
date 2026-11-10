@@ -8,20 +8,15 @@ import {
   type PrismaFieldInputsClient,
 } from "../../src/server/application/field-inputs/repository";
 import { FieldInputService } from "../../src/server/application/field-inputs/service";
-import {
-  PrismaReportRepository,
-  type PrismaReportsClient,
-} from "../../src/server/application/reports/repository";
-import { ReportService } from "../../src/server/application/reports/service";
-import { MemoryPhotoStorage } from "../unit/report-test-helpers";
+import { MemoryPhotoStorage } from "../helpers/memory-photo-storage";
 
 const runPostgresIntegration =
   process.env.RUN_POSTGRES_FIELD_INPUTS_INTEGRATION === "1";
 
 describe.skipIf(!runPostgresIntegration)(
-  "field input and report persistence on PostgreSQL",
+  "field input persistence on PostgreSQL",
   () => {
-    it("persists private inputs, cent values, idempotency, ownership, and report jobs", async () => {
+    it("persists private inputs, cent values, idempotency and ownership", async () => {
       const connectionString = process.env.DATABASE_URL_UNPOOLED;
       if (!connectionString) {
         throw new Error(
@@ -56,18 +51,11 @@ describe.skipIf(!runPostgresIntegration)(
       ];
       const observationKey = randomUUID();
       const catchKey = randomUUID();
-      const reportKey = randomUUID();
       const observationIdempotencyKeys = new Set<string>([observationKey]);
       const catchIdempotencyKeys = new Set<string>([catchKey]);
       const fieldInputs = new FieldInputService(
         new PrismaFieldInputRepository(
           async () => prisma as unknown as PrismaFieldInputsClient,
-        ),
-        new MemoryPhotoStorage(),
-      );
-      const reports = new ReportService(
-        new PrismaReportRepository(
-          async () => prisma as unknown as PrismaReportsClient,
         ),
         new MemoryPhotoStorage(),
       );
@@ -157,30 +145,6 @@ describe.skipIf(!runPostgresIntegration)(
         expect(
           await fieldInputs.listCatches(otherReporterId, null, null),
         ).toMatchObject({ records: [], nextCursor: null });
-
-        const report = await reports.submit(reporterId, {
-          report: {
-            observedAt: new Date("2026-10-27T05:00:00.000Z"),
-            latitude: -4.0435,
-            longitude: 39.6682,
-            locationSource: "manual_entry",
-            locationAccuracyMeters: null,
-            description: `Review integration report ${runId}`,
-          },
-          photo: {
-            bytes: new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x01]),
-            mediaType: "image/jpeg",
-          },
-          idempotencyKey: reportKey,
-        });
-        // Immutable review persistence belongs to the separately guarded disposable
-        // reviewer suite, never this destructive-cleanup field-input suite.
-        expect(report.report.classification.status).toBe("queued");
-        expect(
-          await prisma.classificationJob.count({
-            where: { reportId: report.report.id },
-          }),
-        ).toBe(1);
       } finally {
         const reporterIds = identities.map(({ id }) => id);
         const foundUsers = await prisma.user.findMany({
@@ -238,25 +202,6 @@ describe.skipIf(!runPostgresIntegration)(
         }
         await prisma.catchRecord.deleteMany({
           where: { id: { in: catches.map(({ id }) => id) } },
-        });
-
-        const reportsForCleanup = await prisma.report.findMany({
-          where: { reporterId: { in: reporterIds } },
-          select: { id: true, reporterId: true, idempotencyKey: true },
-        });
-        if (
-          reportsForCleanup.some(
-            (item) =>
-              item.reporterId !== reporterId ||
-              item.idempotencyKey !== reportKey,
-          )
-        ) {
-          throw new Error(
-            "Refusing to clean up reports outside the generated test identity/key set.",
-          );
-        }
-        await prisma.report.deleteMany({
-          where: { id: { in: reportsForCleanup.map(({ id }) => id) } },
         });
 
         for (const user of foundUsers) {

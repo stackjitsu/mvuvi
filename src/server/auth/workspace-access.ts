@@ -19,8 +19,5 @@ export async function getFieldWorkspaceAccess(
     bmu:
       capabilities.has("landing_attendant") ||
       capabilities.has("landing_checker"),
-    environment:
-      capabilities.has("environment_operator") ||
-      capabilities.has("environment_reviewer"),
   };
 }

@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { ApplicationApiError, validationError } from "../reports/errors";
-import { detectPhotoMediaType } from "../reports/photo-signature";
-import type { PhotoInput, ReportLocationSource } from "../reports/types";
+import { ApplicationApiError, validationError } from "../shared/errors";
+import { detectPhotoMediaType } from "../shared/photo-signature";
+import type { LocationSource, PhotoInput } from "../shared/inputs";
 import {
   MAX_MULTIPART_BYTES,
   MAX_PHOTO_BYTES,
   parseIdempotencyKey,
-} from "../reports/validation";
+} from "../shared/inputs";
 import {
   FIELD_OBSERVATION_KINDS,
   type FieldObservationKind,
@@ -116,7 +116,7 @@ function parseTimestamp(value: unknown, field: string): Date {
 type ParsedLocation = {
   latitude: number;
   longitude: number;
-  locationSource: ReportLocationSource;
+  locationSource: LocationSource;
   locationAccuracyMeters: number | null;
 };
 

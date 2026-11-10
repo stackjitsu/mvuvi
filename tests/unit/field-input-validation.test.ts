@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { command } from "../../src/server/application/reviews/validation";
 import {
   catchRequestHash,
   observationRequestHash,
@@ -188,45 +187,5 @@ describe("voluntary catch validation", () => {
     });
 
     expect(catchRequestHash(base)).not.toBe(catchRequestHash(changed));
-  });
-});
-
-describe("reviewer decision validation", () => {
-  it("normalizes a verified decision", () => {
-    const parsed = command({
-      expectedRevision: 0,
-      humanClassification: "  waste  ",
-      decision: {
-        outcome: "verified",
-        reason: "  Photo matches the submitted location.  ",
-      },
-    });
-
-    expect(parsed).toEqual({
-      expectedRevision: 0,
-      humanClassification: "waste",
-      decision: {
-        outcome: "verified",
-        reason: "Photo matches the submitted location.",
-      },
-    });
-  });
-
-  it("requires a rationale", () => {
-    expect(() =>
-      command({
-        expectedRevision: 0,
-        decision: { outcome: "rejected", reason: " " },
-      }),
-    ).toThrow();
-  });
-
-  it("rejects unsupported decisions", () => {
-    expect(() =>
-      command({
-        expectedRevision: 0,
-        decision: { outcome: "approved", reason: "Good evidence" },
-      }),
-    ).toThrow();
   });
 });

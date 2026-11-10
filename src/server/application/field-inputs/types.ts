@@ -1,4 +1,4 @@
-import type { PhotoInput, ReportLocationSource } from "../reports/types";
+import type { LocationSource, PhotoInput } from "../shared/inputs";
 
 export const FIELD_OBSERVATION_KINDS = [
   "pollution",
@@ -15,7 +15,7 @@ export type NormalizedObservationInput = {
   observedAt: Date;
   latitude: number;
   longitude: number;
-  locationSource: ReportLocationSource;
+  locationSource: LocationSource;
   locationAccuracyMeters: number | null;
   description: string | null;
   speciesName: string | null;
@@ -48,7 +48,7 @@ export type FieldObservationRepresentation = {
     latitude: number;
     longitude: number;
     confirmed: true;
-    source: ReportLocationSource;
+    source: LocationSource;
     accuracyMeters: number | null;
   };
   photo: { href: string } | null;
@@ -66,7 +66,7 @@ export type NormalizedCatchInput = {
   notes: string | null;
   latitude: number | null;
   longitude: number | null;
-  locationSource: ReportLocationSource | null;
+  locationSource: LocationSource | null;
   locationAccuracyMeters: number | null;
 };
 
@@ -96,7 +96,7 @@ export type CatchRecordRepresentation = {
     latitude: number;
     longitude: number;
     confirmed: true;
-    source: ReportLocationSource;
+    source: LocationSource;
     accuracyMeters: number | null;
   } | null;
   submission: { status: "submitted" };
