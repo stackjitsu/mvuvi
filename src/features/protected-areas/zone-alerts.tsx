@@ -140,9 +140,7 @@ export function ZoneAreaSource({ area }: { area: ZoneArea }) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
         <Badge variant="warning">{t("Synthetic")}</Badge>
-        {t(
-          "Synthetic demo zone for testing. Not a real protected-area boundary.",
-        )}
+        {t("Sample zone for tests; not a real protected-area boundary.")}
       </p>
     );
   return (

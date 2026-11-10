@@ -8,8 +8,6 @@ import {
   type FormEvent,
 } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { SiteHeader } from "@/components/site-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CoastalBrief } from "@/features/dashboard/coastal-brief";
 import { useReporterLocale } from "@/features/locale/locale-provider";
@@ -31,13 +29,20 @@ import type {
 } from "./landing-types";
 import { apiMessage } from "./landing-utils";
 import { RecordsView } from "./records-view";
+import { StationTopBar } from "./station-top-bar";
 import { useLandingRecords } from "./use-landing-records";
 
-export function BmuWorkspace({
-  allowLocalSimulator,
-}: {
-  allowLocalSimulator: boolean;
-}) {
+function CountBadge({ value, waiting }: { value: string; waiting: boolean }) {
+  return (
+    <span
+      className={`flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-bold tabular-nums ${waiting ? "bg-waiting-soft text-signal" : "bg-surface text-ink-muted group-data-[state=active]:bg-surface-muted"}`}
+    >
+      {value}
+    </span>
+  );
+}
+
+export function BmuWorkspace({ email }: { email: string }) {
   const { locale, t } = useReporterLocale();
   const [sites, setSites] = useState<Site[]>([]);
   const [siteId, setSiteId] = useState("");
@@ -298,6 +303,19 @@ export function BmuWorkspace({
 
   const dateLocale = locale === "sw" ? "sw-KE" : "en-KE";
 
+  function changeSite(nextSiteId: string) {
+    setSiteId(nextSiteId);
+    setEditingLanding(null);
+    setSelectedApprovalId("");
+    setNotice("");
+    records.reset();
+  }
+
+  const activeTrips =
+    trips.data?.items.filter(
+      (trip) => trip.status === "dispatched" || trip.status === "overdue",
+    ).length ?? 0;
+
   const role =
     canRecord && canCheck
       ? t("Attendant and checker")
@@ -308,212 +326,173 @@ export function BmuWorkspace({
           : null;
 
   return (
-    <main className="mx-auto max-w-7xl space-y-5 pb-10 pt-5 lg:pt-7">
-      <SiteHeader
-        workspace={t("BMU operations")}
+    <div className="min-h-screen bg-canvas text-ink">
+      <a className="skip-link" href="#main-content">
+        {t("Skip to main content")}
+      </a>
+      <StationTopBar
+        email={email}
+        onSiteChange={changeSite}
         role={role}
-        siteName={site?.name ?? t("BMU landing station")}
-        purpose={
-          canCheck && !canRecord
-            ? t(
-                "A separate checker should verify or return each entry with a reason. Corrections after verification also return here.",
-              )
-            : t(
-                "Record trip context and species weights once at the station. A different authorised checker handles verification; this station does not issue financial receipts.",
-              )
-        }
-        metrics={
-          site
-            ? [
-                {
-                  label: t("landings waiting for a checker"),
-                  value: needsChecking.length.toLocaleString(locale),
-                  emphasis: true,
-                },
-                {
-                  label: t("fishers registered at this site"),
-                  value: participants.length.toLocaleString(locale),
-                },
-                {
-                  label: t("recent landings shown"),
-                  value: landings.length.toLocaleString(locale),
-                },
-              ]
-            : []
-        }
-        siteSelect={
-          sites.length > 1 ? (
-            <label className="block text-sm font-medium text-ink">
-              {t("Assigned BMU site")}
-              <select
-                className="mt-1 min-h-12 w-full rounded-lg border border-input bg-surface px-3 text-base text-ink"
-                value={siteId}
-                onChange={(event) => {
-                  setSiteId(event.target.value);
-                  setEditingLanding(null);
-                  setSelectedApprovalId("");
-                  setNotice("");
-                  records.reset();
-                }}
-              >
-                {sites.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : undefined
-        }
+        siteId={siteId}
+        sites={sites}
       />
-      {loadingSites ? (
-        <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
-          {t("Loading BMU sites…")}
-        </p>
-      ) : error && sites.length === 0 ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-danger/40 bg-surface p-4 text-sm text-danger"
-        >
-          {error}
-        </p>
-      ) : sites.length === 0 ? (
-        <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
-          {t(
-            "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.",
-          )}
-        </p>
-      ) : (
-        <>
-          {siteId && trips.data && (
-            <SosAlerts
-              incidents={trips.data.incidents}
-              onChanged={() => void trips.reload()}
-              siteId={siteId}
-            />
-          )}
-          <Tabs
-            defaultValue="capture"
-            onValueChange={(value) => setActiveView(value as WorkspaceView)}
-            value={shownView}
+      <main
+        className="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-8 lg:px-16"
+        id="main-content"
+      >
+        <h1 className="sr-only">{site?.name ?? t("BMU station")}</h1>
+        {loadingSites ? (
+          <p className="mt-6 rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+            {t("Loading BMU sites…")}
+          </p>
+        ) : error && sites.length === 0 ? (
+          <p
+            role="alert"
+            className="mt-6 rounded-xl border border-danger/40 bg-surface p-4 text-sm text-danger"
           >
-            <TabsList
-              aria-label={t("BMU station sections")}
-              className="grid auto-cols-fr grid-flow-col gap-1 border-b border-border pb-3 text-center leading-tight sm:gap-2"
-            >
-              {canRecord && (
-                <TabsTrigger value="capture">
-                  {t("Capture landing")}
-                </TabsTrigger>
-              )}
-              <TabsTrigger className="gap-2" value="approvals">
-                {t("Pending approvals")}
-                <Badge variant="secondary">
-                  {needsChecking.length.toLocaleString(locale)}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="records">
-                {t("Records and history")}
-              </TabsTrigger>
-              <TabsTrigger className="gap-2" value="trips">
-                {t("Trips")}
-                <Badge variant="secondary">
-                  {(
-                    trips.data?.items.filter(
-                      (trip) =>
-                        trip.status === "dispatched" ||
-                        trip.status === "overdue",
-                    ).length ?? 0
-                  ).toLocaleString(locale)}
-                </Badge>
-              </TabsTrigger>
-            </TabsList>
-            {(error || notice) && (
-              <p
-                aria-live="polite"
-                className={`rounded-lg p-3 text-sm ${error ? "border border-danger/40 bg-surface text-danger" : "border border-brand-soft bg-brand-soft/60 text-ink"}`}
-              >
-                {error || notice}
-              </p>
+            {error}
+          </p>
+        ) : sites.length === 0 ? (
+          <p className="mt-6 rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+            {t(
+              "No BMU sites are assigned to your account. Ask a site administrator to grant attendant or checker access.",
             )}
-            {loadingData ? (
-              <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
-                {t("Loading BMU station records…")}
-              </p>
-            ) : (
-              <>
-                <div className="space-y-5">
-                  <TabsContent className="space-y-5" forceMount value="capture">
-                    {canRecord && (
-                      <CaptureView
+          </p>
+        ) : (
+          <>
+            <div className="pt-6 empty:hidden">
+              {siteId && trips.data && (
+                <SosAlerts
+                  incidents={trips.data.incidents}
+                  onChanged={() => void trips.reload()}
+                  siteId={siteId}
+                />
+              )}
+            </div>
+            <Tabs
+              className="space-y-4 pt-6 lg:pt-10"
+              defaultValue="capture"
+              onValueChange={(value) => setActiveView(value as WorkspaceView)}
+              value={shownView}
+              variant="segmented"
+            >
+              <TabsList aria-label={t("BMU station sections")}>
+                {canRecord && (
+                  <TabsTrigger value="capture">
+                    {t("Capture landing")}
+                  </TabsTrigger>
+                )}
+                <TabsTrigger className="group" value="approvals">
+                  {t("Pending approvals")}
+                  <CountBadge
+                    value={needsChecking.length.toLocaleString(locale)}
+                    waiting={needsChecking.length > 0}
+                  />
+                </TabsTrigger>
+                <TabsTrigger value="records">
+                  {t("Records and history")}
+                </TabsTrigger>
+                <TabsTrigger className="group" value="trips">
+                  {t("Trips")}
+                  <CountBadge
+                    value={activeTrips.toLocaleString(locale)}
+                    waiting={false}
+                  />
+                </TabsTrigger>
+              </TabsList>
+              {(error || notice) && (
+                <p
+                  aria-live="polite"
+                  className={`rounded-lg p-3 text-sm ${error ? "border border-danger/40 bg-surface text-danger" : "border border-brand-soft bg-brand-soft/60 text-ink"}`}
+                >
+                  {error || notice}
+                </p>
+              )}
+              {loadingData ? (
+                <p className="rounded-xl border border-border bg-surface p-5 text-sm text-ink-muted">
+                  {t("Loading BMU station records…")}
+                </p>
+              ) : (
+                <>
+                  <div className="space-y-5">
+                    <TabsContent
+                      className="space-y-5"
+                      forceMount
+                      value="capture"
+                    >
+                      {canRecord && (
+                        <CaptureView
+                          siteId={siteId}
+                          busy={busy}
+                          participants={participants}
+                          preferredParticipantId={preferredParticipantId}
+                          editingLanding={editingLanding}
+                          onAddParticipant={addParticipant}
+                          onSaved={captureSaved}
+                          onCancelEdit={() => setEditingLanding(null)}
+                        />
+                      )}
+                    </TabsContent>
+                    <TabsContent
+                      className="space-y-3"
+                      forceMount
+                      value="approvals"
+                    >
+                      <ApprovalsView
                         siteId={siteId}
+                        canRecord={canRecord}
                         busy={busy}
-                        participants={participants}
-                        allowLocalSimulator={allowLocalSimulator}
-                        preferredParticipantId={preferredParticipantId}
-                        editingLanding={editingLanding}
-                        onAddParticipant={addParticipant}
-                        onSaved={captureSaved}
-                        onCancelEdit={() => setEditingLanding(null)}
+                        dateLocale={dateLocale}
+                        needsChecking={needsChecking}
+                        selectedApproval={selectedApproval}
+                        onSelect={setSelectedApprovalId}
+                        onReview={(landing, decision, reason) =>
+                          void reviewLanding(landing, decision, reason)
+                        }
+                        onCorrect={startCorrection}
                       />
-                    )}
-                  </TabsContent>
-                  <TabsContent
-                    className="space-y-3"
-                    forceMount
-                    value="approvals"
-                  >
-                    <ApprovalsView
+                    </TabsContent>
+                  </div>
+                  <TabsContent className="space-y-3" forceMount value="records">
+                    <RecordsView
                       siteId={siteId}
                       canRecord={canRecord}
+                      canCheck={canCheck}
                       busy={busy}
                       dateLocale={dateLocale}
-                      needsChecking={needsChecking}
-                      selectedApproval={selectedApproval}
-                      onSelect={setSelectedApprovalId}
+                      records={records}
                       onReview={(landing, decision, reason) =>
                         void reviewLanding(landing, decision, reason)
                       }
                       onCorrect={startCorrection}
                     />
                   </TabsContent>
-                </div>
-                <TabsContent className="space-y-3" forceMount value="records">
-                  <RecordsView
-                    siteId={siteId}
-                    canRecord={canRecord}
-                    canCheck={canCheck}
-                    busy={busy}
-                    dateLocale={dateLocale}
-                    records={records}
-                    onReview={(landing, decision, reason) =>
-                      void reviewLanding(landing, decision, reason)
-                    }
-                    onCorrect={startCorrection}
-                  />
-                </TabsContent>
-                <TabsContent className="space-y-3" value="trips">
-                  <TripsSection
-                    canRecord={canRecord}
-                    data={trips.data}
-                    error={trips.error}
-                    landings={landings}
-                    participants={participants}
-                    reload={trips.reload}
-                    siteId={siteId}
-                    vessels={trips.vessels}
-                  />
-                  <TripAnalytics siteId={siteId} vessels={trips.vessels} />
-                </TabsContent>
-              </>
-            )}
-          </Tabs>
-          {site?.capabilities.includes("assistance_coordinator") && (
-            <AssistanceQueue siteId={siteId} />
-          )}
-          {canRecord && <CoastalBrief compact />}
-        </>
-      )}
-    </main>
+                  <TabsContent className="space-y-3" value="trips">
+                    <TripsSection
+                      canRecord={canRecord}
+                      data={trips.data}
+                      error={trips.error}
+                      landings={landings}
+                      participants={participants}
+                      reload={trips.reload}
+                      siteId={siteId}
+                      vessels={trips.vessels}
+                    />
+                    <TripAnalytics siteId={siteId} vessels={trips.vessels} />
+                  </TabsContent>
+                </>
+              )}
+            </Tabs>
+            <div className="mt-10 space-y-5 empty:hidden">
+              {site?.capabilities.includes("assistance_coordinator") && (
+                <AssistanceQueue siteId={siteId} />
+              )}
+              {canRecord && <CoastalBrief compact />}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
   );
 }

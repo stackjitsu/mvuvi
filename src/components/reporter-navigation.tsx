@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
+import { SignOutButton } from "@/features/auth/sign-out-button";
 import { MvuviIcon, MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";

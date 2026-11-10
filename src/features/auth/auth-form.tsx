@@ -48,20 +48,17 @@ function AuthFormFrame({
   return (
     <form className="space-y-5" method="post" noValidate onSubmit={onSubmit}>
       <div>
-        <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-          {t("Mvuvi account")}
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
+        <h1 className="text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.5rem] sm:leading-[3rem]">
           {t(title)}
         </h1>
-        <p className="mt-3 max-w-md leading-7 text-[var(--color-ink-muted)]">
+        <p className="mt-3 text-base leading-7 text-ink-muted">
           {t(description)}
         </p>
       </div>
 
       {notice ? (
         <p
-          className="border-l-4 border-[var(--color-signal)] bg-[#fff7e8] px-4 py-3 text-sm text-[#6f481d]"
+          className="rounded-lg bg-waiting-soft px-4 py-3 text-sm text-signal"
           role="status"
         >
           {t(notice)}
@@ -72,7 +69,7 @@ function AuthFormFrame({
 
       {status.error ? (
         <p
-          className="border-l-4 border-[var(--color-danger)] bg-[#fff1f1] px-4 py-3 text-sm text-[#7f2828]"
+          className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger"
           role="alert"
         >
           {t(status.error)}
@@ -80,7 +77,7 @@ function AuthFormFrame({
       ) : null}
       {status.success ? (
         <p
-          className="border-l-4 border-[var(--color-brand)] bg-[var(--color-brand-soft)] px-4 py-3 text-sm text-[var(--color-brand-strong)]"
+          className="rounded-lg bg-brand-soft px-4 py-3 text-sm text-brand-strong"
           role="status"
         >
           {t(status.success)}
@@ -95,138 +92,6 @@ function AuthFormFrame({
         {busy ? t("Please wait…") : t(submitLabel)}
       </Button>
     </form>
-  );
-}
-
-export function RegistrationForm() {
-  const [status, setStatus] = useState<FormStatus>({});
-  const [fieldErrors, setFieldErrors] = useState<AuthValidationErrors>({});
-  const [busy, setBusy] = useState(false);
-  const { t } = useReporterLocale();
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus({});
-
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") ?? "").trim();
-    const email = String(form.get("email") ?? "").trim();
-    const password = String(form.get("password") ?? "");
-    const errors = validateAuthForm("register", { name, email, password });
-    setFieldErrors(errors);
-
-    if (Object.keys(errors).length > 0) return;
-
-    setBusy(true);
-    try {
-      const result = await authClient.signUp.email({
-        name,
-        email,
-        password,
-        callbackURL: "/verify-email",
-      });
-
-      if (result.error) {
-        setStatus({
-          error:
-            "We could not create the account. Check your details and try again.",
-        });
-        return;
-      }
-
-      setStatus({
-        success:
-          "If this email can be registered, a verification link is on its way. Open it to activate your Mvuvi account, then sign in. BMU or environmental staff access is assigned separately.",
-      });
-    } catch {
-      setStatus({
-        error:
-          "We could not create the account. Check your connection and try again.",
-      });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <AuthFormFrame
-      busy={busy}
-      description="Create your personal Mvuvi account. BMU and environmental staff access must be assigned separately."
-      onSubmit={submit}
-      status={status}
-      submitLabel="Create Mvuvi account"
-      title="Join Mvuvi"
-    >
-      <label
-        className="block space-y-2 text-sm font-medium text-ink"
-        htmlFor="register-name"
-      >
-        {t("Name")}
-        <input
-          aria-describedby={
-            fieldErrors.name ? "register-name-error" : undefined
-          }
-          aria-invalid={Boolean(fieldErrors.name)}
-          autoComplete="name"
-          className={inputClassName}
-          id="register-name"
-          maxLength={100}
-          name="name"
-          onChange={() => clearAuthFieldError(setFieldErrors, "name")}
-          required
-        />
-        <AuthFieldError error={fieldErrors.name} id="register-name-error" />
-      </label>
-      <label
-        className="block space-y-2 text-sm font-medium text-ink"
-        htmlFor="register-email"
-      >
-        {t("Email address")}
-        <input
-          aria-describedby={
-            fieldErrors.email ? "register-email-error" : undefined
-          }
-          aria-invalid={Boolean(fieldErrors.email)}
-          autoComplete="email"
-          className={inputClassName}
-          id="register-email"
-          name="email"
-          onChange={() => clearAuthFieldError(setFieldErrors, "email")}
-          required
-          type="email"
-        />
-        <AuthFieldError error={fieldErrors.email} id="register-email-error" />
-      </label>
-      <label
-        className="block space-y-2 text-sm font-medium text-ink"
-        htmlFor="register-password"
-      >
-        {t("Password")}
-        <input
-          aria-describedby={`register-password-help${fieldErrors.password ? " register-password-error" : ""}`}
-          aria-invalid={Boolean(fieldErrors.password)}
-          autoComplete="new-password"
-          className={inputClassName}
-          id="register-password"
-          maxLength={128}
-          minLength={8}
-          name="password"
-          onChange={() => clearAuthFieldError(setFieldErrors, "password")}
-          required
-          type="password"
-        />
-        <span
-          className="block font-normal text-ink-muted"
-          id="register-password-help"
-        >
-          {t("Use 8–128 characters.")}
-        </span>
-        <AuthFieldError
-          error={fieldErrors.password}
-          id="register-password-error"
-        />
-      </label>
-    </AuthFormFrame>
   );
 }
 
@@ -293,7 +158,7 @@ export function SignInForm({
   return (
     <AuthFormFrame
       busy={busy}
-      description="Sign in to open your fishing, BMU or coastal-waste workspace."
+      description="Use the email and password the Mvuvi team set up for you."
       onSubmit={submit}
       status={status}
       notice={
@@ -302,7 +167,7 @@ export function SignInForm({
           : undefined
       }
       submitLabel="Sign in"
-      title="Welcome back"
+      title="Sign in to Mvuvi"
     >
       <label
         className="block space-y-2 text-sm font-medium text-ink"
@@ -565,14 +430,11 @@ export function EmailVerificationInstructions() {
   const { t } = useReporterLocale();
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-strong">
-        {t("Check your inbox")}
-      </p>
-      <h1 className="text-3xl font-semibold tracking-tight text-ink">
+    <div className="space-y-3">
+      <h1 className="text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.5rem] sm:leading-[3rem]">
         {t("Verify your email")}
       </h1>
-      <p className="leading-7 text-ink-muted">
+      <p className="text-base leading-7 text-ink-muted">
         {t(
           "Open the one-time link sent to your email address. Once verified, come back here to sign in to Mvuvi.",
         )}
@@ -609,4 +471,4 @@ function clearAuthFieldError(
 }
 
 const inputClassName =
-  "min-h-12 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-base text-[var(--color-ink)] outline-none transition-colors placeholder:text-ink-muted focus:border-[var(--color-focus)] focus:ring-2 focus:ring-[var(--color-focus)]/20";
+  "min-h-12 w-full rounded-lg border border-border bg-surface px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-focus focus:ring-2 focus:ring-focus/20 aria-[invalid=true]:border-danger";

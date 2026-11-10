@@ -301,23 +301,23 @@ for (const locale of ["en", "sw"] as const) {
             {
               id: "landing-preview-1",
               reference: "LDG-2026-00007",
-              siteName: "Local demo station",
+              siteName: "Bandari Ndogo BMU",
               occurredAt: "2026-11-05T02:50:00.000Z",
               reportedLate: false,
               status: "verified",
               vesselType: "Dhow",
               vesselLengthM: 7.5,
-              registrationRef: "DEMO-VESSEL-001",
+              registrationRef: "BND-V-017",
               crewSize: 3,
               gearType: "Gillnet",
               gearCount: 2,
-              fishingGround: "Demo area",
-              vesselOwnershipReference: "Demo fisher-owned",
+              fishingGround: "North channel",
+              vesselOwnershipReference: "Owned by the fisher",
               durationHours: 4.25,
               batches: [
                 {
                   id: "batch-preview-1",
-                  speciesName: "Demo mullet",
+                  speciesName: "Mullet",
                   netKg: 10,
                   measurementSource: "manual",
                   saleAmountCents: 150000,
@@ -339,7 +339,7 @@ for (const locale of ["en", "sw"] as const) {
     await expect(page.getByText("LDG-2026-00007").first()).toBeVisible();
     await expect(page.getByText(t("Checked by the BMU"))).toBeVisible();
     await page.getByText(t("Show details")).click();
-    await expect(page.getByText("Demo area")).toBeVisible();
+    await expect(page.getByText("North channel")).toBeVisible();
     await expect(
       page.getByText(t("Money received on"), { exact: true }),
     ).toBeVisible();
@@ -363,7 +363,7 @@ for (const locale of ["en", "sw"] as const) {
           items: [
             {
               id: "site-demo",
-              name: "Demo BMU station",
+              name: "Bandari Ndogo BMU",
               capabilities: ["landing_attendant"],
             },
           ],
@@ -390,7 +390,7 @@ for (const locale of ["en", "sw"] as const) {
       const participant = {
         id: "participant-demo",
         displayName: participantPayload.displayName,
-        externalReference: "LOCAL-01",
+        externalReference: "BND-F-0042",
         membershipState: "unverified",
         bmuMemberReference: participantPayload.bmuMemberReference,
         kefsFisherReference: participantPayload.kefsFisherReference,
@@ -400,8 +400,8 @@ for (const locale of ["en", "sw"] as const) {
         profileSource: "bmu_station_entry_unverified",
         defaultVesselType: "Dhow",
         defaultVesselLengthM: 7.5,
-        defaultVesselRegistrationRef: "DEMO-REG",
-        defaultVesselOwnershipReference: "Demo fisher owned",
+        defaultVesselRegistrationRef: "BND-V-018",
+        defaultVesselOwnershipReference: "Owned by the fisher",
         defaultGearType: "Gillnet",
         defaultGearCount: 2,
         linkedToAccount: true,
@@ -419,8 +419,8 @@ for (const locale of ["en", "sw"] as const) {
         id: "landing-demo",
         participant: {
           id: "participant-demo",
-          displayName: "Demo Fisher",
-          externalReference: "LOCAL-01",
+          displayName: "Juma Mwinyi",
+          externalReference: "BND-F-0042",
           bmuMemberReference: "BMU-01",
           kefsFisherReference: "KEFS-01",
           fishingLicenceReference: null,
@@ -460,13 +460,13 @@ for (const locale of ["en", "sw"] as const) {
     await page.goto("/bmu-fixture");
     await language(page, locale);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Demo BMU station" }),
+      page.getByRole("banner").getByText("Bandari Ndogo BMU"),
     ).toBeVisible();
     await page.getByText(t("Add fisher participant")).click();
-    await page.getByLabel(t("Fisher name")).fill("Demo Fisher");
+    await page.getByLabel(t("Fisher name")).fill("Juma Mwinyi");
     await page
       .getByLabel(t("Mvuvi account email (optional link)"))
-      .fill("demo-fisher@example.test");
+      .fill("juma.mwinyi@example.org");
     await page.getByLabel(t("BMU member reference")).fill("BMU-01");
     await page.getByLabel(t("KeFS fisher reference")).fill("KEFS-01");
     await page
@@ -485,7 +485,7 @@ for (const locale of ["en", "sw"] as const) {
     await expect
       .poll(() => participantPayload)
       .toMatchObject({
-        displayName: "Demo Fisher",
+        displayName: "Juma Mwinyi",
         bmuMemberReference: "BMU-01",
         kefsFisherReference: "KEFS-01",
       });
@@ -497,14 +497,14 @@ for (const locale of ["en", "sw"] as const) {
     );
     // Trip context; unknown values stay blank.
     await page.getByLabel(t("Landing date and time")).fill("2026-11-06T10:00");
-    await page.getByLabel(t("Fishing ground")).fill("Demo fishing ground");
+    await page.getByLabel(t("Fishing ground")).fill("Reef edge, north channel");
     await page.getByText(t("More trip details")).click();
     await page.getByLabel(t("Crew size")).fill("3");
     await page.getByLabel(t("Duration (hours)")).fill("4.5");
     // Species and weights; net is derived from gross minus tare.
     await page
       .getByLabel(t("Species name or local fish type"))
-      .fill("Demo reef fish");
+      .fill("Rabbitfish");
     await page.getByLabel(t("Gross weight (kg; optional)")).fill("13");
     await page.getByLabel(t("Tare weight (kg; optional)")).fill("0.5");
     const summary = page.getByRole("complementary", {
@@ -527,11 +527,11 @@ for (const locale of ["en", "sw"] as const) {
       .poll(() => landingPayload)
       .toMatchObject({
         crewSize: 3,
-        fishingGround: "Demo fishing ground",
+        fishingGround: "Reef edge, north channel",
         durationHours: 4.5,
         batches: [
           {
-            speciesName: "Demo reef fish",
+            speciesName: "Rabbitfish",
             grossKg: 13,
             tareKg: 0.5,
             netKg: 12.5,
@@ -556,7 +556,7 @@ for (const locale of ["en", "sw"] as const) {
       vessel: {
         id: "vessel-demo",
         label: "DHOW-001",
-        registrationRef: "DEMO-REG",
+        registrationRef: "BND-V-018",
       },
       siteId: "site-demo",
       status: "dispatched",
@@ -578,7 +578,7 @@ for (const locale of ["en", "sw"] as const) {
       id: "incident-demo",
       tripId: "trip-demo",
       vesselId: "vessel-demo",
-      vessel: { label: "DHOW-001", registrationRef: "DEMO-REG" },
+      vessel: { label: "DHOW-001", registrationRef: "BND-V-018" },
       deviceId: "wokwi-gps-001",
       incidentId: "sos-00000065-23000",
       state: acknowledged ? "acknowledged" : "open",
@@ -592,7 +592,7 @@ for (const locale of ["en", "sw"] as const) {
         positionAgeAtReceiptMs: 16011,
       },
       acknowledgedAt: acknowledged ? iso(0) : null,
-      acknowledgedByName: acknowledged ? "Demo Attendant" : null,
+      acknowledgedByName: acknowledged ? "Amina Said" : null,
       cancelledAt: null,
     });
     api.set("GET /api/v1/bmu/sites", async (route) => {
@@ -601,7 +601,7 @@ for (const locale of ["en", "sw"] as const) {
           items: [
             {
               id: "site-demo",
-              name: "Demo BMU station",
+              name: "Bandari Ndogo BMU",
               capabilities: ["landing_attendant"],
             },
           ],
@@ -623,7 +623,7 @@ for (const locale of ["en", "sw"] as const) {
               reference: "LDG-2026-00009",
               participant: {
                 id: "participant-demo",
-                displayName: "Demo Fisher",
+                displayName: "Juma Mwinyi",
               },
               occurredAt: iso(-1),
               recordedAt: iso(-1),
@@ -659,7 +659,7 @@ for (const locale of ["en", "sw"] as const) {
             {
               id: "vessel-demo",
               label: "DHOW-001",
-              registrationRef: "DEMO-REG",
+              registrationRef: "BND-V-018",
               vesselType: "Dhow",
               active: true,
               owner: null,
@@ -721,14 +721,14 @@ for (const locale of ["en", "sw"] as const) {
       vessel: {
         id: "vessel-demo",
         label: "DHOW-001",
-        registrationRef: "DEMO-REG",
+        registrationRef: "BND-V-018",
       },
       area: {
         id: "area-demo",
-        name: "Demo protected zone (synthetic)",
+        name: "North reef sample zone",
         source: "synthetic_demo",
         wdpaId: null,
-        designation: "Synthetic demo zone",
+        designation: "North reef sample zone",
         iucnCategory: null,
         realm: "marine",
         synthetic: true,
@@ -742,7 +742,7 @@ for (const locale of ["en", "sw"] as const) {
       simulated: true,
       state: zoneReview ? "dismissed_with_reason" : "open",
       reviewedAt: zoneReview ? iso(0) : null,
-      reviewedByName: zoneReview ? "Demo Attendant" : null,
+      reviewedByName: zoneReview ? "Amina Said" : null,
       reason: zoneReview?.reason ?? null,
       newPointsSinceReview: false,
     });
@@ -855,15 +855,13 @@ for (const locale of ["en", "sw"] as const) {
     await expect(
       zones.getByText(
         t("Reported positions inside {area}", {
-          area: "Demo protected zone (synthetic)",
+          area: "North reef sample zone",
         }),
       ),
     ).toBeVisible();
     await expect(
       zones.getByText(
-        t(
-          "Synthetic demo zone for testing. Not a real protected-area boundary.",
-        ),
+        t("Sample zone for tests; not a real protected-area boundary."),
       ),
     ).toBeVisible();
     await zones.getByText(t("Dismiss with a reason")).click();
@@ -880,7 +878,7 @@ for (const locale of ["en", "sw"] as const) {
 
     await page.getByRole("button", { name: /TRP-2026-00001/ }).click();
     await expect(
-      page.getByRole("heading", { name: "DHOW-001 · DEMO-REG" }),
+      page.getByRole("heading", { name: "DHOW-001 · BND-V-018" }),
     ).toBeVisible();
     await expect(page.getByText(t("Reported route"))).toBeVisible();
     const tripZones = page.getByRole("region", {
@@ -911,7 +909,7 @@ for (const locale of ["en", "sw"] as const) {
           items: [
             {
               id: "site-demo",
-              name: "Demo BMU station",
+              name: "Bandari Ndogo BMU",
               capabilities: ["landing_checker"],
             },
           ],
@@ -931,7 +929,7 @@ for (const locale of ["en", "sw"] as const) {
     });
     mockEmptyTrips(api, "site-demo");
     const species = (kg: number, hours: number, trips: number) => ({
-      speciesName: "Demo octopus",
+      speciesName: "Octopus",
       netKg: kg,
       kgPerHour: Math.round((kg / hours) * 1000) / 1000,
       tripsWithSpecies: trips,
@@ -953,7 +951,7 @@ for (const locale of ["en", "sw"] as const) {
         byVessel: [
           {
             vesselId: "vessel-demo",
-            vessel: { label: "DHOW-001", registrationRef: "DEMO-REG" },
+            vessel: { label: "DHOW-001", registrationRef: "BND-V-018" },
             ...group(3, 12, 18),
           },
         ],
@@ -967,7 +965,7 @@ for (const locale of ["en", "sw"] as const) {
           unverifiedLandingTrips: 0,
           simulatedTrips: 3,
         },
-        speciesOptions: ["Demo octopus"],
+        speciesOptions: ["Octopus"],
         simulated: true,
       },
       grounds: {
@@ -1039,16 +1037,14 @@ for (const locale of ["en", "sw"] as const) {
     const speciesTable = analytics.getByRole("table", {
       name: t("CPUE by species"),
     });
-    await expect(speciesTable.getByRole("row").nth(1)).toContainText(
-      "Demo octopus",
-    );
+    await expect(speciesTable.getByRole("row").nth(1)).toContainText("Octopus");
     await expect(speciesTable.getByRole("row").nth(1)).toContainText(
       t("Not enough trips"),
     );
     await expect(
       analytics.getByRole("img", {
         name: t("{species}: kg per hour by month", {
-          species: "Demo octopus",
+          species: "Octopus",
         }),
       }),
     ).toBeVisible();
@@ -1071,12 +1067,12 @@ for (const locale of ["en", "sw"] as const) {
 
     // The own-vessel view asks for every cell and warns before sharing.
     await analytics.getByLabel(t("Grounds view")).selectOption("home");
-    await analytics.getByLabel(t("Species")).selectOption("Demo octopus");
+    await analytics.getByLabel(t("Species")).selectOption("Octopus");
     await analytics.getByRole("button", { name: t("Show analytics") }).click();
     await expect.poll(() => groundsQueries.length).toBe(2);
     expect(groundsQueries[1]).toContain("minVessels=1");
-    expect(groundsQueries[1]).toContain("species=Demo+octopus");
-    expect(cpueQueries[1]).toContain("species=Demo+octopus");
+    expect(groundsQueries[1]).toContain("species=Octopus");
+    expect(cpueQueries[1]).toContain("species=Octopus");
 
     // Map is opt-in; it either draws or falls back to the table.
     await analytics.getByRole("button", { name: t("Open map") }).click();
@@ -1129,7 +1125,7 @@ for (const locale of ["en", "sw"] as const) {
       batches: [
         {
           id: `batch-${n}`,
-          speciesName: "Demo reef fish",
+          speciesName: "Rabbitfish",
           grossKg: null,
           tareKg: null,
           netKg: 5,
@@ -1146,7 +1142,7 @@ for (const locale of ["en", "sw"] as const) {
           items: [
             {
               id: "site-demo",
-              name: "Demo BMU station",
+              name: "Bandari Ndogo BMU",
               capabilities: ["landing_checker"],
             },
           ],
@@ -1278,7 +1274,7 @@ for (const locale of ["en", "sw"] as const) {
     await expect(page).toHaveURL(/\/sign-in$/);
     await language(page, locale);
     await expect(
-      page.getByRole("heading", { level: 1, name: t("Welcome back") }),
+      page.getByRole("heading", { level: 1, name: t("Sign in to Mvuvi") }),
     ).toBeVisible();
     await page.locator("#sign-in-email").fill("reporter@example.test");
     await page.locator("#sign-in-password").fill("synthetic-browser-password");

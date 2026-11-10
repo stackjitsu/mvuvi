@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/features/auth/auth-client";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
-export function SignOutButton() {
-  const { t } = useReporterLocale();
+export function useSignOut() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const router = useRouter();
@@ -29,6 +28,13 @@ export function SignOutButton() {
       setBusy(false);
     }
   }
+
+  return { busy, failed, signOut };
+}
+
+export function SignOutButton() {
+  const { t } = useReporterLocale();
+  const { busy, failed, signOut } = useSignOut();
 
   return (
     <div className="text-right">

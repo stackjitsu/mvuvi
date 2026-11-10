@@ -2,14 +2,17 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LocaleSwitcher } from "@/features/locale/locale-switcher";
-import { MvuviMark } from "./mvuvi-mark";
+import { AppTopBar } from "@/components/app-top-bar";
 import { useReporterLocale } from "@/features/locale/locale-provider";
-import { CoastalHorizonScene } from "./coastal-horizon-scene";
+import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 
-export type AuthFooterKind =
-  "register" | "sign-in" | "forgot" | "reset" | "verify";
+export type AuthFooterKind = "sign-in" | "forgot" | "reset" | "verify";
 
+const footerLink =
+  "font-semibold text-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+// Sign-in, password and verification pages: the same top bar as the apps and
+// one flat column, so staff land on the look they will work in.
 export function AuthPanel({
   children,
   footerKind,
@@ -20,60 +23,25 @@ export function AuthPanel({
   const { t } = useReporterLocale();
 
   return (
-    <main className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(28rem,0.95fr)]">
-      <aside className="relative hidden min-h-screen overflow-hidden bg-ocean-deep text-white lg:flex">
-        <CoastalHorizonScene className="pointer-events-none absolute inset-x-0 bottom-0 h-80 w-full" />
-        <div className="relative z-10 flex w-full flex-col justify-between px-10 py-10 xl:px-16 xl:py-14">
-          <div className="flex items-center gap-3 text-xl font-semibold tracking-tight">
-            <MvuviMark className="text-seafoam" size={38} />
-            Mvuvi
-          </div>
-          <div className="mb-20 max-w-xl">
-            <p className="text-sm font-semibold text-seafoam">
-              {t("Mvuvi coastal fisheries and environment")}
-            </p>
-            <h2 className="mt-4 text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-              {t("Landing records and coastal evidence, with separate access.")}
-            </h2>
-            <p className="mt-5 max-w-md text-lg leading-8 text-white/80">
-              {t(
-                "Fishers check their own linked landing and sale details. Assigned teams use separate BMU or coastal-waste workspaces.",
-              )}
-            </p>
-          </div>
-          <p className="text-sm text-white/75">
-            {t("Built around Kenya’s coastal fishing communities.")}
-          </p>
-        </div>
-      </aside>
-
-      <div className="flex min-h-screen min-w-0 items-center justify-center px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
-        <section className="motion-enter w-full max-w-lg rounded-2xl border border-border bg-surface p-6 sm:p-10">
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <Link
-              className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ocean-deep"
-              href="/"
-            >
-              <MvuviMark className="text-brand" size={30} />
-              Mvuvi
-            </Link>
-            <LocaleSwitcher compact />
-          </div>
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <AppTopBar
+        actions={<LocaleSwitcher compact />}
+        homeLabel={t("Mvuvi home")}
+      />
+      <main className="flex flex-1 justify-center px-4 pb-16 pt-12 sm:px-8 sm:pt-20">
+        <div className="w-full max-w-[26rem]">
           {children}
-          <div className="mt-6 border-t border-border pt-5 text-sm leading-6 text-ink-muted">
+          <div className="mt-8 border-t border-border pt-5 text-sm leading-6 text-ink-muted">
             <AuthFooter kind={footerKind} />
           </div>
-          <p className="mt-7 text-center text-xs text-ink-muted">
-            <Link
-              className="font-semibold text-brand-strong hover:underline"
-              href="/"
-            >
-              {t("Mvuvi home")}
-            </Link>
-          </p>
-        </section>
-      </div>
-    </main>
+        </div>
+      </main>
+      <footer className="border-t border-border px-4 py-5 text-center text-xs leading-5 text-ink-muted sm:px-8">
+        {t(
+          "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.",
+        )}
+      </footer>
+    </div>
   );
 }
 
@@ -81,56 +49,32 @@ function AuthFooter({ kind }: { kind: AuthFooterKind }) {
   const { t } = useReporterLocale();
 
   switch (kind) {
-    case "register":
-      return (
-        <>
-          {t("Already registered?")}{" "}
-          <Link
-            className="font-semibold text-brand-strong hover:underline"
-            href="/sign-in"
-          >
-            {t("Sign in")}
-          </Link>
-        </>
-      );
     case "sign-in":
       return (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>
             {t("For account access, ask the Mvuvi team for assistance.")}
           </span>
-          <Link
-            className="font-semibold text-brand-strong hover:underline"
-            href="/forgot-password"
-          >
+          <Link className={footerLink} href="/forgot-password">
             {t("Forgot password?")}
           </Link>
         </div>
       );
     case "forgot":
       return (
-        <Link
-          className="font-semibold text-brand-strong hover:underline"
-          href="/sign-in"
-        >
+        <Link className={footerLink} href="/sign-in">
           {t("Back to sign in")}
         </Link>
       );
     case "reset":
       return (
-        <Link
-          className="font-semibold text-brand-strong hover:underline"
-          href="/forgot-password"
-        >
+        <Link className={footerLink} href="/forgot-password">
           {t("Request another reset link")}
         </Link>
       );
     case "verify":
       return (
-        <Link
-          className="font-semibold text-brand-strong hover:underline"
-          href="/sign-in"
-        >
+        <Link className={footerLink} href="/sign-in">
           {t("Continue to sign in")}
         </Link>
       );

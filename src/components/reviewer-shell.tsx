@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { MvuviMark } from "./mvuvi-mark";
 import { LocaleSwitcher } from "@/features/locale/locale-switcher";
 import { useReporterLocale } from "@/features/locale/locale-provider";
-import { SignOutButton } from "@/app/(reporter)/dashboard/sign-out-button";
+import { SignOutButton } from "@/features/auth/sign-out-button";
 
 export function ReviewerShell({ children }: { children: ReactNode }) {
   const { t } = useReporterLocale();

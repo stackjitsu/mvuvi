@@ -11,7 +11,6 @@ export function CaptureView({
   siteId,
   busy,
   participants,
-  allowLocalSimulator,
   preferredParticipantId,
   editingLanding,
   onAddParticipant,
@@ -21,7 +20,6 @@ export function CaptureView({
   siteId: string;
   busy: boolean;
   participants: Participant[];
-  allowLocalSimulator: boolean;
   preferredParticipantId: string;
   editingLanding: Landing | null;
   onAddParticipant: (event: FormEvent<HTMLFormElement>) => void;
@@ -45,7 +43,7 @@ export function CaptureView({
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl space-y-2">
           <h2
             className="text-3xl font-semibold tracking-[-0.02em] text-ink lg:text-[2.5rem] lg:leading-[3rem]"
@@ -108,7 +106,6 @@ export function CaptureView({
             key={`${siteId}:${preferredParticipantId}:${editingLanding?.id ?? "new"}:${editingLanding?.revision ?? 0}`}
             siteId={siteId}
             participants={participants}
-            allowLocalSimulator={allowLocalSimulator}
             preferredParticipantId={preferredParticipantId}
             editingLanding={editingLanding}
             onSaved={onSaved}

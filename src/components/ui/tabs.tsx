@@ -10,9 +10,14 @@ import {
   type ReactNode,
 } from "react";
 
+// "pills": separate filled buttons. "segmented": one muted track with the
+// selected tab raised in white, as in the landing-site design.
+export type TabsVariant = "pills" | "segmented";
+
 type TabsContextValue = {
   value: string;
   rootId: string;
+  variant: TabsVariant;
   select: (value: string) => void;
 };
 
@@ -24,12 +29,14 @@ export function Tabs({
   defaultValue,
   value,
   onValueChange,
+  variant = "pills",
 }: {
   children: ReactNode;
   className?: string;
   defaultValue: string;
   value?: string;
   onValueChange?: (value: string) => void;
+  variant?: TabsVariant;
 }) {
   const rootId = useId();
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -41,7 +48,9 @@ export function Tabs({
   }
 
   return (
-    <TabsContext.Provider value={{ value: activeValue, rootId, select }}>
+    <TabsContext.Provider
+      value={{ value: activeValue, rootId, variant, select }}
+    >
       <div className={className}>{children}</div>
     </TabsContext.Provider>
   );
@@ -53,16 +62,30 @@ export function TabsList({
   "aria-label": ariaLabel,
   ...props
 }: HTMLAttributes<HTMLDivElement> & { "aria-label": string }) {
+  const context = useTabsContext();
+  const base =
+    context.variant === "segmented"
+      ? "flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1"
+      : "grid gap-2";
   return (
     <div
       {...props}
       aria-label={ariaLabel}
-      className={`grid gap-2 ${className}`}
+      className={`${base} ${className}`}
       role="tablist"
     >
       {children}
     </div>
   );
+}
+
+const triggerBase =
+  "inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-[background-color,color,border-color,box-shadow] motion-safe:duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50";
+
+function triggerClassName(variant: TabsVariant, selected: boolean) {
+  if (variant === "segmented")
+    return `${triggerBase} min-h-10 shrink-0 whitespace-nowrap rounded-[9px] px-4 text-[15px] ${selected ? "bg-surface font-semibold text-ink shadow-[0_1px_2px_rgba(14,58,69,0.12)]" : "font-medium text-ink-muted hover:text-ink"}`;
+  return `${triggerBase} min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${selected ? "border border-brand bg-brand text-white shadow-sm" : "border border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink"}`;
 }
 
 export function TabsTrigger({
@@ -113,7 +136,7 @@ export function TabsTrigger({
       {...buttonProps}
       aria-controls={panelId}
       aria-selected={selected}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-[background-color,color,border-color,box-shadow] motion-safe:duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 ${selected ? "border border-brand bg-brand text-white shadow-sm" : "border border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink"} ${className}`}
+      className={`${triggerClassName(context.variant, selected)} ${className}`}
       data-state={selected ? "active" : "inactive"}
       data-tab-value={value}
       disabled={disabled}

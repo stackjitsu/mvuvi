@@ -15,8 +15,8 @@ export const zoneAlertEnglish = {
   "Only current positions are checked; delayed or stale fixes are not.":
     "Only current positions are checked; delayed or stale fixes are not.",
   Synthetic: "Synthetic",
-  "Synthetic demo zone for testing. Not a real protected-area boundary.":
-    "Synthetic demo zone for testing. Not a real protected-area boundary.",
+  "Sample zone for tests; not a real protected-area boundary.":
+    "Sample zone for tests; not a real protected-area boundary.",
   "Boundary source: {attribution}": "Boundary source: {attribution}",
   "{designation} · IUCN {category}": "{designation} · IUCN {category}",
   "Positions inside: {count}": "Positions inside: {count}",
@@ -59,7 +59,7 @@ export const zoneAlertSwahili: Record<keyof typeof zoneAlertEnglish, string> = {
   "Only current positions are checked; delayed or stale fixes are not.":
     "Mahali pa sasa pekee ndipo panakaguliwa; mahali palipochelewa au pa zamani hapakaguliwi.",
   Synthetic: "Bandia",
-  "Synthetic demo zone for testing. Not a real protected-area boundary.":
+  "Sample zone for tests; not a real protected-area boundary.":
     "Eneo bandia la majaribio. Si mpaka halisi wa eneo lililohifadhiwa.",
   "Boundary source: {attribution}": "Chanzo cha mpaka: {attribution}",
   "{designation} · IUCN {category}": "{designation} · IUCN {category}",
