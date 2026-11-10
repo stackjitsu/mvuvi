@@ -27,9 +27,7 @@ describe("private reviewer issue-grid HTTP boundary", () => {
         ),
       );
       const response = await api.issueGrid(
-        new Request(
-          "https://example.test/api/v1/hq/issues/grid?fromMonth=bad",
-        ),
+        new Request("https://example.test/api/v1/hq/issues/grid?fromMonth=bad"),
       );
       expect(response.status).toBe(status);
       expect(response.headers.get("Cache-Control")).toBe("private, no-store");
