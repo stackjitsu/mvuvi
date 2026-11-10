@@ -74,5 +74,5 @@ The reviewer map is internal only. Exact coordinates, reporter IDs, record IDs, 
 
 - Earth Engine dataset pages linked in the table are Google's catalog records for the corresponding collection IDs; temporal availability and resolution above are catalog metadata observed on the review date, not a promise of future coverage.
 - KMD's daily and seven-day marine forecast links are official product pages, not API documentation.
-- Mvuvi model constraints and species demo contract: `docs/contracts/species-classification-demo-v1.md` and `docs/contracts/ml-classification-v1.md`.
+- Mvuvi model constraints and species demo contract: `docs/contracts/species-classification-v1.md` and `docs/contracts/ml-classification-v1.md`.
 - Private report/location and human-review boundaries: `docs/contracts/application-api.md`, `.scratch/reviewer-decisions/spec.md`, and `docs/architecture/rules.md`.

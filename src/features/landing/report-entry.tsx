@@ -40,9 +40,6 @@ export function ReportEntry() {
               <a className="hover:text-brand-strong" href="#workflows">
                 {t("About")}
               </a>
-              <Link className="hover:text-brand-strong" href="/demo">
-                {t("Interactive demo")}
-              </Link>
             </nav>
             <LocaleSwitcher compact />
             <Link
@@ -87,23 +84,17 @@ export function ReportEntry() {
               >
                 {t("Sign in to my Mvuvi workspace")}
               </Link>
-              <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-surface px-5 font-semibold text-brand-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                href="/demo"
-              >
-                {t("Interactive demo")}
-              </Link>
             </div>
           </div>
 
           <div className="motion-enter">
-            <figure className="relative overflow-hidden rounded-[2rem] border border-brand/20 shadow-[0_24px_60px_-24px_rgb(7_61_46/0.35)]">
+            <figure className="relative overflow-hidden rounded-[2rem] border border-brand/20 shadow-hero">
               <CoastalHorizonScene
                 aria-hidden="true"
                 className="block aspect-[4/3] w-full"
               />
               <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-5 sm:pb-7">
-                <span className="rounded-3xl border border-white/70 bg-surface/95 p-4 text-center shadow-sm sm:p-5">
+                <span className="rounded-3xl border border-surface/70 bg-surface/95 p-4 text-center shadow-sm sm:p-5">
                   <MvuviMark className="text-brand" size={48} />
                 </span>
               </figcaption>
@@ -161,13 +152,6 @@ export function ReportEntry() {
               "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.",
             )}
           </p>
-          <Link
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-brand-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            href="/demo"
-          >
-            {t("Interactive demo")}
-            <MvuviIcon aria-hidden="true" name="arrow" size={16} />
-          </Link>
         </footer>
       </div>
     </main>

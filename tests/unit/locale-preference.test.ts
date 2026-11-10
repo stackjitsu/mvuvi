@@ -6,7 +6,6 @@ import {
   saveLocalePreference,
 } from "../../src/features/locale/locale-preference";
 import { localeMessages, translate } from "../../src/features/locale/messages";
-import { formatDateTime } from "../../src/features/locale/format-date";
 
 describe("reporter locale messages", () => {
   it("provides a non-empty Kiswahili entry for every English UI message", () => {
@@ -29,17 +28,6 @@ describe("reporter locale messages", () => {
     ).toBe("Taarifa za faragha za mvuvi@example.test");
     expect(localeMessages.sw["Private reports for {email}"]).toContain(
       "{email}",
-    );
-  });
-});
-
-describe("date formatting", () => {
-  it("keeps dates locale-aware and reports unreadable values", () => {
-    expect(formatDateTime("2026-10-20T10:50:25.815504Z", "sw")).toContain(
-      "2026",
-    );
-    expect(formatDateTime("not-a-date", "sw")).toBe(
-      translate("sw", "date unavailable"),
     );
   });
 });

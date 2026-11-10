@@ -22,14 +22,14 @@ The waste feature (community waste photo reports, their AI classification and hu
 - Project contexts and contracts are in `docs/architecture/` and `docs/contracts/`.
 - Product source hierarchy is recorded in `docs/product-basis.md`.
 - MVUVI-01 establishes the Next.js reporter account scaffold and auth contract. Persistent auth flows require local PostgreSQL; MailDev provides local verification/reset email inspection.
-- The separately approved field-input extension adds private environmental observations at `/observations` and voluntary catch/sales records at `/catches`. Fisher self-service submission of both is now retired; existing records stay readable. Catch value is stored as integer cents (KES by default). Its UI currently uses a fishing-area text field; optional coordinates are API-supported but not exposed in that form.
+- Fishers' older self-logged observations and catch notes are no longer shown or accepted: their pages and APIs were removed on 2026-11-10. The rows stay in the database, and the HQ issue map still aggregates the stored observations.
 - The reviewer workspace is at `/review`; it opens the aggregate issue map of field observations with marine weather by area. Reviewer access is provisioned only for an existing verified account with `npm run reviewer:provision -- --email <account>`; public signup remains reporter-only.
 - `src/server/ml-adapter/` holds the ML service configuration used by the BMU species suggestions. The optional FastAPI wrapper for the local beta checkpoints lives in `ml-service/`; model weights are not committed.
 - The harness manifest is active: its schema and all seven configured check commands have been verified. Production private object storage, hosted providers, device checks, and formal ML-team contract sign-off remain visible blockers in `.harness/blockers.md`.
 
 ## Dataset sources and acknowledgements
 
-We gratefully acknowledge the open-data and model communities whose work supports the demos:
+We gratefully acknowledge the open-data and model communities whose work supports the species model:
 
 - **Fish-demo images:** 300 iNaturalist Research Grade observation photos, selected under their individual CC0 or CC BY licenses (53 CC0; 247 CC BY). iNaturalist observers and photographers retain their respective rights; CC BY attribution must accompany each image where required. The image-level attribution/license manifest is currently in the separately supplied `fish-species-demo-data/manifest.ndjson` and is not yet included in this repository. See [iNaturalist](https://www.inaturalist.org/) and its [observations API](https://api.inaturalist.org/v1/observations).
 - **Fish-demo reference names and facts:** English common names from the [iNaturalist Taxa API](https://api.inaturalist.org/v1/taxa); Kiswahili names and biological facts from [FishBase](https://www.fishbase.se/). Per-species source records are linked in the catalog and demo.
@@ -77,31 +77,24 @@ Requirements: Node.js 22+, npm 11.13.0 (see `packageManager`), Docker with Postg
 3. Copy `.env.example` to `.env`, set `DATABASE_URL=postgresql://mvuvi:mvuvi@127.0.0.1:5432/mvuvi`, and generate a local-only auth secret with `openssl rand -base64 32` for `BETTER_AUTH_SECRET`. Keep `.env` untracked. The example config uses local SMTP on `127.0.0.1:1025`.
 4. Apply the current local database schema: `npm run db:migrate`.
 5. Start the local inbox in one terminal: `npm run email:dev`. Open `http://127.0.0.1:1080` to inspect verification and password-reset messages. This is a local test inbox, not email delivery.
-6. Start Mvuvi in another terminal: `npm run dev`, then open `http://localhost:3000/register`.
+6. Start Mvuvi in another terminal: `npm run dev`, then open `http://localhost:3000/sign-in`.
    Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and optional `SMTP_USER`/`SMTP_PASSWORD` to use another SMTP-compatible development endpoint. No hosted email provider or credentials are configured by this scaffold.
 
 If `BETTER_AUTH_URL` points to a temporary public tunnel while you also sign in from `http://localhost:3000`, add that exact local origin to the process/environment variable `BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000`. The canonical URL stays the tunnel URL for verification links; only explicitly listed HTTP(S) origins are trusted. Do not use wildcard origins.
 
-The separate, local-only fish hackathon demo is at `/species-demo`. It requires the trusted classifier bundle in `ml-service/models/fish-species-demo/` and the added OpenCLIP/scikit-learn dependencies. It accepts one clear single-fish photo, returns up to three uncalibrated species suggestions, and does not save the photo. Each scientific label is joined to a sourced species profile containing common names, country-attributed Kiswahili names when recorded, family, habitat/depth, range, and maximum recorded size. The sources and local-validation caveats are shown with the facts. It does not support schools or mixed catches. No market-price data is included yet. See [`docs/contracts/species-classification-demo-v1.md`](docs/contracts/species-classification-demo-v1.md) and [`ml-service/README.md`](ml-service/README.md). This demo is not production-approved.
+BMU species suggestions are optional. On a pending batch the attendant can send one clear single-fish photo to the species service (`POST /api/v1/ops/sites/{siteId}/batches/{batchId}/species-analysis`, via `src/server/ml-adapter/species.ts`) and gets up to three uncalibrated suggestions; the photo is not saved and a person always chooses the species. It requires the trusted classifier bundle in `ml-service/models/fish-species-demo/` and the added OpenCLIP/scikit-learn dependencies. It does not support schools or mixed catches. A sourced species profile catalogue (common and Kiswahili names) is kept in `src/features/species/` but not shown in the app yet. No market-price data is included. See [`docs/contracts/species-classification-v1.md`](docs/contracts/species-classification-v1.md) and [`ml-service/README.md`](ml-service/README.md). Not production-approved.
 
-### Current local demo status (2026-10-26)
+### ML service status (2026-10-26)
 
-- The initial species demo is on GitHub (commit `9d6e91a`); the current species-facts update adds the sourced profile catalog described above. The local Next.js app is running at `http://localhost:3000`; sign in as a reporter, then open `/species-demo` (anonymous requests redirect to `/sign-in`).
 - Both models are available in the same local ML service at `127.0.0.1:8000`: the waste detector loads `mvuvi-v3-waste-ft`, and the species endpoint loads the supplied 36-class BioCLIP classifier on its first request. The waste checkpoint is kept outside this repository under the local `MvuviNetWork` model directory; the species joblib bundle is in the Git-ignored `ml-service/models/fish-species-demo/` folder.
 - Species suggestions now join to a checked-in static profile catalog (`src/features/species/species-catalog.json`), sourced from FishBase and iNaturalist (snapshot 2026-10-26). It shows country-attributed Kiswahili names when the source has them, plus cited biological facts. These terms are not yet validated with Mombasa landing-site communities; names may be shared or vary locally. No price data is wired yet.
 - Local smoke checks returned a waste classification and a fish-species ranking from the same service. The fish warm-up used a training-dataset image; neither smoke check is an accuracy evaluation.
 - **Current ML-service runtime is Python 3.12 with CPU-only PyTorch.** The machine's system Python 3.14 has CUDA-enabled PyTorch 2.14.0+cu130 and detects the NVIDIA T500, but that GPU build is not the runtime serving these endpoints yet. No CUDA package was installed for the Python 3.12 environment.
-- For this loopback-only development run, the ML service has `ML_REQUIRE_AUTH=false` and binds only to `127.0.0.1`. Keep it local; restore bearer authentication before exposing the service beyond this machine. The demo is still not validated for schools, mixed catches, out-of-class fish, or production use.
+- For this loopback-only development run, the ML service has `ML_REQUIRE_AUTH=false` and binds only to `127.0.0.1`. Keep it local; restore bearer authentication before exposing the service beyond this machine. The species model is still not validated for schools, mixed catches, out-of-class fish, or production use.
 
 The browser stores only the English/Kiswahili preference as a non-secret local preference. No service worker is registered; the app unregisters any worker an earlier version installed.
 
 The language switcher translates Mvuvi UI copy only. Verification and password-reset email delivery/content remain server-managed and are not localized by this client change.
-
-Environmental-observation locations support manual WGS84 entry, an explicit one-time browser GPS request, and opt-in MapLibre/Stadia map correction. Coordinates remain editable and require confirmation; GPS source and estimated accuracy are saved privately. Photo EXIF is not read. Opening the map shares the user's IP address and viewed map area with Stadia Maps; no report/photo/account data is sent. Optional catch coordinates are accepted by the API but are not currently shown in the catch form. Simulated browser checks are not real-device GPS accuracy/permission acceptance. Hosted Stadia domain authorization, real email, production photo storage, target-device PWA installation, and live ML acceptance remain open gates.
-
-The production build normally fails closed for private photo routes because no hosted object-storage adapter is selected. For **localhost-only visual review** with the local private filesystem, set `MVUVI_LOCAL_REVIEW_FILESYSTEM_STORAGE=true`, retain an explicit `MVUVI_PRIVATE_PHOTO_DIR` outside `public/`, and set `BETTER_AUTH_URL=http://localhost:3000`. Bind Next to localhost. This opt-in is not suitable for a hosted deployment; do not enable it outside local review.
-
-The field-input extension is intentionally limited to accepting private inputs: it does not add species-identification inference, GIS aggregation/public maps, weather alerts, rewards, or institutional response. See [`docs/gis-fisheries-data-readiness.md`](docs/gis-fisheries-data-readiness.md) for the separate data-readiness boundaries.
 
 ## Browser checks and synthetic screenshot evidence
 

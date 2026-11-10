@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { LngLatBounds, Map, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { themeColor } from "@/lib/theme-colors";
 
 export type TripRouteMapPoint = {
   latitude: number;
@@ -31,10 +32,8 @@ export function TripRouteMap({ points, label, onError }: TripRouteMapProps) {
 
   useEffect(() => {
     if (!container.current) return;
-    const styles = getComputedStyle(container.current);
-    const brand = styles.getPropertyValue("--color-brand").trim() || "#0f766e";
-    const muted =
-      styles.getPropertyValue("--color-ink-muted").trim() || "#64748b";
+    const brand = themeColor("--color-brand");
+    const muted = themeColor("--color-ink-muted");
     let map: Map | null = null;
     let active = true;
     let timeout: ReturnType<typeof setTimeout> | undefined;

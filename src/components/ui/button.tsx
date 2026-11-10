@@ -26,10 +26,10 @@ export const buttonVariants = cva(baseClasses, {
   variants: {
     variant: {
       primary:
-        "border border-transparent bg-brand text-white hover:bg-brand-strong active:bg-brand-strong",
+        "border border-transparent bg-brand text-on-brand hover:bg-brand-strong active:bg-brand-strong",
       // shadcn-style alias mapped to the coastal primary
       default:
-        "border border-transparent bg-brand text-white hover:bg-brand-strong active:bg-brand-strong",
+        "border border-transparent bg-brand text-on-brand hover:bg-brand-strong active:bg-brand-strong",
       secondary:
         "border border-border bg-surface text-ink hover:border-brand hover:bg-surface-muted active:bg-brand-soft",
       outline:
@@ -39,9 +39,9 @@ export const buttonVariants = cva(baseClasses, {
       ghost:
         "border border-transparent bg-transparent text-brand-strong hover:bg-brand-soft active:bg-seafoam",
       danger:
-        "border border-transparent bg-danger text-white hover:brightness-95 active:brightness-90",
+        "border border-transparent bg-danger text-on-brand hover:brightness-95 active:brightness-90",
       destructive:
-        "border border-transparent bg-danger text-white hover:brightness-95 active:brightness-90",
+        "border border-transparent bg-danger text-on-brand hover:brightness-95 active:brightness-90",
       link: "bg-transparent text-brand-strong underline-offset-4 hover:underline",
     },
     size: {

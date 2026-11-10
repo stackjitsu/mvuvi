@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import { toast } from "sonner";
+import { SkipLink } from "@/components/skip-link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CoastalBrief } from "@/features/dashboard/coastal-brief";
 import { useReporterLocale } from "@/features/locale/locale-provider";
@@ -327,9 +328,7 @@ export function BmuWorkspace({ email }: { email: string }) {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <a className="skip-link" href="#main-content">
-        {t("Skip to main content")}
-      </a>
+      <SkipLink />
       <StationTopBar
         email={email}
         onSiteChange={changeSite}

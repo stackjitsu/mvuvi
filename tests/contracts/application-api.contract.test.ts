@@ -82,10 +82,7 @@ describe("application auth contract and harness manifest", () => {
 
   it("publishes the field-input, reviewer and issue-grid contract", () => {
     for (const field of [
-      "POST /api/v1/observations",
-      "GET /api/v1/observations/{observationId}/photo",
-      "POST /api/v1/catches",
-      "returns `410`",
+      "were removed on 2026-11-10",
       "reviewer:provision",
       "GET /api/v1/reviewer/issues/grid?fromMonth=YYYY-MM&toMonth=YYYY-MM",
       "Africa/Nairobi",

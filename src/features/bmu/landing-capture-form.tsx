@@ -796,7 +796,7 @@ export function LandingCaptureForm({
         )}
         <div className="space-y-2.5">
           <button
-            className="flex min-h-[3.25rem] w-full items-center justify-center rounded-xl bg-brand px-4 text-base font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+            className="flex min-h-[3.25rem] w-full items-center justify-center rounded-xl bg-brand px-4 text-base font-semibold text-on-brand hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             disabled={busy}
             type="submit"
           >
@@ -858,7 +858,7 @@ function FormSection({
         <h3 className="flex items-center gap-3 text-xl font-semibold text-ink">
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand"
           >
             {number}
           </span>

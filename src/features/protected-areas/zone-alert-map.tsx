@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { LngLatBounds, Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { themeColor } from "@/lib/theme-colors";
 
 type Geometry =
   | { type: "Polygon"; coordinates: number[][][] }
@@ -35,11 +36,8 @@ export function ZoneAlertMap({
 
   useEffect(() => {
     if (!container.current) return;
-    const styles = getComputedStyle(container.current);
-    const danger =
-      styles.getPropertyValue("--color-danger").trim() || "#b42318";
-    const signal =
-      styles.getPropertyValue("--color-signal").trim() || "#b45309";
+    const danger = themeColor("--color-danger");
+    const signal = themeColor("--color-signal");
     let map: Map | null = null;
     let active = true;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -114,7 +112,7 @@ export function ZoneAlertMap({
           paint: {
             "circle-color": danger,
             "circle-radius": 5,
-            "circle-stroke-color": "#ffffff",
+            "circle-stroke-color": themeColor("--color-map-outline"),
             "circle-stroke-width": 1.5,
           },
         });

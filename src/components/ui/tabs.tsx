@@ -84,8 +84,8 @@ const triggerBase =
 
 function triggerClassName(variant: TabsVariant, selected: boolean) {
   if (variant === "segmented")
-    return `${triggerBase} min-h-10 shrink-0 whitespace-nowrap rounded-[9px] px-4 text-[15px] ${selected ? "bg-surface font-semibold text-ink shadow-[0_1px_2px_rgba(14,58,69,0.12)]" : "font-medium text-ink-muted hover:text-ink"}`;
-  return `${triggerBase} min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${selected ? "border border-brand bg-brand text-white shadow-sm" : "border border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink"}`;
+    return `${triggerBase} min-h-10 shrink-0 whitespace-nowrap rounded-[9px] px-4 text-[15px] ${selected ? "bg-surface font-semibold text-ink shadow-raised" : "font-medium text-ink-muted hover:text-ink"}`;
+  return `${triggerBase} min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${selected ? "border border-brand bg-brand text-on-brand shadow-sm" : "border border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink"}`;
 }
 
 export function TabsTrigger({

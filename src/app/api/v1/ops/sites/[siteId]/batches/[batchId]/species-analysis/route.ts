@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/db/client";
-import { POST as classifySpecies } from "@/app/api/species/classify/route";
 import { detectPhotoMediaType } from "@/server/application/shared/photo-signature";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,
 } from "@/server/auth/reporter-identity";
 import { readMlClientConfig } from "@/server/ml-adapter/config";
+import { classifySpeciesPhoto } from "@/server/ml-adapter/species";
 
 type Context = { params: Promise<{ siteId: string; batchId: string }> };
 const headers = {
@@ -105,7 +105,6 @@ export async function POST(request: Request, context: Context) {
         "IDEMPOTENCY_KEY_REQUIRED",
         "An idempotency key is required.",
       );
-    const copy = request.clone();
     const form = await request.formData();
     const image = form.get("image");
     if (
@@ -146,14 +145,14 @@ export async function POST(request: Request, context: Context) {
         "LIVE_MODEL_NOT_CONFIGURED",
         "Live species analysis is unavailable; manual entry remains available.",
       );
-    const response = await classifySpecies(copy);
-    if (!response.ok)
+    const outcome = await classifySpeciesPhoto(image);
+    if (!outcome.ok)
       return fail(
         503,
         "MODEL_UNAVAILABLE",
         "Species analysis failed; manual entry remains available.",
       );
-    const result: unknown = await response.json();
+    const result: unknown = outcome.body;
     if (!validSpeciesResult(result))
       return fail(
         502,
