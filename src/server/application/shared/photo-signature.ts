@@ -1,8 +1,6 @@
-import type { PhotoInput } from "./inputs";
+export type PhotoMediaType = "image/jpeg" | "image/png" | "image/webp";
 
-export function detectPhotoMediaType(
-  bytes: Uint8Array,
-): PhotoInput["mediaType"] | null {
+export function detectPhotoMediaType(bytes: Uint8Array): PhotoMediaType | null {
   if (
     bytes.length >= 3 &&
     bytes[0] === 0xff &&

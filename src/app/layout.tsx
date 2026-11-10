@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: "%s | Mvuvi",
   },
   description:
-    "BMU-assisted fish landing records for Kenya’s coastal communities, alongside a separate coastal waste evidence workflow.",
+    "BMU fish landing records, trips and SOS alerts, and sea conditions for Kenya’s coastal communities.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

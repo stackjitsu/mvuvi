@@ -329,7 +329,7 @@ export function ReviewerIssueMap() {
           : t("Issue data has not been checked yet.")}
       </p>
 
-      <p className="border-l-4 border-[var(--color-signal)] bg-[#fff7e8] px-4 py-3 text-sm leading-6 text-[#6f481d]">
+      <p className="rounded-lg bg-waiting-soft px-4 py-3 text-sm leading-6 text-signal">
         {t(
           "Only 1 km cells with at least 5 distinct reporters per month and issue layer are returned. Smaller groups are suppressed. Exact coordinates, reporter identities, photos, and descriptions are not sent to this map.",
         )}

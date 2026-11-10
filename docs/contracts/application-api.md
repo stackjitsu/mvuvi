@@ -1,6 +1,6 @@
 # Application API Contract
 
-**Status:** Authentication routes and behavior accepted for MVUVI-01. Field observations, voluntary catch/sales records and the reviewer-only aggregate issue grid were added on 2026-10-27; fisher self-service submission of observations and catches was later retired. On 2026-11-10 the waste feature was dropped: waste photo reports, their AI classification and their human review were removed from this contract and from the database. Production storage provider remains open.
+**Status:** Authentication routes and behavior accepted for MVUVI-01. The reviewer-only aggregate issue grid was added on 2026-10-27. Fisher observations and catch records were later retired and, on 2026-11-10, their pages and routes were removed. On 2026-11-10 the waste feature was dropped: waste photo reports, their AI classification and their human review were removed from this contract and from the database. Production storage provider remains open.
 **Owner:** Backend agent; frontend agent is the consumer and contract collaborator.
 
 ## Boundary
@@ -29,19 +29,13 @@ Session tokens are carried only in server-managed cookies with `HttpOnly` and `S
 
 Registration requires a name, a valid email address, and an 8–128 character password. Unverified accounts cannot sign in. Signup and password-reset responses avoid revealing whether an email address is already registered. Verification and reset tokens expire and may be consumed only once. Email delivery uses the configured SMTP adapter; local development defaults to MailDev at `127.0.0.1:1025`.
 
-### Species hackathon demo (additive, local-only)
+### Species suggestions (BMU)
 
-`POST /api/species/classify` accepts one multipart `image` for the reporter-only single-fish demo. It returns up to three candidate species synchronously and does not create a record or persist the photo. Photos are limited to 10 MiB JPEG/PNG/WebP. The upstream ML token remains server-side. See [`species-classification-demo-v1.md`](species-classification-demo-v1.md); this endpoint is not hosted/production-approved.
+`POST /api/v1/ops/sites/{siteId}/batches/{batchId}/species-analysis` accepts one multipart `image` from the batch's attendant and returns up to three candidate species. The photo is not persisted. Photos are limited to 10 MiB JPEG/PNG/WebP. The upstream ML token remains server-side. See [`species-classification-v1.md`](species-classification-v1.md); this is not hosted/production-approved.
 
-### Field observations (additive)
+### Retired fisher records
 
-`POST /api/v1/observations` is retired for fisher self-service and returns `410`; existing records stay readable. The historical submission shape was one multipart `observation` JSON part and an optional `photo` part, with `kind` (`pollution`, `species_sighting`, `hazard`, or `other`), `observedAt` (RFC 3339 with offset), a confirmed `location`, optional `description` (1,000 code points), `speciesName` for a species sighting (120 characters), and optional `severity` (`low`, `medium`, or `high`) only for pollution or hazards. Photos were JPEG/PNG/WebP, 10 MiB maximum, signature checked, and privately stored. Submissions used a UUIDv4 `Idempotency-Key`.
-
-`GET /api/v1/observations` is owner-scoped, newest first, with `limit` (default 20, maximum 50) and opaque `cursor`. `GET /api/v1/observations/{observationId}/photo` is owner-scoped and private. Representations contain `kind`, `observedAt`, `submittedAt`, `description`, `speciesName`, `severity`, `location` (`latitude`, `longitude`, `confirmed`, `source`, `accuracyMeters`), nullable `photo.href`, and `submission.status: "submitted"`.
-
-### Voluntary catch and sales records (additive)
-
-`POST /api/v1/catches` is retired for fisher self-service and returns `410`; existing records stay readable. `GET /api/v1/catches` is owner-scoped, ordered by `occurredAt` then ID, with `limit` and `cursor`. Catch records are voluntary economic inputs.
+`POST` and `GET /api/v1/observations`, `GET /api/v1/observations/{observationId}/photo`, and `POST` and `GET /api/v1/catches` were removed on 2026-11-10 together with the fisher pages that used them. Existing rows stay in the database: the issue grid below still aggregates the stored field observations, and catch records are kept but no route reads them.
 
 ### Reviewer access and issue grid (additive)
 
@@ -59,13 +53,9 @@ Records are bucketed into 1 km Web Mercator cells and grouped by month and layer
 
 ## Privacy and ownership
 
-- Fisher history is scoped to the authenticated reporter.
-- Exact coordinates and photos are limited to the owning reporter.
+- A fisher sees only their own landings and sale details.
+- The issue grid is aggregate-only and suppresses any cell with fewer than five distinct reporters.
 - Unauthorized requests do not reveal whether another user's record exists.
-- Photos are stored privately; any browser access mechanism must be authorization-checked.
-
-## Deferred contract decisions
-
-- Production object-storage provider and adapter configuration remain open; local development storage does not satisfy hosted acceptance.
+- No route stores or serves photos: species suggestions forward the image and keep only the result.
 
 The backend owner coordinates client-visible API changes with the frontend owner through this contract.

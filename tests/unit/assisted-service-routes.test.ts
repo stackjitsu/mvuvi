@@ -25,12 +25,7 @@ vi.mock("@/server/auth/reporter-identity", () => ({
     status = 401;
   },
 }));
-vi.mock("@/server/application/field-inputs/runtime", () => ({
-  fieldInputApi: { listCatches: vi.fn(), listObservations: vi.fn() },
-}));
 
-import { POST as catchCreate } from "@/app/api/v1/catches/route";
-import { POST as observationCreate } from "@/app/api/v1/observations/route";
 import { PUT as profileEdit } from "@/app/api/v1/fisher/profile/route";
 import { POST as financeEdit } from "@/app/api/v1/landings/[landingId]/batches/[batchId]/finance/route";
 import { GET, POST } from "@/app/api/v1/assistance/route";
@@ -54,8 +49,6 @@ beforeEach(() => {
 describe("Mvuvi-operated scope", () => {
   it("retires every legacy self-service mutation while leaving history handlers intact", async () => {
     const req = request({ landingId: "landing-1" });
-    expect((await catchCreate()).status).toBe(410);
-    expect((await observationCreate()).status).toBe(410);
     expect((await profileEdit(req)).status).toBe(410);
     expect(
       (

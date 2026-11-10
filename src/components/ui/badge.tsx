@@ -16,8 +16,8 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-brand text-white [a]:hover:bg-brand/80",
-        primary: "bg-brand text-white [a]:hover:bg-brand/80",
+        default: "bg-brand text-on-brand [a]:hover:bg-brand/80",
+        primary: "bg-brand text-on-brand [a]:hover:bg-brand/80",
         secondary: "bg-secondary text-secondary-foreground",
         outline:
           "border-border bg-surface text-ink-muted [a]:hover:bg-surface-muted",

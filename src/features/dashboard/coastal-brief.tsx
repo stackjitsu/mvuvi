@@ -261,10 +261,10 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
       aria-labelledby="marine-brief-heading"
       className="overflow-hidden rounded-2xl border border-border bg-surface"
     >
-      <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#e7f6f5] via-[#f7fbf9] to-[#eaf1e9] px-5 py-6 sm:px-7 sm:py-7">
+      <div className="relative isolate overflow-hidden bg-gradient-to-br from-brand-soft via-surface to-canvas px-5 py-6 sm:px-7 sm:py-7">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-12 size-48 rounded-full border-[24px] border-white/40"
+          className="pointer-events-none absolute -right-8 -top-12 size-48 rounded-full border-[24px] border-surface/40"
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-2xl">
@@ -285,7 +285,7 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
           <label className="grid min-w-48 gap-1.5 text-sm font-semibold text-ink">
             <span>{t("Choose a broad coast area")}</span>
             <select
-              className="min-h-12 rounded-xl border border-border bg-white px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="min-h-12 rounded-xl border border-border bg-surface px-3 text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus"
               onChange={(event) => setArea(event.target.value as CoastalAreaId)}
               value={area}
             >
@@ -299,7 +299,7 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-white/75 px-3 py-1.5 text-brand-strong">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-surface/75 px-3 py-1.5 text-brand-strong">
             <span
               aria-hidden="true"
               className={`size-2 rounded-full ${loading ? "animate-pulse bg-signal motion-reduce:animate-none" : error ? "bg-danger" : "bg-brand"}`}
@@ -355,14 +355,14 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
         ) : (
           <>
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-              <div className="relative isolate overflow-hidden rounded-2xl bg-ocean-deep p-5 text-white sm:p-6">
+              <div className="relative isolate overflow-hidden rounded-2xl bg-ocean-deep p-5 text-on-brand sm:p-6">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-36 -right-8 h-40 w-72 rounded-[50%] border-[18px] border-white/5"
+                  className="pointer-events-none absolute -bottom-36 -right-8 h-40 w-72 rounded-[50%] border-[18px] border-on-brand/5"
                 />
                 <div className="relative flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-white/70">
+                    <p className="text-sm font-medium text-on-brand/70">
                       {t("Significant wave height")}
                     </p>
                     <p className="mt-3 flex items-baseline gap-2">
@@ -371,14 +371,14 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
                           ? formatValue(current?.marine?.waveHeightM)
                           : "—"}
                       </span>
-                      <span className="text-lg text-white/75">m</span>
+                      <span className="text-lg text-on-brand/75">m</span>
                     </p>
                   </div>
-                  <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-seafoam">
+                  <span className="rounded-full border border-on-brand/20 bg-on-brand/10 px-3 py-1.5 text-xs font-semibold text-seafoam">
                     {t("ECMWF WAM waves")}
                   </span>
                 </div>
-                <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
+                <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-on-brand/15 pt-4">
                   <CompactMetric
                     label={t("Wave period")}
                     value={
@@ -399,7 +399,7 @@ export function CoastalBrief({ compact = false }: { compact?: boolean }) {
                   />
                 </div>
                 {!hasMarine && (
-                  <p className="relative mt-3 text-sm text-white/75">
+                  <p className="relative mt-3 text-sm text-on-brand/75">
                     {t(
                       "Wave model data is unavailable for this area right now.",
                     )}
@@ -580,10 +580,10 @@ function CompactMetric({
 }) {
   return (
     <div>
-      <p className="text-xs text-white/70">{label}</p>
-      <p className="mt-1 font-semibold text-white">
+      <p className="text-xs text-on-brand/70">{label}</p>
+      <p className="mt-1 font-semibold text-on-brand">
         {value}{" "}
-        <span className="text-xs font-medium text-white/70">{unit}</span>
+        <span className="text-xs font-medium text-on-brand/70">{unit}</span>
       </p>
     </div>
   );
@@ -601,7 +601,7 @@ function ForecastHourCard({
   t: ReturnType<typeof useReporterLocale>["t"];
 }) {
   return (
-    <li className="rounded-xl border border-border bg-white px-3 py-3">
+    <li className="rounded-xl border border-border bg-surface px-3 py-3">
       <p className="text-xs font-semibold text-ink">{time}</p>
       <p className="mt-2 text-sm font-semibold text-ocean-deep">
         {formatValue(hour.marine?.waveHeightM)} m

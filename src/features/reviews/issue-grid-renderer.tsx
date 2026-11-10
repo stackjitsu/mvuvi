@@ -10,6 +10,7 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { IssueGridCell } from "./issue-grid-api";
+import { themeColor } from "@/lib/theme-colors";
 
 const SOURCE_ID = "reviewer-issue-grid";
 const FILL_LAYER_ID = "reviewer-issue-grid-fill";
@@ -115,8 +116,8 @@ export function IssueGridRenderer({
             "line-color": [
               "case",
               ["boolean", ["feature-state", "selected"], false],
-              "#111827",
-              "#ffffff",
+              themeColor("--color-ink"),
+              themeColor("--color-map-outline"),
             ],
             "line-width": [
               "case",
@@ -139,10 +140,10 @@ export function IssueGridRenderer({
             "circle-color": [
               "case",
               ["==", ["get", "status"], "available"],
-              "#087e8b",
-              "#64748b",
+              themeColor("--color-brand"),
+              themeColor("--color-map-other"),
             ],
-            "circle-stroke-color": "#ffffff",
+            "circle-stroke-color": themeColor("--color-map-outline"),
             "circle-stroke-width": 2,
           },
         });
@@ -159,8 +160,8 @@ export function IssueGridRenderer({
             "text-ignore-placement": true,
           },
           paint: {
-            "text-color": "#083b4c",
-            "text-halo-color": "#ffffff",
+            "text-color": themeColor("--color-ink"),
+            "text-halo-color": themeColor("--color-map-outline"),
             "text-halo-width": 1.5,
           },
         });
@@ -274,16 +275,16 @@ function layerColorExpression(): PropertyValueSpecification<string> {
     "match",
     ["get", "layer"],
     "observation_pollution",
-    "#7c3aed",
+    themeColor("--color-map-pollution"),
     "observation_hazard",
-    "#ea580c",
+    themeColor("--color-map-hazard"),
     "observation_species_sighting",
-    "#0284c7",
+    themeColor("--color-map-sighting"),
     "observation_other",
-    "#475569",
+    themeColor("--color-map-other"),
     "all",
-    "#2563eb",
-    "#475569",
+    themeColor("--color-brand"),
+    themeColor("--color-map-other"),
   ] as unknown as PropertyValueSpecification<string>;
 }
 

@@ -29,7 +29,9 @@ vi.mock("@/server/auth/reporter-identity", () => ({
     status = 401;
   },
 }));
-vi.mock("@/app/api/species/classify/route", () => ({ POST: m.classify }));
+vi.mock("@/server/ml-adapter/species", () => ({
+  classifySpeciesPhoto: m.classify,
+}));
 vi.mock("@/server/ml-adapter/config", () => ({ readMlClientConfig: m.config }));
 import {
   GET,
@@ -81,7 +83,7 @@ beforeEach(() => {
   });
   m.find.mockResolvedValue(null);
   m.config.mockReturnValue({ mode: "live" });
-  m.classify.mockImplementation(() => Promise.resolve(Response.json(result)));
+  m.classify.mockResolvedValue({ ok: true, body: result });
   m.create.mockResolvedValue({ id: "analysis-1", result });
   m.first.mockResolvedValue({ result, selectedAt: null });
   m.update.mockResolvedValue({ count: 1 });
@@ -127,7 +129,7 @@ describe("species suggestions on pending station batches", () => {
     expect((await POST(imageRequest(), context)).status).toBe(503);
     expect(m.classify).not.toHaveBeenCalled();
     m.config.mockReturnValue({ mode: "live" });
-    m.classify.mockResolvedValue(Response.json({ ...result, model: {} }));
+    m.classify.mockResolvedValue({ ok: true, body: { ...result, model: {} } });
     expect((await POST(imageRequest(), context)).status).toBe(502);
     expect(m.create).not.toHaveBeenCalled();
   });

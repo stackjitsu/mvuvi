@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Mvuvi | Coastal fisheries",
     short_name: "Mvuvi",
     description:
-      "BMU-assisted fish landing records and coastal evidence workflows for Kenya’s coast.",
+      "BMU fish landing records, trips and SOS alerts, and sea conditions for Kenya’s coast.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { LngLatBounds, Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { themeColor } from "@/lib/theme-colors";
 
 export type GroundsMapCell = {
   id: string;
@@ -33,8 +34,7 @@ export function GroundsMap({ cells, label, onError }: GroundsMapProps) {
 
   useEffect(() => {
     if (!container.current) return;
-    const styles = getComputedStyle(container.current);
-    const brand = styles.getPropertyValue("--color-brand").trim() || "#1d6f86";
+    const brand = themeColor("--color-brand");
     let map: Map | null = null;
     let active = true;
     let timeout: ReturnType<typeof setTimeout> | undefined;

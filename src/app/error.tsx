@@ -32,7 +32,7 @@ export default function Error({
         </p>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-center">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-on-brand hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             onClick={reset}
             type="button"
           >

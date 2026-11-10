@@ -21,6 +21,7 @@ const englishMessages = {
   ...bmuEnglish,
   ...zoneAlertEnglish,
   ...analyticsEnglish,
+  HQ: "HQ",
   "Sign in to Mvuvi": "Sign in to Mvuvi",
   "Use the email and password the Mvuvi team set up for you.":
     "Use the email and password the Mvuvi team set up for you.",
@@ -28,8 +29,6 @@ const englishMessages = {
   "Signed in as": "Signed in as",
   "Weights are entered by hand; Mvuvi does not connect to a scale.":
     "Weights are entered by hand; Mvuvi does not connect to a scale.",
-  "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.":
-    "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.",
   "Landing records, trips and sea conditions for coastal BMUs.":
     "Landing records, trips and sea conditions for coastal BMUs.",
   "BMU staff record each landing, dispatch trips with boat trackers and see SOS alerts. Fishers can check their own landings.":
@@ -45,13 +44,6 @@ const englishMessages = {
   "Open map": "Open map",
   "Close map": "Close map",
   "Loading map…": "Loading map…",
-  "Observation location map": "Observation location map",
-  "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.":
-    "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.",
-  "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.":
-    "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.",
-  "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.":
-    "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.",
   "Select language": "Select language",
   Language: "Language",
   "Please wait…": "Please wait…",
@@ -112,57 +104,12 @@ const englishMessages = {
   "Confirm new password": "Confirm new password",
   "We could not change the password. Check your connection and try again.":
     "We could not change the password. Check your connection and try again.",
-  "Reporter navigation": "Reporter navigation",
   "Primary navigation": "Primary navigation",
-  More: "More",
-  "Close navigation": "Close navigation",
-  "Open navigation": "Open navigation",
   Home: "Home",
-  "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.":
-    "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.",
-  "Open field observations": "Open field observations",
-  "Hackathon demo": "Hackathon demo",
-  "Fish species suggestions": "Fish species suggestions",
-  "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
-    "Use one clear photo with a single visible fish. The model returns up to three candidate species.",
-  "Fish photo": "Fish photo",
-  "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.":
-    "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.",
-  "Selected fish photo preview": "Selected fish photo preview",
-  "Checking the fish photo…": "Checking the fish photo…",
-  "Suggest species": "Suggest species",
-  "The fish photo could not be classified. Try again.":
-    "The fish photo could not be classified. Try again.",
-  "The fish-species service returned an invalid response.":
-    "The fish-species service returned an invalid response.",
-  "Candidate species — confirm before relying on the result":
-    "Candidate species — confirm before relying on the result",
-  "ranking score": "ranking score",
-  "No reference profile is available for this label.":
-    "No reference profile is available for this label.",
-  "Kiswahili names recorded in source": "Kiswahili names recorded in source",
-  "No Kiswahili name is recorded in these references.":
-    "No Kiswahili name is recorded in these references.",
-  "Species facts and sources": "Species facts and sources",
-  Family: "Family",
-  "Habitat and depth": "Habitat and depth",
-  "Recorded range summary": "Recorded range summary",
-  "Maximum recorded length": "Maximum recorded length",
-  "total length": "total length",
-  "fork length": "fork length",
-  "standard length": "standard length",
-  "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.":
-    "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.",
-  "FishBase species record": "FishBase species record",
-  "iNaturalist common-name record": "iNaturalist common-name record",
-  "Reference data snapshot": "Reference data snapshot",
-  "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
-    "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.",
   "Sign out": "Sign out",
   "Signing out…": "Signing out…",
   "Sign-out failed. Check your connection and try again.":
     "Sign-out failed. Check your connection and try again.",
-  "Synthetic workflow walkthrough": "Synthetic workflow walkthrough",
   "Coastal outlook": "Coastal outlook",
   "A short model forecast for a broad coast area you choose.":
     "A short model forecast for a broad coast area you choose.",
@@ -216,7 +163,6 @@ const englishMessages = {
   Waves: "Waves",
   Wind: "Wind",
   "BMU station": "BMU station",
-  "BMU landing station": "BMU landing station",
   "BMU station sections": "BMU station sections",
   "Capture landing": "Capture landing",
   "Recorded at": "Recorded at",
@@ -282,17 +228,11 @@ const englishMessages = {
   "Recent landings": "Recent landings",
   "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.":
     "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.",
-  "Add a personal catch note": "Add a personal catch note",
-  "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.":
-    "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.",
-  "Value of this catch (KES)": "Value of this catch (KES)",
   "My fisher details": "My fisher details",
   "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
     "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.",
   "Edit my fisher details": "Edit my fisher details",
   "My details": "My details",
-  "My landings": "My landings",
-  "More services": "More services",
   "Interactive demo": "Interactive demo",
   "Skip to main content": "Skip to main content",
   Attendant: "Attendant",
@@ -346,8 +286,6 @@ const englishMessages = {
   "{count} people": "{count} people",
   "{hours} hours": "{hours} hours",
   "{value} metres": "{value} metres",
-  "Signed in as {email}": "Signed in as {email}",
-  "Your account": "Your account",
   "Loading fisher details…": "Loading fisher details…",
   "Your BMU and KeFS details": "Your BMU and KeFS details",
   "Profile source: self-reported. No KeFS registry connection is active.":
@@ -394,17 +332,13 @@ const englishMessages = {
   "Loading your landing records…": "Loading your landing records…",
   "Your landing records could not be loaded.":
     "Your landing records could not be loaded.",
-  "Rewards sandbox": "Rewards sandbox",
   "Choose a broad coast area": "Choose a broad coast area",
   "Mombasa coast": "Mombasa coast",
   "Kilifi coast": "Kilifi coast",
   "Kwale coast": "Kwale coast",
   "Lamu coast": "Lamu coast",
-  "Synthetic sample · not a measurement":
-    "Synthetic sample · not a measurement",
   "Weather and sea conditions": "Weather and sea conditions",
   "Wind speed": "Wind speed",
-  "Synthetic preview": "Synthetic preview",
 
   "Built for Kenya’s coastal fishing communities":
     "Built for Kenya’s coastal fishing communities",
@@ -416,123 +350,14 @@ const englishMessages = {
     "A shared station records the fisher, trip and catch weight. The fisher can later check linked landing and sale details.",
   "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.":
     "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.",
-  Description: "Description",
   "Try again": "Try again",
   Unavailable: "Unavailable",
-  Photo: "Photo",
-  "Date and time observed": "Date and time observed",
-  "Observation location": "Observation location",
-  "Use my current location": "Use my current location",
-  "Getting location…": "Getting location…",
-  "Approximate GPS accuracy": "Approximate GPS accuracy",
-  "Check the coordinates against the place you observed before confirming.":
-    "Check the coordinates against the place you observed before confirming.",
-  "I confirm that the displayed WGS84 coordinates are correct for this observation.":
-    "I confirm that the displayed WGS84 coordinates are correct for this observation.",
-  "This browser does not support location. Enter coordinates manually.":
-    "This browser does not support location. Enter coordinates manually.",
-  "Location permission was denied. You can enter coordinates manually.":
-    "Location permission was denied. You can enter coordinates manually.",
-  "The location is temporarily unavailable. Enter coordinates manually.":
-    "The location is temporarily unavailable. Enter coordinates manually.",
-  "Getting location took too long. Try again or enter coordinates manually.":
-    "Getting location took too long. Try again or enter coordinates manually.",
-  "The browser returned an invalid location. Enter coordinates manually.":
-    "The browser returned an invalid location. Enter coordinates manually.",
-  Latitude: "Latitude",
-  "WGS84, from −90 to 90": "WGS84, from −90 to 90",
-  Longitude: "Longitude",
-  "WGS84, from −180 to 180": "WGS84, from −180 to 180",
 
-  "(optional)": "(optional)",
-  "Enter the date and time you observed this.":
-    "Enter the date and time you observed this.",
-  "Enter a latitude between −90 and 90.":
-    "Enter a latitude between −90 and 90.",
-  "Enter a longitude between −180 and 180.":
-    "Enter a longitude between −180 and 180.",
-  "Confirm that these coordinates are correct for this observation.":
-    "Confirm that these coordinates are correct for this observation.",
-  "Provide an RFC 3339 timestamp with an offset.":
-    "Provide an RFC 3339 timestamp with an offset.",
-  "Provide a valid RFC 3339 timestamp with an offset.":
-    "Provide a valid RFC 3339 timestamp with an offset.",
-  "Provide confirmed latitude and longitude.":
-    "Provide confirmed latitude and longitude.",
-  "Latitude must be between -90 and 90.":
-    "Latitude must be between -90 and 90.",
-  "Longitude must be between -180 and 180.":
-    "Longitude must be between -180 and 180.",
-  "Confirm the reported coordinates.": "Confirm the reported coordinates.",
-  "Provide one photo file.": "Provide one photo file.",
-  "Description must be 1,000 Unicode code points or fewer.":
-    "Description must be 1,000 Unicode code points or fewer.",
   "Private reports for {email}": "Private reports for {email}",
   Unknown: "Unknown",
   "date unavailable": "date unavailable",
   "Loading…": "Loading…",
-  "Catch & sales": "Catch & sales",
-  "Catch record saved.": "Catch record saved.",
-  "Choose a JPEG, PNG, or WebP photo up to 10 MiB.":
-    "Choose a JPEG, PNG, or WebP photo up to 10 MiB.",
-  "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private record.":
-    "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private record.",
-  "Date and time of catch": "Date and time of catch",
-  "Enter a positive quantity.": "Enter a positive quantity.",
-  "Enter a valid total value in KES.": "Enter a valid total value in KES.",
-  "Enter the date and time of this catch.":
-    "Enter the date and time of this catch.",
-  "Enter the observed species.": "Enter the observed species.",
-  "Enter the species or catch name.": "Enter the species or catch name.",
-  "Field observations": "Field observations",
-  "Common/local name": "Common or local name",
-  "Use the name people use in your area. A scientific name is not needed.":
-    "Use the name people use in your area. A scientific name is not needed.",
-  "Enter the common/local name used in your area.":
-    "Enter the common or local name used in your area.",
-  "Local/common name:": "Local/common name:",
-  "Fishing area": "Fishing area",
-  Hazard: "Hazard",
-  High: "High",
-  "JPEG, PNG, or WebP, up to 10 MiB.": "JPEG, PNG, or WebP, up to 10 MiB.",
-  "Load more catch records": "Load more catch records",
-  "Load more observations": "Load more observations",
-  "Loading catch records…": "Loading catch records…",
-  "Loading observations…": "Loading observations…",
-  Location: "Location",
-  Low: "Low",
-  Medium: "Medium",
-  "No catch records yet.": "No catch records yet.",
-  "No field observations yet.": "No field observations yet.",
-  "No photo": "No photo",
-  "Not specified": "Not specified",
-  Notes: "Notes",
-  "Observation saved.": "Observation saved.",
-  "Observation type": "Observation type",
-  "Only you can view these records.": "Only you can view these records.",
   Other: "Other",
-  "Photo attached to this private observation":
-    "Photo attached to this private observation",
-  Pollution: "Pollution",
-  Quantity: "Quantity",
-  "What did you notice?": "What did you notice?",
-  "Choose what you observed, add when and where, and save a private record.":
-    "Choose what you observed, add when and where, and save a private record.",
-  "Save catch record": "Save catch record",
-  "Save observation": "Save observation",
-  "Saving catch record…": "Saving catch record…",
-  "Saving observation…": "Saving observation…",
-  Severity: "Severity",
-  "Species or catch name": "Species or catch name",
-  "Species sighting": "Species sighting",
-  "Total value": "Total value",
-  Unit: "Unit",
-  "We could not save the catch record. Check the fields and try again.":
-    "We could not save the catch record. Check the fields and try again.",
-  "We could not save the observation. Check the fields and try again.":
-    "We could not save the observation. Check the fields and try again.",
-  "Your catch records": "Your catch records",
-  "Your observations": "Your observations",
   "Reviewer issue map": "Reviewer issue map",
   "Issue data refreshes every 5 minutes while this map is visible.":
     "Issue data refreshes every 5 minutes while this map is visible.",
@@ -608,10 +433,6 @@ const englishMessages = {
     "Choose an eligible cell to inspect its aggregate.",
   "For account access, ask the Mvuvi team for assistance.":
     "For account access, ask the Mvuvi team for assistance.",
-  "Historical catch notes": "Historical catch notes",
-  "Historical observations": "Historical observations",
-  "Historical records remain available. Ask Mvuvi for help with new records or corrections.":
-    "Historical records remain available. Ask Mvuvi for help with new records or corrections.",
   "Ask the Mvuvi team for assistance with a correction.":
     "Ask the Mvuvi team for assistance with a correction.",
   "Help with your records": "Help with your records",
@@ -631,8 +452,6 @@ const englishMessages = {
   "Suggestions and human selections below are context only; they do not replace this recorded species.":
     "Suggestions and human selections below are context only; they do not replace this recorded species.",
   "Human selection (context only)": "Human selection (context only)",
-  "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.":
-    "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.",
   "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.":
     "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.",
   "A selection is recorded as model context; it does not change the saved species or verify this landing.":
@@ -672,18 +491,8 @@ const englishMessages = {
   Received: "Received",
   "Sale amount": "Sale amount",
   "Mvuvi-operated coastal service": "Mvuvi-operated coastal service",
-  "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.":
-    "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.",
-  "Explore the service": "Explore the service",
   "Assisted landing and separate checking":
     "Assisted landing and separate checking",
-  "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.":
-    "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.",
-  "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.":
-    "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.",
-  "Open an assigned workspace": "Open an assigned workspace",
-  "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.":
-    "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.",
   "Tides unavailable: no verified tide source is connected.":
     "Tides unavailable: no verified tide source is connected.",
   "Some forecast data is unavailable for this area.":
@@ -694,37 +503,7 @@ const englishMessages = {
   "This forecast may be stale. Refresh before relying on it.":
     "This forecast may be stale. Refresh before relying on it.",
   "Fisher account snapshot": "Fisher account snapshot",
-  "Fisher records are personal; station weight checks and personal finances stay separate.":
-    "Fisher records are personal; station weight checks and personal finances stay separate.",
-  "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.":
-    "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.",
-  "Synthetic dashboard preview": "Synthetic dashboard preview",
   "Example landing": "Example landing",
-  "Personal landing records": "Personal landing records",
-  "Fisher account only": "Fisher account only",
-  "BMU weight-check status": "BMU weight-check status",
-  "Separate from fisher finances": "Separate from fisher finances",
-  "Finance details are private": "Finance details are private",
-  "No financial amount is displayed in this public example.":
-    "No financial amount is displayed in this public example.",
-  "Missing financial details remain unknown; no totals are invented.":
-    "Missing financial details remain unknown; no totals are invented.",
-  "This is a synthetic interface example, not an account or a saved record.":
-    "This is a synthetic interface example, not an account or a saved record.",
-  "Synthetic placeholder": "Synthetic placeholder",
-  "Coastal presentation scene": "Coastal presentation scene",
-  "Illustrative three-dimensional coastal scene, not a map or field image.":
-    "Illustrative three-dimensional coastal scene, not a map or field image.",
-  "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.":
-    "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.",
-  "Pause scene motion": "Pause scene motion",
-  "Resume scene motion": "Resume scene motion",
-  "Motion is paused by your system preference.":
-    "Motion is paused by your system preference.",
-  "Scene rendering unavailable; static illustration shown.":
-    "Scene rendering unavailable; static illustration shown.",
-  "Illustrative coastline · no real coordinates":
-    "Illustrative coastline · no real coordinates",
   "Map layers": "Map layers",
   "Privacy-thresholded report cells": "Privacy-thresholded report cells",
   "Broad-area forecast markers": "Broad-area forecast markers",
@@ -817,10 +596,7 @@ const englishMessages = {
   "Money you marked received": "Money you marked received",
   "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.":
     "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.",
-  buckets: "buckets",
-  crates: "crates",
   kg: "kg",
-  pieces: "pieces",
 } as const;
 
 const swahiliMessages: Record<keyof typeof englishMessages, string> = {
@@ -829,6 +605,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   ...bmuSwahili,
   ...zoneAlertSwahili,
   ...analyticsSwahili,
+  HQ: "Makao makuu",
   "Sign in to Mvuvi": "Ingia kwenye Mvuvi",
   "Use the email and password the Mvuvi team set up for you.":
     "Tumia barua pepe na nenosiri ambalo timu ya Mvuvi ilikuwekea.",
@@ -836,8 +613,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Signed in as": "Umeingia kama",
   "Weights are entered by hand; Mvuvi does not connect to a scale.":
     "Uzito unaingizwa kwa mkono; Mvuvi haiunganishwi na mizani.",
-  "Mvuvi supports fishers and BMU teams with landing records, trips and coastal information.":
-    "Mvuvi inasaidia wavuvi na timu za BMU kwa rekodi za kutua kwa samaki, safari na taarifa za pwani.",
   "Landing records, trips and sea conditions for coastal BMUs.":
     "Rekodi za kutua kwa samaki, safari na hali ya bahari kwa BMU za pwani.",
   "BMU staff record each landing, dispatch trips with boat trackers and see SOS alerts. Fishers can check their own landings.":
@@ -853,13 +628,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Open map": "Fungua ramani",
   "Close map": "Funga ramani",
   "Loading map…": "Inapakia ramani…",
-  "Observation location map": "Ramani ya eneo la uchunguzi",
-  "Opening the map shares your IP address and viewed map area with Stadia Maps. No photos, account details, report IDs, or descriptions are sent. Manual coordinates and GPS remain available without opening the map.":
-    "Kufungua ramani kunashiriki anwani yako ya IP na eneo la ramani unalotazama na Stadia Maps. Hakuna picha, taarifa za akaunti, vitambulisho vya ripoti, au maelezo yanayotumwa. Unaweza kuingiza viwianishi mwenyewe au kutumia GPS bila kufungua ramani.",
-  "The map is unavailable. Check your connection or enter coordinates manually. GPS is still available.":
-    "Ramani haipatikani. Angalia muunganisho wako au ingiza viwianishi mwenyewe. GPS bado inapatikana.",
-  "Click the map to choose a location, or use the latitude and longitude fields below with your keyboard. Confirm the coordinates before submitting.":
-    "Bofya ramani kuchagua eneo, au tumia sehemu za latitudo na longitudo hapa chini kwa kibodi yako. Thibitisha viwianishi kabla ya kuwasilisha.",
   "Select language": "Chagua lugha",
   Language: "Lugha",
   "Please wait…": "Tafadhali subiri…",
@@ -920,60 +688,12 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Confirm new password": "Thibitisha nenosiri jipya",
   "We could not change the password. Check your connection and try again.":
     "Hatukuweza kubadilisha nenosiri. Kagua muunganisho wako kisha ujaribu tena.",
-  "Reporter navigation": "Urambazaji wa mtoa taarifa",
   "Primary navigation": "Urambazaji mkuu",
-  More: "Zaidi",
-  "Close navigation": "Funga urambazaji",
-  "Open navigation": "Fungua urambazaji",
   Home: "Nyumbani",
-  "If you independently confirm the sighting, you can record it as a private field observation. This demo does not transfer its suggestion.":
-    "Ukithibitisha mwenyewe ulichokiona, unaweza kukirekodi kama uchunguzi wa faragha. Onyesho hili halihamishi pendekezo lake.",
-  "Open field observations": "Fungua uchunguzi wa eneo",
-  "Hackathon demo": "Onyesho la hackathon",
-  "Fish species suggestions": "Mapendekezo ya aina za samaki",
-  "Use one clear photo with a single visible fish. The model returns up to three candidate species.":
-    "Tumia picha moja iliyo wazi yenye samaki mmoja anayeonekana. Muundo utatoa hadi mapendekezo matatu ya aina za samaki.",
-  "Fish photo": "Picha ya samaki",
-  "The photo is sent to the local demo model for this request and is not saved as a Mvuvi report.":
-    "Picha inatumwa kwa muundo wa onyesho kwa ombi hili pekee na haihifadhiwi kama taarifa ya Mvuvi.",
-  "Selected fish photo preview":
-    "Onyesho la awali la picha ya samaki iliyochaguliwa",
-  "Checking the fish photo…": "Inakagua picha ya samaki…",
-  "Suggest species": "Pendekeza aina",
-  "The fish photo could not be classified. Try again.":
-    "Picha ya samaki haikuweza kuainishwa. Jaribu tena.",
-  "The fish-species service returned an invalid response.":
-    "Huduma ya aina za samaki imerudisha jibu lisilo sahihi.",
-  "Candidate species — confirm before relying on the result":
-    "Aina za samaki zinazowezekana — thibitisha kabla ya kutegemea matokeo",
-  "ranking score": "alama ya upangaji",
-  "No reference profile is available for this label.":
-    "Hakuna maelezo ya rejea yaliyopo kwa jina hili.",
-  "Kiswahili names recorded in source":
-    "Majina ya Kiswahili yaliyo kwenye chanzo",
-  "No Kiswahili name is recorded in these references.":
-    "Hakuna jina la Kiswahili lililorekodiwa katika marejeo haya.",
-  "Species facts and sources": "Ukweli kuhusu samaki na vyanzo",
-  Family: "Familia",
-  "Habitat and depth": "Makazi na kina cha maji",
-  "Recorded range summary": "Muhtasari wa eneo la usambazaji lililorekodiwa",
-  "Maximum recorded length": "Urefu wa juu uliorekodiwa",
-  "total length": "urefu wote kuanzia kichwa hadi mkia",
-  "fork length": "urefu kuanzia pua hadi uma wa mkia",
-  "standard length": "urefu kuanzia pua hadi mwanzo wa mkia",
-  "Names are source-listed for Kenya or Tanzania, not validated by Mombasa landing-site communities; a local name can be shared by different species. Source facts are in English, and maximum lengths are reported records, not typical catch sizes.":
-    "Majina haya yameorodheshwa na chanzo kwa Kenya au Tanzania, lakini hayajathibitishwa na jamii za maeneo ya kutua samaki Mombasa; jina la eneo linaweza kutumiwa kwa aina tofauti. Maelezo ya chanzo yako kwa Kiingereza, na urefu wa juu ni rekodi zilizoripotiwa, si ukubwa wa kawaida wa samaki wanaovuliwa.",
-  "FishBase species record": "Rekodi ya aina ya samaki katika FishBase",
-  "iNaturalist common-name record":
-    "Rekodi ya jina la kawaida katika iNaturalist",
-  "Reference data snapshot": "Tarehe ya data ya marejeo",
-  "Scores are uncalibrated ranking scores, not probabilities. This demo is not validated for schools, mixed catches, or fish outside its trained classes.":
-    "Alama hizi hazijarekebishwa kuwa uwezekano. Onyesho hili halijathibitishwa kwa makundi ya samaki, samaki wa aina nyingi kwenye picha moja, au aina ambazo muundo haujafundishwa.",
   "Sign out": "Toka",
   "Signing out…": "Unatoka…",
   "Sign-out failed. Check your connection and try again.":
     "Kutoa akaunti hakukufaulu. Kagua muunganisho wako kisha ujaribu tena.",
-  "Synthetic workflow walkthrough": "Mtiririko wa kazi wa majaribio",
   "Coastal outlook": "Muhtasari wa pwani",
   "A short model forecast for a broad coast area you choose.":
     "Utabiri mfupi wa modeli kwa eneo pana la pwani unalochagua.",
@@ -1027,7 +747,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Waves: "Mawimbi",
   Wind: "Upepo",
   "BMU station": "Kituo cha BMU",
-  "BMU landing station": "Kituo cha BMU cha kupokea samaki",
   "BMU station sections": "Sehemu za kituo cha BMU",
   "Capture landing": "Rekodi kutua kwa samaki",
   "Recorded at": "Muda wa kurekodi",
@@ -1092,24 +811,18 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "BMU-checked weights and your own sale and trip-cost notes.":
     "Uzito uliokaguliwa na BMU pamoja na rekodi zako za mauzo na gharama za safari.",
   "Recent landings": "Rekodi za hivi karibuni za kutua kwa samaki",
-  "Add a personal catch note": "Ongeza kumbukumbu yangu ya uvuvi",
-  "Save your own optional catch note here. BMU station landings are entered separately; this page does not create or change a BMU landing.":
-    "Hifadhi kumbukumbu yako ya hiari ya uvuvi hapa. Rekodi za kituo cha BMU huingizwa tofauti; ukurasa huu hautengenezi wala kubadilisha rekodi ya BMU.",
-  "Value of this catch (KES)": "Thamani ya samaki hawa (KES)",
   "My fisher details": "Maelezo yangu ya uvuvi",
   "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
     "Maelezo yako ya BMU, KeFS na leseni ni taarifa binafsi. Si usajili wala uthibitisho rasmi.",
   "Edit my fisher details": "Badili maelezo yangu ya uvuvi",
   "My details": "Maelezo yangu",
-  "My landings": "Rekodi zangu za kutua samaki",
-  "More services": "Huduma nyingine",
   "Interactive demo": "Onyesho shirikishi",
   "Skip to main content": "Ruka hadi maudhui makuu",
   Attendant: "Mhudumu",
   Checker: "Mkaguzi",
   "Attendant and checker": "Mhudumu na mkaguzi",
   "Recorded {time}": "Ilirekodiwa {time}",
-  Reviewer: "Mkaguzi wa ushahidi",
+  Reviewer: "Mhakiki",
   "BMU member number": "Nambari ya mwanachama wa BMU",
   "Before you verify, confirm with the fisher":
     "Kabla ya kuthibitisha, hakikisha na mvuvi",
@@ -1158,8 +871,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "{count} people": "watu {count}",
   "{hours} hours": "saa {hours}",
   "{value} metres": "mita {value}",
-  "Signed in as {email}": "Umeingia kama {email}",
-  "Your account": "Akaunti yako",
   "Loading fisher details…": "Inapakia maelezo ya mvuvi…",
   "Your BMU and KeFS details": "Maelezo yako ya BMU na KeFS",
   "Profile source: self-reported. No KeFS registry connection is active.":
@@ -1210,16 +921,13 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Loading your landing records…": "Inapakia rekodi zako za landing…",
   "Your landing records could not be loaded.":
     "Rekodi zako za landing hazikuweza kupakiwa.",
-  "Rewards sandbox": "Majaribio ya zawadi",
   "Choose a broad coast area": "Chagua eneo pana la pwani",
   "Mombasa coast": "Pwani ya Mombasa",
   "Kilifi coast": "Pwani ya Kilifi",
   "Kwale coast": "Pwani ya Kwale",
   "Lamu coast": "Pwani ya Lamu",
-  "Synthetic sample · not a measurement": "Sampuli ya uigaji · si kipimo",
   "Weather and sea conditions": "Hali ya hewa na bahari",
   "Wind speed": "Kasi ya upepo",
-  "Synthetic preview": "Muhtasari wa uigaji",
 
   "Built for Kenya’s coastal fishing communities":
     "Imetengenezwa kwa jamii za wavuvi wa pwani ya Kenya",
@@ -1231,125 +939,14 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Kituo cha pamoja hurekodi mvuvi, safari na uzito wa samaki. Baadaye mvuvi anaweza kuangalia rekodi za kutua na mauzo zilizounganishwa.",
   "Mvuvi records support local work; they do not replace KeFS registration, official receipts or field-authority decisions.":
     "Rekodi za Mvuvi husaidia kazi za eneo husika; hazichukui nafasi ya usajili wa KeFS, risiti rasmi au maamuzi ya mamlaka za eneo.",
-  Description: "Maelezo",
   "Try again": "Jaribu tena",
   Unavailable: "Haipatikani",
-  Photo: "Picha",
-  "Date and time observed": "Tarehe na saa ilipoonekana",
-  "Observation location": "Eneo la uchunguzi",
-  "Use my current location": "Tumia eneo nilipo sasa",
-  "Getting location…": "Inapata eneo…",
-  "Approximate GPS accuracy": "Usahihi wa makadirio ya GPS",
-  "Check the coordinates against the place you observed before confirming.":
-    "Linganisha viwianishi na mahali ulipoona kabla ya kuthibitisha.",
-  "I confirm that the displayed WGS84 coordinates are correct for this observation.":
-    "Ninathibitisha kuwa viwianishi vya WGS84 vinavyoonyeshwa ni sahihi kwa uchunguzi huu.",
-  "This browser does not support location. Enter coordinates manually.":
-    "Kivinjari hiki hakiwezi kupata eneo. Weka viwianishi mwenyewe.",
-  "Location permission was denied. You can enter coordinates manually.":
-    "Ruhusa ya eneo imekataliwa. Unaweza kuweka viwianishi mwenyewe.",
-  "The location is temporarily unavailable. Enter coordinates manually.":
-    "Eneo halipatikani kwa sasa. Weka viwianishi mwenyewe.",
-  "Getting location took too long. Try again or enter coordinates manually.":
-    "Kupata eneo kumechukua muda mrefu. Jaribu tena au weka viwianishi mwenyewe.",
-  "The browser returned an invalid location. Enter coordinates manually.":
-    "Kivinjari kimetoa eneo lisilo sahihi. Weka viwianishi mwenyewe.",
-  Latitude: "Latitudo",
-  "WGS84, from −90 to 90": "WGS84, kuanzia −90 hadi 90",
-  Longitude: "Longitudo",
-  "WGS84, from −180 to 180": "WGS84, kuanzia −180 hadi 180",
 
-  "(optional)": "(si lazima)",
-  "Enter the date and time you observed this.":
-    "Weka tarehe na saa ulipoona hili.",
-  "Enter a latitude between −90 and 90.": "Weka latitudo kati ya −90 na 90.",
-  "Enter a longitude between −180 and 180.":
-    "Weka longitudo kati ya −180 na 180.",
-  "Confirm that these coordinates are correct for this observation.":
-    "Thibitisha kuwa viwianishi hivi ni sahihi kwa uchunguzi huu.",
-  "Provide an RFC 3339 timestamp with an offset.":
-    "Weka tarehe na saa ya RFC 3339 pamoja na tofauti ya saa za eneo.",
-  "Provide a valid RFC 3339 timestamp with an offset.":
-    "Weka tarehe na saa sahihi ya RFC 3339 pamoja na tofauti ya saa za eneo.",
-  "Provide confirmed latitude and longitude.":
-    "Weka latitudo na longitudo zilizothibitishwa.",
-  "Latitude must be between -90 and 90.":
-    "Latitudo lazima iwe kati ya -90 na 90.",
-  "Longitude must be between -180 and 180.":
-    "Longitudo lazima iwe kati ya -180 na 180.",
-  "Confirm the reported coordinates.":
-    "Thibitisha viwianishi vilivyowasilishwa.",
-  "Provide one photo file.": "Weka faili moja la picha.",
-  "Description must be 1,000 Unicode code points or fewer.":
-    "Maelezo lazima yawe na alama 1,000 za Unicode au chache zaidi.",
   "Private reports for {email}": "Taarifa za faragha za {email}",
   Unknown: "Haijulikani",
   "date unavailable": "tarehe haipatikani",
   "Loading…": "Inapakia…",
-  "Catch & sales": "Mavuno na mauzo",
-  "Catch record saved.": "Rekodi ya mavuno imehifadhiwa.",
-  "Choose a JPEG, PNG, or WebP photo up to 10 MiB.":
-    "Chagua picha ya JPEG, PNG, au WebP hadi 10 MiB.",
-  "Choose whether to request one-time GPS or enter WGS84 coordinates. Mvuvi does not read photo metadata. When submitted, coordinates, source, and browser-estimated GPS accuracy are stored with your private record.":
-    "Chagua kuomba GPS mara moja au kuweka viwianishi vya WGS84 mwenyewe. Mvuvi haisomi metadata ya picha. Ukiziwasilisha, viwianishi, chanzo na makadirio ya usahihi wa GPS ya kivinjari huhifadhiwa pamoja na rekodi yako ya faragha.",
-  "Date and time of catch": "Tarehe na saa ya mavuno",
-  "Enter a positive quantity.": "Ingiza kiasi chanya.",
-  "Enter a valid total value in KES.":
-    "Ingiza thamani sahihi ya jumla kwa KES.",
-  "Enter the date and time of this catch.":
-    "Ingiza tarehe na saa ya mavuno haya.",
-  "Enter the observed species.": "Ingiza spishi uliyoiona.",
-  "Enter the species or catch name.": "Ingiza spishi au jina la mavuno.",
-  "Field observations": "Maoni ya uwandani",
-  "Common/local name": "Jina la kawaida au la eneo lako",
-  "Use the name people use in your area. A scientific name is not needed.":
-    "Tumia jina linalotumiwa na watu wa eneo lako; jina la kisayansi halihitajiki.",
-  "Enter the common/local name used in your area.":
-    "Ingiza jina la kawaida linalotumiwa katika eneo lako.",
-  "Local/common name:": "Jina la kawaida/eneo:",
-  "Fishing area": "Eneo la uvuvi",
-  Hazard: "Hatari",
-  High: "Juu",
-  "JPEG, PNG, or WebP, up to 10 MiB.": "JPEG, PNG, au WebP, hadi 10 MiB.",
-  "Load more catch records": "Pakia rekodi zaidi za mavuno",
-  "Load more observations": "Pakia maoni zaidi",
-  "Loading catch records…": "Inapakia rekodi za mavuno…",
-  "Loading observations…": "Inapakia maoni…",
-  Location: "Eneo",
-  Low: "Chini",
-  Medium: "Kati",
-  "No catch records yet.": "Bado hakuna rekodi za mavuno.",
-  "No field observations yet.": "Bado hakuna maoni ya uwandani.",
-  "No photo": "Hakuna picha",
-  "Not specified": "Haijabainishwa",
-  Notes: "Maelezo",
-  "Observation saved.": "Maoni yamehifadhiwa.",
-  "Observation type": "Aina ya maoni",
-  "Only you can view these records.":
-    "Ni wewe pekee unaweza kuona rekodi hizi.",
   Other: "Nyingine",
-  "Photo attached to this private observation":
-    "Picha iliyoambatishwa kwenye maoni haya ya faragha",
-  Pollution: "Uchafuzi",
-  Quantity: "Kiasi",
-  "What did you notice?": "Umeona nini?",
-  "Choose what you observed, add when and where, and save a private record.":
-    "Chagua ulichokiona, ongeza muda na mahali, kisha uhifadhi rekodi ya faragha.",
-  "Save catch record": "Hifadhi rekodi ya mavuno",
-  "Save observation": "Hifadhi maoni",
-  "Saving catch record…": "Inahifadhi rekodi ya mavuno…",
-  "Saving observation…": "Inahifadhi maoni…",
-  Severity: "Ukali",
-  "Species or catch name": "Spishi au jina la mavuno",
-  "Species sighting": "Maono ya spishi",
-  "Total value": "Thamani ya jumla",
-  Unit: "Kipimo",
-  "We could not save the catch record. Check the fields and try again.":
-    "Hatukuweza kuhifadhi rekodi ya mavuno. Angalia sehemu na ujaribu tena.",
-  "We could not save the observation. Check the fields and try again.":
-    "Hatukuweza kuhifadhi maoni. Angalia sehemu na ujaribu tena.",
-  "Your catch records": "Rekodi zako za mavuno",
-  "Your observations": "Maoni yako",
   "Reviewer issue map": "Ramani ya masuala kwa wakaguzi",
   "Issue data refreshes every 5 minutes while this map is visible.":
     "Data ya masuala huonyeshwa upya kila dakika 5 ramani hii inapoonekana.",
@@ -1424,10 +1021,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Chagua seli inayostahili ili kuona muhtasari wake.",
   "For account access, ask the Mvuvi team for assistance.":
     "Kwa ufikiaji wa akaunti, omba msaada kutoka kwa timu ya Mvuvi.",
-  "Historical catch notes": "Kumbukumbu za mavuno za awali",
-  "Historical observations": "Maoni ya awali",
-  "Historical records remain available. Ask Mvuvi for help with new records or corrections.":
-    "Rekodi za awali bado zinapatikana. Omba msaada wa Mvuvi kwa rekodi mpya au marekebisho.",
   "Ask the Mvuvi team for assistance with a correction.":
     "Omba msaada wa timu ya Mvuvi kufanya marekebisho.",
   "Help with your records": "Msaada kuhusu rekodi zako",
@@ -1447,8 +1040,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Suggestions and human selections below are context only; they do not replace this recorded species.":
     "Mapendekezo na chaguo za binadamu hapa chini ni muktadha tu; hazibadilishi spishi iliyoandikwa kwenye rekodi.",
   "Human selection (context only)": "Chaguo la binadamu (muktadha tu)",
-  "Model suggestions are optional and remain separate from the saved species. The workspace offers a nonfinancial JSON weighing record.":
-    "Mapendekezo ya modeli ni ya hiari na hubaki tofauti na spishi iliyohifadhiwa. Sehemu ya kazi hutoa rekodi ya uzito isiyo ya fedha kwa JSON.",
   "Use one clear fish image. Suggestions are uncalibrated and not verified species decisions; the sample image is not retained.":
     "Tumia picha moja iliyo wazi ya samaki. Mapendekezo hayajapimwa kama uwezekano na si uthibitisho wa spishi; picha ya sampuli haihifadhiwi.",
   "A selection is recorded as model context; it does not change the saved species or verify this landing.":
@@ -1487,18 +1078,8 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   Received: "Imepokelewa",
   "Sale amount": "Kiasi cha mauzo",
   "Mvuvi-operated coastal service": "Huduma ya pwani inayoendeshwa na Mvuvi",
-  "This preview is fictional and does not access, save, or send real records. Sign in to use an assigned workspace.":
-    "Onyesho hili ni la kubuni na halifungui, kuhifadhi wala kutuma rekodi halisi. Ingia kutumia sehemu uliyopewa.",
-  "Explore the service": "Chunguza huduma",
   "Assisted landing and separate checking":
     "Kurekodi samaki kwa kusaidiwa na ukaguzi tofauti",
-  "A Mvuvi attendant records a participant, trip and species weights; a separate authorised checker reviews the record.":
-    "Mhudumu wa Mvuvi hurekodi mshiriki, safari na uzito wa spishi; mkaguzi mwingine aliyeidhinishwa hukagua rekodi.",
-  "Manual and browser-generated samples are available locally. No physical scale or live simulator connection is claimed.":
-    "Uingizaji wa mkono na sampuli za kivinjari zinapatikana hapa. Hakuna dai la mizani halisi au muunganisho wa kiigaji cha moja kwa moja.",
-  "Open an assigned workspace": "Fungua sehemu uliyopewa",
-  "The fisher workspace offers coarse-area weather and wave forecasts with source and update times. Forecasts do not guarantee safe conditions.":
-    "Sehemu ya mvuvi hutoa utabiri wa hali ya hewa na mawimbi kwa eneo pana, pamoja na chanzo na muda wa kusasishwa. Utabiri hauhakikishi usalama.",
   "Tides unavailable: no verified tide source is connected.":
     "Taarifa za maji kujaa na kupwa hazipatikani: hakuna chanzo kilichothibitishwa kilichounganishwa.",
   "Some forecast data is unavailable for this area.":
@@ -1509,37 +1090,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "This forecast may be stale. Refresh before relying on it.":
     "Utabiri huu unaweza kuwa umepitwa na wakati. Sasisha kabla ya kuutegemea.",
   "Fisher account snapshot": "Muhtasari wa akaunti ya mvuvi",
-  "Fisher records are personal; station weight checks and personal finances stay separate.":
-    "Rekodi za mvuvi ni za binafsi; ukaguzi wa uzito kituoni na fedha binafsi hutenganishwa.",
-  "Capture, verification, and correction history are demonstrated separately; simulated readings are not field measurements.":
-    "Kuingiza taarifa, uthibitishaji na historia ya marekebisho huonyeshwa kando; vipimo vya uigaji si vipimo vya shambani.",
-  "Synthetic dashboard preview": "Muhtasari wa dashibodi ya majaribio",
   "Example landing": "Mfano wa rekodi ya samaki waliotua",
-  "Personal landing records": "Rekodi binafsi za samaki waliotua",
-  "Fisher account only": "Akaunti ya mvuvi pekee",
-  "BMU weight-check status": "Hali ya ukaguzi wa uzito wa BMU",
-  "Separate from fisher finances": "Imetenganishwa na fedha za mvuvi",
-  "Finance details are private": "Maelezo ya fedha ni ya siri",
-  "No financial amount is displayed in this public example.":
-    "Kiasi chochote cha fedha hakionyeshwi katika mfano huu wa umma.",
-  "Missing financial details remain unknown; no totals are invented.":
-    "Maelezo ya fedha yasiyokuwepo hubaki hayajulikani; hakuna jumla zinazobuniwa.",
-  "This is a synthetic interface example, not an account or a saved record.":
-    "Huu ni mfano wa kiolesura cha majaribio, si akaunti wala rekodi iliyohifadhiwa.",
-  "Synthetic placeholder": "Kibadala cha majaribio",
-  "Coastal presentation scene": "Mandhari ya pwani kwa uwasilishaji",
-  "Illustrative three-dimensional coastal scene, not a map or field image.":
-    "Mchoro wa pwani wa pande tatu; si ramani wala picha ya shambani.",
-  "This scene is decorative and illustrative; it is not live GIS, satellite imagery, or a field measurement.":
-    "Mandhari haya ni ya mapambo na mfano; si GIS ya moja kwa moja, picha ya satelaiti wala kipimo cha shambani.",
-  "Pause scene motion": "Sitisha mwendo wa mandhari",
-  "Resume scene motion": "Endeleza mwendo wa mandhari",
-  "Motion is paused by your system preference.":
-    "Mwendo umesitishwa kulingana na mipangilio ya kifaa chako.",
-  "Scene rendering unavailable; static illustration shown.":
-    "Mandhari hayawezi kuonyeshwa kwa 3D; mchoro tuli unaonyeshwa.",
-  "Illustrative coastline · no real coordinates":
-    "Mchoro wa pwani · hakuna viwianishi halisi",
   "Map layers": "Tabaka za ramani",
   "Privacy-thresholded report cells": "Seli za ripoti zilizochujwa kwa faragha",
   "Broad-area forecast markers": "Alama za utabiri wa maeneo mapana",
@@ -1635,10 +1186,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Money you marked received": "Pesa ulizoweka kuwa zimepokelewa",
   "This total uses your own sale and cost entries; Mvuvi has not independently confirmed payment. Net appears only when you mark money received and mark all costs entered.":
     "Jumla hii hutumia taarifa zako za mauzo na gharama; Mvuvi haijathibitisha malipo kwa kujitegemea. Salio huonyeshwa tu ukisema umepokea pesa na umeingiza gharama zote.",
-  buckets: "ndoo",
-  crates: "makreti",
   kg: "kg",
-  pieces: "vipande",
 };
 
 export type MessageKey = keyof typeof englishMessages;

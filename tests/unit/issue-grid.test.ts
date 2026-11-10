@@ -44,6 +44,7 @@ describe("private reviewer issue-grid HTTP boundary", () => {
     ).mockResolvedValue([]);
     const api = createReviewerIssueApi(async () => ({
       userId: "reviewer",
+      email: "reviewer@example.org",
       role: "reviewer",
     }));
     const response = await api.issueGrid(
