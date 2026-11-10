@@ -42,7 +42,7 @@ The fish-image source manifest should be published with the project before redis
 
 - `.harness/`: pinned goal, active plan, task ledger, blockers, observations.
 - `.scratch/waste-photo-reporting/`, `.scratch/reviewer-decisions/`: historical specifications for the removed waste feature.
-- `docs/architecture/`: ownership boundaries and architecture rules.
+- `docs/architecture/`: ownership boundaries and architecture rules. Start with [`app-boundaries.md`](docs/architecture/app-boundaries.md): the three apps, their roles and how they talk.
 - `docs/contracts/`: application and external ML contracts.
 - `docs/adr/`: durable architecture decisions.
 

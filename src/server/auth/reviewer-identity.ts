@@ -28,7 +28,7 @@ export function toReviewerIdentity(
 export async function getReviewerIdentity(
   headers: Headers,
 ): Promise<ReviewerIdentity> {
-  const { auth } = await import("./index");
+  const { auth } = await import(".");
   return toReviewerIdentity(
     (await auth.api.getSession({ headers }))?.user ?? null,
   );

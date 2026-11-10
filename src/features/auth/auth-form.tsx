@@ -144,7 +144,7 @@ export function SignInForm({
         next && next.startsWith("/") && !next.startsWith("//")
           ? next
           : undefined;
-      router.replace(safeNext ?? (reviewer ? "/review" : "/dashboard"));
+      router.replace(safeNext ?? (reviewer ? "/hq" : "/dashboard"));
       router.refresh();
     } catch {
       setStatus({

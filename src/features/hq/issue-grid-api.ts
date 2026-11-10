@@ -42,13 +42,10 @@ export async function getReviewerIssueGrid(
   toMonth: string,
 ): Promise<IssueGridResponse> {
   const query = new URLSearchParams({ fromMonth, toMonth });
-  const response = await fetch(
-    `/api/v1/reviewer/issues/grid?${query.toString()}`,
-    {
-      credentials: "same-origin",
-      headers: { Accept: "application/json" },
-    },
-  );
+  const response = await fetch(`/api/v1/hq/issues/grid?${query.toString()}`, {
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+  });
   let body: unknown;
   try {
     body = await response.json();

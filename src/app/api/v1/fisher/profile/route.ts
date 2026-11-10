@@ -2,7 +2,7 @@ import { prisma } from "@/db/client";
 import {
   retiredSelfServiceResponse,
   selfServiceRetired,
-} from "@/server/application/retired-self-service";
+} from "@/server/application/shared/retired-self-service";
 import {
   getReporterIdentity,
   ReporterAuthorizationError,

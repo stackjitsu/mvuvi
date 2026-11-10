@@ -22,7 +22,7 @@ export function HqTopBar({ email }: { email: string }) {
         context={
           <p className="truncate text-[15px] font-medium text-ink">{t("HQ")}</p>
         }
-        homeHref="/review/hotspots"
+        homeHref="/hq"
         homeLabel={t("HQ")}
       />
     </>

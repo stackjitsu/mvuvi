@@ -4,7 +4,7 @@ import {
   parseIssueGridMonthRange,
   PrismaIssueGridRepository,
   type PrismaIssueGridClient,
-} from "../../src/server/application/reviewer-issues/issue-grid";
+} from "../../src/server/application/hq/issue-grid";
 
 describe("production issue-grid SQL (no database)", () => {
   it("guards the actual Mercator expression that failed PostgreSQL parsing near AS", async () => {

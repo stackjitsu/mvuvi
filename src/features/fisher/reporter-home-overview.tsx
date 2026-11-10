@@ -1,8 +1,8 @@
 "use client";
 
-import { FisherLandingsCard } from "@/features/dashboard/fisher-landings-card";
-import { CoastalBrief } from "@/features/dashboard/coastal-brief";
-import { AssistedProfile } from "@/features/dashboard/assisted-profile";
+import { FisherLandingsCard } from "@/features/fisher/fisher-landings-card";
+import { CoastalBrief } from "@/features/weather/coastal-brief";
+import { AssistedProfile } from "@/features/fisher/assisted-profile";
 import { useReporterLocale } from "@/features/locale/locale-provider";
 
 // Fisher home, in the order a fisher needs it: my landings and money first,

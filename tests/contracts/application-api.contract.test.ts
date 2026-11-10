@@ -84,7 +84,7 @@ describe("application auth contract and harness manifest", () => {
     for (const field of [
       "were removed on 2026-11-10",
       "reviewer:provision",
-      "GET /api/v1/reviewer/issues/grid?fromMonth=YYYY-MM&toMonth=YYYY-MM",
+      "GET /api/v1/hq/issues/grid?fromMonth=YYYY-MM&toMonth=YYYY-MM",
       "Africa/Nairobi",
       "1 km Web Mercator cells",
       "five distinct reporters",

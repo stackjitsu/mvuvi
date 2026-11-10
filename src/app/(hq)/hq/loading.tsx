@@ -1,6 +1,6 @@
 import { SkeletonGroup } from "@/components/ui/loading-skeleton";
 
-export default function ReviewLoading() {
+export default function HqLoading() {
   return (
     <div className="space-y-5">
       <SkeletonGroup rows={3} showHeader />

@@ -14,7 +14,7 @@ export class ReviewerCoastalMapApiError extends Error {
 }
 
 export async function getReviewerCoastalMap(): Promise<ReviewerCoastalMapResponse> {
-  const response = await fetch("/api/v1/reviewer/coastal-brief", {
+  const response = await fetch("/api/v1/hq/coastal-brief", {
     credentials: "same-origin",
     headers: { Accept: "application/json" },
   });

@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { localeMessages } from "@/features/locale/messages";
-import { reviewEnglish } from "@/features/reviews/review-messages";
+import { reviewEnglish } from "@/features/locale/catalog/hq";
 import {
   positionAgeMs,
   relativeAge,
   tripMatchesFilter,
 } from "@/features/trips/trip-format";
-import { tripEnglish, tripSwahili } from "@/features/trips/trip-messages";
+import { tripEnglish, tripSwahili } from "@/features/locale/catalog/trips";
 import {
   prepareEvents,
   readFixtureLines,

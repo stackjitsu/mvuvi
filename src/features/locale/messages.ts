@@ -1,17 +1,14 @@
-import {
-  reviewEnglish,
-  reviewSwahili,
-} from "@/features/reviews/review-messages";
-import { tripEnglish, tripSwahili } from "@/features/trips/trip-messages";
-import { bmuEnglish, bmuSwahili } from "@/features/bmu/bmu-messages";
+import { reviewEnglish, reviewSwahili } from "@/features/locale/catalog/hq";
+import { tripEnglish, tripSwahili } from "@/features/locale/catalog/trips";
+import { bmuEnglish, bmuSwahili } from "@/features/locale/catalog/bmu";
 import {
   zoneAlertEnglish,
   zoneAlertSwahili,
-} from "@/features/protected-areas/zone-alert-messages";
+} from "@/features/locale/catalog/zone-alerts";
 import {
   analyticsEnglish,
   analyticsSwahili,
-} from "@/features/trips/trip-analytics-messages";
+} from "@/features/locale/catalog/trip-analytics";
 
 export type Locale = "en" | "sw";
 
@@ -228,12 +225,7 @@ const englishMessages = {
   "Recent landings": "Recent landings",
   "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.":
     "These are your personal records, not an official BMU account or payment receipt. Missing costs are not counted as zero.",
-  "My fisher details": "My fisher details",
-  "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
-    "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.",
-  "Edit my fisher details": "Edit my fisher details",
   "My details": "My details",
-  "Interactive demo": "Interactive demo",
   "Skip to main content": "Skip to main content",
   Attendant: "Attendant",
   Checker: "Checker",
@@ -286,16 +278,11 @@ const englishMessages = {
   "{count} people": "{count} people",
   "{hours} hours": "{hours} hours",
   "{value} metres": "{value} metres",
-  "Loading fisher details…": "Loading fisher details…",
-  "Your BMU and KeFS details": "Your BMU and KeFS details",
-  "Profile source: self-reported. No KeFS registry connection is active.":
-    "Profile source: self-reported. No KeFS registry connection is active.",
   "BMU name": "BMU name",
   "BMU member reference": "BMU member reference",
   "KeFS fisher reference": "KeFS fisher reference",
   "Fishing licence reference": "Fishing licence reference",
   "Licence valid until": "Licence valid until",
-  "Vessel registration": "Vessel registration",
   "Vessel type": "Vessel type",
   "Vessel length (m)": "Vessel length (m)",
   "Vessel ownership reference": "Vessel ownership reference",
@@ -303,13 +290,6 @@ const englishMessages = {
   "Crew size": "Crew size",
   "Fishing ground": "Fishing ground",
   "Duration (hours)": "Duration (hours)",
-  "Usual fishing gear": "Usual fishing gear",
-  "Usual gear count": "Usual gear count",
-  "Save fisher details": "Save fisher details",
-  "Fisher details saved. Their source remains self-reported until checked by an authorised officer.":
-    "Fisher details saved. Their source remains self-reported until checked by an authorised officer.",
-  "Fisher details could not be saved.": "Fisher details could not be saved.",
-  "Fisher details could not be loaded.": "Fisher details could not be loaded.",
   "My BMU landings and money": "My BMU landings and money",
   "Catch weight checked by BMU": "Catch weight checked by BMU",
   "Costs recorded": "Costs recorded",
@@ -355,7 +335,6 @@ const englishMessages = {
 
   "Private reports for {email}": "Private reports for {email}",
   Unknown: "Unknown",
-  "date unavailable": "date unavailable",
   "Loading…": "Loading…",
   Other: "Other",
   "Reviewer issue map": "Reviewer issue map",
@@ -490,9 +469,6 @@ const englishMessages = {
     "See landing records linked to you and your private financial information. Ask Mvuvi for help with changes.",
   Received: "Received",
   "Sale amount": "Sale amount",
-  "Mvuvi-operated coastal service": "Mvuvi-operated coastal service",
-  "Assisted landing and separate checking":
-    "Assisted landing and separate checking",
   "Tides unavailable: no verified tide source is connected.":
     "Tides unavailable: no verified tide source is connected.",
   "Some forecast data is unavailable for this area.":
@@ -502,8 +478,6 @@ const englishMessages = {
     "Forecasts do not guarantee safe conditions.",
   "This forecast may be stale. Refresh before relying on it.":
     "This forecast may be stale. Refresh before relying on it.",
-  "Fisher account snapshot": "Fisher account snapshot",
-  "Example landing": "Example landing",
   "Map layers": "Map layers",
   "Privacy-thresholded report cells": "Privacy-thresholded report cells",
   "Broad-area forecast markers": "Broad-area forecast markers",
@@ -811,12 +785,7 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "BMU-checked weights and your own sale and trip-cost notes.":
     "Uzito uliokaguliwa na BMU pamoja na rekodi zako za mauzo na gharama za safari.",
   "Recent landings": "Rekodi za hivi karibuni za kutua kwa samaki",
-  "My fisher details": "Maelezo yangu ya uvuvi",
-  "Your BMU, KeFS and licence details are private notes. They are not official registration or verification.":
-    "Maelezo yako ya BMU, KeFS na leseni ni taarifa binafsi. Si usajili wala uthibitisho rasmi.",
-  "Edit my fisher details": "Badili maelezo yangu ya uvuvi",
   "My details": "Maelezo yangu",
-  "Interactive demo": "Onyesho shirikishi",
   "Skip to main content": "Ruka hadi maudhui makuu",
   Attendant: "Mhudumu",
   Checker: "Mkaguzi",
@@ -871,16 +840,11 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "{count} people": "watu {count}",
   "{hours} hours": "saa {hours}",
   "{value} metres": "mita {value}",
-  "Loading fisher details…": "Inapakia maelezo ya mvuvi…",
-  "Your BMU and KeFS details": "Maelezo yako ya BMU na KeFS",
-  "Profile source: self-reported. No KeFS registry connection is active.":
-    "Chanzo cha wasifu: umejiripoti. Hakuna muunganisho wa sajili ya KeFS unaotumika.",
   "BMU name": "Jina la BMU",
   "BMU member reference": "Nambari ya uanachama wa BMU",
   "KeFS fisher reference": "Nambari ya mvuvi ya KeFS",
   "Fishing licence reference": "Nambari ya leseni ya uvuvi",
   "Licence valid until": "Leseni inaisha tarehe",
-  "Vessel registration": "Usajili wa chombo",
   "Vessel type": "Aina ya chombo",
   "Vessel length (m)": "Urefu wa chombo (m)",
   "Vessel ownership reference": "Marejeleo ya umiliki wa chombo",
@@ -888,15 +852,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
   "Crew size": "Idadi ya wafanyakazi",
   "Fishing ground": "Eneo la uvuvi",
   "Duration (hours)": "Muda (saa)",
-  "Usual fishing gear": "Zana ya kawaida ya uvuvi",
-  "Usual gear count": "Idadi ya zana za kawaida",
-  "Save fisher details": "Hifadhi maelezo ya mvuvi",
-  "Fisher details saved. Their source remains self-reported until checked by an authorised officer.":
-    "Maelezo ya mvuvi yamehifadhiwa. Chanzo kitabaki kuwa taarifa binafsi hadi yakaguliwe na afisa aliyeidhinishwa.",
-  "Fisher details could not be saved.":
-    "Maelezo ya mvuvi hayakuweza kuhifadhiwa.",
-  "Fisher details could not be loaded.":
-    "Maelezo ya mvuvi hayakuweza kupakiwa.",
   "My BMU landings and money": "Rekodi zangu za kutua kwa samaki na fedha",
   "Catch weight checked by BMU": "Uzito wa samaki uliokaguliwa na BMU",
   "Costs recorded": "Gharama zilizorekodiwa",
@@ -944,7 +899,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
 
   "Private reports for {email}": "Taarifa za faragha za {email}",
   Unknown: "Haijulikani",
-  "date unavailable": "tarehe haipatikani",
   "Loading…": "Inapakia…",
   Other: "Nyingine",
   "Reviewer issue map": "Ramani ya masuala kwa wakaguzi",
@@ -1077,9 +1031,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Angalia rekodi za samaki uliotua na taarifa zako binafsi za fedha. Omba msaada wa Mvuvi kwa mabadiliko.",
   Received: "Imepokelewa",
   "Sale amount": "Kiasi cha mauzo",
-  "Mvuvi-operated coastal service": "Huduma ya pwani inayoendeshwa na Mvuvi",
-  "Assisted landing and separate checking":
-    "Kurekodi samaki kwa kusaidiwa na ukaguzi tofauti",
   "Tides unavailable: no verified tide source is connected.":
     "Taarifa za maji kujaa na kupwa hazipatikani: hakuna chanzo kilichothibitishwa kilichounganishwa.",
   "Some forecast data is unavailable for this area.":
@@ -1089,8 +1040,6 @@ const swahiliMessages: Record<keyof typeof englishMessages, string> = {
     "Utabiri hauhakikishi hali salama.",
   "This forecast may be stale. Refresh before relying on it.":
     "Utabiri huu unaweza kuwa umepitwa na wakati. Sasisha kabla ya kuutegemea.",
-  "Fisher account snapshot": "Muhtasari wa akaunti ya mvuvi",
-  "Example landing": "Mfano wa rekodi ya samaki waliotua",
   "Map layers": "Tabaka za ramani",
   "Privacy-thresholded report cells": "Seli za ripoti zilizochujwa kwa faragha",
   "Broad-area forecast markers": "Alama za utabiri wa maeneo mapana",

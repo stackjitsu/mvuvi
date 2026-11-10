@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   zoneAlertEnglish,
   zoneAlertSwahili,
-} from "@/features/protected-areas/zone-alert-messages";
+} from "@/features/locale/catalog/zone-alerts";
 import { pointInGeometry } from "@/server/application/protected-areas/geometry";
 import { mapSyntheticFeature } from "@/server/application/protected-areas/wdpa";
 
